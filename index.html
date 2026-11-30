@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2e1065"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Voos">
+<title>Locatrans v8.0</title>
+<style>
+/* APARÊNCIA: cores em variáveis no :root (claro) e [data-t=d] (escuro). #hd = cabeçalho fixo, #fb = painel roxo, .cd = cartão, .px = linha de passageiro, .dh = separador de dia. */
+:root{--bg:#f4f6f8;--cd:#fff;--tx:#14202b;--mu:#667585;--bd:#d5dce3;--ac:#1d6fd6;--ok:#1f9d55;--rd:#d64545}
+[data-t=d]{--bg:#0f161d;--cd:#18222c;--tx:#e8eef4;--mu:#93a2b1;--bd:#2c3a47;--ac:#5aa2ff;--ok:#3ec27a;--rd:#ff7272}
+*{box-sizing:border-box}body{margin:0;font:16px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+html,body{overscroll-behavior-y:none}#hd{position:fixed;top:0;left:0;right:0;z-index:20;padding-top:env(safe-area-inset-top,0px);background:#1e1b4b}#top{position:relative;display:flex;justify-content:center;align-items:center;padding:3px 44px;background:#2e1065;border-bottom:2px solid #a78bfa;font-size:12px;line-height:1.3;color:#d8c9ff}#top a{color:#f9a8d4}#th{position:absolute;right:6px;top:50%;transform:translateY(-50%);padding:0 8px!important;font-size:13px;line-height:1.5;border:none!important;background:transparent!important}button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--cd);color:var(--tx);border-radius:10px;padding:10px 14px}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac)}button.on{background:var(--ac);color:#fff}
+main{max-width:720px;margin:0 auto;padding:12px}textarea,input{width:100%;font:inherit;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--cd);color:var(--tx)}
+textarea{min-height:150px}.cd{background:var(--cd);border:1px solid var(--bd);border-radius:14px;padding:12px;margin:10px 0}
+#tabs{display:flex;gap:8px;margin-bottom:8px}#tabs button{flex:1}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.sm{font-size:13px;color:var(--mu)}
+.px{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd)}.px label{flex:1;display:block;min-width:0}.px b{display:block}.px input[type=checkbox]{width:26px;height:26px;flex:none}
+.bar{height:12px;background:var(--bd);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);width:0}
+pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;font:14px ui-monospace,monospace}
+.w{background:#fff3cd;color:#664d03;border-radius:8px;padding:6px 10px;margin:6px 0;font-size:14px}.g{background:var(--ok)!important;color:#fff}.r{background:var(--rd)!important;color:#fff}button:disabled{opacity:.5}.px select,.big{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--cd);color:var(--tx);margin:3px 0}.lb{font-size:12px;color:var(--mu);margin-top:6px}.chip{display:inline-block;margin:3px;padding:8px 12px}
+#fb{display:none;justify-content:center;align-items:center;flex-wrap:wrap;gap:2px 8px;padding:7px 8px;background:linear-gradient(135deg,#1e1b4b,#3b0764);font:700 15px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;text-transform:uppercase;color:#ddd6fe;text-shadow:0 0 8px rgba(167,139,250,.75)}
+#fb .p{color:#f9a8d4}#fb .s{color:#7dd3fc}#fb .b{color:#c4b5fd}#fb i{color:#6d5bb5;font-style:normal}
+.dh{display:flex;align-items:center;gap:8px;margin:16px 0 6px;color:var(--mu);font-size:12px}.dh:after{content:"";flex:1;height:1px;background:var(--bd)}
+.ped{flex-wrap:wrap}.ped>label{flex:1 1 100%;min-width:0}.ped>input[type=checkbox],.ped>.ib{display:none}.ib{display:inline-flex;flex-direction:column;align-items:center;gap:1px;line-height:1.1;padding:8px 5px;min-width:48px}.ib small{font-size:10px;color:var(--mu)}.tip summary{cursor:pointer}.tip .sm{margin-top:6px;line-height:1.5}
+</style></head><body>
+<div id="hd"><div id="fb"></div><div id="top"><span>feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a> · v8.0</span><button id="th" onclick="theme()">🌙</button></div></div>
+<main id="app"></main>
+<script>
+/* ╔══════════════════════════════════════════════════════════════════╗
+   ║  LOCATRANS · painel de voos — ARQUIVO ÚNICO (HTML + CSS + JS)    ║
+   ║  <style>  = aparência (variáveis de cor no :root, modo escuro)   ║
+   ║  <body>   = #hd (painel roxo + faixa de crédito) e #app (telas)  ║
+   ║  <script> = lógica, dividida em SEÇÕES numeradas abaixo.         ║
+   ║  Procure por "SEÇÃO" ou "ETAPA" (Ctrl+F) para navegar.           ║
+   ║  O que costuma ser editado: LISTA DE EMPRESAS, AC (aeronaves),   ║
+   ║  UN (unidades e tempos de voo), EQ (equipe analista/planner).    ║
+   ╚══════════════════════════════════════════════════════════════════╝ */
+
+const $=s=>document.querySelector(s),E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* ══ SEÇÃO 1 · TABELAS DE DADOS FIXAS (mexa aqui para cadastrar aeronave/unidade)
+   AC  = prefixo da aeronave → [modelo, companhia sugerida]. Prefixo novo? Acrescente uma linha.
+   UN  = código da unidade → [código, nome, tempo de voo]. O tempo gera a previsão de retorno. ══ */
+const AC={'PR-JAW':['S92-A','Líder'],'PS-VGM':['S92-A','CHC'],'PR-BGM':['S92-A','Líder'],'PR-JAR':['S92-A','Líder'],'PR-JBO':['S92-A','Líder'],'PR-JBE':['S92-A','Líder'],'PR-JBQ':['S92-A','Líder'],'PR-OHI':['S92-A','Omni'],'PR-CCG':['S92-A','CHC'],'PR-EPV':['S92-A','Líder'],'PR-JKJ':['S92-A','Líder'],'PR-CHT':['S92-A','Omni'],'PR-OHG':['S92-A','Omni'],'PR-JBX':['S92-A','Líder'],'PR-JAA':['S92-A','Líder'],'PR-CPX':['S92-A','CHC'],'PR-OOV':['AW139','Omni'],'PR-OHC':['AW139','Omni'],'PR-OHD':['AW139','Omni'],'PR-OHV':['AW139','Omni'],'PR-OHJ':['AW139','Omni'],'PR-OTU':['AW139','Omni'],'PR-OOS':['AW139','Omni'],'PR-JHC':['AW139','Líder'],'PS-FCB':['AW139','CHC'],'PR-OTH':['AW139','Omni'],'PR-AEH':['AW139','Bristow'],'PR-BTW':['AW139','Bristow'],'PS-LRR':['AW139','CHC'],'PR-EFX':['AW139','Bristow'],'PR-OOW':['AW189','Omni'],'PR-OTY':['AW189','Omni'],'PR-OOR':['AW189','Omni'],'PR-OON':['AW189','Omni'],'PR-OFK':['H175','Omni'],'PR-LDG':['S76','Líder'],'PR-LDZ':['S76','Líder'],'PR-OFJ':['H160','Omni'],'PR-OOQ':['EC75','Omni']};
+const UN={BAC:['BAC','Bacalhau','2:40'],MV20:['MV20','Santos','1:33'],MV22:['MV22','Angra dos Reis','2:38'],MV23:['MV23','São Paulo','2:40'],MV24:['MV24','Mangaratiba','2:13'],MV26:['MV26','Itaguaí','2:10'],MV27:['MV27','Caraguatatuba','2:30'],MV30:['MV30','Carioca','2:30'],MV31:['MV31','Guanabara','2:10'],MV32:['MV32','Almirante Barroso','2:10'],MV33:['MV33','Anita Garibaldi','2:50']};
+const EQ={MV15:['Tatiana Freitas','',''],MV18:['Giovanna Azevedo','',''],MV20:['Carolina Cabussu','Anderson Mota',''],MV22:['Ana Lima','Gabrielle Magalhães','CAR'],MV23:['Lethicia Santos','Cinthia Avelino','CSP'],MV24:['Lethicia Santos','Cinthia Avelino',''],MV26:['Fabiana Mattos','Sophia Barbosa',''],MV27:['Fabiana Mattos','Olivia Pereira',''],MV29:['Tatiana Freitas','',''],MV30:['Ana Barcelos','Olivia Pereira',''],MV31:['Ana Barcelos','',''],MV32:['Carolina Cabussu','',''],MV33:['Ana Lima','',''],BAC:['Giovanna Azevedo','Andressa Marques','']};
+/* ══ SEÇÃO 2 · VOO TRANSFERIDO
+   EQ = equipe por unidade [analista, planejamento, rádio]. team() junta com o que você editou (salvo no navegador).
+   trTxt() monta o anúncio; trUI() o painel; tr1()/trOff() ligam e desligam a transferência.
+   modT() decide a lista Modec da aba 3: no voo transferido usa os da IDA (retorno ao hotel). ══ */
+const EQL=()=>{try{return JSON.parse(localStorage.getItem('loc6_eq'))||{}}catch(e){return {}}};
+const team=c=>{const b=EQ[c]||['','',''],o=EQL()[c];return o?[o[0]??b[0],o[1]??b[1],o[2]??b[2]]:b.slice()};
+const modT=()=>S.tr?S.ida.filter(p=>isM(p.e)).map(p=>p.n):ML();
+function trTxt(){const m=S.m,M=S.man,u=UN[m.unit]||[m.unit,'',''],mo=(fixAC(),AC[m.prefix]),t=S.te||['','',''];
+ return `📢 Anunciado transferência do voo: ${u[0]} de ${m.etd}\n\nDetalhes do voo ${u[0]}${u[1]?' - '+u[1]:''}\n\nVoo de: ${voo(Object.assign({},m,{etd:'00:00'}))}\nAtendimento: ${m.atend}\nCia aérea: ${m.cia}\nAeronave: ${m.prefix}\nModelo: ${mo?mo[0]:'S92-A / AW189 / AW139 / H175'}\nCheck-in: ${M.ci||'-'}\nTroca: ${M.troca}\n\n`+['Radio',t[0]||'Analista não identificado',t[1]||'Planner não identificado'].join('\n')}
+function teSet(i,v){S.te[i]=v.trim();try{const o=EQL();o[S.m.unit]=S.te.slice();localStorage.setItem('loc6_eq',JSON.stringify(o))}catch(e){}save();const p=$('#trp');if(p)p.textContent=trTxt()}
+function tr1(){if(!S.te)S.te=team(S.m.unit);S.tr=1;save();tab('st')}
+function trOff(){S.tr=0;save();app()}
+function trUI(){const t=S.te;
+ return `<div class="cd"><b style="display:block;margin-bottom:6px">Voo transferido</b><label class="sm">Analista</label><input placeholder="Analista não identificado" value="${E(t[0])}" oninput="teSet(0,this.value)"><label class="sm">Planner</label><input placeholder="Planner não identificado" value="${E(t[1])}" oninput="teSet(1,this.value)"><pre id="trp" style="white-space:pre-wrap;font:inherit;font-feature-settings:'calt' 0;font-variant-ligatures:none;background:rgba(127,127,127,.1);border-radius:10px;padding:10px;margin:10px 0">${E(trTxt())}</pre><div class="row" style="flex-wrap:wrap"><button class="p" onclick="cpy(trTxt())">Copiar anúncio</button><button onclick="wa(trTxt())">WhatsApp</button>${t.slice(0,2).filter(Boolean).map(n=>`<button onclick="cpy('${E(n)}')">Copiar ${E(n.split(' ')[0])}</button>`).join('')}</div><div class="sm" style="margin-top:6px">A aba 3 virou "Retorno hotel" e usa os Modec do embarque (Ida).</div><button style="margin-top:6px" onclick="trOff()">Desfazer transferência</button></div>`}
+/* ══ SEÇÃO 3 · TABELAS DE APOIO
+   FP = código FP→MV · HG = hangar por companhia · CIAS = companhias reconhecidas · DIAS = dias da semana. ══ */
+const FP={FPCS:'MV20',FPAR:'MV22',FPSP:'MV23',FPMA:'MV24',FPIT:'MV26',FPCA:'MV27',FPCR:'MV30'};
+const HG={'Omni':'Hangar 42 - Omni JPA5','Líder':'Hangar 80 - Líder','CHC':'Hangar 74 - CHC Lynx','Bristow':'Hangar da Bristow'};
+const CIAS=[['omni','Omni'],['l[ií]der|lider','Líder'],['chc','CHC'],['bristow','Bristow']];
+const DIAS=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+const cn=x=>x.replace(/\b(m&i|dr1|ikm|s\.s\.)/gi,u=>u.toUpperCase());
+/* ══ SEÇÃO 4 · LEITURA DE MANIFESTO (funções auxiliares)
+   splitM = junta nomes quebrados em duas linhas · eqto = leitor dos manifestos Equinor/TotalEnergies
+   (separa trechos "A > B", ida/retorno, nome × empresa × cargo, ignora Cargo e pouso de outra unidade). ══ */
+function splitM(w,t){const nt=nz(t);for(let k=2;k<=w.length-2;k++){const b=nz(w.slice(k).join(' ')),a=nz(w.slice(0,k).join(' '));if(nt.split(b).length>2||nt.split(a).length>2)return [w.slice(0,k).join(' '),w.slice(k).join(' ')]}const h=Math.floor(w.length/2);return [w.slice(0,h).join(' '),w.slice(h).join(' ')]}
+function eqto(t,al){const HD=/^[ \t]*([^>\n]+?)\s*>\s*([^>\n]+?)(?=\s+Passengers|[ \t]*$)/gim,hs=[...t.matchAll(HD)],US=/bacalhau|mv27|caraguatatuba/i,BS=/^(?:SBJR|JPA|JACAREPAGU)/i,out=[[],[]];let sec=[t,''],ign=0;
+if(hs.length>=2){sec=['',''];hs.forEach((h,i)=>{const b=t.slice(h.index+h[0].length,i+1<hs.length?hs[i+1].index:t.length),a=h[1].trim(),z=h[2].trim();if(BS.test(a)&&!sec[0]){sec[0]=b;if(!/Total \(Pax/i.test(b))al.push('Manifesto parece cortado na Ida: pode faltar passageiro. Confira.')}else if(BS.test(z)&&!BS.test(a)&&!sec[1]){sec[1]=b;if(!/Total \(Pax/i.test(b))al.push('Manifesto parece cortado no Retorno: pode faltar passageiro Modec. Confira antes de enviar.')}else ign++});if(!sec[1])al.push('Trecho de retorno não encontrado: o manifesto pode estar cortado.')}
+ sec.forEach((s,k)=>{if(!s)return;s=s.split(/\n\s*(?:Cargo|Carga)\b/i)[0].replace(/N[ºo] (?:Name|Nome) [\s\S]*?(?:Luggage|Bagagem)\s*\(Kg\)/gi,' ');
+  const rows=[...s.matchAll(/(?:^|\n)(\d{1,2})\s+(?=[A-Za-zÀ-ú])([\s\S]*?)\s+(?:\*{3}\.\*{3}\.\d{3}-\d{2}|\*{6}\d{5}|\d{11})\b/g)];
+  if(rows.length){rows.forEach((y,yi)=>{const tl=s.slice(y.index+y[0].length,rows[yi+1]?rows[yi+1].index:s.length);if(hs.length>=2&&!US.test(tl)){ign++;return}const z=y[2].replace(/\s*\n\s*/g,' ').trim(),m=findCo(z);let nome=z,emp='',cg='';if(m){nome=z.slice(0,m.i).trim();emp=m.name;cg=z.slice(m.i+m.len).trim()}else al.push('Empresa não reconhecida (adicione na lista EMPRESAS do código): '+z.slice(0,70));out[k].push({n:T(nome),e:emp||'Empresa não informada',c:cg})});return}
+  const nn=[...s.matchAll(/(?:Name|Nome)[^\n]*?((?:\d+ )+\d+)/g)];if(!nn.length)return;const N=+nn[0][1].trim().split(' ').pop();
+  const all=s.slice(s.indexOf(nn[0][0])+nn[0][0].length).split(/\b(?:Document[o]?)\b/)[0],pi=all.search(/\b(?:Position|Fun[çc][ãa]o)\b/),reg=pi<0?all:all.slice(0,pi),rest=pi<0?'':all.slice(pi),cs=[],ns=[];
+  (reg+'|'+rest).split('\n').forEach((l,li,arr)=>{const inR=reg.includes(l)&&li<reg.split('\n').length;l=l.replace(/\b(?:Empresa|Company)\b/g,' ');const sp=coAll(l);sp.forEach(x=>cs.push(x.name));if(!inR)return;let r=l;sp.slice().reverse().forEach(x=>{r=r.slice(0,x.i)+' '+r.slice(x.i+x.len)});r=r.replace(/\s+/g,' ').trim();if(r.split(' ').length>=2)ns.push(r)});
+  while(ns.length<N){let b=-1;ns.forEach((x,i)=>{if(x.split(' ').length>=5&&(b<0||x.split(' ').length>ns[b].split(' ').length))b=i});if(b<0)break;const p=splitM(ns[b].split(' '),t);ns.splice(b,1,p[0],p[1])}
+  if(ns.length!==N||cs.length!==ns.length)al.push('Manifesto veio em colunas: confira nomes e empresas ('+ns.length+' nomes, '+cs.length+' empresas, esperado '+N+')');
+  ns.forEach((x,i)=>out[k].push({n:T(x),e:cs[i]||'Empresa não informada',c:''}))});
+ if(ign)al.push('Passageiro/trecho de outra unidade ignorado (não é voo nosso): '+ign);
+ return out}
+/* ══ SEÇÃO 5 · ARMAZENAMENTO NO NAVEGADOR (localStorage, sempre em try/catch)
+   ID = voo aberto (vem do # da URL) · IX = índice de voos · save()/load() gravam o andamento do voo.
+   dkey/hkey/lbl = dia, horário e título de cada voo (usados para agrupar e ordenar a lista). ══ */
+let ID=(location.hash||'').slice(1),S={};
+const IX=()=>{try{return JSON.parse(localStorage.getItem('loc6i'))||[]}catch(e){return []}};
+const isoOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const dkey=(x,id)=>{if(x&&(x.free||x.fl)&&x.fd)return x.fd;const d=((x&&x.m&&x.m.date)||'').match(/(\d{2})\/(\d{2})\/(\d{4})/);if(d)return d[3]+'-'+d[2]+'-'+d[1];return isoOf(new Date(parseInt(id,36)||Date.now()))};
+const hkey=(x,id)=>{const g=(x&&x.m&&x.m.etd||(x&&x.free&&x.pouso)||'').match(/(\d{1,2}):(\d{2})/);if(g)return pad(+g[1])+':'+g[2];const d=new Date(parseInt(id,36)||Date.now());return pad(d.getHours())+':'+pad(d.getMinutes())};
+const lbl=()=>{const m=S.m||{},fd=S.fd?S.fd.split('-').reverse().join('/'):'';
+ if(S.free)return ['Desembarque livre Modec',S.fu,m.prefix,fd].filter(Boolean).join(' · ');
+ if(S.fl)return ['Desembarque Locatrans livre',S.lo&&S.lo.un,S.lo&&S.lo.pf,fd].filter(Boolean).join(' · ');
+ return [S.ex&&'TREINO',m.unit&&(UN[m.unit]?UN[m.unit][1]:m.unit),m.prefix,m.etd,m.date].filter(Boolean).join(' · ')||'Voo sem dados'};
+function load(){try{return JSON.parse(localStorage.getItem('loc6_'+ID))}catch(e){return null}}
+function save(){if(!ID)return;try{localStorage.setItem('loc6_'+ID,JSON.stringify(S));const ix=IX(),k=ix.find(x=>x.id===ID);const dd=dkey(S,ID),aa=(S.m&&S.m.atend)||'',hh=hkey(S,ID),ff=(S.free||S.fl)?1:0;k?(k.t=lbl(),k.d=dd,k.a=aa,k.h=hh,k.f=ff):ix.push({id:ID,t:lbl(),d:dd,a:aa,h:hh,f:ff});localStorage.setItem('loc6i',JSON.stringify(ix))}catch(e){}}
+S=load()||{};
+const newId=()=>{ID=Date.now().toString(36);history.replaceState(null,'','#'+ID)};
+const hhmm=x=>{x=((x%1440)+1440)%1440;return pad(Math.floor(x/60))+':'+pad(x%60)};
+/* ══ SEÇÃO 6 · RELATÓRIO RÁPIDO (botão "Relatório" na lista de voos)
+   b1t = bloco de status sem abrir o voo · relData/rel = recarregam os dados e mostram o relatório. ══ */
+function b1t(){const m=S.m,M=S.man,u=UN[m.unit]||['','',''],mo=(fixAC(),AC[m.prefix]),nm=[...M.ns.sel.slice().sort((a,b)=>a-b).map(i=>S.ida[i].n),...M.ns.tx.split('\n').map(x=>x.trim()).filter(Boolean)];
+ return `Detalhes do voo ${u[0]}${u[1]?' - '+u[1]:''}\n\nVoo de: ${voo(m)}\nAtendimento: ${m.atend}\nCia aérea: ${m.cia}\nAeronave: ${m.prefix}\nModelo: ${mo?mo[0]:'S92-A / AW189 / AW139 / H175'}\nCheck-in: ${M.ci}\nTroca: ${M.troca}\nNo-show: ${M.ns.on?'Sim':'Não'}${M.ns.on&&nm.length?'\n'+nm.join('\n'):''}\nMaterial RT: ${M.rt.on?'Sim':'Não'}${M.rt.on&&M.rt.tx.trim()?'\n'+M.rt.tx.trim():''}\nMalote: ${M.ml.on?'Sim':'Não'}${M.ml.on&&M.ml.tx.trim()?'\n'+M.ml.tx.trim():''}`}
+function relData(id){const o=S;try{S=JSON.parse(localStorage.getItem('loc6_'+id));S.modec=modT();window.RP='';rp();const u=UN[S.m.unit],p=pouso();return {s:S.man?b1t():'',r:window.RP||'',d:u&&p?hhmm(hm(p)-hm(u[2])):''}}catch(e){return {s:'',r:'',d:''}}finally{S=o}}
+function rel(id){const d=relData(id),ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99;display:flex;align-items:center;justify-content:center;padding:12px';
+ ov.innerHTML=`<div class="cd" style="max-width:640px;width:100%;max-height:90vh;overflow:auto"><b>Relatório do voo</b><div class="sm" style="margin:6px 0">Horário de decolagem do voo (calculado a partir do pouso; corrija se precisar)</div><input id="dc" class="big" value="${E(d.d)}" placeholder="HH:MM"><pre id="rt"></pre><div class="row"><button class="p" id="cb">Copiar</button><button id="xb">Fechar</button></div></div>`;
+ document.body.appendChild(ov);const up=()=>{$('#rt').textContent=`Decolagem: ${$('#dc').value}\n\n${d.s}${d.r?'\n\n'+d.r:''}`};up();$('#dc').oninput=up;$('#cb').onclick=()=>cpy($('#rt').textContent);$('#xb').onclick=()=>ov.remove()}
+/* ══ SEÇÃO 7 · TELA INICIAL (lista de voos)
+   lv() agrupa por dia, ordena por horário e põe os desembarques livres no fim · busca() filtra ·
+   lista() desenha a tela · novo()/del() criam/apagam voo · theme() claro/escuro. ══ */
+function ixFull(){const ix=IX();let ch=0;ix.forEach(x=>{if(!x.d||x.h==null||x.f==null){let z=null;try{z=JSON.parse(localStorage.getItem('loc6_'+x.id))}catch(e){}x.d=x.d||dkey(z,x.id);x.a=x.a||(z&&z.m&&z.m.atend)||'';x.h=hkey(z,x.id);x.f=(z&&(z.free||z.fl))?1:0;ch=1}});if(ch)try{localStorage.setItem('loc6i',JSON.stringify(ix))}catch(e){}return ix}
+function lv(){const q=nz(S0.q||''),ix=ixFull().filter(x=>!q||nz(x.t+' '+(x.a||'')).includes(q)),G={};ix.forEach(x=>(G[x.d]=G[x.d]||[]).push(x));
+ const DW=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+ return Object.keys(G).sort().reverse().map(d=>{const p=d.split('-'),dt=new Date(+p[0],+p[1]-1,+p[2]);return `<div class="dh">${p[2]}/${p[1]}/${p[0]} · ${DW[dt.getDay()]}</div>`+G[d].sort((a,b)=>(a.f||0)-(b.f||0)||(a.h||'').localeCompare(b.h||'')||parseInt(a.id,36)-parseInt(b.id,36)).map(x=>`<div class="cd"${x.f?' style="margin-left:22px;border-left:3px solid #a78bfa"':''}><b>${E(x.t)}</b>${x.f?'<div class="sm">Desembarque livre · sem relatório</div>':''}${x.a?`<div class="sm">${E(x.a)}</div>`:''}<div class="row" style="margin-top:6px;flex-wrap:wrap"><button class="p" onclick="location.hash='${x.id}'">Abrir</button>${x.f?'':`<button onclick="rel('${x.id}')">Relatório</button>`}<a href="#${x.id}" target="_blank" rel="noopener" style="flex:1"><button style="width:100%">Nova aba</button></a><button onclick="if(this.dataset.c){del('${x.id}')}else{this.dataset.c=1;this.textContent='Confirmar?'}">Apagar</button></div></div>`).join('')}).join('')||`<div class="sm">${q?'Nenhum voo encontrado.':'Nenhum voo ainda.'}</div>`}
+const S0={q:''};
+function busca(v){S0.q=v;$('#lv').innerHTML=lv()}
+function lista(){$('#app').innerHTML=`<h2>Voos</h2><button class="p" style="width:100%" onclick="novo()">+ Novo voo</button><div class="row" style="margin-top:8px"><button onclick="freeLo()">Locatrans (livre)</button><button onclick="freeMd()">Modec (livre)</button></div><input style="margin-top:10px" placeholder="Buscar voo, atendimento, unidade…" value="${E(S0.q)}" oninput="busca(this.value)"><div id="lv">${lv()}</div>${syncCard()}${learnedCard()}`}
+/* Cartão no fim da tela de voos: empresas que VOCÊ ensinou ao editar passageiros (salvas só neste navegador).
+   O botão copia a lista para você me mandar e eu colocar na LISTA DE EMPRESAS oficial. */
+function learnedCard(){const L=LS('loc6_ce');return L.length?`<div class="cd" style="margin-top:14px"><b>Empresas que você ensinou (${L.length})</b><div class="sm">Ficam salvas só neste navegador. Copie e me envie para entrarem na lista oficial.</div><div class="sm" style="margin-top:4px">${L.map(E).join(' · ')}</div><button style="margin-top:6px" onclick="cpy(LS('loc6_ce').join(String.fromCharCode(10)))">Copiar lista</button></div>`:''}
+function novo(){newId();S={};home()}
+function del(id){let raw=null,ix0=IX();try{raw=localStorage.getItem('loc6_'+id);localStorage.removeItem('loc6_'+id);localStorage.setItem('loc6i',JSON.stringify(ix0.filter(x=>x.id!==id)))}catch(e){}lista();undoBar('Voo apagado',()=>{try{if(raw!=null)localStorage.setItem('loc6_'+id,raw);localStorage.setItem('loc6i',JSON.stringify(ix0))}catch(e){}lista()})}
+addEventListener('hashchange',()=>{ID=location.hash.slice(1);S=load()||{};if(!ID)lista();else if(!S.m)home();else S.ok?app():rev()});
+function theme(){const d=document.documentElement;const n=d.dataset.t==='d'?'l':'d';d.dataset.t=n;$('#th').textContent=n==='d'?'☀️':'🌙';try{localStorage.setItem('loc6t',n)}catch(e){}}
+try{const t=localStorage.getItem('loc6t')||(matchMedia('(prefers-color-scheme:dark)').matches?'d':'l');document.documentElement.dataset.t=t;$('#th').textContent=t==='d'?'☀️':'🌙'}catch(e){}
+/* ══ SEÇÃO 8 · UTILITÁRIOS DE TEXTO
+   T = Nome Próprio · nz = minúsculas sem acento (usada para comparar nomes). ══ */
+const T=n=>n.toLowerCase().replace(/(^|[\s'-])\S/g,m=>m.toUpperCase());
+const nz=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+/* ═══════════════════════════════════════════════════════════════════
+   LISTA DE EMPRESAS  (é aqui que você mexe para ensinar empresas novas)
+   ───────────────────────────────────────────────────────────────────
+   COMO EDITAR
+   • Uma empresa por linha, dentro das crases (`) logo abaixo.
+   • Para ADICIONAR: escreva uma linha nova com o nome. Maiúsculas e acentos
+     não importam ("OES SERVIÇOS" = "Oes Serviços").
+   • Para o mesmo nome em duas versões (completa e curta), use duas linhas.
+     Ex.: "Lubrin Lubrificação Industrial" e "Lubrin". A mais longa vence.
+   • Nomes COLADOS pelo PDF ("TmeEngenharia") são reconhecidos sozinhos:
+     escreva só a versão com espaços ("Tme Engenharia").
+   • Linha que começa com # é comentário e é ignorada.
+   • CUIDADO com nomes curtos que também são sobrenomes (ex.: Sauer, Prudente):
+     podem cortar o nome da pessoa no meio. Prefira o nome completo.
+   • Salve o arquivo e recarregue a página para valer.
+   O app também aprende sozinho: toda empresa que você digita ao editar um
+   passageiro fica salva no navegador (veja "Empresas que você ensinou" na
+   tela de voos). Mande esses nomes para entrarem aqui de vez.
+   ═══════════════════════════════════════════════════════════════════ */
+const EMPRESAS_TXT=`
+# --- ordem alfabética ---
+Abb
+Alphatec
+Alphatec S/A
+Ambipar
+Ambis
+Ambis - Controle De Pragas E Servicos Ltda
+Amerapex
+Amspec
+Amspec Brasil
+Amspec Brasil Participações Ltda
+Analub
+Analub - Purificacao De Lubrificantes Ltda
+Apex
+Arkema
+Atlas Copco
+Atlas Copco Brasil Ltda
+Baker Hughes
+Baker Hughes Energy Technology
+Bakerhughes
+Brunel
+Brunel Energy
+Brunel Energy Services
+CSE Mecanica E Instrumentacao
+DR1
+Ecovis Serviços Ltda
+Equinor
+Equinor Brasil
+Estrutural
+Estrutural Serviços Industriais
+Estrutural Serviços Industriais Ltd
+Etesco Construcoes E Comercio Ltda
+Fratelli Cosulich
+Fratelli Cosulich Comercio E Serviços Ltda
+Fratelli Cosulich Do Brasil
+Guaraex
+Guararex
+Halliburton
+Halliburton Services
+Honeywell
+Hydra
+Hydra Alphard Manutenção Industrial
+IKM
+Ikm Testing
+Imetame
+Infrared
+Infrared Service
+Innomotics
+Innomotics Motores E Grandes Conversores Ltda.
+Intertek
+KS Servicos Ltda - Me
+Lubrin
+Lubrin Lubrificação Industrial
+M&I
+M&S Cernambi Norte Operação Ltda
+Manserv Montagem E Manutencao S/A
+Mde
+Modec
+Modec Serviços De Petroleo Do Brasi Ltda
+Mota-Engil
+Mota-Engil Engenharia E Construcoes S/A
+Nealmar Servicos De Reparos Navais Ltda
+Ocyan
+Oengenharia
+Oengenharia Ltda.
+Oes
+Oes Serviços
+Oogtk
+Oogtk Libra Produção De Petroleo Ltda
+Palfinger
+Palfinger Marine Do Brasil Ltda
+Palfinger Marine Do Brasil Ltda.
+Plimsoll
+Plimsoll Servicos Ltda
+Priner
+Priner Servicos Industriais S.A.
+Prudente Refeicoes Ltda
+Radix
+Radix Engenharia
+Radix Engenharia E Desenvolvimento De So
+S.S. Santos Diniz Filtros
+Sacs Construcao E Montagem Ltda
+Saipem Do Brasil Servicos De Petroleo
+Sauer Compressores
+SBM Do Brasil Ltda
+Schlumberger Onesubsea
+SISTAC Sistemas De Acesso S.A.
+Sm Continental
+Smartcoat
+Smartcoat - Serviços Em Revestimentos
+Speedtorc
+Sse
+Subsea 7
+Supply Marine
+Supply Marine Serviços
+Technip
+Technipfmc
+Testtorque
+Testtorque Do Brasil Ltda
+Tme
+Tme Engenharia
+Total Energies
+Totalenergies
+Transocean
+Transocean Brasil Ltda
+U T C Engenharia S/A
+Utc Engenharia
+Vertical Group
+Vertical Up Offshore Ltda
+`;
+const EMPRESAS=EMPRESAS_TXT.split('\n').map(x=>x.trim()).filter(x=>x&&x[0]!=='#');
+/* ══ SEÇÃO 9 · DETECÇÃO DE EMPRESA
+   cleanE = traço/vazio vira "Empresa não informada" · EN = índice de busca montado da LISTA DE EMPRESAS
+   (inclui variações coladas) · findCo/coAll = acham a empresa dentro da linha do passageiro · cap1 = só 1ª maiúscula na tela. ══ */
+const cleanE=e=>{e=String(e==null?'':e).trim();return e&&/[A-Za-zÀ-ú0-9]/.test(e)?e:'Empresa não informada'},okE=e=>cleanE(e)!=='Empresa não informada';
+let EN;const rebuildEN=()=>{EN=(()=>{const m=new Map(),add=(n,k)=>{if(k&&!m.has(k))m.set(k,{n,k})};EMPRESAS.forEach(n=>{const w=n.split(/\s+/);add(n,nz(n));if(w.length>1){add(n,nz(w.join('')));for(let i=0;i<w.length-1;i++)add(n,nz(w.slice(0,i+1).join(' ')+w.slice(i+1).join(' ').replace(/^/,'')===''?n:[...w.slice(0,i),w[i]+w[i+1],...w.slice(i+2)].join(' ')))}});return [...m.values()].sort((a,b)=>b.k.length-a.k.length)})()};
+try{(JSON.parse(localStorage.getItem('loc6_ce'))||[]).forEach(x=>{if(!EMPRESAS.includes(x))EMPRESAS.push(x)})}catch(e){}
+for(let i=EMPRESAS.length-1;i>=0;i--)if(!okE(EMPRESAS[i]))EMPRESAS.splice(i,1);
+rebuildEN();
+const cap1=e=>e&&e!=='Empresa não informada'?e.charAt(0).toUpperCase()+e.slice(1).toLowerCase():e,isM=e=>/modec|^\s*mde\s*$/i.test(e||'');
+function findCo(z,from){const s=nz(z);let best=null;for(const e of EN){let i=from||0;while((i=s.indexOf(e.k,i))>=0){const a=i===0||/[\s(]/.test(s[i-1]),b=i+e.k.length>=s.length||/[\s.,;)\-]/.test(s[i+e.k.length]);if(a&&b){if(!best||i<best.i||(i===best.i&&e.k.length>best.len))best={i,len:e.k.length,name:e.n};break}i++}}return best}
+function coAll(l){const o=[];let f=0,m;while((m=findCo(l,f))){o.push(m);f=m.i+m.len}return o}
+/* ---------- leitura do manifesto ---------- */
+/* ══ SEÇÃO 10 · LEITOR PRINCIPAL DO MANIFESTO
+   parse(texto, mudanças) detecta o tipo (Petrobras / Equinor / TotalEnergies), atendimento, prefixo, data, ETD,
+   unidade, companhia, passageiros de ida e de retorno, Troca sugerida e alertas. Devolve {m, ida, ret, al, man}. ══ */
+function parse(txt,chg){
+ const m={cia:'',ciaSrc:'',prefix:'',unit:'',date:'',etd:'',eta:'',atend:'',tipo:''},al=[];let ida=[],ret=[];
+ const t=txt.replace(/\r/g,'');
+ let a=((t.match(/(?:FLIGHT NUMBER|N[ÚU]MERO DO VOO)\s*\n?\s*([^\n]+)/i)||[])[1]||'').trim();
+ if(!a){a=(t.match(/ATENDIMENTO:\s*(\d+)/i)||[])[1];if(a)a=a.replace(/^0+/,'')}
+ if(!a&&/\bSPOT\b/.test(t))a='SPOT';m.atend=(a||'').trim();
+ const pf=t.match(/\bP[RS]-[A-Z]{3}\b/);m.prefix=pf?pf[0]:'';
+ const dm=t.match(/(\d{2}\/\d{2}\/\d{4})\s+(?:-\s*\w+\s+)?[\s\S]{0,40}?/);const dd=t.match(/(\d{2}\/\d{2}\/\d{4})\s+(\d{2}:\d{2}):\d{2}/);
+ const ee=t.match(/ETD\s*\/\s*ETA\s*\n?\s*(\d{2}:\d{2})\s*\/\s*(\d{2}:\d{2})/);
+ if(ee){m.etd=ee[1];m.eta=ee[2];m.date=(t.match(/(?:DATE|DATA)\s*\n?\s*(\d{2}\/\d{2}\/\d{4})/i)||dm||[])[1]||''}else{const tt=t.replace(/(?:Impresso em|Impress[ãa]o)\s*\n?\s*\d{2}\/\d{2}\/\d{4}\s+\d{2}:\d{2}:\d{2}/g,''),pv=tt.match(/Previs[ãa]o de In[ií]cio de Atendimento\s*(\d{2}\/\d{2}\/\d{4})\s+(\d{2}:\d{2})/i)||tt.match(/(\d{2}\/\d{2}\/\d{4})\s+(\d{2}:\d{2}):\d{2}/);if(pv){m.date=pv[1];m.etd=pv[2]}}
+ if(/\bP[RS]-/.test(t)===false)al.push('Prefixo não identificado');
+ const fp=(t.match(/\b(FP(?:CS|AR|SP|MA|IT|CA|CR))\b/)||[])[1];
+ if(/MV27|Caraguatatuba/i.test(t))m.unit='MV27';else if(/Bacalhau|\bBAC\b/i.test(t))m.unit='BAC';else if(fp)m.unit=FP[fp];else{const x=t.match(/\bMV(20|22|23|24|26|30)\b/);if(x)m.unit='MV'+x[1]}
+ m.tipo=/^[A-Z]+_\d{6}-\d+$/.test(m.atend)?'EQ':/^\d{3} - \d{2}[A-Z]{3}\d{4}$/.test(m.atend)?'TO':m.atend==='SPOT'?'SP':/^\d{6,}$/.test(m.atend)?'PE':'';
+ const pm=m.atend.match(/^([A-Z]+)_/);
+ if(pm){const c=CIAS.find(c=>new RegExp('^'+c[0]+'$','i').test(pm[1]));if(c){m.cia=c[1];m.ciaSrc='manifesto'}}
+ if(!m.cia&&m.unit==='MV27'){m.cia='Omni';m.ciaSrc='regra MV27'}
+ if(!m.cia&&m.tipo==='PE'){const e=t.match(/EMPRESA[\s\S]{0,40}?\b(LIDER|OMNI|CHC|BRISTOW)\b/i);if(e){m.cia=CIAS.find(c=>new RegExp('^'+c[0]+'$','i').test(e[1]))[1];m.ciaSrc='manifesto'}}
+ /* passageiros */
+ const R=/^(\d+) (?:TT|NV) \d+ \d+\/\d+ (.+?) (?:\d{11}|-) M ?(.*?)(?: ____|\s\d+[,.]?\d*)?\s*$/gm;let x,rows=[];
+ while((x=R.exec(t)))rows.push([+x[1],T(x[2].trim()),(x[3]||'').replace(/^-$/,'').replace(/\s*(____.*|\d+([,.]\d+)?(\s+.*)?)$/,'').trim()]);
+ if(rows.length){const n1=+((t.match(/EMBARQUE[\s\S]{0,60}?(\d+)/)||[])[1]||0);
+  rows.forEach((r,i)=>{const p={n:r[1],e:r[2]||'Empresa não informada',c:''};(i<(n1||rows.length/2)?ida:ret).push(p)})}
+ else if(m.tipo==='PE'){/* colunas */
+  const ls=t.split('\n').map(s=>s.trim()),rt=ls.map(l=>(l.match(/^\d{12}\s+\d+\/\d+\s+(.+?)(?:\s+[\d-]+)?$/)||[])[1]).filter(Boolean),nm=rt.length>=4?rt:ls.filter(l=>/^[A-ZÀ-Ú]{2,}( [A-ZÀ-Ú.]{1,}){1,7}$/.test(l)&&!/^FP[A-Z]{2}|^TT$|SEQ|CLAS|ITEM|GEDAE|SSERVICE|MANIFESTO|TRANSPORTE|COORDENA|PILOTO|SBJR|SUBPOOL|TOTAL|PESO|ROTEIRO|DOCUMENTO|DESTINO|ORIGEM|PASSAGEIRO|PETROBRAS|BASE|HORA|DATA|EQUIPAMENTO|EMPRESA|PAX|SUM|OBSERVA|ASSINATURA|CENTRO/.test(l));
+  const n1=+((t.match(/EMBARQUE\s+Quantidade\s+(\d+)/)||[])[1]||nm.length/2);
+  const so=a=>rt.length>=4?a:a.sort(),A=so(nm.slice(0,n1)),B=so(nm.slice(n1)),cs=[];let cur=null;
+  const seg=t.split(/TOTAL DO TRECHO:/);const cmp=s=>{const r=[];s.split('\n').forEach(l=>{l=l.trim();if(l==='M'||l==='NV')r.push('');else if(/^(M|NV) /.test(l))r.push(l.replace(/^(M|NV) /,''));else if(l==='-'&&r.length)r[r.length-1]='-'});return r};
+  const c1=cmp((seg[0].split('TP GER')[1]||'')),c2=cmp(seg[1]||'');
+  A.forEach((n,i)=>ida.push({n:T(n),e:c1[i]&&c1[i]!=='-'?c1[i]:'Empresa não informada',c:''}));B.forEach((n,i)=>ret.push({n:T(n),e:c2[i]&&c2[i]!=='-'?c2[i]:'Empresa não informada',c:''}));
+  al.push('Manifesto veio em colunas: empresa e passageiro associados pela ordem. Confira os Modec.')}
+ else{const o=eqto(t,al);ida=o[0];ret=o[1]}
+ if(!ida.length&&!ret.length)al.push('Nenhum passageiro lido. Confira o texto colado.');
+ /* mudanças digitadas/ditadas */
+ if(chg)applyChg(m,chg,ida);
+ if(!m.cia&&AC[m.prefix]&&AC[m.prefix][1]){m.cia=AC[m.prefix][1];m.ciaSrc='aeronave (sugerida)'}
+ if(!m.cia)al.push('Companhia aérea não identificada');if(!m.unit)al.push('Unidade não identificada');
+ [...ida,...ret].forEach(p=>{p.e=cleanE(p.e)});
+ return {m,ida,ret,al,man:{ci:'',troca:ida.length||ret.length?String(ida.length).padStart(2,'0')+'x'+String(ret.length).padStart(2,'0'):'',ns:{on:false,sel:[],tx:''},rt:{on:false,tx:''},ml:{on:false,tx:''},fr:{on:false,tx:''}}}
+}
+/* ══ SEÇÃO 11 · MUDANÇAS DIGITADAS PELO USUÁRIO (prevalecem sobre o manifesto)
+   applyChg lê frases como "voo mudou pra 14h30 na Omni PR-OFK" e troca horário, companhia, prefixo, modelo. ══ */
+function applyChg(m,c,ida){
+ const p=c.match(/\bP[RS]-[A-Z]{3}\b/i);if(p)m.prefix=p[0].toUpperCase();
+ const cm=c.match(/\b(?:para|na|pela|ser[aá]|vai ser|mudou)\s+(?:a\s+)?(omni|l[ií]der|chc|bristow)\b/i)||c.match(/\b(omni|l[ií]der|chc|bristow)\b/i);
+ if(cm){m.cia=CIAS.find(x=>new RegExp('^'+x[0]+'$','i').test(cm[1]))[1];m.ciaSrc='digitado';m.atend=m.atend.replace(/^[A-Z]+_/,m.cia.toUpperCase().replace('Í','I')+'_')}
+ const h=c.match(/(?:^|[\s,.])(?:sa[ií]da|sai|sair|decola\w*|hor[aá]rio|mud\w*|passou|passa|agora|[aà]s|para|pra)\b\D{0,15}?(\d{1,2})\s*(?::|h|hs|horas?)\s*(\d{2})?/i);if(h)m.etd=h[1].padStart(2,'0')+':'+(h[2]||'00');
+}
+/* ---------- contas ---------- */
+const hm=s=>{const [a,b]=s.split(':').map(Number);return a*60+b};
+/* ══ SEÇÃO 12 · CÁLCULOS
+   prev = previsão de retorno (ETD + tempo da unidade) · voo = "Voo de" em MM/DD/YYYY hh:mm AM/PM ·
+   dow = dia da semana · local = local de desembarque (hangar ou saguão) conforme companhia/unidade. ══ */
+function prev(m){const u=UN[m.unit];if(!u||!m.etd)return '';const t=hm(m.etd)+hm(u[2]);return String(Math.floor(t/60)%24).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
+function voo(m){if(!m.date||!m.etd)return '';const [d,mo,y]=m.date.split('/');let [h,mi]=m.etd.split(':').map(Number);const ap=h>=12?'PM':'AM';h=h%12||12;return `${mo}/${d}/${y} ${String(h).padStart(2,'0')}:${String(mi).padStart(2,'0')} ${ap}`}
+function dow(m){if(!m.date)return '';const [d,mo,y]=m.date.split('/');return DIAS[new Date(+y,+mo-1,+d).getDay()]}
+function local(m){if(m.unit==='MV27')return HG.Omni;if(m.tipo==='PE'||m.tipo==='TO'&&m.unit!=='MV27'){return 'Saguão Principal da Petrobras'}return HG[m.cia]||''}
+/* ---------- telas ---------- */
+/* ══ SEÇÃO 13 · COLAR O MANIFESTO E REVISAR
+   home() tela de colar · go() lê e abre o voo · rev() janela de revisão dos dados antes de começar.
+   dict() = ditado de voz (Web Speech) para qualquer caixa. ══ */
+const tip=(t,h,o)=>`<details class="cd tip"${o?' open':''}><summary><b>${t}</b></summary><div class="sm">${h}</div></details>`;
+const tipCk=()=>tip('Como usar o Check-in','<b>Ida:</b> marque a caixinha de quem já fez check-in. <b>Retorno:</b> só para consulta. <b>Editar:</b> corrige empresa, cargo e telefone (fica salvo para os próximos voos). <b>Copiar:</b> copia "Nome — Empresa". <b>Tirar:</b> tira da lista (dá para desfazer por 10 segundos). Para incluir alguém que não está no manifesto, use "Adicionar passageiro manualmente" no fim da lista.<br>Barra lilás = adicionado por você. Barra azul = dados salvos por você.<br>Quando terminar, toque em <b>Continuar para Status do Voo</b>.');
+const tipSt=()=>tip('Como usar o Status do Voo','Os dados do voo vêm do manifesto. Preencha só o que é manual (horário do check-in, Troca, No-show, Material RT, Malote). Toque em <b>Gerar Status do Voo</b>: aparecem 3 textos prontos (status, motoristas e rádio); use <b>Copiar</b> em cada um. Os avisos amarelos não impedem de gerar.');
+const tipMd=()=>tip('Como usar o Desembarque','<b>1.</b> Cole o texto das OS (3Marcs/WhatsApp) ou dite. <b>2.</b> Toque em <b>Ler OS</b> e confira a prévia (carro, nome, destino). <b>3.</b> Toque em <b>Confirmar e montar cartões</b>. <b>4.</b> Quando o passageiro chegar ao carro, toque em <b>Chegou</b> (ou <b>Dispensou</b>). <b>5.</b> Com todos resolvidos, copie a mensagem do carro e, no fim, o <b>desembarque completo</b>.');
+/* Voo de exemplo para treino: preenche o campo do manifesto com nomes fictícios e a data de hoje. */
+function ex(){const d=new Date(),p2=n=>String(n).padStart(2,'0'),br=p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+d.getFullYear(),y6=p2(d.getDate())+p2(d.getMonth()+1)+String(d.getFullYear()).slice(2),dw=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getDay()],
+ r=(n,nm,co,cg,doc,fr,to)=>n+' '+nm+' '+co+' '+cg+' ***.***.'+doc+'\n'+fr+'\n'+to+'\n80 10\n';
+ $('#mt').value='*** VOO DE TREINO (nomes fictícios) ***\nFLIGHT MANIFEST\nDATE\n'+br+' - '+dw+'\nFLIGHT NUMBER\nOMNI_'+y6+'-9\nPREFIX\nPR-OFK\nETD / ETA\n13:30 / 16:05\nROUTE\nSBJR (JPA) > FPSO Bacalhau > SBJR (JPA)\nSBJR (JPA) > FPSO BACALHAU\nPassengers\n'
+ +r(1,'Alice Exemplo Souza','Modec','Production Operator','101-11','SBJR\n(JPA)','FPSO\nBacalhau')+r(2,'Bruno Teste Lima','Brunel Energy Services','Soldador','102-12','SBJR\n(JPA)','FPSO\nBacalhau')+r(3,'Carla Treino Dias','Sse','Tecnico','103-13','SBJR\n(JPA)','FPSO\nBacalhau')
+ +'Total (Pax + Lug): 270 Kg\nFPSO BACALHAU > SBJR (JPA)\nPassengers\n'+r(1,'Diego Exemplo Rocha','Modec','Marine Supt','104-14','FPSO\nBacalhau','SBJR\n(JPA)')+r(2,'Elisa Teste Nunes','Hydra','Mecanico','105-15','FPSO\nBacalhau','SBJR\n(JPA)')+'Total (Pax + Lug): 180 Kg';
+ toast('Exemplo carregado: toque em Ler manifesto')}
+function home(){$('#app').innerHTML=`<h2>Novo voo</h2>${tip('Como fazer (passo a passo)','<b>1.</b> Abra o manifesto (PDF ou e-mail) e copie TUDO: no computador, Ctrl+A e Ctrl+C; no celular, segure o dedo no texto e escolha "Selecionar tudo" e "Copiar".<br><b>2.</b> Cole no campo 1 abaixo.<br><b>3.</b> Se algo mudou (outra companhia, outro horário, outra aeronave), escreva ou dite no campo 2. É opcional.<br><b>4.</b> Toque em <b>Ler manifesto</b>. O app mostra uma tela de conferência; confira e continue.<br><b>Depois:</b> aba 1 Check-in (marque quem chegou) → aba 2 Status (gere os 3 textos e copie) → aba 3 Desembarque (quando o voo voltar).<br><b>Quer treinar?</b> Toque em <b>Carregar voo de exemplo</b>: são nomes fictícios, sem risco. Depois apague o voo na lista de voos.',1)}<div class="cd"><b>1. Cole o texto do manifesto</b><textarea id="mt" placeholder="Cole aqui o manifesto inteiro"></textarea></div>
+<div class="cd"><b>2. Mudanças (opcional)</b><div class="sm">Ex.: "vai ser na Líder", "aeronave PR-BGM", "saída 14:30"</div><textarea id="ch" style="min-height:70px"></textarea><div class="row" style="margin-top:6px"><button onclick="dict('#ch',this)">🎤 Ditar mudanças</button></div><div class="sm">O ditado usa o reconhecimento de voz do navegador e precisa de internet.</div><div></div></div>
+<button class="p" style="width:100%" onclick="go()">Ler manifesto</button><button style="width:100%;margin-top:8px" onclick="ex()">Carregar voo de exemplo (treino)</button><button style="width:100%;margin-top:8px" onclick="freeLo()">Desembarque Locatrans (uso livre)</button><button style="width:100%;margin-top:8px" onclick="freeMd()">Desembarque Modec (uso livre)</button>`}
+let REC=null;function dict(id,btn){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){toast('Ditado indisponível neste navegador. Use o microfone do teclado.');return}
+if(REC){try{REC.stop()}catch(e){}return}
+try{const r=new R(),x=$(id);r.lang='pt-BR';r.continuous=true;r.interimResults=true;r.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const q=e.results[i][0].transcript;if(e.results[i].isFinal){x.value+=(x.value&&!x.value.endsWith('\n')?'\n':'')+q.trim()+'\n'}else it+=q}btn.textContent='🎤 Ouvindo… '+it.slice(-25)};r.onend=()=>{REC=null;btn.textContent='🎤 Ditar'};r.onerror=()=>toast('Ditado indisponível ou microfone negado.');REC=r;btn.textContent='⏹ Parar';r.start()}catch(e){REC=null;toast('Ditado indisponível neste navegador.')}}
+function go(){const t=$('#mt').value;if(!t.trim())return;if(!ID)newId();S=parse(t,$('#ch').value);if(/VOO DE TREINO/.test(t))S.ex=1;[...S.ida,...S.ret].forEach(applyPM);const tr=$('#ch').value.match(/\b(\d{1,2})\s*x\s*(\d{1,2})\b/i);if(tr)S.man.troca=tr[1].padStart(2,'0')+'x'+tr[2].padStart(2,'0');S.tab='ck';S.ok=false;save();rev()}
+function rev(){const m=S.m,cia=CIAS.map(c=>c[1]);
+ $('#app').innerHTML=`<h2>Conferir</h2>${S.al.map(a=>`<div class="w">⚠️ ${E(a)}</div>`).join('')}<div class="cd">
+ ${[['Atendimento','atend'],['Cia aérea','cia'],['Aeronave','prefix'],['Unidade (BAC, MV27...)','unit'],['Data (dd/mm/aaaa)','date'],['Saída (HH:MM)','etd']].map(f=>`<label class="sm">${f[0]}</label><input value="${E(m[f[1]])}" oninput="S.m.${f[1]}=this.value;save()">`).join('')}</div>
+ <div class="cd"><b>Ida: ${S.ida.length} · Retorno: ${S.ret.length}</b><div class="sm">Corrija nomes e empresas se precisar.</div>${['ida','ret'].map(k=>`<h4>${k==='ida'?'Ida':'Retorno'}</h4>${S[k].map((p,i)=>`<div class="row"><input value="${E(p.n)}" oninput="S.${k}[${i}].n=this.value;save()"><input value="${E(p.e)}" oninput="S.${k}[${i}].e=this.value;save()"></div>`).join('')}`).join('')}</div>
+ <div class="row"><button onclick="home()">Voltar</button><button class="p" onclick="S.ok=true;save();app()">Confirmar</button></div>`}
+/* ══ SEÇÃO 14 · CASCA DO APP (abas e navegação)
+   app() desenha cabeçalho + abas · tab() troca de aba · rst() "Nova operação". ══ */
+function app(){const m=S.m;$('#app').innerHTML=`<div id="tabs">${S.free?'':`<button class="${S.tab==='ck'?'on':''}" onclick="tab('ck')">1 Check-in</button><button class="${S.tab==='st'?'on':''}" onclick="tab('st')">2 Status</button>`}<button class="${S.tab==='md'?'on':''}" onclick="tab('md')">${S.tr?'3 Retorno hotel':'3 Modec'}</button>${S.free?'':`<button class="${S.tab==='lo'?'on':''}" onclick="tab('lo')">4 Locatrans</button>`}<button onclick="rst()">📋 Voos</button></div><div class="sm">${S.free?`<b>Desembarque Modec livre · ${E(m.prefix)}</b>`:`<b>${E(m.unit)} · ${E(m.prefix)}</b> · ${E(m.date)} ${E(dow(m))} · ETD ${E(m.etd)}`}</div><div id="v"></div>`;({ck:ck,st:st,md:md,lo:lo}[S.tab]||ck)()}
+function tab(t){S.tab=t;save();app()}
+function rst(){ID='';S={};history.replaceState(null,'',location.pathname);lista()}
+/* ══ SEÇÃO 15 · MEMÓRIA DE EDIÇÕES, CARGOS E EDIÇÃO DE PASSAGEIRO
+   COMP/CARGOS = sugestões de empresa/cargo · remember() grava o que você editou por passageiro e ensina empresas novas ·
+   applyPM() reaplica nos próximos manifestos (o que você editou vale mais que o manifesto) · sv()/ed() edição pelo lápis. ══ */
+const COMP=EMPRESAS,CARGOS=['Control Systems Tech','Supervisor De Acesso Por Cordas','Production Operator','Marine Supt','Offshore Hseq Technician','Ableseaman','Instrument Technician','Homem De Servico De Conves','Electrical Technician','Escalador','Safety Tech','Montador De Andaime','Tecnico','Técnico De Campo','Técnico Em Mecânica','Técnico Em Mecatrônica','Soldador','Mechanic','Mechanic Technician','Equipment Operator','Ccc Instrument Technician','Caldeireiro De Manutenção Ou Montador - Estrutura / Tubulação','Supervisor Ou Encarregado De Calderaria','Mergulhador Raso Ou Que Opera Com Ar Comprimido (Mge)','Superintendente De Mergulho','Supervisor De Mergulho Raso','Diver','Deckcrew (Talent)','Fiscal'];
+const LS=k=>{try{return JSON.parse(localStorage.getItem(k))||(k==='loc6_pm'?{}:[])}catch(e){return k==='loc6_pm'?{}:[]}};
+LS('loc6_cg').filter(okE).forEach(x=>{if(!CARGOS.includes(x))CARGOS.push(x)});
+function remember(n,e,c,t){try{const m=LS('loc6_pm'),k=nz(n),v={};if(e&&okE(e))v.e=e;if(c)v.c=c;if(t)v.t=t;if(v.e||v.c||v.t){v.n=n;v.u=Date.now();m[k]=v}else delete m[k];localStorage.setItem('loc6_pm',JSON.stringify(m));qPush({k,n,e:v.e||'',c:v.c||'',t:v.t||'',u:Date.now()});
+ if(v.e&&!EMPRESAS.some(x=>nz(x)===nz(v.e))){const L=LS('loc6_ce');L.push(v.e);localStorage.setItem('loc6_ce',JSON.stringify(L));EMPRESAS.push(v.e);rebuildEN();qPush({ce:v.e})}
+ if(v.c&&!CARGOS.some(x=>nz(x)===nz(v.c))){const L=LS('loc6_cg');L.push(v.c);localStorage.setItem('loc6_cg',JSON.stringify(L));CARGOS.push(v.c)}}catch(x){}}
+function applyPM(p){const v=LS('loc6_pm')[nz(p.n)];if(v){p.o={e:p.e,c:p.c};if(v.e&&okE(v.e))p.e=v.e;if(v.c)p.c=v.c;if(v.t)p.t=v.t;p.mem=1}}
+function sv(k,i){const p=S[k][i],c=$('#ecg'+k+i).value.trim(),t=$('#et'+k+i).value.trim();let e=cleanE($('#ee'+k+i).value);if(!p.o)p.o={e:p.e,c:p.c};
+ if(!okE(e))e='';if(!e&&!c&&!t){p.e=p.o.e;p.c=p.o.c;p.t='';p.mem=0}else{p.e=e||p.o.e;p.c=c||p.o.c;p.t=t;p.mem=1}p.ed=0;remember(p.n,e,c,t);save();ck()}
+const ec=(k,i,p)=>p.ed?`<input class="big" id="ee${k}${i}" list="dl-c" placeholder="Empresa" value="${E(p.e==='Empresa não informada'?'':p.e)}"><input class="big" id="ecg${k}${i}" list="dl-g" placeholder="Cargo" value="${E(p.c||'')}"><input class="big" id="et${k}${i}" type="tel" inputmode="tel" placeholder="Telefone (opcional)" value="${E(p.t||'')}"><div class="row"><button onclick="ed('${k}',${i})">Cancelar</button><button class="p" onclick="sv('${k}',${i})">Salvar</button></div><div class="sm">Fica salvo neste navegador e vale nos próximos manifestos. Deixe tudo vazio para voltar ao que veio do manifesto.</div>`:E(cap1(p.e))+(p.mem?' <span class="sm">· salvo</span>':'');
+function ed(k,i){S[k][i].ed=!S[k][i].ed;save();ck();const x=document.querySelector('.px input.big');if(x)x.focus()}
+function se(k,i,v){S[k][i].e=cleanE(v);S[k][i].ed=0;save();ck()}
+/* ══ SEÇÃO 16 · ADICIONAR/TIRAR PASSAGEIROS E LISTA DO RÁDIO NO RETORNO
+   addP/delP/manAdd = inserção em ordem alfabética, remoção, aviso "adicionado manualmente" (ajustam Troca e No-show) ·
+   parseRaw = lê a lista crua do rádio (nome, função, empresa) · rrX/rrOk = prévia e adição ao Retorno. ══ */
+const telD=t=>{let d=String(t||'').replace(/\D/g,'');if(d.length===10||d.length===11)d='55'+d;return d};
+const telFmt=t=>{const d=String(t||'').replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,'');return d.length===11?'('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7):d.length===10?'('+d.slice(0,2)+') '+d.slice(2,6)+'-'+d.slice(6):t};
+const telLn=p=>p.t?`<span class="sm" style="display:block">📞 ${E(telFmt(p.t))} · <a href="tel:+${telD(p.t)}">Ligar</a> · <a href="https://wa.me/${telD(p.t)}" target="_blank" rel="noopener">WhatsApp</a></span>`:'';
+const sugT=()=>String(S.ida.length).padStart(2,'0')+'x'+String(S.ret.length).padStart(2,'0');
+const manTag=p=>p.man?'<span class="sm" style="display:block;color:#a78bfa">Adicionado manualmente · fora do manifesto</span>':'',manSt=p=>p.man?' style="border-left:3px solid #a78bfa;padding-left:8px"':(p.mem?' style="border-left:3px solid #7dd3fc;padding-left:8px"':'');
+function addP(k,p){const M=S.man,was=M&&M.troca===sugT(),L=S[k];let j=L.findIndex(x=>nz(x.n)>nz(p.n));if(j<0)j=L.length;L.splice(j,0,p);if(k==='ida'&&M&&M.ns)M.ns.sel=M.ns.sel.map(i=>i>=j?i+1:i);if(was)M.troca=sugT()}
+function delP(k,j){const M=S.man,was=M&&M.troca===sugT(),p=S[k][j],ns=M&&M.ns?M.ns.sel.slice():null,tr=M?M.troca:null;S[k].splice(j,1);if(k==='ida'&&M&&M.ns)M.ns.sel=M.ns.sel.filter(i=>i!==j).map(i=>i>j?i-1:i);if(was)M.troca=sugT();save();ck();
+ undoBar('Passageiro tirado da lista',()=>{S[k].splice(j,0,p);if(ns)S.man.ns.sel=ns;if(tr!=null)S.man.troca=tr;save();ck()})}
+let UDT=null;
+/* Barra "Desfazer": fica 10 segundos na tela; se tocar, executa a função de desfazer. */
+function undoBar(msg,fn){let u=document.getElementById('ud');if(!u){u=document.createElement('div');u.id='ud';u.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1e1b4b;color:#fff;padding:10px 14px;border-radius:14px;font-size:14px;z-index:210;display:flex;gap:12px;align-items:center;max-width:92%';document.body.appendChild(u)}
+ u.innerHTML='<span></span><button style="background:#a78bfa;color:#1e1b4b;border:none;padding:6px 12px;border-radius:10px;font-weight:700"></button>';u.firstChild.textContent=msg;const b=u.lastChild;let n=10;b.textContent='Desfazer ('+n+')';u.style.display='flex';clearInterval(UDT);
+ UDT=setInterval(()=>{n--;if(n<=0){clearInterval(UDT);u.style.display='none'}else b.textContent='Desfazer ('+n+')'},1000);b.onclick=()=>{clearInterval(UDT);u.style.display='none';fn()}}
+function manAdd(k){const n=T($('#mn'+k).value.trim().toLowerCase().replace(/\s+/g,' '));if(!n){toast('Digite o nome do passageiro');return}if(S[k].some(x=>nz(x.n)===nz(n))){toast('Esse nome já está na lista');return}
+ const e=cleanE($('#me'+k).value),c=$('#mc'+k).value.trim(),t=$('#mt'+k).value.trim(),p={n,e,c,man:1,k:0};if(!okE(e))applyPM(p);else p.mem=0;if(c)p.c=c;if(t)p.t=t;
+ if(okE(e)||c||t)remember(n,okE(p.e)?p.e:'',p.c,p.t);addP(k,p);save();ck();toast('Adicionado')}
+const manForm=k=>`<div class="cd"><b>Adicionar passageiro manualmente</b><div class="sm">Só o nome é obrigatório.</div><input id="mn${k}" placeholder="Nome completo"><input id="me${k}" list="dl-c" placeholder="Empresa (opcional)"><input id="mc${k}" list="dl-g" placeholder="Cargo (opcional)"><input id="mt${k}" type="tel" inputmode="tel" placeholder="Telefone (opcional)"><button class="p" style="width:100%;margin-top:6px" onclick="manAdd('${k}')">Adicionar ${k==='ida'?'à Ida':'ao Retorno'}</button></div>`;
+const xBtn=(k,i)=>`<button class="ib" aria-label="Tirar da lista" onclick="if(this.dataset.c){delP('${k}',${i})}else{this.dataset.c=1;this.querySelector('small').textContent='Confirma?'}">✕<small>Tirar</small></button>`;
+function parseRaw(t){const known=[...new Set([...S.ret,...S.ida].map(p=>p.n))],out=[],bad=[],seen=new Set();
+ t.split('\n').map(l=>l.trim()).filter(Boolean).forEach(l=>{if(/^nome\b.*\b(empresa|fun[cç][aã]o)\b/i.test(l))return;let nm='',fn='',emp='',fl=0,rest=null;const P=l.split(/\t+|\s*\|\s*/).map(x=>x.trim()).filter(Boolean),w=l.split(/\s+/);
+  if(P.length>=3){nm=P[0];fn=P.slice(1,-1).join(' ');emp=P[P.length-1]}else if(P.length===2){nm=P[0];emp=P[1]}
+  else{for(let n=Math.min(4,w.length-2);n>=1&&!emp;n--){const cd=w.slice(-n).join(' '),ce=EN.find(x=>x.k===nz(cd));if(ce){emp=ce.n;rest=w.slice(0,-n)}}
+   if(!emp&&/^[A-ZÀ-Ú0-9&.-]{3,}$/.test(w[w.length-1])&&w.length>=3&&w.slice(0,-1).some(x=>/[a-zà-ú]/.test(x))){emp=w[w.length-1];rest=w.slice(0,-1)}
+   if(!emp){bad.push(l);return}
+   let k=0;for(let j=rest.length;j>=2;j--)if(known.some(n=>nz(n)===nz(rest.slice(0,j).join(' ')))){k=j;break}
+   if(!k){const mi=rest.findIndex((x,i)=>i>=2&&/^(modec|petrobras)$/i.test(x)),lo=rest.findIndex((x,i)=>i>=2&&/[a-zà-ú]/.test(x));k=mi>0?mi:lo>0?lo:rest.length;fl=1}
+   nm=rest.slice(0,k).join(' ');fn=rest.slice(k).join(' ')}
+  if(!nm){bad.push(l);return}
+  const ce=EN.find(x=>x.k===nz(emp));emp=cleanE(ce?ce.n:T(emp.toLowerCase()));fn=fn.replace(new RegExp('^'+(ce?ce.n:emp).split(' ')[0].replace(/[^\wÀ-ú]/g,'')+'\\s+','i'),'').trim();
+  const g=known.find(n=>nz(n)===nz(nm)),n=g||T(nm.toLowerCase());if(seen.has(nz(n)))return;seen.add(nz(n));out.push({n,e:emp,c:fn,fl,dup:S.ret.some(x=>nz(x.n)===nz(n))})});return {out,bad}}
+function rrX(){S.rrTx=$('#rr').value;S.rrP=parseRaw(S.rrTx);save();ck()}
+function rrOk(){S.rrP.out.filter(x=>!x.dup).forEach(x=>{const p={n:x.n,e:x.e,c:x.c,man:1,k:0};addP('ret',p)});S.rrP=null;S.rrTx='';save();ck();toast('Lista adicionada ao Retorno')}
+function rrPrev(){const P=S.rrP;if(!P)return '';const nw=P.out.filter(x=>!x.dup).length;return `<div class="sm" style="margin-top:6px">Prévia: ${nw} novos${P.out.length-nw?' · '+(P.out.length-nw)+' já estão no Retorno':''}</div>`+P.out.map(x=>`<div${x.dup?' style="opacity:.5"':''}>🚹 ${E(x.n)} <span class="sm">· ${E(cap1(x.e))}${x.c?' · '+E(x.c):''}</span>${x.fl?' <span class="w">conferir</span>':''}${x.dup?' <span class="sm">(já está)</span>':''}</div>`).join('')+P.bad.map(b=>`<div class="w">Linha não entendida, não incluída: ${E(b.slice(0,70))}</div>`).join('')+(nw?`<button class="p" style="width:100%;margin-top:6px" onclick="rrOk()">Adicionar ${nw} ao Retorno</button>`:'')}
+const rdBox=()=>`<div class="cd"><b>Colar lista do rádio no Retorno</b><div class="sm">Cole a lista crua (NOME, FUNÇÃO, EMPRESA). Entram todos, de qualquer empresa.</div><textarea id="rr" style="min-height:90px" oninput="S.rrTx=this.value;save()">${E(S.rrTx||'')}</textarea><div class="row" style="margin-top:6px"><button onclick="dict('#rr',this)">🎤 Ditar</button><button class="p" onclick="rrX()">Ler lista</button></div>${rrPrev()}</div>`;
+/* ══ ETAPA 1 · CHECK-IN (ck): abas Ida (com checkbox e progresso) e Retorno (só visualização), botões copiar/lápis/✕. ══ */
+function ck(){const n=S.ida.filter(p=>p.k).length,t=S.ida.length,v=S.ck2||'ida';
+ const ida=`<div class="cd"><b>Check-in: <span>${n}/${t}</span></b> <span class="sm">${t-n} pendentes</span><div class="bar"><i style="width:${t?n/t*100:0}%"></i></div><button style="margin-top:8px" onclick="S.ida.forEach(p=>p.k=0);save();ck()">Limpar</button></div><div class="cd">${S.ida.map((p,i)=>`<div class="px${p.ed?' ped':''}"${manSt(p)}><input type=checkbox ${p.k?'checked':''} onchange="S.ida[${i}].k=this.checked?1:0;save();ck()"><label><b>${i+1}. ${E(p.n)}</b>${manTag(p)}${ec('ida',i,p)}${p.c?`<span class="sm"><br>(${E(p.c)})</span>`:''}${telLn(p)}</label><button class="ib" aria-label="Editar" onclick="ed('ida',${i})">✏️<small>Editar</small></button><button class="ib" aria-label="Copiar" onclick="cp(${i})">⧉<small>Copiar</small></button>${xBtn('ida',i)}</div>`).join('')}</div>`;
+ const ret=`<div class="cd"><b>Retorno (só visualização): ${S.ret.length} passageiros</b>${S.ret.map((p,i)=>`<div class="px${p.ed?' ped':''}"${manSt(p)}><label><b>${i+1}. ${E(p.n)}</b>${manTag(p)}${ec('ret',i,p)}${p.c?`<span class="sm"><br>(${E(p.c)})</span>`:''}${telLn(p)}</label><button class="ib" aria-label="Editar" onclick="ed('ret',${i})">✏️<small>Editar</small></button><button class="ib" aria-label="Copiar" onclick="cr(${i})">⧉<small>Copiar</small></button>${xBtn('ret',i)}</div>`).join('')}</div>`;
+ $('#v').innerHTML=`${tipCk()}<datalist id="dl-c">${COMP.map(x=>`<option value="${E(x)}">`).join('')}</datalist><datalist id="dl-g">${CARGOS.map(x=>`<option value="${E(x)}">`).join('')}</datalist><div class="row" style="margin-bottom:8px"><button class="${v==='ida'?'on':''}" onclick="S.ck2='ida';ck()">Ida (${t})</button><button class="${v==='ret'?'on':''}" onclick="S.ck2='ret';ck()">Retorno (${S.ret.length})</button></div>`+(v==='ida'?ida+manForm('ida'):ret+manForm('ret')+rdBox())+`<button class="p" style="width:100%" onclick="tab('st')">Continuar para Status do Voo</button>`}
+function fixAC(){const m=S.m;if(m&&m.nmod&&!AC[m.prefix])AC[m.prefix]=[m.nmod,m.ncia||'']}
+function nAC(k,v){v=v.trim();S.m[k]=v;if(k==='ncia'&&v&&!S.m.cia){S.m.cia=v;S.m.ciaSrc='digitado'}fixAC();save();st()}
+function toast(m){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;z-index:200;opacity:0;transition:opacity .2s;max-width:90%;text-align:center';document.body.appendChild(t)}t.textContent=m;t.style.opacity=1;clearTimeout(t._t);t._t=setTimeout(()=>{t.style.opacity=0},2200)}
+function legacy(s){try{const a=document.createElement('textarea');a.value=s;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;width:2em;height:2em;min-height:0;padding:0;border:0;opacity:0;font-size:16px';document.body.appendChild(a);a.focus({preventScroll:true});a.select();a.setSelectionRange(0,s.length);const ok=document.execCommand('copy');a.remove();return ok}catch(e){return false}}
+function manual(s){const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:150;display:flex;align-items:center;justify-content:center;padding:12px';
+ov.innerHTML='<div class="cd" style="max-width:640px;width:100%"><b>Copiar texto</b><div class="sm" style="margin:6px 0">O navegador bloqueou a cópia automática. Toque em Copiar ou em Compartilhar e escolha "Copiar".</div><textarea id="mx" readonly style="min-height:200px;font-size:16px"></textarea><div class="row" style="margin-top:8px"><button class="p" id="m1">Copiar</button><button id="m2">Compartilhar</button><button id="m3">Fechar</button></div></div>';
+document.body.appendChild(ov);const x=ov.querySelector('#mx');x.value=s;x.focus();x.select();
+ov.querySelector('#m1').onclick=()=>{x.focus();x.select();x.setSelectionRange(0,s.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}ok?(toast('Copiado ✓'),ov.remove()):toast('Não copiou. Use Compartilhar ou segure no texto.')};
+ov.querySelector('#m2').onclick=()=>{navigator.share?navigator.share({text:s}).catch(()=>{}):toast('Compartilhar indisponível. Segure no texto e copie.')};
+ov.querySelector('#m3').onclick=()=>ov.remove()}
+function cpy(s){s=String(s==null?'':s);if(legacy(s)){toast('Copiado ✓');return}
+ try{navigator.clipboard.writeText(s).then(()=>toast('Copiado ✓'),()=>manual(s))}catch(e){manual(s)}}
+function cp(i){const p=S.ida[i];cpy(p.n+(p.e&&p.e!=='Empresa não informada'?' — '+p.e:''))}function cr(i){const p=S.ret[i];cpy(p.n+(p.e&&p.e!=='Empresa não informada'?' — '+p.e:''))}
+function sn(k,on){S.man[k].on=on;save();st()}
+/* ══ ETAPA 2 · STATUS DO VOO (st): painel de revisão e campos manuais (No-show, Material RT, Malote, fretado…).
+   Botões: Gerar Status do Voo (pv) · Gerar relatório do voo transferido (tr1). ══ */
+function st(){const m=S.m,M=S.man,mo=(fixAC(),AC[m.prefix]);
+ const yn=(k,l)=>`<div class="cd"><b>${l}</b><div class="row" style="margin-top:6px"><button class="${M[k].on?'on':''}" onclick="sn('${k}',true)">Sim</button><button class="${M[k].on?'':'on'}" onclick="sn('${k}',false)">Não</button></div>${M[k].on?`<textarea style="min-height:70px;margin-top:6px" oninput="S.man.${k}.tx=this.value;save();pv()">${E(M[k].tx)}</textarea>`:''}</div>`;
+ $('#v').innerHTML=`${tipSt()}<div class="cd"><b>Início do check-in</b><div class="row" style="margin-top:6px"><input id="ci" value="${E(M.ci)}" placeholder="HH:MM" oninput="S.man.ci=this.value;save();pv()"><button onclick="ag()">Agora</button></div><label class="sm">Troca (00x00)</label><input value="${E(M.troca)}" oninput="S.man.troca=this.value;save();pv()"></div>
+ <div class="cd"><b>No-show</b><div class="row" style="margin-top:6px"><button class="${M.ns.on?'on':''}" onclick="sn('ns',true)">Sim</button><button class="${M.ns.on?'':'on'}" onclick="sn('ns',false)">Não</button></div>${M.ns.on?`<div>${S.ida.map((p,i)=>`<button class="chip ${M.ns.sel.includes(i)?'on':''}" onclick="ns(${i})">${E(p.n)}</button>`).join('')}</div><input placeholder="Outro nome" value="${E(M.ns.tx)}" oninput="S.man.ns.tx=this.value;save();pv()">`:''}</div>
+ ${yn('rt','Material RT')}${yn('ml','Malote')}
+ <div class="cd sm">Cia: <b>${E(m.cia||'—')}</b> (${E(m.ciaSrc||'')}) · Modelo: <b>${E(mo?mo[0]:'S92-A / AW189 / AW139 / H175')}</b> · Local: <b>${E(local(m)||'—')}</b>${prev(m)?'':'<div class="w">Sem previsão: unidade ou saída ausente</div>'}</div>
+ ${m.prefix&&(!AC[m.prefix]||m.nmod)?`<div class="cd sm"><div class="w">${E(m.prefix)} não está no cadastro de aeronaves. Informe o modelo e a companhia:</div><div class="row"><input class="big" placeholder="Modelo (ex.: AW139)" value="${E(m.nmod||'')}" onchange="nAC('nmod',this.value)"><input class="big" placeholder="Companhia" value="${E(m.ncia||'')}" onchange="nAC('ncia',this.value)"></div>${m.nmod?`<button style="margin-top:6px" onclick="cpy(S.m.prefix+' | '+S.m.nmod+' | '+(S.m.ncia||''))">Copiar linha para o cadastro</button>`:''}</div>`:''}
+ ${rdUI()}<div id="pwb">${warnPre()}</div><div id="out"></div><button class="p" style="width:100%" onclick="pv(1)">Gerar Status do Voo</button><button style="width:100%;margin-top:8px" onclick="tr1()">Gerar relatório do voo transferido</button><div id="trout">${S.tr?trUI():''}</div>`;if(S.gen)pv(1)}
+/* ══ SEÇÃO 17 · LISTA MODEC (manifesto ou rádio)
+   ML = lista Modec atual · parseRd = extrai Modec da lista do rádio (só empresa MODEC/MDE) ·
+   rdX/rdOk/rdDel/rdUI = prévia, aplicar e remover a lista do rádio. ══ */
+const ML=()=>Array.isArray(S.radio)?S.radio:S.ret.filter(p=>isM(p.e)).map(p=>p.n);
+function parseRd(t,dm){const known=[...new Set([...S.ret,...S.ida].map(p=>p.n))],out=[],bad=[],seen=new Set();
+ t.split('\n').map(l=>l.trim()).filter(Boolean).forEach(l=>{if(/^nome\b.*\bempresa\b/i.test(l))return;let nm='',emp='',fl=0;const P=l.split(/\t+|\s*\|\s*/).map(x=>x.trim()).filter(Boolean),w=l.split(/\s+/);
+  if(P.length>=2){nm=P[0];emp=P[P.length-1]}
+  else if(dm&&!/\bmodec\s*$/i.test(l)&&w.length>=2){nm=l;emp='MODEC'}
+  else if(/^modec$/i.test(w[w.length-1])&&w.length>=3){emp='MODEC';const b=w.slice(0,-1);let k=0;for(let j=b.length;j>=2;j--)if(known.some(n=>nz(n)===nz(b.slice(0,j).join(' ')))){k=j;break}
+   if(!k){const mi=b.findIndex((x,i)=>i>=2&&/^modec$/i.test(x)),lo=b.findIndex((x,i)=>i>=2&&/[a-zà-ú]/.test(x));k=mi>0?mi:lo>0?lo:0;fl=1}nm=k?b.slice(0,k).join(' '):''}
+  else{if(!/^[A-ZÀ-Ú0-9&.-]{3,}$/.test(w[w.length-1]))bad.push(l);return}
+  if(!nm||!emp){bad.push(l);return}
+  if(!/^(modec\b|mde$)/i.test(emp.trim()))return;
+  const f=known.find(n=>nz(n)===nz(nm));if(!f&&dm){const c=known.filter(n=>nz(n).split(' ').length>1&&nz(n).startsWith(nz(nm)));if(c.length===1){nm=c[0]}}
+  const g=known.find(n=>nz(n)===nz(nm)),n=g||T(nm.toLowerCase());if(seen.has(nz(n)))return;seen.add(nz(n));out.push({n,fl:fl||(dm&&!g?1:0),fora:!g})});
+ return {out,bad}}
+function rdX(){S.rdTx=$('#rd').value;S.rdP=parseRd(S.rdTx,S.rdD);save();st()}
+function rdOk(){S.radio=S.rdP.out.map(x=>x.n);S.rdP=null;save();st()}
+function rdDel(){S.radio=null;S.rdP=null;save();st()}
+function rdUI(){const sem=!S.ret.some(p=>isM(p.e)),ne=S.ret.filter(p=>p.e==='Empresa não informada').length;
+ return `<div class="cd"><b>Lista de desembarque do rádio (opcional)</b>${sem||ne>1?'<div class="w">Retorno sem Modec identificado ou com empresa não informada. Se tiver a lista do rádio, cole aqui.</div>':''}<textarea id="rd" style="min-height:90px" placeholder="Cole as colunas NOME, FUNÇÃO, EMPRESA" oninput="S.rdTx=this.value;save()">${E(S.rdTx||'')}</textarea><label class="sm"><input type="checkbox" style="width:auto" ${S.rdD?'checked':''} onchange="S.rdD=this.checked;save()"> Só nomes (ditado): linhas sem empresa contam como Modec</label><div class="row" style="margin-top:6px"><button onclick="dict('#rd',this)">🎤 Ditar</button><button class="p" onclick="rdX()">Extrair Modec</button></div>${rdPrev()}</div>`}
+function rdPrev(){let h='';const P=S.rdP;if(P){h+=`<div class="sm" style="margin-top:6px">Prévia (${P.out.length} Modec):</div>`+P.out.map(x=>`<div>🚹 ${E(x.n)}${x.fl?' <span class="w">conferir</span>':''}${x.fora?' <span class="sm">(fora do manifesto)</span>':''}</div>`).join('')+P.bad.map(b=>`<div class="w">Linha não entendida, não incluída: ${E(b.slice(0,70))}</div>`).join('')+`<button class="p" style="width:100%;margin-top:6px" onclick="rdOk()">Aplicar aos blocos 2 e 3</button>`}
+ if(Array.isArray(S.radio)){const mf=S.ret.filter(p=>isM(p.e)).map(p=>p.n).filter(n=>!S.radio.some(r=>nz(r)===nz(n)));h+=`<div class="sm" style="margin-top:6px">✅ Lista do rádio aplicada (${S.radio.length}).</div>`+(mf.length?`<div class="w">Modec no retorno do manifesto que não consta na lista do rádio: ${E(mf.join(', '))}</div>`:'')+`<button style="margin-top:6px" onclick="rdDel()">Remover lista do rádio</button>`}return h}
+function ag(){const d=new Date();S.man.ci=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');save();st()}
+function ns(i){const a=S.man.ns.sel,k=a.indexOf(i);k<0?a.push(i):a.splice(k,1);save();st()}
+/* ══ SEÇÃO 18 · GERAÇÃO DOS 3 BLOCOS (pv): 1) Status do voo · 2) Previsão para motoristas · 3) Previsão para o rádio. ══ */
+/* Avisos antes de gerar: só informam o que falta, NUNCA impedem de gerar. Atualizam ao tocar em Gerar. */
+function warnPre(){const m=S.m,w=[];if(!m.atend)w.push('Sem atendimento');if(!m.prefix)w.push('Sem prefixo da aeronave');if(!m.cia)w.push('Companhia aérea não identificada');if(!m.unit)w.push('Unidade do voo não identificada (sem previsão de retorno)');if(!m.etd)w.push('Sem horário de saída');if(!S.man.troca)w.push('Troca vazia');
+ const ne=S.ret.filter(p=>p.e==='Empresa não informada').length;if(ne)w.push(ne+' passageiro(s) do retorno sem empresa');if(!ML().length)w.push('Nenhum colaborador Modec no retorno');
+ return (w.length?`<div class="cd"><b>Antes de gerar</b><div class="sm">Você pode gerar mesmo assim.</div>${w.map(x=>`<div class="w">⚠️ ${E(x)}</div>`).join('')}</div>`:'')+(S.gen?tip('Conferir antes de enviar','<label><input type="checkbox" style="width:auto"> Atendimento é o do voo de hoje</label><br><label><input type="checkbox" style="width:auto"> Troca (00x00) confere</label><br><label><input type="checkbox" style="width:auto"> Aeronave e companhia estão certas</label><br><label><input type="checkbox" style="width:auto"> Lista de Modec está completa</label><br><label><input type="checkbox" style="width:auto"> Material RT, Malote e No-show conferidos</label>'):'')}
+function refreshWarn(){const e=document.querySelector('#pwb');if(e)e.innerHTML=warnPre()}
+function pv(g){if(g)S.gen=1;if(!S.gen)return;try{refreshWarn()}catch(e){}const m=S.m,M=S.man,u=UN[m.unit]||['','',''],mo=(fixAC(),AC[m.prefix]),nm=[...M.ns.sel.sort((a,b)=>a-b).map(i=>S.ida[i].n),...M.ns.tx.split('\n').map(s=>s.trim()).filter(Boolean)];
+ const mod=ML().map((n,i)=>`${i+1}. ${n}`).join('\n')||'Nenhum colaborador Modec identificado no manifesto de desembarque.';
+ const b1=`Detalhes do voo ${u[0]}${u[1]?' - '+u[1]:''}\n\nVoo de: ${voo(m)}\nAtendimento: ${m.atend}\nCia aérea: ${m.cia}\nAeronave: ${m.prefix}\nModelo: ${mo?mo[0]:'S92-A / AW189 / AW139 / H175'}\nCheck-in: ${M.ci}\nTroca: ${M.troca}\nNo-show: ${M.ns.on?'Sim':'Não'}${M.ns.on&&nm.length?'\n'+nm.join('\n'):''}\nMaterial RT: ${M.rt.on?'Sim':'Não'}${M.rt.on&&M.rt.tx.trim()?'\n'+M.rt.tx.trim():''}\nMalote: ${M.ml.on?'Sim':'Não'}${M.ml.on&&M.ml.tx.trim()?'\n'+M.ml.tx.trim():''}`;
+ const hd=`🔮 ${u[1]} - ${prev(m)}\n🛩 ${m.prefix}\n📍${local(m)}\n\n`;
+ const b2=`Previsão de retorno:\n\n${hd}Caso o nome do pax não conste na listagem de desembarque, por favor, entrar em contato no privado.\n\nColaboradores Modec:\n\n${mod}`;
+ const b3=`Previsão de retorno:\n\n${hd}Colaboradores Modec:\n\n${mod}\n\nRádio, pode conferir se os nomes dos pax Modec que tenho estão corretos por gentileza?`;
+ window.B=[b1,b2,b3];$('#out').innerHTML=B.map((b,i)=>`<div class="cd"><pre>${E(b)}</pre><button onclick="cpy(B[${i}])">Copiar</button> <button onclick="wa(B[${i}])">WhatsApp</button></div>`).join('')+'<pre>Atendimento finalizado ✅\nPronto para o próximo! Pode mandar</pre>'}
+
+/* ══ SEÇÃO 19 · UTILITÁRIOS DE HORA E DESTINOS
+   pad/adj = números e horas · fd/fdest/DESTS = padronizam destinos terrestres (Rodoviária Novo Rio, SDU, Galeão…). ══ */
+const pad=n=>String(n).padStart(2,'0'),nowHM=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())},pouso=()=>S.pouso||prev(S.m)||'';
+function adj(d){const [h,m]=(pouso()||nowHM()).split(':').map(Number),x=((h*60+m+d)%1440+1440)%1440;S.pouso=pad(Math.floor(x/60))+':'+pad(x%60);save();refresh()}
+function refresh(){S.tab==='md'?md():lo()}
+const pc=()=>`<div class="cd"><b>Horário de pouso (aprox.)</b><div class="row" style="margin-top:6px"><input value="${E(pouso())}" placeholder="HH:MM" onchange="S.pouso=this.value;save();refresh()"><button onclick="S.pouso=nowHM();save();refresh()">Agora</button></div><div class="row" style="margin-top:6px">${[-10,-5,5,10].map(d=>`<button onclick="adj(${d})">${d>0?'+':''}${d}</button>`).join('')}</div></div>`;
+const PR=['da','das','de','do','dos','e'],DM={rodoviaria:'Rodoviária',niteroi:'Niterói',galeao:'Galeão',sao:'São',jose:'José'};
+function fd(x){return x.trim().replace(/^[-\s]+|[-\s]+$/g,'').split(/\s+/).map((w,i)=>{const k=nz(w);if(DM[k])return DM[k];if(i&&PR.includes(k))return k;if(/^[A-Z]{3}$/.test(w))return w;return w.charAt(0).toUpperCase()+w.slice(1).toLowerCase()}).join(' ')}
+const CR=/(?:\bVTR|\bC-|\bcarro|\bviatura)\s*-?\s*(\d{2,3})\b/i;
+function fn(l,names){const nl=nz(l);for(const n of names){const nn=nz(n);if(nl.includes(nn))return [n,nn];for(let k=nn.length;k>14;k--)if(nl.includes(nn.slice(0,k)))return [n,nn.slice(0,k)]}return null}
+const DESTS=['Rodoviária Novo Rio','Rodoviária Niterói','Rodoviária Macaé','Rodoviária Rio das Ostras','Rodoviária São Pedro da Aldeia','Rodoviária Velha Campos','Aeroporto Galeão - GIG','Aeroporto Santos Dumont - SDU','Campos dos Goytacazes','Shopping Estrada Campos','Residência Campos','Residência Copacabana','Residência Ipanema','Hotel Ribalta','Hotel Ramada','Hotel Ramada Encore Barra','Hotel Hyatt Macaé','Hotel Royal Regency Palace Fla','Hotel Quara Quari Rio das Ostras','Hotel Orizzonte Niterói','Hotel Quality','Hotel Rio Olympic Park','Modec Catete','Modec Flamengo','Hospital São Lucas Copacabana','Hospital Vitória','Dental Rio Barra','Kioske do Alemão Itaboraí'];
+const DT=['Rodoviária Novo Rio','Aeroporto Santos Dumont - SDU','Aeroporto Galeão - GIG'],srt=a=>[...a].sort((x,y)=>x.localeCompare(y,'pt')),DH=srt(DESTS.filter(d=>/^Hotel /.test(d))),DV=srt(DESTS.filter(d=>!DT.includes(d)&&!/^Hotel /.test(d)));
+const od=v=>{const l=a=>a.map(x=>`<option ${x===v?'selected':''}>${E(x)}</option>`).join(''),sp='<option disabled>──────────</option>';return `<option value="">Escolher destino…</option>${l(DT)}${sp}${l(DV)}${sp}${l(DH)}<option value="__o" ${v&&!DESTS.includes(v)?'selected':''}>✏️ Outro (digitar)</option>`};
+function fdest(x){const n=nz(x);let b='';for(const d of DESTS){const k=nz(d).replace(/ - (gig|sdu)$/,'');if(n.includes(k)&&k.length>b.length)b=d}if(!b){if(/galeao|\bgig\b/.test(n))b=DESTS[6];else if(/santos dumont|\bsdu\b/.test(n))b=DESTS[7]}return b}
+const NZ=/AEROJAC|JACAREPAGU|TRANSPORTES|LOCATRANS|\bVIP\b|DISPOSI|ESPERA|DESTINO|MOSTRAR|RESTRI|VER ROTA|BOM DIA|ONLINE|MESSAGE|DESEMBARQUE|MODEC SERV|LTDA/i;
+function dk(l){const n=nz(l);for(const d of DESTS){const i=n.indexOf(nz(d).replace(/ - (gig|sdu)$/,''));if(i>=0)return i}return -1}
+/* ══ SEÇÃO 20 · LEITOR DAS OS (WhatsApp/3Marcs)
+   parseOS = acha carro, passageiro e destino em textos bagunçados · blockFill = completa carro e destino
+   quando vêm em linhas separadas · pDict = entende frases ditadas ("carro 144 leva o Alex para Niterói") ·
+   rOS/okOS/ppUI = prévia editável e montagem dos cartões. ══ */
+function parseOS(t,names){const L=t.split('\n'),res={},bl=[];let cur=null;
+ L.forEach(l=>{if(/DESEMBARQUE|DISPOSI/i.test(l)){cur=[];bl.push(cur)}else{if(!cur){cur=[];bl.push(cur)}cur.push(l)}});
+ bl.forEach(b=>{let car='';b.forEach(l=>{const m=l.match(CR)||(l.trim().split(/\s+/).length<=5&&l.match(/^[A-Za-zÀ-ú ]*?\b(\d{3})\s*$/));if(m&&!fn(l,names))car=m[1]});
+  b.forEach(l=>{const f=fn(l,names);if(f){const i=nz(l).indexOf(f[1])+f[1].length,rs=l.slice(i),d=[];for(const w of rs.trim().split(/\s+/)){if(/^[A-ZÀ-Ú\-]+$/.test(w))d.push(w);else break}res[f[0]]={c:car,d:fdest(rs)||(NZ.test(rs)?'':fd(d.join(' ')))}}});
+  b.forEach((l,i)=>{if(fn(l,names))return;const m=l.trim().match(/^\d+\s+([A-ZÀ-Ú][A-ZÀ-Ú' ]{3,})$/),k=dk(l);let nm='',d='';
+   if(m&&!NZ.test(l)&&k<0){nm=m[1].trim();for(let j=i+1;j<Math.min(b.length,i+4);j++){const x=b[j].trim();if(fdest(x)){d=fdest(x);break}if(/^[A-ZÀ-Ú\- ]{4,}$/.test(x)&&!NZ.test(x)){d=fd(x);break}}}
+   else if(k>0&&/^\s*\d+\s+/.test(l))nm=l.slice(0,k).replace(/^\s*\d+\s+/,'').trim(),d=fdest(l);
+   if(nm&&nm.split(' ').length>=2)res[T(nm)]={c:car,d,u:1}})});
+ L.forEach(l=>{const f=fn(l,names),m=l.match(CR);if(f&&m){const i=nz(l).indexOf(f[1])+f[1].length,rs=l.slice(i).replace(CR,'');res[f[0]]={c:m[1],d:fdest(rs)||fd(rs)}}});
+ return res}
+function rOS(){let t=$('#os').value;S.osTx=t;const all=[...new Set([...S.ret.map(p=>p.n),...S.ida.map(p=>p.n)])],W=[],dl=[],rs=[];t.split('\n').forEach(l=>(/^\s*carro\s*\d{2,3}\b/i.test(l)&&!/\|/.test(l)&&/\b(leva|levando|vai|v[aã]o|para|pra|pro)\b/i.test(l)?dl:rs).push(l));t=rs.join('\n');const res=parseOS(t,all),dr=[];blockFill(t,all,res);dl.forEach(l=>pDict(l,all,dr,W));
+ t.split('\n').forEach(l=>{const x=l.match(/^\s*(?:carro\s*)?(\d{2,3})\s*\|\s*([^|]+?)\s*\|\s*(.+?)\s*$/i);if(x)res[(fn(x[2],all)||[T(x[2].trim())])[0]]={c:x[1],d:fdest(x[3])||fd(x[3])}});
+ S.pp={rows:[...Object.entries(res).map(([n,v])=>({n:T(n),c:v.c||'',d:v.d||'',u:v.u})),...dr]};S.pp.rows.forEach(v=>{const c=(S.cars||[]).find(c=>c.p.some(p=>nz(p.n)===nz(v.n)));if(v.n&&c)W.push(v.n+' já está no Carro '+(c.n||'sem número'));if(v.n&&!v.c)W.push(v.n+': informe o carro na prévia')});
+ t.split('\n').forEach(l=>{if(/^\s*\d+\s+[A-ZÀ-Ú]{3,}/.test(l)&&!NZ.test(l)&&!Object.keys(res).some(k=>nz(l).includes(nz(k))))W.push('Não entendi: '+l.slice(0,60))});
+ if(!Object.keys(res).length)W.push('Nenhum passageiro reconhecido. Adicione à mão abaixo.');
+  S.W=W;save();md()}
+function okOS(){const PP=S.pp;if(PP.rows.some(v=>v.o)){toast('Escolha o nome nos passageiros marcados');return}const W=[],C=S.cars=S.cars||[];PP.rows.filter(v=>v.n).forEach(v=>{const n=v.n;const k=v.c||'';let c=k&&C.find(c=>c.n===k);if(!c){c={n:k,p:[]};C.push(c)}const q=c.p.find(p=>nz(p.n)===nz(n));
+  if(q){if(v.d)q.d=v.d}else if(c.p.filter(p=>p.n).length>=4)W.push(`Carro ${k||'sem número'} já tem 4 passageiros: ${T(n)} ficou de fora`);else{c.p=c.p.filter(p=>p.n);c.p.push({n:T(n),d:v.d,s:0});if(!k)W.push(`${T(n)}: carro não identificado`);if(!v.d)W.push(`${T(n)}: destino não identificado`);if(v.u)W.push(`${T(n)}: nome fora do manifesto, confira`)}}); S.pp=null;S.W=W;save();md()}
+function pDict(l,all,rows,W){const m=l.match(/carro\s*(\d{2,3})/i);let s=l.slice(m.index+m[0].length).replace(/\bos\s*\d+/ig,' ').replace(/\(?\d[\d\s-]{7,}\d\)?/g,' ');
+ const parts=s.split(/\b(?:para|pra|pro|at[eé]|destino)\b/i),ds=[],NM=[parts[0]];
+ for(let i=1;i<parts.length;i++){const q=parts[i].split(/\b(?:e\s+)?(?:depois|em seguida|a seguir)\b/i);ds.push(q[0].trim().replace(/\s+e\s*$/i,''));NM.push(q[1]||'')}
+ ds.forEach((d,i)=>{(NM[i]||'').replace(/\b(?:leva|levando|vai|v[aã]o|com)\b/ig,' ').split(/\s+e\s+|,/i).map(x=>x.replace(/^\s*(?:o|a|os|as)\s+/i,'').trim()).filter(Boolean).forEach(x=>{const w=nz(x).split(/\s+/),c=all.filter(n=>{const nw=nz(n).split(/\s+/);return w.every(t=>nw.some(u=>u===t||(t.length>2&&u.startsWith(t))))}),r={c:m[1],d:fdest(d)||fd(d),n:c.length===1?c[0]:T(x),u:c.length===0};if(c.length>1){r.o=c;r.n=''}rows.push(r)})})}
+function ppUI(){const P=S.pp;if(!P)return '';return `<div class="cd"><b>Prévia das OS (confira antes de montar os cartões)</b>${P.rows.map((r,i)=>`<div class="px" style="display:block"><div class="row"><input class="big" style="max-width:80px" inputmode="numeric" placeholder="Carro" value="${E(r.c)}" onchange="S.pp.rows[${i}].c=this.value.trim();save()">${r.o?`<select class="big" onchange="S.pp.rows[${i}].n=this.value;S.pp.rows[${i}].o=null;save();md()"><option value="">Escolha o nome…</option>${r.o.map(x=>`<option>${E(x)}</option>`).join('')}</select>`:`<input class="big" value="${E(r.n)}" onchange="S.pp.rows[${i}].n=T(this.value.trim());save()">`}<button style="flex:none" onclick="S.pp.rows.splice(${i},1);save();md()">✕</button></div><input class="big" placeholder="Destino" value="${E(r.d)}" onchange="S.pp.rows[${i}].d=fdest(this.value)||fd(this.value);save()">${r.u?'<div class="w">não consta na lista Modec, conferir</div>':''}</div>`).join('')}<div class="row"><button onclick="S.pp=null;save();md()">Descartar</button><button class="g" onclick="okOS()">Confirmar e montar cartões</button></div></div>`}
+function s2(c,p,v){const q=S.cars[c].p[p];q.s=q.s===v?0:v;save();md()}
+const lc=m=>{const l=local(m);return !l?'':/^Sagu/.test(l)?'saguão principal Petrobras':'hangar da '+(m.unit==='MV27'?'Omni':m.cia)};
+const oo=(a,v,ph)=>`<option value="">${ph}</option>`+a.map(x=>`<option ${x===v?'selected':''}>${E(x)}</option>`).join('')+`<option value="__o" ${v&&!a.includes(v)?'selected':''}>✏️ Outro (digitar)</option>`;
+function sp(ci,pi,k,v){const p=S.cars[ci].p[pi];if(v==='__o')p[k+'o']=1;else{p[k+'o']=0;p[k]=v}save();md()}
+function cards(){const loc=S.lb||lc(S.m),PN=window.PN||[];return S.cars.map((c,ci)=>{const P=c.p.filter(p=>p.n),ok=P.length&&P.every(p=>p.s),ch=P.filter(p=>p.s===1).map(p=>p.n),di=P.filter(p=>p.s===2).map(p=>p.n),ls=a=>a.length>1?a.slice(0,-1).join(', ')+' e '+a.slice(-1):a[0]||'',num=c.n?'Carro '+c.n:'Carro sem número';
+ window['M'+ci]=!ok?'':!ch.length?`🚘 ${num}: Todos os passageiros vinculados à viatura dispensaram o atendimento. Não há pax aguardando para embarque.`:`🚘 ${num}: Pax já aguardando. Pode entrar no ${loc}, por favor.`+(di.length?` ${ls(ch)} ${ch.length>1?'estão aguardando.':'está aguardando.'} ${ls(di)} ${di.length>1?'dispensaram o carro.':'dispensou o carro.'}`:'');
+ return `<div class="cd"><div class="row"><b style="flex:none">🚘 Carro</b><input class="big" inputmode="numeric" placeholder="nº" value="${E(c.n)}" onchange="S.cars[${ci}].n=this.value.trim();save();md()"><span class="sm" style="flex:none">${ok?'concluído':P.some(p=>p.s)?'parcial':'aguardando'}</span><button style="flex:none" onclick="S.cars.splice(${ci},1);save();md()">✕</button></div>${c.p.map((p,pi)=>{const po=p.no||(p.n&&!PN.includes(p.n)),dof=p.do||(p.d&&!DESTS.includes(p.d));return `<div class="px" style="display:block"><div class="lb">Passageiro <button style="float:right;padding:2px 8px" onclick="S.cars[${ci}].p.splice(${pi},1);save();md()">✕</button></div><select onchange="sp(${ci},${pi},'n',this.value)">${oo(PN,po?'__x':p.n,'Escolher passageiro…')}</select>${po?`<input class="big" placeholder="Digite o nome" value="${E(p.n)}" onchange="S.cars[${ci}].p[${pi}].n=T(this.value.trim());save();md()">`:''}<div class="lb">Destino</div><select onchange="sp(${ci},${pi},'d',this.value)">${od(dof?'__x':p.d)}</select>${dof?`<input class="big" placeholder="Digite o destino" value="${E(p.d)}" onchange="S.cars[${ci}].p[${pi}].d=fdest(this.value)||fd(this.value);save();md()">`:''}${p.n?`<div style="margin:6px 0"><b>${E(p.n)}</b><br><span class="sm">📍 ${E(p.d||'sem destino')}</span></div>`:''}<div class="row"><button class="${p.s===1?'g':''}" onclick="s2(${ci},${pi},1)">Chegou</button><button class="${p.s===2?'r':''}" onclick="s2(${ci},${pi},2)">Dispensou</button></div></div>`}).join('')}${c.p.length<4?`<button style="width:100%;margin-top:6px" onclick="S.cars[${ci}].p.push({n:'',d:'',s:0});save();md()">+ Passageiro (${c.p.length}/4)</button>`:'<div class="sm">Máximo de 4 passageiros no carro</div>'}<button class="${ok?'p':''}" ${ok?'':'disabled'} style="width:100%;margin-top:6px" onclick="cpy(window.M${ci})">${ok?'Copiar mensagem para o motorista':'Aguardando confirmação dos pax'}</button></div>`}).join('')}
+/* ══ ETAPA 3 · DESEMBARQUE MODEC (ou RETORNO HOTEL se transferido)
+   cards() cartões por carro, Chegou/Dispensou, mensagem ao motorista · rp() monta o relatório oficial · md() desenha a aba. ══ */
+function rp(){const m=S.m,C=S.cars||[];if(!C.length)return '';const all=C.flatMap(c=>c.p),al=(S.free?[]:(S.modec||[])).filter(n=>!all.some(p=>nz(p.n)===nz(n))).map(T),L=S.tr?[`Voo ${(UN[m.unit]||[m.unit])[0]} transferido`,'Informações de retorno para hotelaria Modec:','']:[`Aeronave ${m.prefix} retornou ao Aerojac, pousando aprox às ${pouso()}`,'','Informações de desembarque Modec:',''];
+ C.forEach(c=>{L.push('🚘 '+(c.n==='sem número'?'Carro sem número':'Carro '+c.n));c.p.forEach(p=>L.push('🚹 '+p.n+(p.s==2?' — Dispensou o carro':'')));L.push('📍 '+[...new Set(c.p.map(p=>p.d).filter(Boolean))].join(' / '),'')});
+ if(al.length)L.push('⚠️ Sem OS identificada: '+(al.length>1?al.slice(0,-1).join(', ')+' e '+al.slice(-1):al[0]),'');L.push('Atendimento finalizado ✅');window.RP=L.join('\n');
+ return `<div class="cd"><pre>${E(RP)}</pre><button class="p" onclick="cpy(RP)">📋 Copiar desembarque completo</button> <button style="margin-top:6px" onclick="wa(RP)">Enviar no WhatsApp</button></div>`}
+function md(){const C=S.cars=S.cars||[],a=C.flatMap(c=>c.p).filter(p=>p.n),ch=a.filter(p=>p.s===1).length,di=a.filter(p=>p.s===2).length,t=a.length;
+ S.modec=modT();const pn=window.PN=[...new Set([...S.modec,...S.ret.map(p=>p.n),...S.ida.map(p=>p.n)])];
+ $('#v').innerHTML=`${tipMd()}<datalist id="dl-p">${pn.map(n=>`<option value="${E(n)}">`).join('')}</datalist><datalist id="dl-d">${DESTS.map(n=>`<option value="${E(n)}">`).join('')}</datalist>`+fcard()+(S.tr?'':pc())
+ +`<div class="cd"><label class="sm">Local de busca no Aerojac</label><select style="width:100%;padding:10px;border-radius:10px;background:var(--cd);color:var(--tx);border:1px solid var(--bd)" onchange="S.lb=this.value;save();md()">${['saguão principal Petrobras','hangar da Omni','hangar da Líder','hangar da CHC','hangar da Bristow'].map(o=>`<option ${(S.lb||lc(S.m))===o?'selected':''}>${o}</option>`).join('')}</select></div>`
+ +`<div class="cd"><b>Colar texto das OS (opcional)</b><div class="sm">Pode colar bagunçado. O que não for entendido aparece em aviso, e você completa à mão nos carros abaixo.</div><textarea id="os" style="min-height:90px"></textarea><div class="row" style="margin-top:6px"><button onclick="dict('#os',this)">🎤 Ditar</button><button class="p" onclick="rOS()">Ler OS</button></div><div class="sm">Ditado: precisa de internet. Ex.: "carro 144 leva o Alex e o André para Niterói e depois a Juliana para Rio das Ostras".</div></div>`
+ +ppUI()+((S.W||[]).length?`<div class="cd">${S.W.map(w=>`<div class="w">⚠️ ${E(w)}</div>`).join('')}</div>`:'')
+ +(t?`<div class="cd"><b>Chegou ${ch} · Dispensou ${di} · Pendente ${t-ch-di}</b><div class="bar"><i style="width:${(ch+di)/t*100}%"></i></div></div>`:'')
+ +cards()+`<button style="width:100%;margin:8px 0" onclick="S.cars.push({n:'',p:[{n:'',d:'',s:0}]});save();md()">+ Adicionar carro</button>`+rp()}
+/* ══ MODO LIVRE · DESEMBARQUE MODEC (sem check-in): freeMd/fcard/rPv leem a previsão colada (prefixo, horário, unidade, nomes). ══ */
+function freeMd(){if(!ID)newId();S=parse('','');S.fd=isoOf(new Date());S.ok=true;S.tab='md';S.free=1;S.al=[];save();app()}
+function fcard(){if(!S.free)return '';return `<div class="cd"><b>Colar a previsão de retorno</b><div class="sm">Cole a previsão com aeronave, horário e lista de nomes. As OS você cola mais abaixo.</div><textarea id="pv0" style="min-height:110px" oninput="S.pvTx=this.value;save()">${E(S.pvTx||'')}</textarea><div class="row" style="margin-top:6px"><button class="p" onclick="rPv()">Ler previsão</button></div><label class="sm">Unidade</label><input value="${E(S.fu||'')}" oninput="S.fu=this.value;save()"><label class="sm">Aeronave</label><input value="${E(S.m.prefix)}" oninput="S.m.prefix=this.value.toUpperCase();save()"></div>`}
+function rPv(){const t=$('#pv0').value;S.pvTx=t;const pf=t.match(/\bP[RS]-[A-Z]{3}\b/);if(pf)S.m.prefix=pf[0];
+ {const un=(t.match(/\b(mangaratiba|itagua[ií]|caraguatatuba|carioca|bacalhau|santos|angra dos reis|angra|s[aã]o paulo)\b/i)||[])[1],mv=(t.match(/\bMV(\d\d)\b/i)||[])[1];S.fu=un?T(un.toLowerCase()):(mv&&UN['MV'+mv]?UN['MV'+mv][1]:S.fu||'')}
+ const h=t.match(/🔮[^\n]*?(\d{1,2}):(\d{2})/)||t.match(/(?:^|\s)(?:a|[àa]s)\s*(\d{1,2})\s*[hH:]\s*(\d{2})\b/i)||t.match(/\b(\d{1,2}):(\d{2})\b/)||t.match(/\b(\d{1,2})\s*[hH]\s*(\d{2})\b/);if(h)S.pouso=h[1].padStart(2,'0')+':'+h[2];
+ const lb=/hangar\s*42|omni/i.test(t)?'hangar da Omni':/hangar\s*80|l[ií]der/i.test(t)?'hangar da Líder':/hangar\s*74|chc/i.test(t)?'hangar da CHC':/bristow/i.test(t)?'hangar da Bristow':/sagu[aã]o|petrobras/i.test(t)?'saguão principal Petrobras':'';
+ if(lb)S.lb=lb;else if(/carioca|mv30|mv2[0-6]|santos|angra|mangaratiba|itagua[ií]|s[aã]o paulo/i.test(t))S.lb='saguão principal Petrobras';
+ const nm=[],sec=t.split(/colaboradores[^\n]*:/i);(sec[1]||t).split('\n').forEach(l=>{const x=l.match(/^\s*\d+\s*[.)-]\s*(.+?)\s*$/);if(x)nm.push(T(x[1].replace(/\s+/g,' ')))});
+ if(!nm.length){let on=!/^\s*nome\s*$/im.test(t);for(const l0 of t.split('\n')){const l=l0.trim();if(/^nome$/i.test(l)){on=true;continue}if(!on||!l)continue;if(/^[A-ZÀ-Ú][A-ZÀ-Ú'.-]*(?: [A-ZÀ-Ú'.-]+)+$/.test(l)&&!/\d/.test(l)&&!/DESEMBARQUE|DISPOSI|AEROPORTO|RODOVIARIA|SHOPPING|MODEC|ESPERA|VIP/.test(l))nm.push(T(l.toLowerCase()));else if(nm.length)break}}
+ if(nm.length){S.ret=nm.map(n=>({n,e:'Modec',c:''}));S.radio=nm}
+ toast('Lido: '+nm.length+' nomes · '+(S.m.prefix||'sem prefixo')+' · '+(S.pouso||'sem horário'));save();md()}
+function blockFill(t,names,res){const bl=[];let cur=null;t.split('\n').forEach(l=>{if(/DESEMBARQUE|DISPOSI/i.test(l)){cur=[];bl.push(cur)}else{if(!cur){cur=[];bl.push(cur)}cur.push(l)}});
+ bl.forEach(b=>{let car='';b.forEach(l=>{if(fn(l,names))return;const m=l.match(/\bcar(?:ro)?\W{0,2}(\d{2,3})/i)||l.match(/\bboa (?:tarde|dia|noite)\W*(\d{2,3})\b/i)||l.match(/(?:^|\s)c-?(\d{3})\b/i);if(m)car=m[1]});
+  b.forEach((l,i)=>{const f=fn(l,names);if(!f||!res[f[0]])return;const r=res[f[0]];if(!r.c)r.c=car;if(!r.d){let k=0;for(let j=i+1;j<b.length&&k<4;j++){const x=b[j].trim();if(!x)continue;k++;const q=fdest(x)||(/^[A-ZÀ-Ú\- ]{4,}$/.test(x)&&!NZ.test(x)?fd(x):'');if(q){r.d=q;break}}}})})}
+/* ══ ETAPA 4 · LOCATRANS (desembarque Locatrans) e modo livre: lo() tela · pLo() lê a planilha ·
+   lm() monta as 3 mensagens (previsão, motorista, colaborador). ══ */
+function freeLo(){if(!ID)newId();S=parse('','');S.fl=1;S.fd=isoOf(new Date());S.ok=true;S.tab='lo';S.al=[];save();app()}
+function lo(){const o=S.lo=S.lo||{nome:'',txt:'',rows:[],emp:'',un:'',pf:'',mot:'',mt:'',vei:''},f=(k,l)=>`<label class="sm">${l}</label><input value="${E(o[k])}" oninput="S.lo.${k}=this.value;save()">`;
+ $('#v').innerHTML=pc()+`<div class="cd">${f('nome','Seu nome')}<label class="sm">Cole a programação</label><textarea oninput="S.lo.txt=this.value;save()" style="min-height:110px">${E(o.txt)}</textarea><button class="p" style="margin-top:6px" onclick="pLo()">Gerar prévia</button></div>`+(o.rows.length||o.mot?`<div class="cd">${f('emp','Empresa')}${f('un','Unidade/embarcação')}${f('pf','Aeronave')}${f('mot','Motorista')}${f('mt','Tel. motorista')}${f('vei','Veículo/placa')}<b>Colaboradores (nome, telefone, destino)</b>${o.rows.map((r,i)=>`<div class="row"><input value="${E(r.n)}" oninput="S.lo.rows[${i}].n=this.value;save()"><input value="${E(r.t)}" oninput="S.lo.rows[${i}].t=this.value;save()"><input value="${E(r.d)}" oninput="S.lo.rows[${i}].d=this.value;save()"></div>`).join('')}<button class="p" style="margin-top:8px;width:100%" onclick="S.lo.g=1;save();lo()">Gerar mensagens</button></div>`:'')+(o.g?lm():'')}
+function pLo(){const o=S.lo,t=o.txt,x=t.replace(/\n/g,' '),W='[A-Za-zÁÉÍÓÚÂÊÔÃÕÇáéíóúâêôãõç]',pat=new RegExp('([A-ZÁÉÍÓÚÂÊÔÃÕÇ]'+W+'+(?: '+W+'+){1,6}) (\\d{2}[ -]9?\\d{4,5}-?\\d{4})','g'),dl=t.split('\n'),di=dl.findIndex(l=>l.trim()==='DE');let m,d='';
+ if(di>=0&&dl[di+1])d=fd(dl[di+1].split(/ - (?=[A-Z][a-z])/)[0]);o.rows=[];while((m=pat.exec(x)))o.rows.push({n:T(m[1]),t:m[2],d});
+ const e=t.match(/\b(BRUNEL|APEX|MODEC|SBM)\b/i);if(e)o.emp=T(e[1]);const u=t.match(/Bacalhau|MV\d\d/i);if(u)o.un=u[0];
+ const mo=t.match(/([A-ZÁÉÍÓÚÇ][A-ZÁÉÍÓÚÇ ]{4,})\s*\((\d{2} ?\d{8,9})\)/);if(mo){o.mot=T(mo[1].trim());o.mt='('+mo[2]+')'}
+ const pm=(t.split(/PLACA 2/)[1]||t).match(/\b[A-Z]{3}[ -]?\d[A-Z0-9]\d{2}\b(?: [A-Z]+)?/);if(pm)o.vei=pm[0];
+ o.pf=o.pf||S.m.prefix||'';if(!o.un&&UN[S.m.unit])o.un=UN[S.m.unit][1];if((t.match(/\(\d{2} ?\d{8,9}\)/g)||[]).length>1)toast('Mais de um motorista detectado: cole um carro por vez para não misturar.');o.g=0;save();lo()}
+function lm(){const o=S.lo,p=pouso(),at=p?(()=>{const [h,m]=p.split(':').map(Number),x=(h*60+m+25)%1440;return pad(Math.floor(x/60))+':'+pad(x%60)})():'',h=new Date().getHours(),sd=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite',r=o.rows,ds=[...new Set(r.map(x=>x.d).filter(Boolean))].join(' / ');
+ const tel=(o.mt||'').replace(/^\((\d{2}) ?(\d+)\)$/,'($1) $2'),vm=(o.vei||'').match(/^([A-Z]{3}[ -]?\d[A-Z0-9]\d{2})\s*(.*)$/),pl=vm?vm[1]:(o.vei||''),tp=vm&&vm[2]?T(vm[2]):'';
+ const b1=`Desembarque – ${o.emp}\n\n🛩 Aeronave: ${o.pf}\n🚢 Origem: ${o.un}\n🔮 Previsão de chegada no Aerojac – RJ: ${p}\n\n👨‍✈️ Mot. informado: ${o.mot} 📞 ${tel}\n🚘 ${tp?tp+' / ':''}${pl}\n\n${r.map(x=>`🚹 ${x.n}\n📞 ${x.t}`).join('\n')}\n\n📍 Destino(s): ${ds}`;
+ const b2=`${sd}, ${o.mot}!\n\nAqui é ${o.nome}, da Locatrans. Estou responsável pelo acompanhamento do desembarque da aeronave ${o.pf}, proveniente de ${o.un}, com chegada prevista ao Aerojac às ${p}.\n\nVocê ficará responsável pelo transporte de ${r.length} colaborador(es):\n\n${r.map(x=>`- ${x.n} – ${x.d}`).join('\n')}\n\nEstou acompanhando o atendimento e manterei contato com você para alinharmos os detalhes do transporte. Assim que a aeronave pousar, aviso por aqui.\n\nCaso precise de alguma informação ou ocorra qualquer imprevisto, pode entrar em contato comigo diretamente por este número.\n\nAgradeço pela parceria!`;
+ const bs=r.map(x=>`${sd}, ${x.n.split(' ')[0]}!\n\nAqui é ${o.nome}, da Locatrans. Estou responsável pelo acompanhamento do seu desembarque, que ocorrerá hoje no Aeroporto de Jacarepaguá – RJ (Aerojac).\n\nSua aeronave ${o.pf}, proveniente de ${o.un}, tem chegada prevista para as ${p}, e seu atendimento está previsto para as ${at}.\n\nSeu transporte já está organizado e estou em contato com o motorista responsável para alinhar todos os detalhes do atendimento. Assim que a aeronave pousar, aviso você por aqui.\n\nCaso tenha alguma dúvida ou precise de qualquer informação, pode entrar em contato diretamente comigo por este número. Estarei à disposição para ajudar.\n\nAgradeço por utilizar os serviços da Locatrans!`);
+ window.LB=[b1,b2,...bs];const ti=['📋 Previsão de desembarque','🚘 Mensagem para o motorista – '+o.mot,...r.map(x=>'👤 Mensagem para '+x.n)];
+ return LB.map((b,i)=>`<div class="cd"><b>${E(ti[i])}</b><pre>${E(b)}</pre><button onclick="cpy(LB[${i}])">Copiar</button> <button onclick="wa(LB[${i}])">WhatsApp</button></div>`).join('')}
+/* ══ SEÇÃO 21 · SINCRONIZAÇÃO DA EQUIPE (opcional) ══
+   Compartilha entre os celulares: empresa, cargo e telefone por passageiro + empresas novas.
+   Funciona com uma Planilha Google + Apps Script (arquivo apps-script.gs). Veja PASSO-A-PASSO.md.
+   • SYNC_URL vazio = sem sincronização (tudo continua só neste aparelho).
+   • Regra: vale a edição mais recente (campo u = hora da edição). Sem internet: fica numa fila e envia depois.
+   • Cada pessoa digita a CHAVE DA EQUIPE uma vez (guardada só neste aparelho). */
+const SYNC_URL='';   /* ← cole aqui a URL do Apps Script (termina em /exec) */
+let syncTxt='';
+function qPush(it){try{const q=LS('loc6_q');q.push(it);localStorage.setItem('loc6_q',JSON.stringify(q.slice(-500)))}catch(e){}clearTimeout(qPush.t);qPush.t=setTimeout(()=>syncNow(),1500)}
+async function syncNow(){if(!SYNC_URL)return;let key='';try{key=localStorage.getItem('loc6_key')||''}catch(e){}if(!key)return;const q=LS('loc6_q');
+ try{const r=await fetch(SYNC_URL,{method:'POST',body:JSON.stringify({key,op:'sync',since:+localStorage.getItem('loc6_since')||0,push:q})}),j=await r.json();
+  if(!j.ok){syncTxt=j.err==='chave'?'⚠️ Chave incorreta':'⚠️ Erro no servidor';return syncUI()}
+  const pm=LS('loc6_pm');(j.pm||[]).forEach(x=>{const c=pm[x.k];if(c&&(c.u||0)>(x.u||0))return;if(x.e||x.c||x.t)pm[x.k]={e:x.e||undefined,c:x.c||undefined,t:x.t||undefined,n:x.n,u:x.u};else delete pm[x.k]});
+  localStorage.setItem('loc6_pm',JSON.stringify(pm));
+  (j.ce||[]).forEach(n=>{if(okE(n)&&!EMPRESAS.some(x=>nz(x)===nz(n))){EMPRESAS.push(n);const L=LS('loc6_ce');L.push(n);localStorage.setItem('loc6_ce',JSON.stringify(L))}});rebuildEN();
+  localStorage.setItem('loc6_since',String(j.now));localStorage.setItem('loc6_q',JSON.stringify(LS('loc6_q').slice(q.length)));syncTxt='✅ Sincronizado às '+nowHM();syncUI()}
+ catch(e){syncTxt='Sem conexão: o que você editar fica salvo aqui e é enviado depois';syncUI()}}
+function syncInner(){let k='';try{k=localStorage.getItem('loc6_key')||''}catch(e){}
+ return k?`<div class="sm">${E(syncTxt||'Chave salva. Toque em sincronizar.')}</div><div class="row" style="margin-top:6px"><button onclick="syncNow()">Sincronizar agora</button><button onclick="try{localStorage.removeItem('loc6_key')}catch(e){}syncUI()">Trocar chave</button></div>`
+  :`<div class="sm">Digite a chave da equipe (você recebe do responsável). Só precisa uma vez.</div><input id="sk" type="password" placeholder="Chave da equipe"><button class="p" style="width:100%;margin-top:6px" onclick="try{localStorage.setItem('loc6_key',$('#sk').value.trim())}catch(e){}syncNow();syncUI()">Salvar chave</button>`}
+function syncUI(){const e=document.getElementById('sy');if(e)e.innerHTML=syncInner()}
+const syncCard=()=>SYNC_URL?`<div class="cd" style="margin-top:14px"><b>Equipe compartilhada</b><div id="sy">${syncInner()}</div></div>`:'';
+if(SYNC_URL){setTimeout(syncNow,1200);setInterval(()=>{if(document.visibilityState==='visible')syncNow()},120000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow()})}
+/* ══ ENVIAR NO WHATSAPP: abre o WhatsApp com o texto pronto; você escolhe o contato/grupo e envia. ══ */
+function wa(t){try{window.open('https://wa.me/?text='+encodeURIComponent(String(t||'')),'_blank','noopener')}catch(e){toast('Não consegui abrir o WhatsApp')}}
+/* ══ APP INSTALÁVEL / OFFLINE (PWA): só funciona quando a página está num endereço https (GitHub Pages). ══ */
+try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+if(ID&&S.m){S.ok?app():rev()}else if(ID)home();else lista();
+
+/* ══ PAINEL ROXO NO TOPO (fbar): mostra unidade · horário · prefixo do voo aberto e troca o título da aba do navegador. ══ */
+function fbar(){const f=$('#fb'),t=$('#hd');if(!f||!t)return;const m=S.m||{};let g=[];
+ if(S.free)g=[['p','Desembarque livre'],['',S.fu],['b',m.prefix],['s',S.pouso]];
+ else if(S.fl)g=[['p','Locatrans livre'],['',S.lo&&S.lo.un],['b',S.lo&&S.lo.pf]];
+ else if(m.unit||m.prefix||m.etd)g=[['p',m.unit],['',m.unit&&UN[m.unit]&&UN[m.unit][1]!==m.unit?UN[m.unit][1]:''],['s',m.etd],['b',m.prefix]];
+ g=g.filter(x=>x[1]);const on=!!g.length;
+ f.style.display=on?'flex':'none';f.innerHTML=g.map(x=>`<span class="${x[0]}">${E(x[1])}</span>`).join('<i>·</i>');
+ document.title=on?g.map(x=>x[1]).join(' · ')+' — Locatrans':'Locatrans';
+ document.body.style.paddingTop=t.offsetHeight+'px'}
+try{new MutationObserver(fbar).observe($('#app'),{childList:true});addEventListener('resize',fbar);fbar()}catch(e){}
+
+</script></body></html>
