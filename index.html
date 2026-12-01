@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2e1065"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Voos">
-<title>Locatrans v8.0.1</title>
+<title>Locatrans v8.2</title>
 <style>
 /* APARÊNCIA: cores em variáveis no :root (claro) e [data-t=d] (escuro). #hd = cabeçalho fixo, #fb = painel roxo, .cd = cartão, .px = linha de passageiro, .dh = separador de dia. */
 :root{--bg:#f4f6f8;--cd:#fff;--tx:#14202b;--mu:#667585;--bd:#d5dce3;--ac:#1d6fd6;--ok:#1f9d55;--rd:#d64545}
@@ -20,8 +20,9 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--bd);border-
 #fb .p{color:#f9a8d4}#fb .s{color:#7dd3fc}#fb .b{color:#c4b5fd}#fb i{color:#6d5bb5;font-style:normal}
 .dh{display:flex;align-items:center;gap:8px;margin:16px 0 6px;color:var(--mu);font-size:12px}.dh:after{content:"";flex:1;height:1px;background:var(--bd)}
 .ped{flex-wrap:wrap}.ped>label{flex:1 1 100%;min-width:0}.ped>input[type=checkbox],.ped>.ib{display:none}.ib{display:inline-flex;flex-direction:column;align-items:center;gap:1px;line-height:1.1;padding:8px 5px;min-width:48px}.ib small{font-size:10px;color:var(--mu)}.tip summary{cursor:pointer}.tip .sm{margin-top:6px;line-height:1.5}
+#app.fin button:disabled,#app.fin input:disabled,#app.fin textarea:disabled{opacity:.5}
 </style></head><body>
-<div id="hd"><div id="fb"></div><div id="top"><span>feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a> · v8.0.1</span><button id="th" onclick="theme()">🌙</button></div></div>
+<div id="hd"><div id="fb"></div><div id="top"><span>feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a> · v8.2</span><button id="th" onclick="theme()">🌙</button></div></div>
 <main id="app"></main>
 <script>
 /* ╔══════════════════════════════════════════════════════════════════╗
@@ -92,7 +93,7 @@ const lbl=()=>{const m=S.m||{},fd=S.fd?S.fd.split('-').reverse().join('/'):'';
  if(S.fl)return ['Desembarque Locatrans livre',S.lo&&S.lo.un,S.lo&&S.lo.pf,fd].filter(Boolean).join(' · ');
  return [S.ex&&'TREINO',m.unit&&(UN[m.unit]?UN[m.unit][1]:m.unit),m.prefix,m.etd,m.date].filter(Boolean).join(' · ')||'Voo sem dados'};
 function load(){try{return JSON.parse(localStorage.getItem('loc6_'+ID))}catch(e){return null}}
-function save(){if(!ID)return;try{localStorage.setItem('loc6_'+ID,JSON.stringify(S));const ix=IX(),k=ix.find(x=>x.id===ID);const dd=dkey(S,ID),aa=(S.m&&S.m.atend)||'',hh=hkey(S,ID),ff=(S.free||S.fl)?1:0;k?(k.t=lbl(),k.d=dd,k.a=aa,k.h=hh,k.f=ff):ix.push({id:ID,t:lbl(),d:dd,a:aa,h:hh,f:ff});localStorage.setItem('loc6i',JSON.stringify(ix))}catch(e){}}
+function save(){if(!ID)return;try{localStorage.setItem('loc6_'+ID,JSON.stringify(S));const ix=IX(),k=ix.find(x=>x.id===ID);const dd=dkey(S,ID),aa=(S.m&&S.m.atend)||'',hh=hkey(S,ID),ff=(S.free||S.fl)?1:0,zz=S.fin?1:0;k?(k.t=lbl(),k.d=dd,k.a=aa,k.h=hh,k.f=ff,k.z=zz):ix.push({id:ID,t:lbl(),d:dd,a:aa,h:hh,f:ff,z:zz});localStorage.setItem('loc6i',JSON.stringify(ix))}catch(e){}}
 S=load()||{};
 const newId=()=>{ID=Date.now().toString(36);history.replaceState(null,'','#'+ID)};
 const hhmm=x=>{x=((x%1440)+1440)%1440;return pad(Math.floor(x/60))+':'+pad(x%60)};
@@ -110,7 +111,7 @@ function rel(id){const d=relData(id),ov=document.createElement('div');ov.style.c
 function ixFull(){const ix=IX();let ch=0;ix.forEach(x=>{if(!x.d||x.h==null||x.f==null){let z=null;try{z=JSON.parse(localStorage.getItem('loc6_'+x.id))}catch(e){}x.d=x.d||dkey(z,x.id);x.a=x.a||(z&&z.m&&z.m.atend)||'';x.h=hkey(z,x.id);x.f=(z&&(z.free||z.fl))?1:0;ch=1}});if(ch)try{localStorage.setItem('loc6i',JSON.stringify(ix))}catch(e){}return ix}
 function lv(){const q=nz(S0.q||''),ix=ixFull().filter(x=>!q||nz(x.t+' '+(x.a||'')).includes(q)),G={};ix.forEach(x=>(G[x.d]=G[x.d]||[]).push(x));
  const DW=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
- return Object.keys(G).sort().reverse().map(d=>{const p=d.split('-'),dt=new Date(+p[0],+p[1]-1,+p[2]);return `<div class="dh">${p[2]}/${p[1]}/${p[0]} · ${DW[dt.getDay()]}</div>`+G[d].sort((a,b)=>(a.f||0)-(b.f||0)||(a.h||'').localeCompare(b.h||'')||parseInt(a.id,36)-parseInt(b.id,36)).map(x=>`<div class="cd"${x.f?' style="margin-left:22px;border-left:3px solid #a78bfa"':''}><b>${E(x.t)}</b>${x.f?'<div class="sm">Desembarque livre · sem relatório</div>':''}${x.a?`<div class="sm">${E(x.a)}</div>`:''}<div class="row" style="margin-top:6px;flex-wrap:wrap"><button class="p" onclick="location.hash='${x.id}'">Abrir</button>${x.f?'':`<button onclick="rel('${x.id}')">Relatório</button>`}<a href="#${x.id}" target="_blank" rel="noopener" style="flex:1"><button style="width:100%">Nova aba</button></a><button onclick="if(this.dataset.c){del('${x.id}')}else{this.dataset.c=1;this.textContent='Confirmar?'}">Apagar</button></div></div>`).join('')}).join('')||`<div class="sm">${q?'Nenhum voo encontrado.':'Nenhum voo ainda.'}</div>`}
+ return Object.keys(G).sort().reverse().map(d=>{const p=d.split('-'),dt=new Date(+p[0],+p[1]-1,+p[2]);return `<div class="dh">${p[2]}/${p[1]}/${p[0]} · ${DW[dt.getDay()]}</div>`+G[d].sort((a,b)=>(a.f||0)-(b.f||0)||(a.h||'').localeCompare(b.h||'')||parseInt(a.id,36)-parseInt(b.id,36)).map(x=>`<div class="cd"${x.f?' style="margin-left:22px;border-left:3px solid #a78bfa"':''}><b>${E(x.t)}</b>${x.f?'<div class="sm">Desembarque livre · sem relatório</div>':''}${x.z?'<div class="sm">🔒 Finalizado</div>':''}${x.a?`<div class="sm">${E(x.a)}</div>`:''}<div class="row" style="margin-top:6px;flex-wrap:wrap"><button class="p" onclick="location.hash='${x.id}'">Abrir</button>${x.f?'':`<button onclick="rel('${x.id}')">Relatório</button>`}<a href="#${x.id}" target="_blank" rel="noopener" style="flex:1"><button style="width:100%">Nova aba</button></a><button onclick="if(this.dataset.c){del('${x.id}')}else{this.dataset.c=1;this.textContent='Confirmar?'}">Apagar</button></div></div>`).join('')}).join('')||`<div class="sm">${q?'Nenhum voo encontrado.':'Nenhum voo ainda.'}</div>`}
 const S0={q:''};
 function busca(v){S0.q=v;$('#lv').innerHTML=lv()}
 function lista(){$('#app').innerHTML=`<h2>Voos</h2><button class="p" style="width:100%" onclick="novo()">+ Novo voo</button><div class="row" style="margin-top:8px"><button onclick="freeLo()">Locatrans (livre)</button><button onclick="freeMd()">Modec (livre)</button></div><input style="margin-top:10px" placeholder="Buscar voo, atendimento, unidade…" value="${E(S0.q)}" oninput="busca(this.value)"><div id="lv">${lv()}</div>${syncCard()}${learnedCard()}`}
@@ -133,8 +134,9 @@ const nz=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
    • Uma empresa por linha, dentro das crases (`) logo abaixo.
    • Para ADICIONAR: escreva uma linha nova com o nome. Maiúsculas e acentos
      não importam ("OES SERVIÇOS" = "Oes Serviços").
-   • Para o mesmo nome em duas versões (completa e curta), use duas linhas.
-     Ex.: "Lubrin Lubrificação Industrial" e "Lubrin". A mais longa vence.
+   • Empresa com VÁRIAS FORMAS de escrita: use UMA linha separando com barra |.
+     O PRIMEIRO nome é o que aparece na tela (o mais completo); todos servem para detectar.
+     Ex.: Vertical Up Offshore Ltda | Vertical Up
    • Nomes COLADOS pelo PDF ("TmeEngenharia") são reconhecidos sozinhos:
      escreva só a versão com espaços ("Tme Engenharia").
    • Linha que começa com # é comentário e é ignorada.
@@ -146,126 +148,101 @@ const nz=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
    tela de voos). Mande esses nomes para entrarem aqui de vez.
    ═══════════════════════════════════════════════════════════════════ */
 const EMPRESAS_TXT=`
-# --- ordem alfabética ---
+# --- ordem alfabética · formato: Nome completo | forma curta | outra forma ---
 Abb
-Alphatec
-Alphatec S/A
+Alphatec S/A | Alphatec
 Ambipar
-Ambis
-Ambis - Controle De Pragas E Servicos Ltda
+Ambis - Controle De Pragas E Servicos Ltda | Ambis
 Amerapex
-Amspec
-Amspec Brasil
-Amspec Brasil Participações Ltda
-Analub
-Analub - Purificacao De Lubrificantes Ltda
+Amspec Brasil Participações Ltda | Amspec Brasil | Amspec
+Analub - Purificacao De Lubrificantes Ltda | Analub
 Apex
 Arkema
-Atlas Copco
-Atlas Copco Brasil Ltda
-Baker Hughes
-Baker Hughes Energy Technology
-Bakerhughes
-Brunel
-Brunel Energy
-Brunel Energy Services
+Atlas Copco Brasil Ltda | Atlas Copco
+Baker Hughes Energy Technology | Baker Hughes | Bakerhughes
+Brunel Energy Services | Brunel Energy | Brunel
+CMI Brasil Servicos De Manutencao D Equi | Cmi Brasil
 CSE Mecanica E Instrumentacao
 DR1
 Ecovis Serviços Ltda
-Equinor
-Equinor Brasil
-Estrutural
-Estrutural Serviços Industriais
-Estrutural Serviços Industriais Ltd
+Equinor Brasil | Equinor
+Estrutural Serviços Industriais Ltd | Estrutural Serviços Industriais | Estrutural
 Etesco Construcoes E Comercio Ltda
-Fratelli Cosulich
-Fratelli Cosulich Comercio E Serviços Ltda
+Fratelli Cosulich Comercio E Serviços Ltda | Fratelli Cosulich
 Fratelli Cosulich Do Brasil
 Guaraex
 Guararex
-Halliburton
-Halliburton Services
+Halliburton Services | Halliburton
 Honeywell
-Hydra
-Hydra Alphard Manutenção Industrial
-IKM
-Ikm Testing
-Imetame
-Infrared
-Infrared Service
-Innomotics
-Innomotics Motores E Grandes Conversores Ltda.
+Hydra Alphard Manutenção Industrial | Hydra
+Ikm Testing | IKM
+Imetame Metalmecanica Ltda | Imetame
+Infrared Service | Infrared
+Innomotics Motores E Grandes Conversores Ltda. | Innomotics
 Intertek
 KS Servicos Ltda - Me
-Lubrin
-Lubrin Lubrificação Industrial
+Lubrin Lubrificação Industrial | Lubrin
 M&I
 M&S Cernambi Norte Operação Ltda
-Manserv Montagem E Manutencao S/A
+M&S Cernambi Sul Operação Ltda
+Manserv Montagem E Manutencao S/A | Manserv
+Marubeni
 Mde
+Mes
+Mitsui & Co | Mitsui
 Modec
 Modec Serviços De Petroleo Do Brasi Ltda
-Mota-Engil
-Mota-Engil Engenharia E Construcoes S/A
+Mol (Brasil) Ltda | Mol
+Mota-Engil Engenharia E Construcoes S/A | Mota-Engil
 Nealmar Servicos De Reparos Navais Ltda
 Ocyan
-Oengenharia
-Oengenharia Ltda.
-Oes
-Oes Serviços
-Oogtk
-Oogtk Libra Produção De Petroleo Ltda
-Palfinger
-Palfinger Marine Do Brasil Ltda
-Palfinger Marine Do Brasil Ltda.
-Plimsoll
-Plimsoll Servicos Ltda
-Priner
-Priner Servicos Industriais S.A.
+Oengenharia Ltda. | Oengenharia
+Oes Serviços | Oes
+Oogtk Libra Produção De Petroleo Ltda | Oogtk Libra | Oogtk
+Palfinger Marine Do Brasil Ltda. | Palfinger Marine Do Brasil Ltda | Palfinger
+Plimsoll Servicos Ltda | Plimsoll
+Priner Servicos Industriais S.A. | Priner
 Prudente Refeicoes Ltda
-Radix
-Radix Engenharia
-Radix Engenharia E Desenvolvimento De So
+Radix Engenharia E Desenvolvimento De So | Radix Engenharia | Radix
 S.S. Santos Diniz Filtros
 Sacs Construcao E Montagem Ltda
 Saipem Do Brasil Servicos De Petroleo
 Sauer Compressores
-SBM Do Brasil Ltda
+SBM Do Brasil Ltda | Sbm
 Schlumberger Onesubsea
 SISTAC Sistemas De Acesso S.A.
 Sm Continental
-Smartcoat
-Smartcoat - Serviços Em Revestimentos
+Smartcoat - Serviços Em Revestimentos | Smartcoat
 Speedtorc
 Sse
 Subsea 7
-Supply Marine
-Supply Marine Serviços
-Technip
-Technipfmc
-Testtorque
-Testtorque Do Brasil Ltda
-Tme
-Tme Engenharia
+Supply Marine Serviços | Supply Marine
+Tech Insp Oleo E Gas Eireli | Tech Insp
+Technipfmc | Technip
+Testtorque Do Brasil Ltda | Testtorque
+Tme Engenharia | Tme
 Total Energies
 Totalenergies
-Transocean
-Transocean Brasil Ltda
-U T C Engenharia S/A
-Utc Engenharia
+Transocean Brasil Ltda | Transocean
+U T C Engenharia S/A | Utc Engenharia
 Vertical Group
-Vertical Up Offshore Ltda
+Vertical Up Offshore Ltda | Vertical Up
 `;
-const EMPRESAS=EMPRESAS_TXT.split('\n').map(x=>x.trim()).filter(x=>x&&x[0]!=='#');
+const EMP_LINES=EMPRESAS_TXT.split('\n').map(x=>x.trim()).filter(x=>x&&x[0]!=='#').map(l=>l.split('|').map(x=>x.trim()).filter(Boolean));
+const EMPRESAS=EMP_LINES.flat();                          /* todas as formas (para detectar) */
+const EMP_CANON={};EMP_LINES.forEach(g=>g.forEach(v=>EMP_CANON[v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()]=g[0]));  /* forma → nome completo (para mostrar) */
 /* ══ SEÇÃO 9 · DETECÇÃO DE EMPRESA
    cleanE = traço/vazio vira "Empresa não informada" · EN = índice de busca montado da LISTA DE EMPRESAS
    (inclui variações coladas) · findCo/coAll = acham a empresa dentro da linha do passageiro · cap1 = só 1ª maiúscula na tela. ══ */
+/* GRUPO MODEC: empresas que contam como Modec na lista de colaboradores Modec (acionistas/VIPs cadastrados assim no sistema).
+   Para incluir outra, acrescente o nome entre as barras. Ex.: |mitsui|marubeni|mol\b|novaempresa */
+const MODEC_RX=/modec|^\s*mde\s*$|^\s*mol\b|mitsui|marubeni/i;
 const cleanE=e=>{e=String(e==null?'':e).trim();return e&&/[A-Za-zÀ-ú0-9]/.test(e)?e:'Empresa não informada'},okE=e=>cleanE(e)!=='Empresa não informada';
-let EN;const rebuildEN=()=>{EN=(()=>{const m=new Map(),add=(n,k)=>{if(k&&!m.has(k))m.set(k,{n,k})};EMPRESAS.forEach(n=>{const w=n.split(/\s+/);add(n,nz(n));if(w.length>1){add(n,nz(w.join('')));for(let i=0;i<w.length-1;i++)add(n,nz(w.slice(0,i+1).join(' ')+w.slice(i+1).join(' ').replace(/^/,'')===''?n:[...w.slice(0,i),w[i]+w[i+1],...w.slice(i+2)].join(' ')))}});return [...m.values()].sort((a,b)=>b.k.length-a.k.length)})()};
+let EN;const rebuildEN=()=>{EN=(()=>{const m=new Map(),add=(n,k)=>{if(k&&!m.has(k))m.set(k,{n:EMP_CANON[nz(n)]||n,k})};EMPRESAS.forEach(n=>{const w=n.split(/\s+/);add(n,nz(n));if(w.length>1){add(n,nz(w.join('')));for(let i=0;i<w.length-1;i++)add(n,nz(w.slice(0,i+1).join(' ')+w.slice(i+1).join(' ').replace(/^/,'')===''?n:[...w.slice(0,i),w[i]+w[i+1],...w.slice(i+2)].join(' ')))}});return [...m.values()].sort((a,b)=>b.k.length-a.k.length)})()};
 try{(JSON.parse(localStorage.getItem('loc6_ce'))||[]).forEach(x=>{if(!EMPRESAS.includes(x))EMPRESAS.push(x)})}catch(e){}
 for(let i=EMPRESAS.length-1;i>=0;i--)if(!okE(EMPRESAS[i]))EMPRESAS.splice(i,1);
 rebuildEN();
-const cap1=e=>e&&e!=='Empresa não informada'?e.charAt(0).toUpperCase()+e.slice(1).toLowerCase():e,isM=e=>/modec|^\s*mde\s*$/i.test(e||'');
+const cap1=e=>e&&e!=='Empresa não informada'?e.charAt(0).toUpperCase()+e.slice(1).toLowerCase():e,isM=e=>MODEC_RX.test(e||'');
 function findCo(z,from){const s=nz(z);let best=null;for(const e of EN){let i=from||0;while((i=s.indexOf(e.k,i))>=0){const a=i===0||/[\s(]/.test(s[i-1]),b=i+e.k.length>=s.length||/[\s.,;)\-]/.test(s[i+e.k.length]);if(a&&b){if(!best||i<best.i||(i===best.i&&e.k.length>best.len))best={i,len:e.k.length,name:e.n};break}i++}}return best}
 function coAll(l){const o=[];let f=0,m;while((m=findCo(l,f))){o.push(m);f=m.i+m.len}return o}
 /* ---------- leitura do manifesto ---------- */
@@ -293,7 +270,8 @@ function parse(txt,chg){
  /* passageiros */
  const R=/^(\d+) (?:TT|NV) \d+ \d+\/\d+ (.+?) (?:\d{11}|-) M ?(.*?)(?: ____|\s\d+[,.]?\d*)?\s*$/gm;let x,rows=[];
  while((x=R.exec(t)))rows.push([+x[1],T(x[2].trim()),(x[3]||'').replace(/^-$/,'').replace(/\s*(____.*|\d+([,.]\d+)?(\s+.*)?)$/,'').trim()]);
- if(rows.length){const n1=+((t.match(/EMBARQUE[\s\S]{0,60}?(\d+)/)||[])[1]||0);
+ if(!rows.length&&/^\s*(?:EMBARK|DIS?EMBARK|DESEMBARK)\b/im.test(t)){const o=planilha(t,al,m);ida=o[0];ret=o[1]}
+ else if(rows.length){const n1=+((t.match(/EMBARQUE[\s\S]{0,60}?(\d+)/)||[])[1]||0);
   rows.forEach((r,i)=>{const p={n:r[1],e:r[2]||'Empresa não informada',c:''};(i<(n1||rows.length/2)?ida:ret).push(p)})}
  else if(m.tipo==='PE'){/* colunas */
   const ls=t.split('\n').map(s=>s.trim()),rt=ls.map(l=>(l.match(/^\d{12}\s+\d+\/\d+\s+(.+?)(?:\s+[\d-]+)?$/)||[])[1]).filter(Boolean),nm=rt.length>=4?rt:ls.filter(l=>/^[A-ZÀ-Ú]{2,}( [A-ZÀ-Ú.]{1,}){1,7}$/.test(l)&&!/^FP[A-Z]{2}|^TT$|SEQ|CLAS|ITEM|GEDAE|SSERVICE|MANIFESTO|TRANSPORTE|COORDENA|PILOTO|SBJR|SUBPOOL|TOTAL|PESO|ROTEIRO|DOCUMENTO|DESTINO|ORIGEM|PASSAGEIRO|PETROBRAS|BASE|HORA|DATA|EQUIPAMENTO|EMPRESA|PAX|SUM|OBSERVA|ASSINATURA|CENTRO/.test(l));
@@ -312,9 +290,29 @@ function parse(txt,chg){
  [...ida,...ret].forEach(p=>{p.e=cleanE(p.e)});
  return {m,ida,ret,al,man:{ci:'',troca:ida.length||ret.length?String(ida.length).padStart(2,'0')+'x'+String(ret.length).padStart(2,'0'):'',ns:{on:false,sel:[],tx:''},rt:{on:false,tx:''},ml:{on:false,tx:''},fr:{on:false,tx:''}}}
 }
+/* ══ LEITOR DE PLANILHA (comitiva / voo fretado / VIP)
+   Texto copiado de planilha com seções "EMBARK" (ida) e "DISEMBARK" (retorno), e colunas NOME / FUNÇÃO / EMPRESA
+   que chegam empilhadas (todos os nomes, depois as funções, depois as empresas). A numeração não é confiável:
+   o app associa pela ORDEM e avisa quando a contagem de nomes e de empresas não bate. ══ */
+const FNRX=/\b(GERENTE|COORDENADOR|ENGENHEIRO|PRESIDENTE|DIRETOR|SUPERVISOR|TECNICO|OPERADOR|ANALISTA|ASSISTENTE|AUXILIAR|MECANICO|ELETRICISTA|CHIEF|OFFICER|MANAGER|ENGINEER|TECH|VIP|VISIT|STEWARD|USHER|PILOT|SAFETY|OPERATOR|SUPT|SUPERINTENDENTE|FISCAL|INSPETOR|CAPITAO|MARINHEIRO|VISITANTE|CONVIDADO|DECKCREW|SECRETARIA|ADVOGADO)\b/i;
+function plSec(b,al,rot){const L=b.split('\n').map(x=>x.trim()).filter(Boolean),ei=L.findIndex(x=>/^EMPRESAS?$/i.test(x)),pre=ei<0?L:L.slice(0,ei),post=ei<0?[]:L.slice(ei+1);
+ const noise=x=>/^(NOME|FUN[ÇC][ÃA]O|EMPRESA|BRIEFING.*|REPLY|AVAILABLE)$/i.test(x)||/\d|»|--:--|HELI/.test(x),nm=/^[A-ZÀ-Ú][A-ZÀ-Ú'.()&\/ -]*$/;
+ const cand=pre.filter(x=>!noise(x)&&nm.test(x)),isFn=x=>FNRX.test(nz(x).toUpperCase())||CARGOS.some(c=>nz(c)===nz(x));
+ const names=cand.filter(x=>!isFn(x)&&x.split(/\s+/).length>=2),fns=cand.filter(x=>isFn(x)||x.split(/\s+/).length<2),cos=post.filter(x=>!noise(x)&&nm.test(x));
+ if(cos.length!==names.length)al.push(rot+': '+names.length+' nomes e '+cos.length+' empresas. Associei pela ordem; confira.');
+ if(fns.length!==names.length)al.push(rot+': '+names.length+' nomes e '+fns.length+' funções. Confira os cargos.');
+ return names.map((n,i)=>({n:T(n.toLowerCase()),e:cos[i]?(EMP_CANON[nz(cos[i])]||T(cos[i].toLowerCase())):'Empresa não informada',c:fns.length===names.length?T(fns[i].toLowerCase()):''}))}
+function planilha(t,al,m){m.tipo='PL';const dt=t.match(/(\d{2}\/\d{2}\/\d{4})/);if(dt)m.date=dt[1];
+ const hm=t.match(/»+\s*(\d{1,2}):(\d{2})\s*h/i)||t.match(/\b(\d{1,2}):(\d{2})\b/);if(hm&&!m.etd)m.etd=hm[1].padStart(2,'0')+':'+hm[2];
+ const mv=t.match(/\bMV(\d\d)\b/);if(mv&&UN['MV'+mv[1]])m.unit='MV'+mv[1];
+ const hs=[...t.matchAll(/^[ \t]*(EMBARK|DIS?EMBARK|DESEMBARK)\b.*$/gim)],out=[[],[]];
+ hs.forEach((h,i)=>{const b=t.slice(h.index+h[0].length,i+1<hs.length?hs[i+1].index:t.length),k=/^EMBARK/i.test(h[1])?0:1;out[k]=out[k].concat(plSec(b,al,k?'Retorno':'Ida'))});
+ if(/FRETAD/i.test(t))al.push('Voo fretado: o local de desembarque segue a companhia da aeronave. Confira.');
+ return out}
 /* ══ SEÇÃO 11 · MUDANÇAS DIGITADAS PELO USUÁRIO (prevalecem sobre o manifesto)
    applyChg lê frases como "voo mudou pra 14h30 na Omni PR-OFK" e troca horário, companhia, prefixo, modelo. ══ */
-function applyChg(m,c,ida){
+function applyChg(m,c,ida){const vo=c.match(/\bVOO\s+(\d{4,})\b/i);if(vo){m.atend=vo[1];const tm=c.match(/\b(\d{1,2}):(\d{2})\b/);if(tm)m.etd=tm[1].padStart(2,'0')+':'+tm[2]}
+ 
  const p=c.match(/\bP[RS]-[A-Z]{3}\b/i);if(p)m.prefix=p[0].toUpperCase();
  const cm=c.match(/\b(?:para|na|pela|ser[aá]|vai ser|mudou)\s+(?:a\s+)?(omni|l[ií]der|chc|bristow)\b/i)||c.match(/\b(omni|l[ií]der|chc|bristow)\b/i);
  if(cm){m.cia=CIAS.find(x=>new RegExp('^'+x[0]+'$','i').test(cm[1]))[1];m.ciaSrc='digitado';m.atend=m.atend.replace(/^[A-Z]+_/,m.cia.toUpperCase().replace('Í','I')+'_')}
@@ -344,7 +342,7 @@ function ex(){const d=new Date(),p2=n=>String(n).padStart(2,'0'),br=p2(d.getDate
  +r(1,'Alice Exemplo Souza','Modec','Production Operator','101-11','SBJR\n(JPA)','FPSO\nBacalhau')+r(2,'Bruno Teste Lima','Brunel Energy Services','Soldador','102-12','SBJR\n(JPA)','FPSO\nBacalhau')+r(3,'Carla Treino Dias','Sse','Tecnico','103-13','SBJR\n(JPA)','FPSO\nBacalhau')
  +'Total (Pax + Lug): 270 Kg\nFPSO BACALHAU > SBJR (JPA)\nPassengers\n'+r(1,'Diego Exemplo Rocha','Modec','Marine Supt','104-14','FPSO\nBacalhau','SBJR\n(JPA)')+r(2,'Elisa Teste Nunes','Hydra','Mecanico','105-15','FPSO\nBacalhau','SBJR\n(JPA)')+'Total (Pax + Lug): 180 Kg';
  toast('Exemplo carregado: toque em Ler manifesto')}
-function home(){$('#app').innerHTML=`<h2>Novo voo</h2>${tip('Como fazer (passo a passo)','<b>1.</b> Abra o manifesto (PDF ou e-mail) e copie TUDO: no computador, Ctrl+A e Ctrl+C; no celular, segure o dedo no texto e escolha "Selecionar tudo" e "Copiar".<br><b>2.</b> Cole no campo 1 abaixo.<br><b>3.</b> Se algo mudou (outra companhia, outro horário, outra aeronave), escreva ou dite no campo 2. É opcional.<br><b>4.</b> Toque em <b>Ler manifesto</b>. O app mostra uma tela de conferência; confira e continue.<br><b>Depois:</b> aba 1 Check-in (marque quem chegou) → aba 2 Status (gere os 3 textos e copie) → aba 3 Desembarque (quando o voo voltar).<br><b>Quer treinar?</b> Toque em <b>Carregar voo de exemplo</b>: são nomes fictícios, sem risco. Depois apague o voo na lista de voos.',1)}<div class="cd"><b>1. Cole o texto do manifesto</b><textarea id="mt" placeholder="Cole aqui o manifesto inteiro"></textarea></div>
+function home(){$('#app').innerHTML=`<button style="margin-bottom:8px" onclick="rst()">← Voltar para voos</button><h2>Novo voo</h2>${tip('Como fazer (passo a passo)','<b>1.</b> Abra o manifesto (PDF ou e-mail) e copie TUDO: no computador, Ctrl+A e Ctrl+C; no celular, segure o dedo no texto e escolha "Selecionar tudo" e "Copiar".<br><b>2.</b> Cole no campo 1 abaixo.<br><b>3.</b> Se algo mudou (outra companhia, outro horário, outra aeronave), escreva ou dite no campo 2. É opcional.<br><b>4.</b> Toque em <b>Ler manifesto</b>. O app mostra uma tela de conferência; confira e continue.<br><b>Depois:</b> aba 1 Check-in (marque quem chegou) → aba 2 Status (gere os 3 textos e copie) → aba 3 Desembarque (quando o voo voltar).<br><b>Quer treinar?</b> Toque em <b>Carregar voo de exemplo</b>: são nomes fictícios, sem risco. Depois apague o voo na lista de voos.',1)}<div class="cd"><b>1. Cole o texto do manifesto</b><textarea id="mt" placeholder="Cole aqui o manifesto inteiro"></textarea></div>
 <div class="cd"><b>2. Mudanças (opcional)</b><div class="sm">Ex.: "vai ser na Líder", "aeronave PR-BGM", "saída 14:30"</div><textarea id="ch" style="min-height:70px"></textarea><div class="row" style="margin-top:6px"><button onclick="dict('#ch',this)">🎤 Ditar mudanças</button></div><div class="sm">O ditado usa o reconhecimento de voz do navegador e precisa de internet.</div><div></div></div>
 <button class="p" style="width:100%" onclick="go()">Ler manifesto</button><button style="width:100%;margin-top:8px" onclick="ex()">Carregar voo de exemplo (treino)</button><button style="width:100%;margin-top:8px" onclick="freeLo()">Desembarque Locatrans (uso livre)</button><button style="width:100%;margin-top:8px" onclick="freeMd()">Desembarque Modec (uso livre)</button>`}
 let REC=null;function dict(id,btn){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){toast('Ditado indisponível neste navegador. Use o microfone do teclado.');return}
@@ -352,23 +350,34 @@ if(REC){try{REC.stop()}catch(e){}return}
 try{const r=new R(),x=$(id);r.lang='pt-BR';r.continuous=true;r.interimResults=true;r.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const q=e.results[i][0].transcript;if(e.results[i].isFinal){x.value+=(x.value&&!x.value.endsWith('\n')?'\n':'')+q.trim()+'\n'}else it+=q}btn.textContent='🎤 Ouvindo… '+it.slice(-25)};r.onend=()=>{REC=null;btn.textContent='🎤 Ditar'};r.onerror=()=>toast('Ditado indisponível ou microfone negado.');REC=r;btn.textContent='⏹ Parar';r.start()}catch(e){REC=null;toast('Ditado indisponível neste navegador.')}}
 function go(){const t=$('#mt').value;if(!t.trim())return;if(!ID)newId();S=parse(t,$('#ch').value);if(/VOO DE TREINO/.test(t))S.ex=1;[...S.ida,...S.ret].forEach(applyPM);const tr=$('#ch').value.match(/\b(\d{1,2})\s*x\s*(\d{1,2})\b/i);if(tr)S.man.troca=tr[1].padStart(2,'0')+'x'+tr[2].padStart(2,'0');S.tab='ck';S.ok=false;save();rev()}
 function rev(){const m=S.m,cia=CIAS.map(c=>c[1]);
- $('#app').innerHTML=`<h2>Conferir</h2>${S.al.map(a=>`<div class="w">⚠️ ${E(a)}</div>`).join('')}<div class="cd">
+ $('#app').innerHTML=`<div class="row" style="margin-bottom:8px"><button onclick="rst()">← Voltar para voos</button><button onclick="descartar()">Descartar este voo</button></div><h2>Conferir</h2>${S.al.map(a=>`<div class="w">⚠️ ${E(a)}</div>`).join('')}<div class="cd">
  ${[['Atendimento','atend'],['Cia aérea','cia'],['Aeronave','prefix'],['Unidade (BAC, MV27...)','unit'],['Data (dd/mm/aaaa)','date'],['Saída (HH:MM)','etd']].map(f=>`<label class="sm">${f[0]}</label><input value="${E(m[f[1]])}" oninput="S.m.${f[1]}=this.value;save()">`).join('')}</div>
  <div class="cd"><b>Ida: ${S.ida.length} · Retorno: ${S.ret.length}</b><div class="sm">Corrija nomes e empresas se precisar.</div>${['ida','ret'].map(k=>`<h4>${k==='ida'?'Ida':'Retorno'}</h4>${S[k].map((p,i)=>`<div class="row"><input value="${E(p.n)}" oninput="S.${k}[${i}].n=this.value;save()"><input value="${E(p.e)}" oninput="S.${k}[${i}].e=this.value;save()"></div>`).join('')}`).join('')}</div>
  <div class="row"><button onclick="home()">Voltar</button><button class="p" onclick="S.ok=true;save();app()">Confirmar</button></div>`}
 /* ══ SEÇÃO 14 · CASCA DO APP (abas e navegação)
    app() desenha cabeçalho + abas · tab() troca de aba · rst() "Nova operação". ══ */
-function app(){const m=S.m;$('#app').innerHTML=`<div id="tabs">${S.free?'':`<button class="${S.tab==='ck'?'on':''}" onclick="tab('ck')">1 Check-in</button><button class="${S.tab==='st'?'on':''}" onclick="tab('st')">2 Status</button>`}<button class="${S.tab==='md'?'on':''}" onclick="tab('md')">${S.tr?'3 Retorno hotel':'3 Modec'}</button>${S.free?'':`<button class="${S.tab==='lo'?'on':''}" onclick="tab('lo')">4 Locatrans</button>`}<button onclick="rst()">📋 Voos</button></div><div class="sm">${S.free?`<b>Desembarque Modec livre · ${E(m.prefix)}</b>`:`<b>${E(m.unit)} · ${E(m.prefix)}</b> · ${E(m.date)} ${E(dow(m))} · ETD ${E(m.etd)}`}</div><div id="v"></div>`;({ck:ck,st:st,md:md,lo:lo}[S.tab]||ck)()}
+function app(){const m=S.m;$('#app').innerHTML=`<div id="tabs">${S.free?'':`<button class="${S.tab==='ck'?'on':''}" onclick="tab('ck')">1 Check-in</button><button class="${S.tab==='st'?'on':''}" onclick="tab('st')">2 Status</button>`}<button class="${S.tab==='md'?'on':''}" onclick="tab('md')">${S.tr?'3 Retorno hotel':'3 Modec'}</button>${S.free?'':`<button class="${S.tab==='lo'?'on':''}" onclick="tab('lo')">4 Locatrans</button>`}<button onclick="rst()">📋 Voos</button></div>${finBar()}<div class="sm">${S.free?`<b>Desembarque Modec livre · ${E(m.prefix)}</b>`:`<b>${E(m.unit)} · ${E(m.prefix)}</b> · ${E(m.date)} ${E(dow(m))} · ETD ${E(m.etd)}`}</div><div id="v"></div>`;({ck:ck,st:st,md:md,lo:lo}[S.tab]||ck)();lockFin()}
 function tab(t){S.tab=t;save();app()}
+/* Descartar o voo aberto (ex.: clicou errado ao ler o manifesto): apaga e volta à lista; "Desfazer" por 10 s. */
+function descartar(){const id=ID;ID='';S={};history.replaceState(null,'',location.pathname);del(id)}
+/* ══ FINALIZAR VOO (somente leitura) ══
+   Voo finalizado: dá para VER e COPIAR (copiar, WhatsApp, trocar de aba, gerar texto), mas campos e botões de edição ficam
+   desligados (lockFin). "Reabrir para edição" pede confirmação simples (toca duas vezes). ══ */
+const OK_RX=/\b(cpy|cp|cr|wa|tab|rel|pv)\(|rst\(\)/;
+function finBar(){return `<div id="fin">${S.fin?`<div class="cd" style="border-left:3px solid #6d5bb5"><b>🔒 Voo finalizado</b><div class="sm">Somente leitura: dá para ver e copiar, mas não alterar.</div><button style="margin-top:6px" onclick="if(this.dataset.c){reabrir()}else{this.dataset.c=1;this.textContent='Reabrir mesmo? Toque de novo'}">Reabrir para edição</button></div>`:`<button style="width:100%;margin:6px 0" onclick="finalizar()">✔ Finalizar voo</button>`}</div>`}
+function finalizar(){S.fin=1;S.finAt=Date.now();save();app();undoBar('Voo finalizado',()=>{S.fin=0;save();app()})}
+function reabrir(){S.fin=0;save();app();toast('Voo reaberto para edição')}
+function lockFin(){const a=document.querySelector('#app');if(!a||!a.classList)return;const on=!!(S&&S.fin&&S.m);a.classList.toggle('fin',on);if(!on)return;
+ a.querySelectorAll('button,input,textarea,select').forEach(e=>{if(e.closest('#fin'))return;const oc=e.getAttribute('onclick')||'';if(e.tagName==='BUTTON'&&OK_RX.test(oc))return;e.disabled=true})}
 function rst(){ID='';S={};history.replaceState(null,'',location.pathname);lista()}
 /* ══ SEÇÃO 15 · MEMÓRIA DE EDIÇÕES, CARGOS E EDIÇÃO DE PASSAGEIRO
    COMP/CARGOS = sugestões de empresa/cargo · remember() grava o que você editou por passageiro e ensina empresas novas ·
    applyPM() reaplica nos próximos manifestos (o que você editou vale mais que o manifesto) · sv()/ed() edição pelo lápis. ══ */
-const COMP=EMPRESAS,CARGOS=['Control Systems Tech','Supervisor De Acesso Por Cordas','Production Operator','Marine Supt','Offshore Hseq Technician','Ableseaman','Instrument Technician','Homem De Servico De Conves','Electrical Technician','Escalador','Safety Tech','Montador De Andaime','Tecnico','Técnico De Campo','Técnico Em Mecânica','Técnico Em Mecatrônica','Soldador','Mechanic','Mechanic Technician','Equipment Operator','Ccc Instrument Technician','Caldeireiro De Manutenção Ou Montador - Estrutura / Tubulação','Supervisor Ou Encarregado De Calderaria','Mergulhador Raso Ou Que Opera Com Ar Comprimido (Mge)','Superintendente De Mergulho','Supervisor De Mergulho Raso','Diver','Deckcrew (Talent)','Fiscal'];
+const COMP=[...new Set(EMPRESAS.map(n=>EMP_CANON[nz(n)]||n))],CARGOS=['Control Systems Tech','Supervisor De Acesso Por Cordas','Production Operator','Marine Supt','Offshore Hseq Technician','Ableseaman','Instrument Technician','Homem De Servico De Conves','Electrical Technician','Escalador','Safety Tech','Montador De Andaime','Tecnico','Técnico De Campo','Técnico Em Mecânica','Técnico Em Mecatrônica','Soldador','Mechanic','Mechanic Technician','Equipment Operator','Ccc Instrument Technician','Caldeireiro De Manutenção Ou Montador - Estrutura / Tubulação','Supervisor Ou Encarregado De Calderaria','Mergulhador Raso Ou Que Opera Com Ar Comprimido (Mge)','Superintendente De Mergulho','Supervisor De Mergulho Raso','Diver','Deckcrew (Talent)','Fiscal'];
 const LS=k=>{try{return JSON.parse(localStorage.getItem(k))||(k==='loc6_pm'?{}:[])}catch(e){return k==='loc6_pm'?{}:[]}};
 LS('loc6_cg').filter(okE).forEach(x=>{if(!CARGOS.includes(x))CARGOS.push(x)});
 function remember(n,e,c,t){try{const m=LS('loc6_pm'),k=nz(n),v={};if(e&&okE(e))v.e=e;if(c)v.c=c;if(t)v.t=t;if(v.e||v.c||v.t){v.n=n;v.u=Date.now();m[k]=v}else delete m[k];localStorage.setItem('loc6_pm',JSON.stringify(m));qPush({k,n,e:v.e||'',c:v.c||'',t:v.t||'',u:Date.now()});
- if(v.e&&!EMPRESAS.some(x=>nz(x)===nz(v.e))){const L=LS('loc6_ce');L.push(v.e);localStorage.setItem('loc6_ce',JSON.stringify(L));EMPRESAS.push(v.e);rebuildEN();qPush({ce:v.e})}
+ if(v.e&&!EMPRESAS.some(x=>nz(x)===nz(v.e))){const L=LS('loc6_ce');L.push(v.e);localStorage.setItem('loc6_ce',JSON.stringify(L));EMPRESAS.push(v.e);COMP.push(v.e);rebuildEN();qPush({ce:v.e})}
  if(v.c&&!CARGOS.some(x=>nz(x)===nz(v.c))){const L=LS('loc6_cg');L.push(v.c);localStorage.setItem('loc6_cg',JSON.stringify(L));CARGOS.push(v.c)}}catch(x){}}
 function applyPM(p){const v=LS('loc6_pm')[nz(p.n)];if(v){p.o={e:p.e,c:p.c};if(v.e&&okE(v.e))p.e=v.e;if(v.c)p.c=v.c;if(v.t)p.t=v.t;p.mem=1}}
 function sv(k,i){const p=S[k][i],c=$('#ecg'+k+i).value.trim(),t=$('#et'+k+i).value.trim();let e=cleanE($('#ee'+k+i).value);if(!p.o)p.o={e:p.e,c:p.c};
@@ -592,7 +601,7 @@ async function syncNow(){if(!SYNC_URL)return;let key='';try{key=localStorage.get
   if(!j.ok){syncTxt=j.err==='chave'?'⚠️ Chave incorreta':'⚠️ Erro no servidor';return syncUI()}
   const pm=LS('loc6_pm');(j.pm||[]).forEach(x=>{const c=pm[x.k];if(c&&(c.u||0)>(x.u||0))return;if(x.e||x.c||x.t)pm[x.k]={e:x.e||undefined,c:x.c||undefined,t:x.t||undefined,n:x.n,u:x.u};else delete pm[x.k]});
   localStorage.setItem('loc6_pm',JSON.stringify(pm));
-  (j.ce||[]).forEach(n=>{if(okE(n)&&!EMPRESAS.some(x=>nz(x)===nz(n))){EMPRESAS.push(n);const L=LS('loc6_ce');L.push(n);localStorage.setItem('loc6_ce',JSON.stringify(L))}});rebuildEN();
+  (j.ce||[]).forEach(n=>{if(okE(n)&&!EMPRESAS.some(x=>nz(x)===nz(n))){EMPRESAS.push(n);COMP.push(n);const L=LS('loc6_ce');L.push(n);localStorage.setItem('loc6_ce',JSON.stringify(L))}});rebuildEN();
   localStorage.setItem('loc6_since',String(j.now));localStorage.setItem('loc6_q',JSON.stringify(LS('loc6_q').slice(q.length)));syncTxt='✅ Sincronizado às '+nowHM();syncUI()}
  catch(e){syncTxt='Sem conexão: o que você editar fica salvo aqui e é enviado depois';syncUI()}}
 function syncInner(){let k='';try{k=localStorage.getItem('loc6_key')||''}catch(e){}
@@ -618,6 +627,6 @@ function fbar(){const f=$('#fb'),t=$('#hd');if(!f||!t)return;const m=S.m||{};let
  f.style.display=on?'flex':'none';f.innerHTML=g.map(x=>`<span class="${x[0]}">${E(x[1])}</span>`).join('<i>·</i>');
  document.title=on?g.map(x=>x[1]).join(' · ')+' — Locatrans':'Locatrans';
  document.body.style.paddingTop=t.offsetHeight+'px'}
-try{new MutationObserver(fbar).observe($('#app'),{childList:true});addEventListener('resize',fbar);fbar()}catch(e){}
+try{new MutationObserver(lockFin).observe($('#app'),{childList:true,subtree:true});new MutationObserver(fbar).observe($('#app'),{childList:true});addEventListener('resize',fbar);fbar()}catch(e){}
 
 </script></body></html>
