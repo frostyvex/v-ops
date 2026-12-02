@@ -1286,8 +1286,8 @@ const COMM22=(()=>{
 
  const allFlights=()=>{
   const out=[];
-  try{(IX()||[]).forEach(x=>{try{const d=JSON.parse(localStorage.getItem('loc6_'+x.id)||'null');if(!d||!d.m)return;const m=d.m||{};out.push({key:'op:'+x.id,tipo:'op',id:x.id,data:d,voo:String(m.unit||m.atend||x.id||'').trim(),empresa:m.cia||'',prefixo:m.prefix||'',etd:m.etd||'',dataVoo:m.date||'',unidade:m.unit||'',horaDecolagem:d.op21&&d.op21.depReal?d.op21.depReal:''})}catch(e){}})}catch(e){}
-  try{const pv=jread('loc6_pv',[]);(Array.isArray(pv)?pv:[]).forEach((r,i)=>{const voo=r.atend||r.voo||r.ident||r.flight||r.numero||r.id||('PV-'+(i+1));out.push({key:'pv:'+String(r.id||i),tipo:'pv',id:String(r.id||i),data:r,voo:String(voo||''),empresa:r.cia||r.empresa||'',prefixo:r.prefix||r.aeronave||'',etd:r.etd||r.h||'',dataVoo:r.date||r.data||r.opDate||'',unidade:r.unit||r.unidade||'',horaDecolagem:r.depReal||''})})}catch(e){}
+  try{(IX()||[]).forEach(x=>{try{const d=JSON.parse(localStorage.getItem('loc6_'+x.id)||'null');if(!d||!d.m||d.fin)return;const m=d.m||{};out.push({key:'op:'+x.id,tipo:'op',id:x.id,data:d,voo:String(m.unit||m.atend||x.id||'').trim(),empresa:m.cia||'',prefixo:m.prefix||'',etd:m.etd||'',dataVoo:m.date||'',unidade:m.unit||'',horaDecolagem:d.op21&&d.op21.depReal?d.op21.depReal:''})}catch(e){}})}catch(e){}
+  try{const pv=jread('loc6_pv',[]);(Array.isArray(pv)?pv:[]).forEach((r,i)=>{const voo=r.unit||r.unidade||r.atend||r.voo||r.ident||r.flight||r.numero||('PV-'+(i+1));out.push({key:'pv:'+String(r.id||i),tipo:'pv',id:String(r.id||i),data:r,voo:String(voo||''),empresa:r.cia||r.empresa||'',prefixo:r.prefix||r.aeronave||'',etd:r.etd||r.h||'',dataVoo:r.date||r.data||r.opDate||'',unidade:r.unit||r.unidade||'',horaDecolagem:r.depReal||''})})}catch(e){}
   return out;
  };
  const getSelectedFlight=()=>allFlights().find(f=>f.key===state.flight)||null;
@@ -1401,7 +1401,8 @@ const COMM22=(()=>{
 
  const matches=(m,q)=>{if(!q)return true;const z=norm(q);return norm(m.nome).includes(z)||norm(m.corpo).includes(z)||norm((getCat(m.cat)||{}).nome).includes(z)};
  const catCounts=(q)=>{const c={};CATS.forEach(k=>c[k.id]=0);CM.modelos.forEach(m=>{if(matches(m,q))c[m.cat]=(c[m.cat]||0)+1});return c};
- const fmtFlight=o=>`${o.tipo==='op'?'Operacional':'Programado'} · ${o.voo||o.id}${o.etd?(' · ETD '+o.etd):''}`;
+ const brDate=d=>{const t=String(d||'').trim(),m=t.match(/^(\d{4})-(\d{2})-(\d{2})/);return m?`${m[3]}/${m[2]}/${m[1]}`:t};
+ const fmtFlight=o=>[o.voo||o.id,o.etd].filter(Boolean).join(' ')+(o.dataVoo?' - '+brDate(o.dataVoo):'');
 
  const renderFields=(mod)=>{
   const f=getSelectedFlight();
