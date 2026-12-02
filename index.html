@@ -2,6 +2,10 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#5426A8"><meta name="description" content="V-OPS · Flight &amp; Ground Operations"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="V-OPS">
 <title>V-OPS · Flight &amp; Ground Operations</title>
+<script>try{var _z=parseFloat(localStorage.getItem("vopsz"));if(_z>=.6&&_z<=1.6)document.documentElement.style.setProperty("--z",_z)}catch(e){}</script>
+<!-- V-OPS 1.4 · configuração pública do Firebase (projeto v-ops-8aa9f). Não há segredo aqui: a proteção está nas regras do Firestore. -->
+<script src="firebase-config.js"></script>
+<script>try{if(window.VOPS_FIREBASE&&VOPS_FIREBASE.apiKey)document.documentElement.dataset.vopsGate='1'}catch(e){}</script>
 <style>
 /* ═══ V-OPS 1.1 · IDENTIDADE VISUAL (glassmorphism com moderação) ═══
    Só aparência. Cores oficiais em variáveis no :root (modo claro) e [data-t=d] (modo escuro).
@@ -28,7 +32,7 @@
 --bgfx:radial-gradient(900px 420px at 90% -8%,rgba(112,65,198,.45),transparent 62%),radial-gradient(700px 380px at -8% 4%,rgba(101,220,192,.10),transparent 60%);
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-padding-top:160px;scroll-padding-bottom:128px}
+html{zoom:var(--z,1);-webkit-text-size-adjust:100%;scroll-padding-top:160px;scroll-padding-bottom:128px}
 html,body{overscroll-behavior-y:none}
 body{margin:0;font:18px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);background-image:var(--bgfx);background-attachment:fixed;color:var(--tx);padding-left:var(--sw);padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
 body.lock{overflow:hidden}
@@ -111,6 +115,8 @@ span.w{display:inline-flex;align-items:center;padding:2px 10px;margin:0 4px;bord
 .brand b{font-size:22px;letter-spacing:.03em}
 .brand small{font-size:14px;font-weight:600;color:var(--mu)}
 .icb{min-width:52px;padding:10px 14px}
+.zb{min-width:46px;padding:10px 8px;font-weight:800;font-size:20px;line-height:1}.zb small{font-size:14px;font-weight:800}
+.zc{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}.zc output{min-width:64px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
 #th .tl{display:none}
 .hstat{order:5;flex:1 1 100%;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:16px;font-weight:600;padding:0 8px 2px}
 .op{display:inline-flex;align-items:center;gap:10px}
@@ -187,7 +193,8 @@ main{padding:36px 32px}
 }
 @media (min-width:1000px){.acts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:1100px){:root{--sw:288px}}
-@media (max-width:767px){#top{padding:8px 12px;gap:4px 8px}.brand{padding:2px 4px;gap:10px}.brand .logo{width:40px;height:40px}.icb{min-width:48px;padding:10px}}
+@media (max-width:479px){#top{gap:4px 5px}#top .brand small{display:none}#top .brand{gap:8px}#top .icb{min-width:40px;padding:8px 6px}#top .zb{min-width:38px;padding:8px 4px;font-size:18px}#top .brand .logo{width:36px;height:36px}}
+@media (max-width:767px){#top{padding:8px 12px;gap:4px 8px}.icb{min-width:44px}.zb{min-width:42px}.brand{padding:2px 4px;gap:10px}.brand .logo{width:40px;height:40px}.icb{min-width:48px;padding:10px}}
 @media (max-width:420px){main{padding:20px 14px}.cd{padding:16px}.hero{padding:18px;gap:14px}.logo-l{width:76px;height:76px}.hero h1{font-size:30px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* ── V-OPS 1.2 · cartão de PDF (Novo voo) ── */
@@ -195,6 +202,48 @@ main{padding:36px 32px}
 #pdfbox.drag{border-color:var(--p2);background:var(--lv)}
 [data-t=d] #pdfbox.drag{background:rgba(112,65,198,.18)}
 #pdfst .w{margin-top:10px}
+/* ── V-OPS 1.4 · conta Google, nuvem e backup (só aparência; nada da lógica antiga muda) ── */
+html[data-vops-gate="1"] #app,html[data-vops-gate="1"] #fb{visibility:hidden}
+#vops-gate{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto;
+ background:radial-gradient(1200px 600px at 50% -10%,rgba(112,65,198,.28),transparent 60%),var(--bg,#f6f4fb)}
+#vops-gate[hidden]{display:none}
+.gate-in{width:100%;max-width:430px;display:flex;flex-direction:column;gap:14px}
+.gate-brand{display:flex;align-items:center;gap:12px}
+.gate-brand img{border-radius:16px;box-shadow:0 6px 18px rgba(84,38,168,.25)}
+.gate-brand h1{font-size:30px;line-height:1;margin:0;letter-spacing:.5px}
+.gate-brand p{margin:2px 0 0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.7}
+.gate-card{background:var(--cd,#fff);border:1px solid var(--bd,rgba(84,38,168,.14));border-radius:18px;padding:18px;box-shadow:0 10px 30px rgba(31,20,54,.10)}
+.gate-card h2{font-size:19px;margin:0 0 6px}
+.gate-g{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f;border:1px solid #dadce0;font-weight:600}
+.gate-g:hover{background:#f7f8f8}
+[data-t=d] .gate-g{background:#fff;color:#1f1f1f}
+.gate-foot{text-align:center;font-size:11px;opacity:.6;margin:0}
+.vops-ov{position:fixed;inset:0;z-index:130;background:rgba(15,10,25,.62);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
+.vops-modal{max-width:560px;width:100%;max-height:calc(92vh / var(--z,1));overflow:auto}
+.vops-tb{width:100%;border-collapse:collapse;font-size:12px}
+.vops-tb th,.vops-tb td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--bd,rgba(84,38,168,.12));vertical-align:top}
+.vops-tb th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;opacity:.65}
+.acc-h{display:flex;align-items:center;gap:10px;margin-top:10px}
+.acc-h img{border-radius:50%}
+#vops-user{display:flex;align-items:center}
+#vops-user[hidden]{display:none}
+.uchip{display:flex;align-items:center;gap:7px;background:transparent;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:3px 9px 3px 3px;color:inherit;cursor:pointer;max-width:190px}
+.uchip img,.uchip .av{width:28px;height:28px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:rgba(255,255,255,.22);font-size:13px;font-weight:700}
+.uchip .un{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vsync{display:flex;align-items:center;gap:6px;font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.14);white-space:nowrap}
+.vsync[hidden]{display:none}
+.vsync .dot{width:7px;height:7px;border-radius:50%;background:#9ca3af;flex:0 0 auto}
+.vsync[data-s=sync] .dot{background:#fbbf24;animation:pulse 1s infinite}
+.vsync[data-s=ok] .dot{background:#34d399}
+.vsync[data-s=off] .dot{background:#f87171}
+.vsync[data-s=err] .dot{background:#fb923c}
+.vsync[data-s=local] .dot{background:#a78bfa}
+@keyframes pulse{50%{opacity:.35}}
+#vops-conf{margin:0 0 10px}
+#vops-conf[hidden]{display:none}
+#vops-toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,20px);background:#241a38;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;z-index:140;opacity:0;pointer-events:none;transition:.2s;max-width:92vw;text-align:center}
+#vops-toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:640px){.uchip .un{display:none}.vsync span{display:none}.vsync{padding:6px}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></symbol>
 <symbol id="i-heli" viewBox="0 0 24 24"><path d="M3 5h18M12 5v3"/><path d="M6 14.5c0-3.3 2.7-6.5 6.5-6.5H15a4 4 0 0 1 4 4v2.5z"/><path d="M6 12H2.5M2.5 9.5v5"/><path d="M7 20h11M9.5 16.8V20m5-3.2V20"/></symbol>
@@ -230,9 +279,10 @@ main{padding:36px 32px}
 <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></symbol>
 <symbol id="i-car" viewBox="0 0 24 24"><path d="M4 17v-5l2-5h12l2 5v5"/><path d="M3 17h18v2H3z"/><path d="M7 13h.01M17 13h.01"/></symbol>
 </svg>
-<div id="hd"><div id="top"><button class="brand brand-h" onclick="nav('inicio')" aria-label="V-OPS, Flight and Ground Operations. Ir para o Início"><img class="logo" src="icon-192.png" alt="" width="44" height="44"><span><b>V-OPS</b><small>Flight &amp; Ground Operations</small></span></button><div class="hstat"><span class="op"><i class="dot" aria-hidden="true"></i>Operacional<span id="vnet" hidden>&nbsp;· sem internet</span></span><time id="vclk"></time></div><button id="vbell" class="icb" onclick="toast('Sem avisos no momento')" aria-label="Avisos: nenhum aviso no momento" title="Avisos"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg></button><button id="th" class="icb" onclick="theme()"></button></div><div id="fb"></div></div>
+<div id="hd"><div id="top"><button class="brand brand-h" onclick="nav('inicio')" aria-label="V-OPS, Flight and Ground Operations. Ir para o Início"><img class="logo" src="icon-192.png" alt="" width="44" height="44"><span><b>V-OPS</b><small>Flight &amp; Ground Operations</small></span></button><div class="hstat"><span class="op"><i class="dot" aria-hidden="true"></i>Operacional<span id="vnet" hidden>&nbsp;· sem internet</span></span><time id="vclk"></time></div><div id="vops-sync" class="vsync" data-s="idle" hidden></div><div id="vops-user" hidden></div><button id="zm" class="icb zb" onclick="zoomBy(-1)" aria-label="Diminuir o tamanho da interface" title="Diminuir interface">A<small>−</small></button><button id="zp" class="icb zb" onclick="zoomBy(1)" aria-label="Aumentar o tamanho da interface" title="Aumentar interface">A<small>+</small></button><button id="vbell" class="icb" onclick="toast('Sem avisos no momento')" aria-label="Avisos: nenhum aviso no momento" title="Avisos"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg></button><button id="th" class="icb" onclick="theme()"></button></div><div id="fb"></div></div>
 <nav id="vsn" aria-label="Menu principal"></nav>
 <main id="app"></main>
+<div id="vops-conf" hidden style="max-width:900px;margin:10px auto 0;padding:0 16px"></div>
 <nav id="vbn" aria-label="Menu principal"></nav>
 <div id="vsheet" hidden role="dialog" aria-modal="true" aria-label="Mais opções"></div>
 <script>
@@ -314,7 +364,7 @@ function b1t(){const m=S.m,M=S.man,u=UN[m.unit]||['','',''],mo=(fixAC(),AC[m.pre
  return `Detalhes do voo ${u[0]}${u[1]?' - '+u[1]:''}\n\nVoo de: ${voo(m)}\nAtendimento: ${m.atend}\nCia aérea: ${m.cia}\nAeronave: ${m.prefix}\nModelo: ${mo?mo[0]:'S92-A / AW189 / AW139 / H175'}\nCheck-in: ${M.ci}\nTroca: ${M.troca}\nNo-show: ${M.ns.on?'Sim':'Não'}${M.ns.on&&nm.length?'\n'+nm.join('\n'):''}\nMaterial RT: ${M.rt.on?'Sim':'Não'}${M.rt.on&&M.rt.tx.trim()?'\n'+M.rt.tx.trim():''}\nMalote: ${M.ml.on?'Sim':'Não'}${M.ml.on&&M.ml.tx.trim()?'\n'+M.ml.tx.trim():''}`}
 function relData(id){const o=S;try{S=JSON.parse(localStorage.getItem('loc6_'+id));S.modec=modT();window.RP='';rp();const u=UN[S.m.unit],p=pouso();return {s:S.man?b1t():'',r:window.RP||'',d:u&&p?hhmm(hm(p)-hm(u[2])):''}}catch(e){return {s:'',r:'',d:''}}finally{S=o}}
 function rel(id){const d=relData(id),ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99;display:flex;align-items:center;justify-content:center;padding:12px';
- ov.innerHTML=`<div class="cd" style="max-width:640px;width:100%;max-height:90vh;overflow:auto"><b>Relatório do voo</b><div class="sm" style="margin:6px 0">Horário de decolagem do voo (calculado a partir do pouso; corrija se precisar)</div><input id="dc" class="big" value="${E(d.d)}" placeholder="HH:MM"><pre id="rt"></pre><div class="row"><button class="p" id="cb">Copiar</button><button id="xb">Fechar</button></div></div>`;
+ ov.innerHTML=`<div class="cd" style="max-width:640px;width:100%;max-height:calc(90vh / var(--z,1));overflow:auto"><b>Relatório do voo</b><div class="sm" style="margin:6px 0">Horário de decolagem do voo (calculado a partir do pouso; corrija se precisar)</div><input id="dc" class="big" value="${E(d.d)}" placeholder="HH:MM"><pre id="rt"></pre><div class="row"><button class="p" id="cb">Copiar</button><button id="xb">Fechar</button></div></div>`;
  document.body.appendChild(ov);const up=()=>{$('#rt').textContent=`Decolagem: ${$('#dc').value}\n\n${d.s}${d.r?'\n\n'+d.r:''}`};up();$('#dc').oninput=up;$('#cb').onclick=()=>cpy($('#rt').textContent);$('#xb').onclick=()=>ov.remove()}
 /* ══ SEÇÃO 7 · TELA INICIAL (lista de voos)
    lv() agrupa por dia, ordena por horário e põe os desembarques livres no fim · busca() filtra ·
@@ -332,6 +382,17 @@ function learnedCard(){const L=LS('loc6_ce');return L.length?`<div class="cd" st
 function novo(){newId();S={};home()}
 function del(id){let raw=null,ix0=IX();try{raw=localStorage.getItem('loc6_'+id);localStorage.removeItem('loc6_'+id);localStorage.setItem('loc6i',JSON.stringify(ix0.filter(x=>x.id!==id)))}catch(e){}lista();undoBar('Voo apagado',()=>{try{if(raw!=null)localStorage.setItem('loc6_'+id,raw);localStorage.setItem('loc6i',JSON.stringify(ix0))}catch(e){}lista()})}
 addEventListener('hashchange',()=>{ID=location.hash.slice(1);S=load()||{};if(!ID)lista();else if(!S.m)home();else S.ok?app():rev()});
+/* Tamanho da interface: escala TUDO (letras, botões, cartões, ícones). 100% = como o navegador/aparelho já mostra. Salvo neste aparelho. */
+const ZMIN=.6,ZMAX=1.6;
+function zoomGet(){const z=parseFloat(document.documentElement.style.getPropertyValue('--z'));return z>=ZMIN&&z<=ZMAX?z:1}
+function zoomSet(z,say){z=Math.round(Math.min(ZMAX,Math.max(ZMIN,z))*10)/10;const d=document.documentElement;if(z===1)d.style.removeProperty('--z');else d.style.setProperty('--z',z);
+ try{if(z===1)localStorage.removeItem('vopsz');else localStorage.setItem('vopsz',z)}catch(e){}
+ zoomUI();try{fbar()}catch(e){}if(say)toast('Tamanho da interface: '+Math.round(z*100)+'%')}
+function zoomBy(n){zoomSet(zoomGet()+n*.1,1)}
+function zoomUI(){const z=zoomGet(),t=Math.round(z*100)+'%';
+ [['#zm',z<=ZMIN+.01],['#zp',z>=ZMAX-.01]].forEach(a=>{const b=$(a[0]);if(b)b.disabled=a[1]});
+ document.querySelectorAll('[data-zm]').forEach(b=>b.disabled=z<=ZMIN+.01);document.querySelectorAll('[data-zp]').forEach(b=>b.disabled=z>=ZMAX-.01);
+ document.querySelectorAll('[data-zv]').forEach(o=>o.textContent=t)}
 function theme(){const d=document.documentElement;const n=d.dataset.t==='d'?'l':'d';d.dataset.t=n;themeUI();try{localStorage.setItem('loc6t',n)}catch(e){}}
 try{const t=localStorage.getItem('loc6t')||(matchMedia('(prefers-color-scheme:dark)').matches?'d':'l');document.documentElement.dataset.t=t}catch(e){}
 /* ══ SEÇÃO 8 · UTILITÁRIOS DE TEXTO
@@ -865,9 +926,9 @@ function comm(){const v=VIVO(),f=v&&S.free;
  +tile('down','Desembarque Modec','Mensagem para o motorista e relatório completo',"tab('md')",!v)
  +tile('car','Desembarque Locatrans','Previsão, motorista e colaborador',"tab('lo')",!v||f)+`</div>`+(v?'':`<div class="row" style="margin-top:14px"><button class="p" onclick="rst()">Ver voos</button></div>`))}
 function cfg(){
- scr('cfg',`<h2>Configurações</h2><div class="cd"><b>Aparência</b><p class="sm" style="margin-top:6px">Escolha o modo que fica mais confortável para os seus olhos.</p><button class="p" data-theme onclick="theme()"></button></div>`
- +syncCard()+learnedCard()
- +`<div class="cd"><b>Sobre</b><p class="sm" style="margin-top:6px"><b>V-OPS · Flight &amp; Ground Operations</b><br>Versão 1.2.1 (base 8.2.1). Seus voos e anotações ficam salvos neste aparelho.</p><p class="sm">Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></p></div>`);themeUI()}
+ scr('cfg',`<h2>Configurações</h2><div class="cd"><b>Aparência</b><p class="sm" style="margin-top:6px">Escolha o modo que fica mais confortável para os seus olhos.</p><button class="p" data-theme onclick="theme()"></button></div><div class="cd"><b>Tamanho da interface</b><p class="sm" style="margin-top:6px">Aumenta ou diminui tudo na tela: letras, botões e cartões. 100% é o tamanho que o seu aparelho já usa.</p><div class="zc"><button data-zm onclick="zoomBy(-1)" aria-label="Diminuir a interface">A−</button><output data-zv aria-live="polite"></output><button data-zp onclick="zoomBy(1)" aria-label="Aumentar a interface">A+</button><button onclick="zoomSet(1,1)">Voltar ao padrão</button></div></div>`
+ +`<div id="vops-cfg"></div>`+syncCard()+learnedCard()
+ +`<div class="cd"><b>Sobre</b><p class="sm" style="margin-top:6px"><b>V-OPS · Flight &amp; Ground Operations</b><br>Versão 1.4.0 (base 8.2.1). Seus voos ficam salvos neste aparelho e, com a conta Google conectada, também na sua conta na nuvem.</p><p class="sm">Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></p></div>`);themeUI();zoomUI()}
 function nav(n){closeSheet();
  if(n==='inicio')return inicio();if(n==='voos')return rst();if(n==='cfg')return cfg();if(n==='comm')return comm();
  const t={checkin:'ck',status:'st',desemb:(S&&S.tab==='lo'?'lo':'md')}[n];
@@ -879,7 +940,7 @@ function openSheet(){const s=$('#vsheet');s.hidden=false;document.body.classList
 function closeSheet(){const s=$('#vsheet');if(s&&!s.hidden){s.hidden=true;document.body.classList.remove('lock')}}
 function buildNav(){
  const it=([k,t,i],c)=>`<button class="${c}" data-n="${k}" onclick="nav('${k}')">${IC(i)}<span>${t}</span></button>`,by={};NAV.forEach(x=>by[x[0]]=x);
- $('#vsn').innerHTML=`<button class="brand" onclick="nav('inicio')" aria-label="V-OPS, Flight and Ground Operations. Ir para o Início"><img class="logo" src="icon-192.png" alt="" width="44" height="44"><span><b>V-OPS</b><small>Flight &amp; Ground Operations</small></span></button><div class="ns">${NAV.map(x=>it(x,'ni')).join('')}</div><div class="sfoot">V-OPS 1.2.1<br>Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></div>`;
+ $('#vsn').innerHTML=`<button class="brand" onclick="nav('inicio')" aria-label="V-OPS, Flight and Ground Operations. Ir para o Início"><img class="logo" src="icon-192.png" alt="" width="44" height="44"><span><b>V-OPS</b><small>Flight &amp; Ground Operations</small></span></button><div class="ns">${NAV.map(x=>it(x,'ni')).join('')}</div><div class="sfoot">V-OPS 1.4.0<br>Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></div>`;
  $('#vbn').innerHTML=['inicio','voos','checkin','status'].map(k=>it(by[k],'bi')).join('')+`<button class="bi" data-n="mais" onclick="openSheet()" aria-haspopup="dialog">${IC('more')}<span>Mais</span></button>`;
  $('#vsheet').innerHTML=`<div class="sh-bg" onclick="closeSheet()"></div><div class="sh-p"><div class="sh-h"><b>Mais opções</b><button onclick="closeSheet()">${IC('x')}<span>Fechar</span></button></div>${['inicio','desemb','comm','cfg'].map(k=>it(by[k],'ni')).join('')}</div>`}
 function navSync(){const a=$('#app');if(!a)return;const sc=a.querySelector(':scope>.screen'),live=VIVO();let c='voos';
@@ -905,7 +966,7 @@ const ICN=[[/\bdel\(|delP\(|rdDel\(|descartar|apagar|remover|\.splice\(/,'trash'
  [/ck2/,'user'],[/ver voos|voos salvos/,'heli'],[/novo\(|\s\+\s|adicionar|manAdd/,'plus'],[/freeMd|freeLo|\(livre\)|uso livre/,'down'],[/\bex\(|exemplo/,'file'],
  [/rst\(|voltar|\bhome\(/,'back'],[/location\.hash|abrir|continuar/,'arrow'],[/nova aba/,'ext'],[/compartilhar/,'share'],[/sync|sincronizar|trocar chave/,'refresh']];
 const LBL={trash:'Remover',x:'Remover'};
-function decBtn(b){if(b.querySelector('svg,img')||b.classList.contains('chip')||b.closest('summary'))return;
+function decBtn(b){if(b.querySelector('svg,img')||b.classList.contains('chip')||b.classList.contains('zb')||b.hasAttribute('data-zm')||b.hasAttribute('data-zp')||b.closest('summary'))return;
  const oc=b.getAttribute('onclick')||'',tx=(b.textContent||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim(),s=oc+' '+tx;let ic='chev';
  for(const [r,n] of ICN)if(r.test(s)){ic=n;break}
  const tn=[...b.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());
@@ -914,7 +975,7 @@ function decBtn(b){if(b.querySelector('svg,img')||b.classList.contains('chip')||
 function decorate(){document.querySelectorAll('button').forEach(decBtn);
  document.querySelectorAll('.w').forEach(w=>{if(w.querySelector('svg'))return;const tn=[...w.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(tn&&/^[\s️]*⚠/u.test(tn.textContent)){tn.textContent=tn.textContent.replace(/^[\s️]*⚠️?\s*/u,'');const t=document.createElement('template');t.innerHTML=IC('alert');w.prepend(t.content.firstChild)}})}
 const refreshUI=()=>{try{decorate();navSync()}catch(e){}};
-buildNav();themeUI();tick();net();setInterval(tick,15000);addEventListener('online',net);addEventListener('offline',net);
+buildNav();themeUI();zoomUI();tick();net();setInterval(tick,15000);addEventListener('online',net);addEventListener('offline',net);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 try{new MutationObserver(refreshUI).observe(document.body,{childList:true,subtree:true})}catch(e){}
 /* Estado "carregando" da sincronização (só visual: liga/desliga um atributo enquanto o envio acontece). */
@@ -1002,4 +1063,7 @@ function fbar(){const f=$('#fb'),t=$('#hd');if(!f||!t)return;const m=S.m||{};let
  document.body.style.paddingTop=t.offsetHeight+'px'}
 try{new MutationObserver(lockFin).observe($('#app'),{childList:true,subtree:true});new MutationObserver(fbar).observe($('#app'),{childList:true});addEventListener('resize',fbar);fbar()}catch(e){}
 
-</script></body></html>
+</script>
+<!-- V-OPS 1.4 · conta Google + nuvem. Carregado depois do app; não altera a lógica operacional. -->
+<script src="vops-cloud.js" defer></script>
+</body></html>

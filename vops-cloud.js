@@ -1,0 +1,1113 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   V-OPS 1.4 · CONTA GOOGLE + NUVEM
+   Flight & Ground Operations — camada ADITIVA de autenticação e sincronização.
+
+   O que este arquivo faz:
+     • tela de acesso com "Entrar com Google" (Firebase Authentication);
+     • carrega/grava os voos do usuário no Cloud Firestore (plano Spark);
+     • espelha os dados por conta no próprio aparelho (funciona offline);
+     • detecta alterações simultâneas e preserva as duas versões (conflito);
+     • migra os dados locais existentes com conferência e sem apagar nada;
+     • exporta/importa backup em JSON;
+     • mostra o estado: Sincronizando / Sincronizado / Sem conexão / Falha.
+
+   O que este arquivo NÃO faz (de propósito):
+     • não altera leitura de manifesto, check-in, status, desembarque, regras,
+       cálculos, mensagens nem relatórios;
+     • não mexe nas chaves locais do app a não ser para hidratar/espelhar;
+     • não simula sincronização: só diz "Sincronizado" após confirmação da
+       gravação no Firestore.
+
+   Carregado por <script src="vops-cloud.js" defer>. Também exporta as funções
+   de núcleo para testes em Node (module.exports).
+   ══════════════════════════════════════════════════════════════════════════ */
+(function (root, factory) {
+  var api = factory(root);
+  if (root) root.VOPSCloud = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : null, function (root) {
+  'use strict';
+
+  var DOC = root && root.document ? root.document : null;
+
+  /* ─────────────────────────── configuração ─────────────────────────── */
+  var CFG = (root && root.VOPS_FIREBASE) || {};
+  var SDK = 'https://www.gstatic.com/firebasejs/10.12.5/';
+  var APP_VER = '1.4.0';
+  var SCHEMA = 1;
+
+  function isConfigured() {
+    return !!(CFG && CFG.apiKey && CFG.projectId && CFG.appId);
+  }
+
+  /* ─────────────────────────── armazenamento ────────────────────────── */
+  /* Trocável nos testes (api._store). No navegador usa localStorage. */
+  var store = {
+    get: function (k) { try { return root.localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { root.localStorage.setItem(k, v); return true; } catch (e) { return false; } },
+    del: function (k) { try { root.localStorage.removeItem(k); } catch (e) {} },
+    keys: function () {
+      var out = [];
+      try { for (var i = 0; i < root.localStorage.length; i++) out.push(root.localStorage.key(i)); } catch (e) {}
+      return out;
+    }
+  };
+
+  var clock = function () { return Date.now(); };
+
+  function jget(k, dflt) {
+    var raw = store.get(k);
+    if (raw == null || raw === '') return dflt;
+    try { var v = JSON.parse(raw); return v == null ? dflt : v; } catch (e) { return dflt; }
+  }
+  function jset(k, v) { return store.set(k, JSON.stringify(v)); }
+
+  /* Chaves do app que guardam dados OPERACIONAIS do usuário. */
+  var K_IX = 'loc6i';
+  var K_PM = 'loc6_pm';
+  var K_CE = 'loc6_ce';
+  var K_CG = 'loc6_cg';
+  var K_Q = 'loc6_q';
+  var K_FLIGHT = 'loc6_';
+  /* Chaves que NÃO são dados de conta (tema, zoom, tabela de equipamentos, chave legada). */
+  var KEEP = { loc6t: 1, loc6_eq: 1, loc6_key: 1, loc6_since: 1, vopsz: 1, loc6u_last: 1, loc6_pm: 1, loc6_ce: 1, loc6_cg: 1, loc6_q: 1 };
+
+  function isFlightKey(k) { return k.indexOf(K_FLIGHT) === 0 && k.length > K_FLIGHT.length && k !== K_IX && !KEEP[k] && k.indexOf('loc6u_') !== 0; }
+
+  function readIndex() { var v = jget(K_IX, []); return Array.isArray(v) ? v : []; }
+  function readFlight(id) { return jget(K_FLIGHT + id, null); }
+
+  function writeFlight(id, data) {
+    if (!id) return false;
+    return jset(K_FLIGHT + id, data);
+  }
+
+  function indexEntry(id, data) {
+    /* Mesmas regras de dkey/hkey/lbl do app, sem depender delas (para testes). */
+    var m = (data && data.m) || {};
+    var d = '';
+    if (data && (data.free || data.fl) && data.fd) d = data.fd;
+    else {
+      var mm = String(m.date || '').match(/(\d{2})\/(\d{2})\/(\d{4})/);
+      if (mm) d = mm[3] + '-' + mm[2] + '-' + mm[1];
+      else { var dt = new Date(parseInt(id, 36) || clock()); d = dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate()); }
+    }
+    var h = '';
+    var g = String((m.etd) || (data && data.free && data.pouso) || '').match(/(\d{1,2}):(\d{2})/);
+    if (g) h = pad(+g[1]) + ':' + g[2];
+    else { var d2 = new Date(parseInt(id, 36) || clock()); h = pad(d2.getHours()) + ':' + pad(d2.getMinutes()); }
+    var t = '';
+    if (data && data.free) t = ['Desembarque livre Modec', data.fu, m.prefix, (data.fd || '').split('-').reverse().join('/')].filter(Boolean).join(' · ');
+    else if (data && data.fl) t = ['Desembarque Locatrans livre', data.lo && data.lo.un, data.lo && data.lo.pf, (data.fd || '').split('-').reverse().join('/')].filter(Boolean).join(' · ');
+    else t = [data && data.ex && 'TREINO', m.unit, m.prefix, m.etd, m.date].filter(Boolean).join(' · ') || 'Voo sem dados';
+    return { id: id, t: t, d: d, a: (m.atend) || '', h: h, f: (data && (data.free || data.fl)) ? 1 : 0, z: (data && data.fin) ? 1 : 0 };
+  }
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  function upsertIndex(id, data) {
+    var ix = readIndex();
+    var e = indexEntry(id, data);
+    var k = -1;
+    for (var i = 0; i < ix.length; i++) if (ix[i] && ix[i].id === id) { k = i; break; }
+    if (k >= 0) ix[k] = e; else ix.push(e);
+    jset(K_IX, ix);
+  }
+
+  function removeFromIndex(id) {
+    var ix = readIndex().filter(function (x) { return x && x.id !== id; });
+    jset(K_IX, ix);
+  }
+
+  /* Fotografia completa dos dados operacionais deste aparelho. */
+  function snapshotLocal() {
+    var ix = readIndex();
+    var voos = {};
+    var ids = {};
+    ix.forEach(function (x) { if (x && x.id) ids[x.id] = 1; });
+    store.keys().forEach(function (k) { if (isFlightKey(k)) ids[k.slice(K_FLIGHT.length)] = 1; });
+    Object.keys(ids).forEach(function (id) {
+      var d = readFlight(id);
+      if (d && typeof d === 'object') voos[id] = d;
+    });
+    return {
+      ix: ix,
+      voos: voos,
+      pm: jget(K_PM, {}),
+      ce: jget(K_CE, []),
+      cg: jget(K_CG, []),
+      q: jget(K_Q, [])
+    };
+  }
+
+  function countLocal() {
+    var s = snapshotLocal();
+    return { voos: Object.keys(s.voos).length, passageiros: countPax(s.voos) };
+  }
+
+  function countPax(voos) {
+    var n = 0;
+    Object.keys(voos || {}).forEach(function (id) {
+      var v = voos[id];
+      try {
+        if (v && v.ida) n += v.ida.length;
+        if (v && v.ret) n += v.ret.length;
+      } catch (e) {}
+    });
+    return n;
+  }
+
+  /* Apaga SOMENTE os dados operacionais do app neste aparelho.
+     Nunca é chamado sozinho: só no "Sair" e antes de hidratar outra conta. */
+  function wipeLocal() {
+    var ids = {};
+    readIndex().forEach(function (x) { if (x && x.id) ids[x.id] = 1; });
+    store.keys().forEach(function (k) { if (isFlightKey(k)) ids[k.slice(K_FLIGHT.length)] = 1; });
+    Object.keys(ids).forEach(function (id) { store.del(K_FLIGHT + id); });
+    store.del(K_IX); store.del(K_PM); store.del(K_CE); store.del(K_CG); store.del(K_Q);
+  }
+
+  /* ───────────────────── espelho por conta (offline) ────────────────── */
+  function mirrorKey(uid) { return 'loc6u_' + uid; }
+  function queueKey(uid) { return 'loc6u_' + uid + '_q'; }
+  function baseKey(uid) { return 'loc6u_' + uid + '_b'; }
+
+  function saveMirror(uid) {
+    if (!uid) return;
+    var s = snapshotLocal();
+    jset(mirrorKey(uid), { uid: uid, at: clock(), ix: s.ix, voos: s.voos, pm: s.pm, ce: s.ce, cg: s.cg });
+  }
+
+  function hydrateFromMirror(uid) {
+    var m = jget(mirrorKey(uid), null);
+    if (!m || !m.voos) return 0;
+    var n = 0;
+    Object.keys(m.voos).forEach(function (id) { if (writeFlight(id, m.voos[id])) n++; });
+    jset(K_IX, Array.isArray(m.ix) ? m.ix : []);
+    if (m.pm) jset(K_PM, m.pm);
+    if (m.ce) jset(K_CE, m.ce);
+    if (m.cg) jset(K_CG, m.cg);
+    return n;
+  }
+
+  /* ───────────────────────────── hash ──────────────────────────────── */
+  function hash(v) {
+    var s;
+    try { s = typeof v === 'string' ? v : JSON.stringify(v); } catch (e) { s = String(v); }
+    var h = 0x811c9dc5;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0; }
+    return ('0000000' + h.toString(16)).slice(-8) + '-' + s.length;
+  }
+
+  /* ─────────────────────────── estado ──────────────────────────────── */
+  var st = {
+    uid: null, user: null, ready: false, booted: false,
+    status: 'idle', msg: '', lastOk: 0,
+    dirty: {}, base: {}, conflicts: [], unsub: [], flushing: false,
+    app: null, auth: null, db: null, sdk: null, adapter: null,
+    pendingMigrate: null, gateHidden: false, localOnly: false
+  };
+
+  function setStatus(s, msg) {
+    st.status = s;
+    st.msg = msg || '';
+    if (s === 'ok') st.lastOk = clock();
+    paintStatus();
+  }
+
+  var STATUS_TXT = {
+    idle: 'Sem conta',
+    sync: 'Sincronizando…',
+    ok: 'Sincronizado',
+    off: 'Sem conexão',
+    err: 'Falha na sincronização',
+    local: 'Somente neste aparelho'
+  };
+
+  function statusLabel() {
+    if (st.localOnly) return STATUS_TXT.local;
+    var t = STATUS_TXT[st.status] || STATUS_TXT.idle;
+    if (st.status === 'ok' && st.lastOk) {
+      var d = new Date(st.lastOk);
+      t += ' às ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    }
+    return t;
+  }
+
+  /* ───────────────────── adaptador Firestore ───────────────────────── */
+  function firestoreAdapter(db, fns) {
+    var doc = fns.doc, getDoc = fns.getDoc, setDoc = fns.setDoc, collection = fns.collection,
+        onSnapshot = fns.onSnapshot, query = fns.query, getDocs = fns.getDocs;
+    function vooRef(uid, id) { return doc(db, 'users', uid, 'voos', id); }
+    function prefsRef(uid) { return doc(db, 'users', uid, 'meta', 'prefs'); }
+    return {
+      kind: 'firestore',
+      getVoo: function (uid, id) {
+        return getDoc(vooRef(uid, id)).then(function (s) { return { exists: s.exists(), data: s.exists() ? s.data() : null }; });
+      },
+      setVoo: function (uid, id, data) { return setDoc(vooRef(uid, id), data); },
+      listVoos: function (uid) {
+        return getDocs(query(collection(db, 'users', uid, 'voos'))).then(function (qs) {
+          var out = [];
+          qs.forEach(function (d) { out.push({ id: d.id, data: d.data() }); });
+          return out;
+        });
+      },
+      watchVoos: function (uid, cb, onErr) {
+        return onSnapshot(query(collection(db, 'users', uid, 'voos')), function (qs) {
+          var ch = [];
+          qs.docChanges().forEach(function (c) { ch.push({ id: c.doc.id, type: c.type, data: c.doc.data() }); });
+          cb(ch);
+        }, onErr);
+      },
+      getPrefs: function (uid) {
+        return getDoc(prefsRef(uid)).then(function (s) { return s.exists() ? s.data() : null; });
+      },
+      setPrefs: function (uid, data) { return setDoc(prefsRef(uid), data); }
+    };
+  }
+
+  /* ────────────────────────── núcleo de sync ───────────────────────── */
+  /* Enfileira uma alteração local (voo) para envio. */
+  function touch(id) {
+    if (!id || !st.uid) return;
+    st.dirty[id] = 1;
+    var q = jget(queueKey(st.uid), []);
+    if (!q.some(function (x) { return x && x.id === id; })) q.push({ id: id, op: 'set', upd: clock() });
+    jset(queueKey(st.uid), q);
+    setStatus('sync');
+    scheduleFlush();
+  }
+
+  function touchDelete(id) {
+    if (!id || !st.uid) return;
+    delete st.dirty[id];
+    var q = jget(queueKey(st.uid), []).filter(function (x) { return x && x.id !== id; });
+    q.push({ id: id, op: 'del', upd: clock() });
+    jset(queueKey(st.uid), q);
+    setStatus('sync');
+    scheduleFlush();
+  }
+
+  var flushTimer = null;
+  function scheduleFlush(ms) {
+    if (flushTimer) clearTimeout(flushTimer);
+    flushTimer = setTimeout(function () { flush(); }, ms == null ? 900 : ms);
+  }
+
+  function flush() {
+    if (!st.uid || !st.adapter || st.flushing) return Promise.resolve();
+    if (root && root.navigator && root.navigator.onLine === false) { setStatus('off'); return Promise.resolve(); }
+    var q = jget(queueKey(st.uid), []);
+    if (!q.length) { if (st.status !== 'ok') setStatus('ok'); return Promise.resolve(); }
+    st.flushing = true;
+    setStatus('sync');
+    var base = jget(baseKey(st.uid), {});
+    var done = [];
+    var chain = Promise.resolve();
+    q.forEach(function (item) {
+      chain = chain.then(function () {
+        if (!item || !item.id) { done.push(item); return; }
+        return pushOne(item, base).then(function (r) {
+          if (r && r.ok) done.push(item);
+          else if (r && r.conflict) done.push(item);
+        });
+      });
+    });
+    return chain.then(function () {
+      var rest = jget(queueKey(st.uid), []).filter(function (x) { return !done.some(function (d) { return d && x && d.id === x.id && d.op === x.op; }); });
+      jset(queueKey(st.uid), rest);
+      jset(baseKey(st.uid), base);
+      st.flushing = false;
+      if (!rest.length) setStatus('ok'); else setStatus('err', 'Alguns registros não foram enviados');
+      saveMirror(st.uid);
+      paintAll();
+    }).catch(function (e) {
+      st.flushing = false;
+      handleError(e);
+    });
+  }
+
+  function pushOne(item, base) {
+    var uid = st.uid, id = item.id;
+    if (item.op === 'del') {
+      return st.adapter.setVoo(uid, id, { id: id, del: 1, upd: clock(), dev: deviceId(), schema: SCHEMA })
+        .then(function () { delete st.dirty[id]; return { ok: true }; });
+    }
+    var local = readFlight(id);
+    if (!local) { delete st.dirty[id]; return Promise.resolve({ ok: true }); }
+    return st.adapter.getVoo(uid, id).then(function (remote) {
+      var r = remote && remote.exists ? remote.data : null;
+      var seen = base[id] || 0;
+      if (r && !r.del && (r.upd || 0) > seen && hash(r.data) !== hash(local)) {
+        /* Alteração simultânea: preserva as duas versões, não sobrescreve. */
+        return makeConflict(id, local, r, base);
+      }
+      var payload = { id: id, upd: clock(), dev: deviceId(), rev: ((r && r.rev) || 0) + 1, schema: SCHEMA, data: local };
+      return st.adapter.setVoo(uid, id, payload).then(function () {
+        base[id] = payload.upd;
+        delete st.dirty[id];
+        return { ok: true };
+      });
+    });
+  }
+
+  function makeConflict(id, local, remote, base) {
+    var uid = st.uid;
+    var cid = id + '-c' + clock().toString(36);
+    var copy = JSON.parse(JSON.stringify(local));
+    var payload = { id: cid, upd: clock(), dev: deviceId(), rev: 1, schema: SCHEMA, data: copy, conflictOf: id };
+    return st.adapter.setVoo(uid, cid, payload).then(function () {
+      /* nuvem mantém a versão remota; este aparelho passa a ver a remota + a cópia local */
+      applyRemote(id, remote.data);
+      writeFlight(cid, copy);
+      upsertIndex(cid, copy);
+      base[id] = remote.upd || 0;
+      base[cid] = payload.upd;
+      delete st.dirty[id];
+      st.conflicts.push({ id: id, copyId: cid, at: clock() });
+      setStatus('err', 'Alteração simultânea no voo ' + (indexEntry(id, remote.data).t || id) + ' — sua versão foi preservada como cópia');
+      paintConflicts();
+      return { ok: true, conflict: true };
+    });
+  }
+
+  function applyRemote(id, data) {
+    if (!data) return;
+    writeFlight(id, data);
+    upsertIndex(id, data);
+  }
+
+  function removeLocal(id) {
+    store.del(K_FLIGHT + id);
+    removeFromIndex(id);
+  }
+
+  function handleError(e) {
+    var code = String((e && (e.code || e.message)) || e);
+    if (/unavailable|offline|network|failed-precondition/i.test(code)) { setStatus('off'); return; }
+    if (/resource-exhausted|quota|429/i.test(code)) {
+      setStatus('err', 'Cota gratuita do Firestore atingida. Seus dados continuam salvos neste aparelho e serão enviados depois.');
+      return;
+    }
+    if (/permission-denied/i.test(code)) {
+      setStatus('err', 'Sem permissão no Firestore. Confira as regras de segurança publicadas.');
+      return;
+    }
+    setStatus('err', 'Falha na sincronização: ' + code);
+  }
+
+  /* Aplica as mudanças vindas da nuvem (outro dispositivo). */
+  function onRemoteChanges(changes) {
+    if (!st.uid) return;
+    var base = jget(baseKey(st.uid), {});
+    var touched = false;
+    (changes || []).forEach(function (c) {
+      if (!c || !c.id) return;
+      var d = c.data || {};
+      if (c.type === 'removed' || d.del) {
+        if (readFlight(c.id)) { removeLocal(c.id); touched = true; }
+        delete base[c.id];
+        return;
+      }
+      if (!d.data) return;
+      var localUpd = (base[c.id] || 0);
+      if ((d.upd || 0) <= localUpd) return;
+      if (st.dirty[c.id]) {
+        /* este aparelho tem alteração não enviada: preserva as duas */
+        makeConflict(c.id, readFlight(c.id), d, base);
+        touched = true;
+        return;
+      }
+      applyRemote(c.id, d.data);
+      base[c.id] = d.upd || 0;
+      touched = true;
+    });
+    jset(baseKey(st.uid), base);
+    if (touched) { saveMirror(st.uid); paintAll(); }
+  }
+
+  /* ───────────────────── preferências (memórias) ───────────────────── */
+  function pushPrefs() {
+    if (!st.uid || !st.adapter) return Promise.resolve();
+    var pm = jget(K_PM, {}), ce = jget(K_CE, []), cg = jget(K_CG, []);
+    return st.adapter.setPrefs(st.uid, { pm: pm, ce: ce, cg: cg, upd: clock(), schema: SCHEMA }).catch(handleError);
+  }
+
+  function mergePrefs(remote) {
+    if (!remote) return;
+    var pm = jget(K_PM, {});
+    Object.keys(remote.pm || {}).forEach(function (k) {
+      var a = pm[k], b = remote.pm[k];
+      if (!a || ((b && b.u) || 0) > ((a && a.u) || 0)) pm[k] = b;
+    });
+    jset(K_PM, pm);
+    var ce = jget(K_CE, []);
+    (remote.ce || []).forEach(function (n) { if (n && ce.indexOf(n) < 0) ce.push(n); });
+    jset(K_CE, ce);
+    var cg = jget(K_CG, []);
+    (remote.cg || []).forEach(function (n) { if (n && cg.indexOf(n) < 0) cg.push(n); });
+    jset(K_CG, cg);
+  }
+
+  /* ─────────────────────────── sessão ──────────────────────────────── */
+  function deviceId() {
+    var k = 'loc6u_dev';
+    var v = store.get(k);
+    if (!v) { v = 'd' + clock().toString(36) + Math.random().toString(36).slice(2, 6); store.set(k, v); }
+    return v;
+  }
+
+  function startWatch() {
+    stopWatch();
+    if (!st.adapter || !st.uid) return;
+    st.unsub.push(st.adapter.watchVoos(st.uid, onRemoteChanges, handleError));
+    st.adapter.getPrefs(st.uid).then(function (p) {
+      if (p) { mergePrefs(p); paintAll(); }
+    }).catch(handleError);
+  }
+
+  function stopWatch() {
+    st.unsub.forEach(function (u) { try { u && u(); } catch (e) {} });
+    st.unsub = [];
+  }
+
+  function onSignedIn(user) {
+    var uid = user.uid;
+    var last = store.get('loc6u_last');
+    st.user = user;
+    st.uid = uid;
+    store.set('loc6u_last', uid);
+    if (last && last !== uid) wipeLocal();          /* nunca misturar contas */
+    hydrateFromMirror(uid);
+    st.base = jget(baseKey(uid), {});
+    st.dirty = {};
+    hideGate();
+    paintChip();
+    startWatch();
+    setStatus('sync');
+    flush();
+    setTimeout(function () { pushPrefs(); }, 1500);
+    setTimeout(function () { maybeOfferMigration(); }, 900);
+    paintAll();
+  }
+
+  function onSignedOut() {
+    stopWatch();
+    st.uid = null; st.user = null; st.dirty = {}; st.conflicts = [];
+    paintChip();
+    paintAll();
+    showGate();
+  }
+
+  function signOutNow() {
+    var uid = st.uid;
+    if (uid) saveMirror(uid);
+    var done = function () {
+      wipeLocal();                     /* impede que a conta anterior fique visível */
+      store.del('loc6u_last');
+      st.uid = null; st.user = null;
+      if (root && root.location) root.location.reload();
+    };
+    if (st.auth && st.sdk) return st.sdk.signOut(st.auth).then(done).catch(done);
+    done();
+  }
+
+  /* ───────────────────────── migração local ────────────────────────── */
+  function detectLocal() {
+    var s = snapshotLocal();
+    var ids = Object.keys(s.voos);
+    return {
+      total: ids.length,
+      passageiros: countPax(s.voos),
+      itens: ids.map(function (id) { var e = indexEntry(id, s.voos[id]); return { id: id, t: e.t, d: e.d, h: e.h }; })
+        .sort(function (a, b) { return (b.d + b.h).localeCompare(a.d + a.h); }),
+      pm: Object.keys(s.pm || {}).length,
+      ce: (s.ce || []).length
+    };
+  }
+
+  function maybeOfferMigration() {
+    if (!st.uid || !st.adapter) return;
+    var d = detectLocal();
+    if (!d.total) return;
+    st.adapter.listVoos(st.uid).then(function (list) {
+      var cloudIds = {};
+      (list || []).forEach(function (x) { cloudIds[x.id] = 1; });
+      var novos = d.itens.filter(function (x) { return !cloudIds[x.id]; });
+      if (!novos.length) return;                 /* já está tudo na nuvem */
+      st.pendingMigrate = d;
+      showMigrateModal(d, novos.length);
+    }).catch(handleError);
+  }
+
+  function migrateConfirm() {
+    var d = st.pendingMigrate;
+    if (!d || !st.uid || !st.adapter) return Promise.resolve(null);
+    var s = snapshotLocal();
+    var base = jget(baseKey(st.uid), {});
+    var rep = { importados: 0, jaImportados: 0, copias: 0, falhas: [] };
+    var chain = Promise.resolve();
+    d.itens.forEach(function (it) {
+      chain = chain.then(function () {
+        var local = s.voos[it.id];
+        if (!local) return;
+        return st.adapter.getVoo(st.uid, it.id).then(function (r) {
+          var remote = r && r.exists ? r.data : null;
+          if (remote && !remote.del) {
+            if (hash(remote.data) === hash(local)) { rep.jaImportados++; base[it.id] = remote.upd || 0; return; }
+            var cid = it.id + '-m' + clock().toString(36);
+            var payload = { id: cid, upd: clock(), dev: deviceId(), rev: 1, schema: SCHEMA, data: local, conflictOf: it.id };
+            return st.adapter.setVoo(st.uid, cid, payload).then(function () { rep.copias++; base[cid] = payload.upd; });
+          }
+          var p = { id: it.id, upd: clock(), dev: deviceId(), rev: 1, schema: SCHEMA, data: local };
+          return st.adapter.setVoo(st.uid, it.id, p).then(function () { rep.importados++; base[it.id] = p.upd; });
+        }).catch(function (e) { rep.falhas.push({ id: it.id, erro: String((e && (e.code || e.message)) || e) }); });
+      });
+    });
+    return chain.then(function () {
+      jset(baseKey(st.uid), base);
+      return pushPrefs().then(function () { return rep; });
+    }).then(function (r) {
+      saveMirror(st.uid);
+      setStatus('ok');
+      paintAll();
+      showMigrateReport(r);
+      return r;
+    });
+  }
+
+  /* ─────────────────────────── backup ──────────────────────────────── */
+  function buildBackup() {
+    var s = snapshotLocal();
+    return {
+      app: 'V-OPS', tipo: 'backup', versao: APP_VER, schema: SCHEMA,
+      exportadoEm: new Date(clock()).toISOString(),
+      conta: st.user ? { uid: st.uid, email: st.user.email || '', nome: st.user.displayName || '' } : null,
+      totais: { voos: Object.keys(s.voos).length, passageiros: countPax(s.voos) },
+      voos: s.voos, indice: s.ix, prefs: { pm: s.pm, ce: s.ce, cg: s.cg }
+    };
+  }
+
+  function exportBackup() {
+    var b = buildBackup();
+    var txt = JSON.stringify(b, null, 2);
+    try {
+      var blob = new Blob([txt], { type: 'application/json' });
+      var a = DOC.createElement('a');
+      var d = new Date();
+      a.href = URL.createObjectURL(blob);
+      a.download = 'vops-backup-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + pad(d.getHours()) + pad(d.getMinutes()) + '.json';
+      DOC.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      toast('Backup gerado com ' + b.totais.voos + ' voo(s)');
+    } catch (e) { toast('Não consegui gerar o arquivo'); }
+    return b;
+  }
+
+  function validateBackup(obj) {
+    var errs = [];
+    if (!obj || typeof obj !== 'object') return { ok: false, erros: ['Arquivo não é um JSON de backup.'] };
+    if (obj.app !== 'V-OPS') errs.push('O arquivo não foi gerado pelo V-OPS.');
+    if (!obj.voos || typeof obj.voos !== 'object') errs.push('Não há voos no arquivo.');
+    var ids = obj.voos ? Object.keys(obj.voos) : [];
+    var ruins = ids.filter(function (id) { var v = obj.voos[id]; return !v || typeof v !== 'object'; });
+    if (ruins.length) errs.push(ruins.length + ' registro(s) com formato inválido.');
+    return { ok: errs.length === 0, erros: errs, total: ids.length, passageiros: countPax(obj.voos || {}) };
+  }
+
+  function importBackup(obj, opts) {
+    opts = opts || {};
+    var v = validateBackup(obj);
+    if (!v.ok) return Promise.resolve({ ok: false, erros: v.erros });
+    var rep = { adicionados: 0, substituidos: 0, ignorados: 0, falhas: [] };
+    var ids = Object.keys(obj.voos);
+    ids.forEach(function (id) {
+      var existe = !!readFlight(id);
+      if (existe && !opts.substituir) { rep.ignorados++; return; }
+      if (writeFlight(id, obj.voos[id])) {
+        upsertIndex(id, obj.voos[id]);
+        if (existe) rep.substituidos++; else rep.adicionados++;
+        if (st.uid) touch(id);
+      } else rep.falhas.push({ id: id, erro: 'sem espaço local' });
+    });
+    if (obj.prefs) {
+      var pm = jget(K_PM, {});
+      Object.keys(obj.prefs.pm || {}).forEach(function (k) { if (!pm[k]) pm[k] = obj.prefs.pm[k]; });
+      jset(K_PM, pm);
+      var ce = jget(K_CE, []);
+      (obj.prefs.ce || []).forEach(function (n) { if (n && ce.indexOf(n) < 0) ce.push(n); });
+      jset(K_CE, ce);
+      var cg = jget(K_CG, []);
+      (obj.prefs.cg || []).forEach(function (n) { if (n && cg.indexOf(n) < 0) cg.push(n); });
+      jset(K_CG, cg);
+    }
+    if (st.uid) { saveMirror(st.uid); pushPrefs(); }
+    paintAll();
+    return Promise.resolve({ ok: true, rep: rep, total: ids.length });
+  }
+
+  /* ───────────────────────────── UI ────────────────────────────────── */
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function $(sel) { return DOC ? DOC.querySelector(sel) : null; }
+  function toast(t) {
+    if (root && typeof root.toast === 'function') { try { root.toast(t); return; } catch (e) {} }
+    if (!DOC) return;
+    var d = DOC.getElementById('vops-toast');
+    if (!d) { d = DOC.createElement('div'); d.id = 'vops-toast'; DOC.body.appendChild(d); }
+    d.textContent = t; d.className = 'on';
+    clearTimeout(d._t); d._t = setTimeout(function () { d.className = ''; }, 3200);
+  }
+
+  function gateHTML() {
+    var pend = !isConfigured();
+    return '<div class="gate-in">' +
+      '<div class="gate-brand"><img src="icon-192.png" alt="" width="72" height="72"><div><h1>V-OPS</h1><p>Flight &amp; Ground Operations</p></div></div>' +
+      '<div class="gate-card">' +
+      '<h2>Entrar na sua conta</h2>' +
+      '<p class="sm">O acesso serve para guardar seus voos na nuvem e abrir os mesmos registros em outros aparelhos. Cada conta Google tem o seu próprio espaço — ninguém vê os dados de outra pessoa.</p>' +
+      (pend
+        ? '<div class="w" style="margin-top:12px">A configuração do Firebase ainda não foi preenchida neste site. Enquanto isso, o V-OPS funciona somente neste aparelho.</div>' +
+          '<button class="p" style="width:100%;margin-top:12px" disabled>Entrar com Google</button>' +
+          '<button style="width:100%;margin-top:8px" onclick="VOPSCloud.continueLocal()">Continuar sem conta (somente neste aparelho)</button>' +
+          '<p class="sm" style="margin-top:10px">Para ativar a nuvem, siga o arquivo <b>PASSO-A-PASSO-FIREBASE.md</b> e preencha <b>firebase-config.js</b>.</p>'
+        : '<button class="p gate-g" style="width:100%;margin-top:14px" onclick="VOPSCloud.signIn()">' +
+          '<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.2 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-2.8-.4-4.1H24v8.4h12.5c-.3 2.1-1.6 5.2-4.6 7.3l7.6 5.9c4.5-4.2 6.6-10.3 6.6-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.2 0 11.4-2 15.2-5.6l-7.6-5.9c-2 1.4-4.7 2.4-7.6 2.4-6.4 0-11.7-3.7-13.6-9.2l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg>' +
+          '<span>Entrar com Google</span></button>' +
+          '<p class="sm" style="margin-top:10px">Você escolhe a conta na janela do Google. Não pedimos senha e não criamos cadastro.</p>') +
+      '<div id="gate-st" class="sm" style="margin-top:10px" role="status" aria-live="polite"></div>' +
+      '</div>' +
+      '<p class="gate-foot">V-OPS ' + APP_VER + ' · seus dados ficam na sua conta Google</p>' +
+      '</div>';
+  }
+
+  function showGate() {
+    if (!DOC) return;
+    var g = DOC.getElementById('vops-gate');
+    if (!g) {
+      g = DOC.createElement('div');
+      g.id = 'vops-gate';
+      g.setAttribute('role', 'dialog');
+      g.setAttribute('aria-modal', 'true');
+      g.setAttribute('aria-label', 'Entrar no V-OPS');
+      DOC.body.appendChild(g);
+    }
+    g.innerHTML = gateHTML();
+    g.hidden = false;
+    DOC.documentElement.dataset.vopsGate = '1';
+    st.gateHidden = false;
+  }
+
+  function hideGate() {
+    var g = DOC && DOC.getElementById('vops-gate');
+    if (g) { g.hidden = true; g.innerHTML = ''; }
+    if (DOC) delete DOC.documentElement.dataset.vopsGate;
+    st.gateHidden = true;
+  }
+
+  function continueLocal() {
+    st.localOnly = true;
+    hideGate();
+    setStatus('local');
+    paintChip();
+    toast('Modo somente neste aparelho. Ative a nuvem quando a configuração estiver pronta.');
+  }
+
+  function paintStatus() {
+    if (!DOC) return;
+    var el = DOC.getElementById('vops-sync');
+    if (el) {
+      el.hidden = !(st.uid || st.localOnly);
+      el.dataset.s = st.status;
+      el.innerHTML = '<i class="dot" aria-hidden="true"></i><span>' + esc(statusLabel()) + '</span>';
+      el.title = st.msg || statusLabel();
+    }
+    var gs = DOC.getElementById('gate-st');
+    if (gs && st.msg) gs.textContent = st.msg;
+  }
+
+  function paintChip() {
+    if (!DOC) return;
+    var host = DOC.getElementById('vops-user');
+    if (!host) return;
+    if (!st.user) { host.innerHTML = ''; host.hidden = true; return; }
+    host.hidden = false;
+    var u = st.user;
+    var foto = u.photoURL ? '<img src="' + esc(u.photoURL) + '" alt="" width="28" height="28" referrerpolicy="no-referrer">' : '<span class="av">' + esc((u.displayName || u.email || '?').slice(0, 1).toUpperCase()) + '</span>';
+    host.innerHTML = '<button class="uchip" onclick="VOPSCloud.openAccount()" aria-haspopup="dialog" title="' + esc(u.email || '') + '">' + foto +
+      '<span class="un">' + esc((u.displayName || (u.email || '').split('@')[0])) + '</span></button>';
+  }
+
+  function openAccount() {
+    if (!DOC || !st.user) return;
+    closeAccount();
+    var u = st.user;
+    var ov = DOC.createElement('div');
+    ov.id = 'vops-acc';
+    ov.className = 'vops-ov';
+    ov.innerHTML = '<div class="cd vops-modal" role="dialog" aria-modal="true" aria-label="Sua conta">' +
+      '<b>Sua conta</b>' +
+      '<div class="acc-h">' + (u.photoURL ? '<img src="' + esc(u.photoURL) + '" alt="" width="44" height="44" referrerpolicy="no-referrer">' : '') +
+      '<div><div>' + esc(u.displayName || '') + '</div><div class="sm">' + esc(u.email || '') + '</div></div></div>' +
+      '<div class="sm" style="margin-top:8px">Estado: <b>' + esc(statusLabel()) + '</b></div>' +
+      (st.msg ? '<div class="sm">' + esc(st.msg) + '</div>' : '') +
+      '<div class="row" style="margin-top:12px;flex-wrap:wrap">' +
+      '<button class="p" onclick="VOPSCloud.flushNow()">Sincronizar agora</button>' +
+      '<button onclick="VOPSCloud.exportBackup()">Exportar meus dados</button>' +
+      '<button onclick="VOPSCloud.importPick()">Importar backup</button>' +
+      '<button onclick="VOPSCloud.signOutNow()">Sair</button>' +
+      '</div>' +
+      '<div class="sm" style="margin-top:10px">Ao sair, a sessão é encerrada e os dados deste aparelho são limpos. Seus voos continuam na nuvem da sua conta.</div>' +
+      '<button style="width:100%;margin-top:10px" onclick="VOPSCloud.closeAccount()">Fechar</button>' +
+      '</div>';
+    ov.addEventListener('click', function (e) { if (e.target === ov) closeAccount(); });
+    DOC.body.appendChild(ov);
+  }
+
+  function closeAccount() {
+    var ov = DOC && DOC.getElementById('vops-acc');
+    if (ov) ov.remove();
+  }
+
+  function paintConflicts() {
+    if (!DOC) return;
+    var host = DOC.getElementById('vops-conf');
+    if (!host) return;
+    if (!st.conflicts.length) { host.hidden = true; host.innerHTML = ''; return; }
+    host.hidden = false;
+    host.innerHTML = '<div class="cd" style="border-left:3px solid #f59e0b"><b>Alteração simultânea</b>' +
+      '<div class="sm">O mesmo voo foi alterado em dois aparelhos. Nada foi perdido: a versão deste aparelho ficou salva como cópia.</div>' +
+      st.conflicts.slice(-3).map(function (c) {
+        return '<div class="row" style="margin-top:6px"><button onclick="location.hash=\'' + esc(c.copyId) + '\'">Abrir cópia</button>' +
+          '<button onclick="VOPSCloud.dismissConflict(\'' + esc(c.copyId) + '\')">Dispensar</button></div>';
+      }).join('') + '</div>';
+  }
+
+  function dismissConflict(copyId) {
+    st.conflicts = st.conflicts.filter(function (c) { return c.copyId !== copyId; });
+    paintConflicts();
+  }
+
+  function showMigrateModal(d, novos) {
+    if (!DOC) return;
+    var ov = DOC.createElement('div');
+    ov.id = 'vops-mig';
+    ov.className = 'vops-ov';
+    var linhas = d.itens.slice(0, 12).map(function (x) {
+      return '<tr><td>' + esc(x.d.split('-').reverse().join('/')) + '</td><td>' + esc(x.h) + '</td><td>' + esc(x.t) + '</td></tr>';
+    }).join('');
+    ov.innerHTML = '<div class="cd vops-modal" role="dialog" aria-modal="true" aria-label="Importar dados locais">' +
+      '<b>Encontramos informações salvas neste dispositivo</b>' +
+      '<div class="sm" style="margin-top:6px">Deseja importá-las para sua conta Google? Nada é apagado deste aparelho.</div>' +
+      '<div class="sm" style="margin-top:8px"><b>' + d.total + '</b> voo(s) · <b>' + d.passageiros + '</b> passageiro(s) · <b>' + d.pm + '</b> memória(s) de edição · <b>' + d.ce + '</b> empresa(s) aprendida(s)</div>' +
+      '<div class="sm">Já existem na nuvem: ' + (d.total - novos) + ' · a importar: <b>' + novos + '</b></div>' +
+      '<div style="max-height:38vh;overflow:auto;margin-top:8px"><table class="vops-tb"><thead><tr><th>Dia</th><th>Hora</th><th>Voo</th></tr></thead><tbody>' + linhas + '</tbody></table></div>' +
+      (d.itens.length > 12 ? '<div class="sm">… e mais ' + (d.itens.length - 12) + '.</div>' : '') +
+      '<div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="p" onclick="VOPSCloud.migrateConfirm()">Importar para minha conta</button>' +
+      '<button onclick="VOPSCloud.migrateLater()">Agora não</button></div>' +
+      '<div class="sm" style="margin-top:8px">Registros iguais não são duplicados. Registros diferentes com o mesmo identificador entram como cópia.</div>' +
+      '</div>';
+    DOC.body.appendChild(ov);
+  }
+
+  function migrateLater() {
+    var ov = DOC && DOC.getElementById('vops-mig');
+    if (ov) ov.remove();
+    st.pendingMigrate = null;
+    toast('Você pode importar depois em Configurações → Conta e nuvem');
+  }
+
+  function showMigrateReport(r) {
+    var ov = DOC && DOC.getElementById('vops-mig');
+    if (ov) ov.remove();
+    st.pendingMigrate = null;
+    if (!DOC) return;
+    var box = DOC.createElement('div');
+    box.id = 'vops-mig';
+    box.className = 'vops-ov';
+    box.innerHTML = '<div class="cd vops-modal" role="dialog" aria-modal="true" aria-label="Resultado da importação">' +
+      '<b>Importação concluída</b>' +
+      '<div class="sm" style="margin-top:6px">Importados: <b>' + r.importados + '</b> · já estavam na conta: <b>' + r.jaImportados + '</b> · cópias preservadas: <b>' + r.copias + '</b> · falhas: <b>' + r.falhas.length + '</b></div>' +
+      (r.falhas.length ? '<div class="w" style="margin-top:8px">' + r.falhas.map(function (f) { return esc(f.id + ': ' + f.erro); }).join('<br>') + '</div>' : '') +
+      '<button class="p" style="width:100%;margin-top:12px" onclick="VOPSCloud.closeMigrate()">Entendi</button>' +
+      '</div>';
+    DOC.body.appendChild(box);
+  }
+
+  function closeMigrate() {
+    var ov = DOC && DOC.getElementById('vops-mig');
+    if (ov) ov.remove();
+  }
+
+  function importPick() {
+    if (!DOC) return;
+    var inp = DOC.getElementById('vops-imp');
+    if (!inp) {
+      inp = DOC.createElement('input');
+      inp.type = 'file'; inp.id = 'vops-imp'; inp.accept = 'application/json,.json'; inp.hidden = true;
+      inp.addEventListener('change', function () { if (inp.files && inp.files[0]) readBackupFile(inp.files[0]); inp.value = ''; });
+      DOC.body.appendChild(inp);
+    }
+    inp.click();
+  }
+
+  function readBackupFile(file) {
+    var fr = new FileReader();
+    fr.onload = function () {
+      var obj;
+      try { obj = JSON.parse(String(fr.result)); } catch (e) { toast('Arquivo inválido: não é um JSON'); return; }
+      var v = validateBackup(obj);
+      if (!v.ok) { toast('Backup inválido: ' + v.erros[0]); return; }
+      showImportPreview(obj, v);
+    };
+    fr.onerror = function () { toast('Não consegui ler o arquivo'); };
+    fr.readAsText(file);
+  }
+
+  function showImportPreview(obj, v) {
+    var ov = DOC.createElement('div');
+    ov.id = 'vops-imp-prev';
+    ov.className = 'vops-ov';
+    ov.innerHTML = '<div class="cd vops-modal" role="dialog" aria-modal="true" aria-label="Conferir backup">' +
+      '<b>Conferir backup</b>' +
+      '<div class="sm" style="margin-top:6px">' + v.total + ' voo(s) · ' + v.passageiros + ' passageiro(s)' + (obj.exportadoEm ? ' · gerado em ' + esc(String(obj.exportadoEm).slice(0, 10).split('-').reverse().join('/')) : '') + '</div>' +
+      '<div class="sm">Nada é substituído sem a sua confirmação.</div>' +
+      '<div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="p" onclick="VOPSCloud.importConfirm(false)">Adicionar sem substituir</button>' +
+      '<button onclick="VOPSCloud.importConfirm(true)">Substituir os existentes</button>' +
+      '<button onclick="VOPSCloud.closeImport()">Cancelar</button></div>' +
+      '</div>';
+    ov._backup = obj;
+    DOC.body.appendChild(ov);
+  }
+
+  function importConfirm(substituir) {
+    var ov = DOC && DOC.getElementById('vops-imp-prev');
+    if (!ov || !ov._backup) return;
+    var obj = ov._backup;
+    importBackup(obj, { substituir: !!substituir }).then(function (r) {
+      ov.remove();
+      if (!r.ok) { toast('Backup inválido: ' + r.erros[0]); return; }
+      toast('Backup: ' + r.rep.adicionados + ' adicionado(s), ' + r.rep.substituidos + ' substituído(s), ' + r.rep.ignorados + ' mantido(s)');
+      refreshApp();
+    });
+  }
+
+  function closeImport() {
+    var ov = DOC && DOC.getElementById('vops-imp-prev');
+    if (ov) ov.remove();
+  }
+
+  function refreshApp() {
+    if (!root) return;
+    try {
+      if (typeof root.rst === 'function' && !root.ID) { root.rst(); return; }
+      if (root.ID && root.S && root.S.m) { if (root.S.ok) root.app(); else root.rev(); return; }
+      if (typeof root.inicio === 'function') root.inicio();
+    } catch (e) {}
+  }
+
+  function paintAll() {
+    paintStatus();
+    paintChip();
+    paintConflicts();
+    paintCfgCard();
+  }
+
+  function paintCfgCard() {
+    if (!DOC) return;
+    var host = DOC.getElementById('vops-cfg');
+    if (!host) return;
+    var d = detectLocal();
+    var sig = [st.status, st.msg, st.uid || '', st.localOnly ? 1 : 0, d.total, d.passageiros].join('|');
+    if (host.dataset.sig === sig && host.innerHTML) return;
+    host.dataset.sig = sig;
+    host.innerHTML = '<div class="cd"><b>Conta e nuvem</b>' +
+      '<div class="sm" style="margin-top:6px">' +
+      (st.user
+        ? 'Conectado como <b>' + esc(st.user.email || '') + '</b> · ' + esc(statusLabel())
+        : (st.localOnly ? 'Somente neste aparelho (sem conta conectada).' : 'Sem conta conectada.')) +
+      '</div>' +
+      (st.msg ? '<div class="sm">' + esc(st.msg) + '</div>' : '') +
+      '<div class="sm" style="margin-top:6px">' + d.total + ' voo(s) neste aparelho · ' + d.passageiros + ' passageiro(s)</div>' +
+      '<div class="row" style="margin-top:10px;flex-wrap:wrap">' +
+      (st.user
+        ? '<button class="p" onclick="VOPSCloud.flushNow()">Sincronizar agora</button><button onclick="VOPSCloud.openAccount()">Minha conta</button>'
+        : '<button class="p" onclick="VOPSCloud.showGate()">Entrar com Google</button>') +
+      '<button onclick="VOPSCloud.exportBackup()">Exportar meus dados</button>' +
+      '<button onclick="VOPSCloud.importPick()">Importar backup</button>' +
+      (st.user ? '<button onclick="VOPSCloud.migrateNow()">Importar dados deste aparelho</button>' : '') +
+      '</div></div>';
+  }
+
+  function migrateNow() {
+    var d = detectLocal();
+    if (!d.total) { toast('Não há dados locais para importar'); return; }
+    st.pendingMigrate = d;
+    showMigrateModal(d, d.total);
+  }
+
+  /* ────────────────────────── login Google ─────────────────────────── */
+  function signIn() {
+    if (!st.auth || !st.sdk) { toast('Configuração do Firebase pendente'); return; }
+    var provider = new st.sdk.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    var gs = DOC && DOC.getElementById('gate-st');
+    if (gs) gs.textContent = 'Abrindo a janela do Google…';
+    st.sdk.signInWithPopup(st.auth, provider).catch(function (e) {
+      var c = String((e && e.code) || e);
+      if (/popup-blocked|popup-closed-by-user|cancelled-popup-request/i.test(c)) {
+        if (/popup-blocked/i.test(c)) {
+          st.sdk.signInWithRedirect(st.auth, provider).catch(function (e2) {
+            if (gs) gs.textContent = 'Não consegui abrir o login: ' + String((e2 && e2.code) || e2);
+          });
+          return;
+        }
+        if (gs) gs.textContent = 'Login cancelado. Toque em "Entrar com Google" para tentar de novo.';
+        return;
+      }
+      if (/unauthorized-domain/i.test(c)) { if (gs) gs.textContent = 'Domínio não autorizado no Firebase. Cadastre o domínio do GitHub Pages em Authentication → Settings → Authorized domains.'; return; }
+      if (/operation-not-allowed/i.test(c)) { if (gs) gs.textContent = 'O provedor Google não está ativado no Firebase Authentication.'; return; }
+      if (gs) gs.textContent = 'Não consegui entrar: ' + c;
+    });
+  }
+
+  /* ───────────────────────────── boot ─────────────────────────────── */
+  function boot() {
+    if (st.booted || !DOC) return;
+    st.booted = true;
+    if (!isConfigured()) {
+      showGate();
+      setStatus('idle', 'Firebase não configurado');
+      paintAll();
+      return;
+    }
+    var p = Promise.all([
+      import(SDK + 'firebase-app.js'),
+      import(SDK + 'firebase-auth.js'),
+      import(SDK + 'firebase-firestore.js')
+    ]).then(function (mods) {
+      var appMod = mods[0], authMod = mods[1], fsMod = mods[2];
+      st.app = appMod.initializeApp(CFG);
+      st.auth = authMod.getAuth(st.app);
+      authMod.setPersistence(st.auth, authMod.browserLocalPersistence).catch(function () {});
+      st.db = fsMod.initializeFirestore(st.app, {
+        localCache: fsMod.persistentLocalCache({ tabManager: fsMod.persistentMultipleTabManager() })
+      });
+      st.sdk = {
+        GoogleAuthProvider: authMod.GoogleAuthProvider,
+        signInWithPopup: authMod.signInWithPopup,
+        signInWithRedirect: authMod.signInWithRedirect,
+        getRedirectResult: authMod.getRedirectResult,
+        signOut: authMod.signOut
+      };
+      st.adapter = firestoreAdapter(st.db, {
+        doc: fsMod.doc, getDoc: fsMod.getDoc, setDoc: fsMod.setDoc,
+        collection: fsMod.collection, onSnapshot: fsMod.onSnapshot,
+        query: fsMod.query, getDocs: fsMod.getDocs
+      });
+      authMod.getRedirectResult(st.auth).catch(function () {});
+      authMod.onAuthStateChanged(st.auth, function (u) {
+        if (u) onSignedIn(u); else onSignedOut();
+      });
+      st.ready = true;
+    }).catch(function (e) {
+      setStatus('err', 'Não consegui carregar o Firebase: ' + String((e && e.message) || e));
+      showGate();
+      var gs = DOC.getElementById('gate-st');
+      if (gs) gs.textContent = 'Não consegui carregar o Firebase. Verifique a internet e recarregue a página.';
+      paintAll();
+    });
+    return p;
+  }
+
+  /* ───────────────────── integração com o app ─────────────────────── */
+  /* Envolve save()/del() do index.html sem alterar a lógica deles. */
+  function hookApp() {
+    if (!root) return;
+    if (typeof root.save === 'function' && !root.save.__vops) {
+      var _save = root.save;
+      var wrapped = function () {
+        var r = _save.apply(this, arguments);
+        try { if (root.ID) touch(root.ID); } catch (e) {}
+        return r;
+      };
+      wrapped.__vops = 1;
+      root.save = wrapped;
+    }
+    if (typeof root.del === 'function' && !root.del.__vops) {
+      var _del = root.del;
+      var wdel = function (id) {
+        var r = _del.apply(this, arguments);
+        try { touchDelete(id); } catch (e) {}
+        return r;
+      };
+      wdel.__vops = 1;
+      root.del = wdel;
+    }
+    if (root.addEventListener) {
+      root.addEventListener('online', function () { setStatus('sync'); flush(); });
+      root.addEventListener('offline', function () { setStatus('off'); });
+      root.addEventListener('beforeunload', function () { if (st.uid) saveMirror(st.uid); });
+    }
+    /* O cartão "Conta e nuvem" é desenhado quando a tela Configurações aparece. */
+    if (root.MutationObserver && DOC && DOC.body) {
+      try {
+        new root.MutationObserver(function () {
+          if (DOC.getElementById('vops-cfg')) paintCfgCard();
+        }).observe(DOC.body, { childList: true, subtree: true });
+      } catch (e) {}
+    }
+  }
+
+  /* ─────────────────────────── API pública ────────────────────────── */
+  var api = {
+    versao: APP_VER,
+    isConfigured: isConfigured,
+    boot: boot,
+    signIn: signIn,
+    signOutNow: signOutNow,
+    continueLocal: continueLocal,
+    showGate: showGate,
+    hideGate: hideGate,
+    openAccount: openAccount,
+    closeAccount: closeAccount,
+    flushNow: function () { return flush(); },
+    exportBackup: exportBackup,
+    importPick: importPick,
+    importConfirm: importConfirm,
+    closeImport: closeImport,
+    migrateConfirm: migrateConfirm,
+    migrateLater: migrateLater,
+    migrateNow: migrateNow,
+    closeMigrate: closeMigrate,
+    dismissConflict: dismissConflict,
+    refreshApp: refreshApp,
+    state: function () { return st; },
+    statusLabel: statusLabel,
+    /* núcleo (usado pelos testes) */
+    core: {
+      snapshotLocal: snapshotLocal, wipeLocal: wipeLocal, hydrateFromMirror: hydrateFromMirror,
+      saveMirror: saveMirror, detectLocal: detectLocal, indexEntry: indexEntry, hash: hash,
+      buildBackup: buildBackup, validateBackup: validateBackup, importBackup: importBackup,
+      touch: touch, touchDelete: touchDelete, flush: flush, onRemoteChanges: onRemoteChanges,
+      mergePrefs: mergePrefs, pushPrefs: pushPrefs, setStatus: setStatus, countPax: countPax,
+      keys: { IX: K_IX, PM: K_PM, CE: K_CE, CG: K_CG, FLIGHT: K_FLIGHT }
+    },
+    _store: function (s) { if (s) store = s; return store; },
+    _clock: function (f) { if (f) clock = f; return clock; },
+    _adapter: function (a) { if (a) st.adapter = a; return st.adapter; },
+    _setUser: function (u) { st.uid = u && u.uid; st.user = u; },
+    _reset: function () { st.uid = null; st.user = null; st.dirty = {}; st.base = {}; st.conflicts = []; st.adapter = null; st.status = 'idle'; st.msg = ''; st.localOnly = false; }
+  };
+
+  if (DOC) {
+    if (DOC.readyState === 'loading') DOC.addEventListener('DOMContentLoaded', function () { hookApp(); boot(); });
+    else { hookApp(); boot(); }
+  }
+
+  return api;
+});

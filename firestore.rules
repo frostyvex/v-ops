@@ -1,0 +1,65 @@
+rules_version = '2';
+
+/* ══════════════════════════════════════════════════════════════════════════
+   V-OPS 1.4 · REGRAS DE SEGURANÇA DO CLOUD FIRESTORE
+   Projeto: v-ops (v-ops-8aa9f)
+
+   Princípio: cada pessoa só lê e grava dentro de /users/{seu próprio UID}.
+   Não existe leitura aberta, não existe gravação aberta, e ninguém consegue
+   apontar para o UID de outra pessoa — o UID vem do token do Firebase
+   Authentication, não do que a interface envia.
+
+   Como publicar: console do Firebase → Firestore Database → aba "Regras",
+   cole este arquivo inteiro e clique em "Publicar".
+   ══════════════════════════════════════════════════════════════════════════ */
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function autenticado() {
+      return request.auth != null && request.auth.uid != null;
+    }
+
+    function dono(uid) {
+      return autenticado() && request.auth.uid == uid;
+    }
+
+    /* Nada fora da árvore /users é acessível. */
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    match /users/{uid} {
+
+      /* O documento raiz do usuário não é usado pelo app. */
+      allow read, write: if false;
+
+      /* Um documento por voo: { id, upd, dev, rev, schema, data:{...}, del? } */
+      match /voos/{vooId} {
+        allow read: if dono(uid);
+
+        allow create: if dono(uid)
+          && request.resource.data.id == vooId
+          && request.resource.data.upd is number
+          && request.resource.data.schema == 1
+          && request.resource.data.size() <= 20;
+
+        allow update: if dono(uid)
+          && request.resource.data.id == vooId
+          && request.resource.data.upd is number
+          && request.resource.data.schema == 1
+          && request.resource.data.size() <= 20;
+
+        allow delete: if dono(uid);
+      }
+
+      /* Preferências: memória de edições, empresas e cargos aprendidos. */
+      match /meta/{docId} {
+        allow read: if dono(uid);
+        allow write: if dono(uid)
+          && request.resource.data.schema == 1
+          && request.resource.data.size() <= 10;
+      }
+    }
+  }
+}
