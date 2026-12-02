@@ -68,6 +68,7 @@
   var K_CE = 'loc6_ce';
   var K_CG = 'loc6_cg';
   var K_Q = 'loc6_q';
+  var K_PV = 'loc6_pv';
   var K_FLIGHT = 'loc6_';
   /* Chaves que NÃO são dados de conta (tema, zoom, tabela de equipamentos, chave legada). */
   var KEEP = { loc6t: 1, loc6_eq: 1, loc6_key: 1, loc6_since: 1, vopsz: 1, loc6u_last: 1, loc6_pm: 1, loc6_ce: 1, loc6_cg: 1, loc6_q: 1 };
@@ -136,7 +137,8 @@
       pm: jget(K_PM, {}),
       ce: jget(K_CE, []),
       cg: jget(K_CG, []),
-      q: jget(K_Q, [])
+      q: jget(K_Q, []),
+      pv: jget(K_PV, [])
     };
   }
 
@@ -164,7 +166,7 @@
     readIndex().forEach(function (x) { if (x && x.id) ids[x.id] = 1; });
     store.keys().forEach(function (k) { if (isFlightKey(k)) ids[k.slice(K_FLIGHT.length)] = 1; });
     Object.keys(ids).forEach(function (id) { store.del(K_FLIGHT + id); });
-    store.del(K_IX); store.del(K_PM); store.del(K_CE); store.del(K_CG); store.del(K_Q);
+    store.del(K_IX); store.del(K_PM); store.del(K_CE); store.del(K_CG); store.del(K_Q); store.del(K_PV);
   }
 
   /* ───────────────────── espelho por conta (offline) ────────────────── */
@@ -175,7 +177,7 @@
   function saveMirror(uid) {
     if (!uid) return;
     var s = snapshotLocal();
-    jset(mirrorKey(uid), { uid: uid, at: clock(), ix: s.ix, voos: s.voos, pm: s.pm, ce: s.ce, cg: s.cg });
+    jset(mirrorKey(uid), { uid: uid, at: clock(), ix: s.ix, voos: s.voos, pm: s.pm, ce: s.ce, cg: s.cg, pv: s.pv });
   }
 
   function hydrateFromMirror(uid) {
@@ -187,6 +189,7 @@
     if (m.pm) jset(K_PM, m.pm);
     if (m.ce) jset(K_CE, m.ce);
     if (m.cg) jset(K_CG, m.cg);
+    if (Array.isArray(m.pv)) jset(K_PV, m.pv);
     return n;
   }
 
@@ -598,8 +601,8 @@
       app: 'V-OPS', tipo: 'backup', versao: APP_VER, schema: SCHEMA,
       exportadoEm: new Date(clock()).toISOString(),
       conta: st.user ? { uid: st.uid, email: st.user.email || '', nome: st.user.displayName || '' } : null,
-      totais: { voos: Object.keys(s.voos).length, passageiros: countPax(s.voos) },
-      voos: s.voos, indice: s.ix, prefs: { pm: s.pm, ce: s.ce, cg: s.cg }
+      totais: { voos: Object.keys(s.voos).length, passageiros: countPax(s.voos), programados: Array.isArray(s.pv) ? s.pv.length : 0 },
+      voos: s.voos, programados: Array.isArray(s.pv) ? s.pv : [], indice: s.ix, prefs: { pm: s.pm, ce: s.ce, cg: s.cg }
     };
   }
 
@@ -627,6 +630,7 @@
     var ids = obj.voos ? Object.keys(obj.voos) : [];
     var ruins = ids.filter(function (id) { var v = obj.voos[id]; return !v || typeof v !== 'object'; });
     if (ruins.length) errs.push(ruins.length + ' registro(s) com formato inválido.');
+    if (obj.programados != null && !Array.isArray(obj.programados)) errs.push('Lista de próximos voos inválida.');
     return { ok: errs.length === 0, erros: errs, total: ids.length, passageiros: countPax(obj.voos || {}) };
   }
 
@@ -645,6 +649,7 @@
         if (st.uid) touch(id);
       } else rep.falhas.push({ id: id, erro: 'sem espaço local' });
     });
+    if (Array.isArray(obj.programados)) jset(K_PV, obj.programados);
     if (obj.prefs) {
       var pm = jget(K_PM, {});
       Object.keys(obj.prefs.pm || {}).forEach(function (k) { if (!pm[k]) pm[k] = obj.prefs.pm[k]; });
@@ -1131,7 +1136,7 @@
       buildBackup: buildBackup, validateBackup: validateBackup, importBackup: importBackup,
       touch: touch, touchDelete: touchDelete, flush: flush, onRemoteChanges: onRemoteChanges,
       mergePrefs: mergePrefs, pushPrefs: pushPrefs, setStatus: setStatus, countPax: countPax,
-      keys: { IX: K_IX, PM: K_PM, CE: K_CE, CG: K_CG, FLIGHT: K_FLIGHT }
+      keys: { IX: K_IX, PM: K_PM, CE: K_CE, CG: K_CG, Q: K_Q, PV: K_PV, FLIGHT: K_FLIGHT }
     },
     _store: function (s) { if (s) store = s; return store; },
     _clock: function (f) { if (f) clock = f; return clock; },
