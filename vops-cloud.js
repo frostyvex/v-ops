@@ -537,18 +537,32 @@
       var novos = d.itens.filter(function (x) { return !cloudIds[x.id]; });
       if (!novos.length) return;                 /* já está tudo na nuvem */
       st.pendingMigrate = d;
-      showMigrateModal(d, novos.length);
+      showMigrateModal(d, novos.length, cloudIds);
     }).catch(handleError);
   }
 
-  function migrateConfirm() {
+  function migrateConfirm(ids) {
     var d = st.pendingMigrate;
     if (!d || !st.uid || !st.adapter) return Promise.resolve(null);
+    /* Seleção: lista explícita, ou as caixas marcadas na janela, ou tudo. */
+    var sel = null;
+    if (Array.isArray(ids)) sel = ids;
+    else if (DOC) {
+      var boxes = DOC.querySelectorAll('#vops-mig input[type=checkbox][data-id]');
+      if (boxes && boxes.length) {
+        sel = [];
+        for (var bi = 0; bi < boxes.length; bi++) if (boxes[bi].checked) sel.push(boxes[bi].getAttribute('data-id'));
+      }
+    }
+    if (!sel) sel = d.itens.map(function (x) { return x.id; });
+    var selMap = {};
+    sel.forEach(function (id) { selMap[id] = 1; });
     var s = snapshotLocal();
     var base = jget(baseKey(st.uid), {});
-    var rep = { importados: 0, jaImportados: 0, copias: 0, falhas: [] };
+    var rep = { importados: 0, jaImportados: 0, copias: 0, ignorados: d.itens.length - sel.length, falhas: [] };
     var chain = Promise.resolve();
     d.itens.forEach(function (it) {
+      if (!selMap[it.id]) return;                /* não marcado: fica só neste aparelho */
       chain = chain.then(function () {
         var local = s.voos[it.id];
         if (!local) return;
@@ -792,26 +806,47 @@
     paintConflicts();
   }
 
-  function showMigrateModal(d, novos) {
+  function showMigrateModal(d, novos, cloudIds) {
     if (!DOC) return;
     var ov = DOC.createElement('div');
     ov.id = 'vops-mig';
     ov.className = 'vops-ov';
-    var linhas = d.itens.slice(0, 12).map(function (x) {
-      return '<tr><td>' + esc(x.d.split('-').reverse().join('/')) + '</td><td>' + esc(x.h) + '</td><td>' + esc(x.t) + '</td></tr>';
+    var cid = cloudIds || {};
+    var linhas = d.itens.map(function (x) {
+      var na = !!cid[x.id];
+      return '<tr><td><input type="checkbox" data-id="' + esc(x.id) + '"' + (na ? ' disabled' : ' checked') + '></td>' +
+        '<td>' + esc(x.d.split('-').reverse().join('/')) + '</td><td>' + esc(x.h) + '</td><td>' + esc(x.t) + '</td>' +
+        '<td>' + (na ? 'já na conta' : '') + '</td></tr>';
     }).join('');
-    ov.innerHTML = '<div class="cd vops-modal" role="dialog" aria-modal="true" aria-label="Importar dados locais">' +
-      '<b>Encontramos informações salvas neste dispositivo</b>' +
-      '<div class="sm" style="margin-top:6px">Deseja importá-las para sua conta Google? Nada é apagado deste aparelho.</div>' +
+    ov.innerHTML = '<div class="cd vops-modal" role="dialog" aria-modal="true" aria-label="Escolher voos para importar">' +
+      '<b>Escolha o que importar deste aparelho</b>' +
+      '<div class="sm" style="margin-top:6px">Marque só os voos que devem ir para a sua conta Google. Nada é apagado deste aparelho e nada que já está na conta é sobrescrito.</div>' +
       '<div class="sm" style="margin-top:8px"><b>' + d.total + '</b> voo(s) · <b>' + d.passageiros + '</b> passageiro(s) · <b>' + d.pm + '</b> memória(s) de edição · <b>' + d.ce + '</b> empresa(s) aprendida(s)</div>' +
-      '<div class="sm">Já existem na nuvem: ' + (d.total - novos) + ' · a importar: <b>' + novos + '</b></div>' +
-      '<div style="max-height:38vh;overflow:auto;margin-top:8px"><table class="vops-tb"><thead><tr><th>Dia</th><th>Hora</th><th>Voo</th></tr></thead><tbody>' + linhas + '</tbody></table></div>' +
-      (d.itens.length > 12 ? '<div class="sm">… e mais ' + (d.itens.length - 12) + '.</div>' : '') +
-      '<div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="p" onclick="VOPSCloud.migrateConfirm()">Importar para minha conta</button>' +
+      '<div class="sm">Já existem na conta: ' + (d.total - novos) + ' · selecionados: <b id="mig-n">' + novos + '</b></div>' +
+      '<div class="row" style="margin-top:8px"><button onclick="VOPSCloud.migSel(1)">Marcar todos</button><button onclick="VOPSCloud.migSel(0)">Desmarcar todos</button></div>' +
+      '<div style="max-height:38vh;overflow:auto;margin-top:8px"><table class="vops-tb"><thead><tr><th></th><th>Dia</th><th>Hora</th><th>Voo</th><th></th></tr></thead><tbody>' + linhas + '</tbody></table></div>' +
+      '<div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="p" onclick="VOPSCloud.migrateConfirm()">Importar selecionados</button>' +
       '<button onclick="VOPSCloud.migrateLater()">Agora não</button></div>' +
-      '<div class="sm" style="margin-top:8px">Registros iguais não são duplicados. Registros diferentes com o mesmo identificador entram como cópia.</div>' +
+      '<div class="sm" style="margin-top:8px">Registros iguais não são duplicados. Registros diferentes com o mesmo identificador entram como cópia, sem apagar o que está na conta.</div>' +
       '</div>';
     DOC.body.appendChild(ov);
+    var upd = function () {
+      var n = 0, bx = ov.querySelectorAll('input[type=checkbox][data-id]');
+      for (var i = 0; i < bx.length; i++) if (bx[i].checked) n++;
+      var el = DOC.getElementById('mig-n'); if (el) el.textContent = n;
+    };
+    ov.addEventListener('change', upd);
+    upd();
+  }
+
+  function migSel(on) {
+    var ov = DOC && DOC.getElementById('vops-mig');
+    if (!ov) return;
+    var bx = ov.querySelectorAll('input[type=checkbox][data-id]');
+    for (var i = 0; i < bx.length; i++) if (!bx[i].disabled) bx[i].checked = !!on;
+    var n = 0;
+    for (var j = 0; j < bx.length; j++) if (bx[j].checked) n++;
+    var el = DOC.getElementById('mig-n'); if (el) el.textContent = n;
   }
 
   function migrateLater() {
@@ -831,7 +866,7 @@
     box.className = 'vops-ov';
     box.innerHTML = '<div class="cd vops-modal" role="dialog" aria-modal="true" aria-label="Resultado da importação">' +
       '<b>Importação concluída</b>' +
-      '<div class="sm" style="margin-top:6px">Importados: <b>' + r.importados + '</b> · já estavam na conta: <b>' + r.jaImportados + '</b> · cópias preservadas: <b>' + r.copias + '</b> · falhas: <b>' + r.falhas.length + '</b></div>' +
+      '<div class="sm" style="margin-top:6px">Importados: <b>' + r.importados + '</b> · já estavam na conta: <b>' + r.jaImportados + '</b> · cópias preservadas: <b>' + r.copias + '</b> · não marcados: <b>' + (r.ignorados || 0) + '</b> · falhas: <b>' + r.falhas.length + '</b></div>' +
       (r.falhas.length ? '<div class="w" style="margin-top:8px">' + r.falhas.map(function (f) { return esc(f.id + ': ' + f.erro); }).join('<br>') + '</div>' : '') +
       '<button class="p" style="width:100%;margin-top:12px" onclick="VOPSCloud.closeMigrate()">Entendi</button>' +
       '</div>';
@@ -1081,6 +1116,7 @@
     importConfirm: importConfirm,
     closeImport: closeImport,
     migrateConfirm: migrateConfirm,
+    migSel: migSel,
     migrateLater: migrateLater,
     migrateNow: migrateNow,
     closeMigrate: closeMigrate,
