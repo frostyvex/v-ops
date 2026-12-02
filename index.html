@@ -190,6 +190,11 @@ main{padding:36px 32px}
 @media (max-width:767px){#top{padding:8px 12px;gap:4px 8px}.brand{padding:2px 4px;gap:10px}.brand .logo{width:40px;height:40px}.icb{min-width:48px;padding:10px}}
 @media (max-width:420px){main{padding:20px 14px}.cd{padding:16px}.hero{padding:18px;gap:14px}.logo-l{width:76px;height:76px}.hero h1{font-size:30px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ── V-OPS 1.2 · cartão de PDF (Novo voo) ── */
+#pdfbox{border-style:dashed;border-width:1.5px;transition:border-color .15s,background-color .15s}
+#pdfbox.drag{border-color:var(--p2);background:var(--lv)}
+[data-t=d] #pdfbox.drag{background:rgba(112,65,198,.18)}
+#pdfst .w{margin-top:10px}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></symbol>
 <symbol id="i-heli" viewBox="0 0 24 24"><path d="M3 5h18M12 5v3"/><path d="M6 14.5c0-3.3 2.7-6.5 6.5-6.5H15a4 4 0 0 1 4 4v2.5z"/><path d="M6 12H2.5M2.5 9.5v5"/><path d="M7 20h11M9.5 16.8V20m5-3.2V20"/></symbol>
@@ -850,7 +855,7 @@ function comm(){const v=VIVO(),f=v&&S.free;
 function cfg(){
  scr('cfg',`<h2>Configurações</h2><div class="cd"><b>Aparência</b><p class="sm" style="margin-top:6px">Escolha o modo que fica mais confortável para os seus olhos.</p><button class="p" data-theme onclick="theme()"></button></div>`
  +syncCard()+learnedCard()
- +`<div class="cd"><b>Sobre</b><p class="sm" style="margin-top:6px"><b>V-OPS · Flight &amp; Ground Operations</b><br>Versão 1.1 (base 8.2.1). Seus voos e anotações ficam salvos neste aparelho.</p><p class="sm">Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></p></div>`);themeUI()}
+ +`<div class="cd"><b>Sobre</b><p class="sm" style="margin-top:6px"><b>V-OPS · Flight &amp; Ground Operations</b><br>Versão 1.2 (base 8.2.1). Seus voos e anotações ficam salvos neste aparelho.</p><p class="sm">Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></p></div>`);themeUI()}
 function nav(n){closeSheet();
  if(n==='inicio')return inicio();if(n==='voos')return rst();if(n==='cfg')return cfg();if(n==='comm')return comm();
  const t={checkin:'ck',status:'st',desemb:(S&&S.tab==='lo'?'lo':'md')}[n];
@@ -862,7 +867,7 @@ function openSheet(){const s=$('#vsheet');s.hidden=false;document.body.classList
 function closeSheet(){const s=$('#vsheet');if(s&&!s.hidden){s.hidden=true;document.body.classList.remove('lock')}}
 function buildNav(){
  const it=([k,t,i],c)=>`<button class="${c}" data-n="${k}" onclick="nav('${k}')">${IC(i)}<span>${t}</span></button>`,by={};NAV.forEach(x=>by[x[0]]=x);
- $('#vsn').innerHTML=`<button class="brand" onclick="nav('inicio')" aria-label="V-OPS, Flight and Ground Operations. Ir para o Início"><img class="logo" src="icon-192.png" alt="" width="44" height="44"><span><b>V-OPS</b><small>Flight &amp; Ground Operations</small></span></button><div class="ns">${NAV.map(x=>it(x,'ni')).join('')}</div><div class="sfoot">V-OPS 1.1<br>Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></div>`;
+ $('#vsn').innerHTML=`<button class="brand" onclick="nav('inicio')" aria-label="V-OPS, Flight and Ground Operations. Ir para o Início"><img class="logo" src="icon-192.png" alt="" width="44" height="44"><span><b>V-OPS</b><small>Flight &amp; Ground Operations</small></span></button><div class="ns">${NAV.map(x=>it(x,'ni')).join('')}</div><div class="sfoot">V-OPS 1.2<br>Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></div>`;
  $('#vbn').innerHTML=['inicio','voos','checkin','status'].map(k=>it(by[k],'bi')).join('')+`<button class="bi" data-n="mais" onclick="openSheet()" aria-haspopup="dialog">${IC('more')}<span>Mais</span></button>`;
  $('#vsheet').innerHTML=`<div class="sh-bg" onclick="closeSheet()"></div><div class="sh-p"><div class="sh-h"><b>Mais opções</b><button onclick="closeSheet()">${IC('x')}<span>Fechar</span></button></div>${['inicio','desemb','comm','cfg'].map(k=>it(by[k],'ni')).join('')}</div>`}
 function navSync(){const a=$('#app');if(!a)return;const sc=a.querySelector(':scope>.screen'),live=VIVO();let c='voos';
@@ -902,6 +907,75 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 try{new MutationObserver(refreshUI).observe(document.body,{childList:true,subtree:true})}catch(e){}
 /* Estado "carregando" da sincronização (só visual: liga/desliga um atributo enquanto o envio acontece). */
 (function(){const o=syncNow;syncNow=async function(){document.documentElement.dataset.sync='1';try{return await o.apply(this,arguments)}finally{delete document.documentElement.dataset.sync}}})();
+
+/* ══ SEÇÃO 23 · IMPORTAR MANIFESTO EM PDF (V-OPS 1.2) — SOMENTE ADITIVA
+   Acrescenta um cartão "Ou envie o PDF do manifesto" na tela Novo voo. O PDF é lido NESTE aparelho (PDF.js guardado em
+   vendor/pdfjs/, sem internet e sem enviar nada a servidor). O texto extraído é colocado no campo 1 (o mesmo da colagem);
+   a leitura em si continua sendo feita pelo parse()/go()/rev() de sempre, com a tela de conferência. Nada é gravado aqui.
+   Não altera parse(), go(), home(), armazenamento, sincronização. Só PDF com texto selecionável (sem OCR). ══ */
+const PDFX={lib:null,busy:false,MAX:30*1024*1024,
+ async load(){if(PDFX.lib)return PDFX.lib;
+  let u,w;const B=window.__PDFJS_B64;                 /* B só existe na prévia em arquivo único (V-OPS-previa.html) */
+  if(B){const mk=s=>URL.createObjectURL(new Blob([Uint8Array.from(atob(s),c=>c.charCodeAt(0))],{type:'text/javascript'}));u=mk(B.lib);w=mk(B.worker)}
+  else{u=new URL('vendor/pdfjs/pdf.min.mjs',location.href).href;w=new URL('vendor/pdfjs/pdf.worker.min.mjs',location.href).href}
+  const m=await import(u);m.GlobalWorkerOptions.workerSrc=w;return PDFX.lib=m},
+ async extract(buf){const L=await PDFX.load();
+  const doc=await L.getDocument({data:buf,isEvalSupported:false,verbosity:0}).promise;
+  try{const out=[];for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i),tc=await pg.getTextContent();let s='';
+    for(const it of tc.items){if(typeof it.str!=='string')continue;s+=it.str+(it.hasEOL?'\n':' ')}
+    out.push(s);pg.cleanup()}
+   const text=out.join('\n').replace(/\u0000/g,'').replace(/[ \t]+/g,' ').replace(/ ?\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+   return {text,pages:doc.numPages}}finally{try{doc.destroy()}catch(e){}}}};
+function pdfMsg(kind,txt){const st=$('#pdfst');if(!st)return;st.innerHTML='';const d=document.createElement('div');
+ if(kind==='err'){d.className='w';d.textContent='⚠ '+txt}else{d.className='sm';d.style.marginTop='10px';if(kind==='ok')d.insertAdjacentHTML('afterbegin',IC('check'));d.appendChild(document.createTextNode((kind==='ok'?' ':'')+txt))}
+ st.appendChild(d)}
+function pdfBusy(on){PDFX.busy=on;const b=$('#pdfbtn');if(!b)return;b.disabled=on;b.classList.toggle('is-loading',on);const s=b.querySelector('span');if(s)s.textContent=on?'Lendo o PDF…':'Escolher PDF'}
+function pdfFill(text,pages,n){const mt=$('#mt');if(!mt)return;
+ if(mt.value.trim()&&mt.value.trim()!==text&&!confirm('O campo 1 já tem texto. Substituir pelo texto do PDF?')){pdfMsg('info','Mantive o texto que já estava no campo 1. O PDF não foi usado.');return}
+ mt.value=text;mt.scrollTop=0;try{mt.dispatchEvent(new Event('input',{bubbles:true}))}catch(e){}
+ pdfMsg('ok','PDF lido ('+pages+(pages===1?' página':' páginas')+'). O texto está no campo 1: confira e toque em Ler manifesto. A tela de conferência mostra o que o V-OPS entendeu.'+(n>1?' Só o primeiro arquivo foi usado.':''));
+ try{mt.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}}
+/* PDF com mais de um manifesto (ex.: dois voos no mesmo arquivo): o leitor atual lê um voo por vez, então o usuário escolhe qual. */
+PDFX.split=t=>{const ix=[...t.matchAll(/^[ \t]*FLIGHT MANIFEST[ \t]*$/gim)].map(m=>m.index);if(ix.length<2)return [t];
+ const ps=ix.map((a,i)=>t.slice(a,ix[i+1]??t.length).trim()).filter(x=>/Passengers/i.test(x));return ps.length>1?ps:[t]};
+function pdfPicker(){const st=$('#pdfst');if(!st)return;st.innerHTML='';const d=document.createElement('div');d.className='sm';d.style.marginTop='10px';
+ d.textContent='Este PDF tem '+PDFX.parts.length+' manifestos (voos). O V-OPS lê um voo por vez. Escolha qual ler agora:';st.appendChild(d);
+ PDFX.parts.forEach((x,i)=>{const fn=((x.match(/FLIGHT NUMBER\s*\n?\s*([^\n]+)/i)||[])[1]||'').trim(),pf=(x.match(/\bP[RS]-[A-Z]{3}\b/)||[])[0]||'',et=(x.match(/ETD\s*\/\s*ETA\s*\n?\s*(\d{2}:\d{2})/i)||[])[1]||'';
+  const b=document.createElement('button');b.style.cssText='width:100%;margin-top:8px';b.onclick=()=>pdfUse(i);b.innerHTML=IC('file');
+  const sp=document.createElement('span');sp.textContent='Voo '+(i+1)+(fn?' · '+fn:'')+(pf?' · '+pf:'')+(et?' · '+et:'');b.appendChild(sp);st.appendChild(b)})}
+function pdfUse(i){const x=PDFX.parts&&PDFX.parts[i];if(x)pdfFill(x,PDFX.pages,PDFX.n)}
+function pdfPick(){if(PDFX.busy)return;const i=$('#pdfin');if(i)i.click()}
+function pdfSel(inp){const f=inp.files&&inp.files[0];const n=inp.files?inp.files.length:0;inp.value='';if(f)pdfImport(f,n)}
+async function pdfImport(file,n){
+ if(PDFX.busy||!$('#pdfbox'))return;
+ if(!(/\.pdf$/i.test(file.name)||file.type==='application/pdf')){pdfMsg('err','Este arquivo não é um PDF. Escolha um PDF ou cole o texto do manifesto no campo 1.');return}
+ if(file.size>PDFX.MAX){pdfMsg('err','O PDF é grande demais (limite de 30 MB). Cole o texto do manifesto no campo 1.');return}
+ if(!file.size){pdfMsg('err','O arquivo está vazio. Escolha outro PDF ou cole o texto no campo 1.');return}
+ pdfBusy(true);pdfMsg('info','Lendo o PDF neste aparelho…');
+ try{
+  const buf=new Uint8Array(await file.arrayBuffer());
+  if(String.fromCharCode(...buf.subarray(0,1024)).indexOf('%PDF')<0)throw {name:'InvalidPDFException'};
+  const r=await PDFX.extract(buf);
+  if(r.text.replace(/\s/g,'').length<30){pdfMsg('err','Este PDF não tem texto selecionável (parece ser imagem ou digitalização). Esta versão não faz OCR, então nada foi lido. Cole o texto do manifesto no campo 1.');return}
+  const ps=PDFX.split(r.text);
+  if(ps.length>1){PDFX.parts=ps;PDFX.pages=r.pages;PDFX.n=n;pdfPicker();return}
+  pdfFill(r.text,r.pages,n)
+ }catch(e){
+  const nm=e&&e.name;
+  pdfMsg('err',nm==='PasswordException'?'Este PDF está protegido por senha. Abra-o, copie o texto e cole no campo 1.'
+   :nm==='InvalidPDFException'||nm==='FormatError'?'Não consegui abrir este arquivo: ele parece corrompido ou não é um PDF válido. Tente baixar de novo ou cole o texto no campo 1.'
+   :nm==='MissingPDFException'?'Não encontrei o arquivo. Tente escolher de novo.'
+   :/import|fetch|module|worker|Failed|Load/i.test(String(e&&e.message||e))?'Não consegui carregar o leitor de PDF (arquivos vendor/pdfjs). Cole o texto do manifesto no campo 1.'
+   :'Não foi possível ler este PDF. Tente de novo ou cole o texto do manifesto no campo 1.')
+ }finally{pdfBusy(false)}}
+function pdfBox(){const mt=$('#mt');if(!mt||$('#pdfbox'))return;const c=mt.closest('.cd');if(!c)return;
+ c.insertAdjacentHTML('afterend',`<div class="cd" id="pdfbox"><b>Ou envie o PDF do manifesto</b><div class="sm">Escolha o arquivo ou arraste o PDF para cá. A leitura é feita neste aparelho e o arquivo não sai dele. Só funciona com PDF de texto selecionável (não lê imagem escaneada). O texto lido vai para o campo 1 para você conferir.</div><button id="pdfbtn" style="width:100%;margin-top:10px" onclick="pdfPick()">${IC('file')}<span>Escolher PDF</span></button><input type="file" id="pdfin" accept="application/pdf,.pdf" hidden onchange="pdfSel(this)"><div id="pdfst" role="status" aria-live="polite"></div></div>`)}
+(function(){const has=e=>e.dataTransfer&&[...(e.dataTransfer.types||[])].includes('Files');
+ const on=(e,v)=>{const b=$('#pdfbox');if(b)b.classList.toggle('drag',v)};
+ document.addEventListener('dragover',e=>{if(!$('#pdfbox')||!has(e))return;e.preventDefault();on(e,true)});
+ document.addEventListener('dragleave',e=>{if(!e.relatedTarget)on(e,false)});
+ document.addEventListener('drop',e=>{if(!$('#pdfbox')||!has(e))return;e.preventDefault();on(e,false);const fs=e.dataTransfer.files;if(fs&&fs[0])pdfImport(fs[0],fs.length)});
+ try{new MutationObserver(pdfBox).observe(document.body,{childList:true,subtree:true})}catch(e){}pdfBox()})();
 
 if(ID&&S.m){S.ok?app():rev()}else if(ID)home();else inicio();
 
