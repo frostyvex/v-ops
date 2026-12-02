@@ -1,13 +1,13 @@
 {
-  "name": "Locatrans · Painel de Voos",
-  "short_name": "Voos",
-  "description": "Check-in, status do voo e desembarque Modec",
+  "name": "V-OPS · Flight & Ground Operations",
+  "short_name": "V-OPS",
+  "description": "Check-in, status do voo e desembarque",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#2e1065",
-  "theme_color": "#2e1065",
+  "background_color": "#211A2E",
+  "theme_color": "#5426A8",
   "lang": "pt-BR",
   "icons": [
     {
