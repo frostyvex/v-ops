@@ -69,9 +69,10 @@
   var K_CG = 'loc6_cg';
   var K_Q = 'loc6_q';
   var K_PV = 'loc6_pv';
+  var K_CM = 'loc6_cm';
   var K_FLIGHT = 'loc6_';
   /* Chaves que NÃO são dados de conta (tema, zoom, tabela de equipamentos, chave legada). */
-  var KEEP = { loc6t: 1, loc6_eq: 1, loc6_key: 1, loc6_since: 1, vopsz: 1, loc6u_last: 1, loc6_pm: 1, loc6_ce: 1, loc6_cg: 1, loc6_q: 1 };
+  var KEEP = { loc6t: 1, loc6_eq: 1, loc6_key: 1, loc6_since: 1, vopsz: 1, loc6u_last: 1, loc6_pm: 1, loc6_ce: 1, loc6_cg: 1, loc6_q: 1, loc6_cm: 1 };
 
   function isFlightKey(k) { return k.indexOf(K_FLIGHT) === 0 && k.length > K_FLIGHT.length && k !== K_IX && !KEEP[k] && k.indexOf('loc6u_') !== 0; }
 
@@ -138,7 +139,8 @@
       ce: jget(K_CE, []),
       cg: jget(K_CG, []),
       q: jget(K_Q, []),
-      pv: jget(K_PV, [])
+      pv: jget(K_PV, []),
+      cm: jget(K_CM, null)
     };
   }
 
@@ -166,7 +168,7 @@
     readIndex().forEach(function (x) { if (x && x.id) ids[x.id] = 1; });
     store.keys().forEach(function (k) { if (isFlightKey(k)) ids[k.slice(K_FLIGHT.length)] = 1; });
     Object.keys(ids).forEach(function (id) { store.del(K_FLIGHT + id); });
-    store.del(K_IX); store.del(K_PM); store.del(K_CE); store.del(K_CG); store.del(K_Q); store.del(K_PV);
+    store.del(K_IX); store.del(K_PM); store.del(K_CE); store.del(K_CG); store.del(K_Q); store.del(K_PV); store.del(K_CM);
   }
 
   /* ───────────────────── espelho por conta (offline) ────────────────── */
@@ -177,7 +179,7 @@
   function saveMirror(uid) {
     if (!uid) return;
     var s = snapshotLocal();
-    jset(mirrorKey(uid), { uid: uid, at: clock(), ix: s.ix, voos: s.voos, pm: s.pm, ce: s.ce, cg: s.cg, pv: s.pv });
+    jset(mirrorKey(uid), { uid: uid, at: clock(), ix: s.ix, voos: s.voos, pm: s.pm, ce: s.ce, cg: s.cg, pv: s.pv, cm: s.cm });
   }
 
   function hydrateFromMirror(uid) {
@@ -190,6 +192,7 @@
     if (m.ce) jset(K_CE, m.ce);
     if (m.cg) jset(K_CG, m.cg);
     if (Array.isArray(m.pv)) jset(K_PV, m.pv);
+    if (m.cm && typeof m.cm === 'object') jset(K_CM, m.cm);
     return n;
   }
 
@@ -602,7 +605,7 @@
       exportadoEm: new Date(clock()).toISOString(),
       conta: st.user ? { uid: st.uid, email: st.user.email || '', nome: st.user.displayName || '' } : null,
       totais: { voos: Object.keys(s.voos).length, passageiros: countPax(s.voos), programados: Array.isArray(s.pv) ? s.pv.length : 0 },
-      voos: s.voos, programados: Array.isArray(s.pv) ? s.pv : [], indice: s.ix, prefs: { pm: s.pm, ce: s.ce, cg: s.cg }
+      voos: s.voos, programados: Array.isArray(s.pv) ? s.pv : [], comunicacoes: (s.cm && typeof s.cm === 'object') ? s.cm : null, indice: s.ix, prefs: { pm: s.pm, ce: s.ce, cg: s.cg }
     };
   }
 
@@ -631,6 +634,7 @@
     var ruins = ids.filter(function (id) { var v = obj.voos[id]; return !v || typeof v !== 'object'; });
     if (ruins.length) errs.push(ruins.length + ' registro(s) com formato inválido.');
     if (obj.programados != null && !Array.isArray(obj.programados)) errs.push('Lista de próximos voos inválida.');
+    if (obj.comunicacoes != null && typeof obj.comunicacoes !== 'object') errs.push('Biblioteca de comunicações inválida.');
     return { ok: errs.length === 0, erros: errs, total: ids.length, passageiros: countPax(obj.voos || {}) };
   }
 
@@ -650,6 +654,7 @@
       } else rep.falhas.push({ id: id, erro: 'sem espaço local' });
     });
     if (Array.isArray(obj.programados)) jset(K_PV, obj.programados);
+    if (obj.comunicacoes && typeof obj.comunicacoes === 'object') jset(K_CM, obj.comunicacoes);
     if (obj.prefs) {
       var pm = jget(K_PM, {});
       Object.keys(obj.prefs.pm || {}).forEach(function (k) { if (!pm[k]) pm[k] = obj.prefs.pm[k]; });

@@ -227,6 +227,28 @@ main{padding:36px 32px}
 .ag-sev-pendente{background:var(--sf);color:var(--tx)}
 .ag-atraso{color:#dc2626;font-weight:800}
 .ag-list .cd{margin:10px 0}
+/* ── V-OPS 2.2 · Central de Comunicações ── */
+.cm22-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.cm22-top>*{flex:1 1 220px}
+.cm22-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.cm22-cat{min-height:94px;justify-content:flex-start;text-align:left;align-items:flex-start;flex-direction:column;gap:6px;padding:14px}
+.cm22-cat b{font-size:18px;line-height:1.2}
+.cm22-cat small{font-size:14px;color:var(--mu)}
+.cm22-cat .row{gap:8px;align-items:center}
+.cm22-cat .tag{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;border:1px solid var(--bd);font-size:12px;font-weight:700}
+.cm22-form .lb{margin-top:12px}
+.cm22-req{color:#dc2626;font-weight:800}
+.cm22-preview{white-space:pre-wrap;word-break:break-word;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:14px;font:15px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.cm22-pend{color:#b91c1c;font-weight:800}
+.cm22-ok{background:var(--ok)!important;color:var(--on-ok)!important;border-color:transparent!important}
+.cm22-admin{border-top:1px dashed var(--bd);margin-top:12px;padding-top:12px}
+.cm22-list{display:flex;flex-direction:column;gap:8px;max-height:240px;overflow:auto}
+.cm22-item{display:flex;gap:8px;align-items:center}
+.cm22-item input{min-height:42px;padding:8px 10px}
+.cm22-item button{min-height:42px;padding:8px 10px}
+.cm22-names{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px;margin-top:8px}
+.cm22-names label{display:flex;gap:8px;align-items:center;border:1px solid var(--bd);border-radius:10px;padding:6px 8px;background:var(--cd)}
+.cm22-muted{font-size:13px;color:var(--mu)}
 /* ── V-OPS 1.4 · conta Google, nuvem e backup (só aparência; nada da lógica antiga muda) ── */
 html[data-vops-gate="1"] #app,html[data-vops-gate="1"] #fb{visibility:hidden}
 #vops-gate{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto;
@@ -1023,11 +1045,14 @@ function comm(){const v=VIVO(),f=v&&S.free;
  scr('comm',`<h2>Comunicações</h2><p class="sm">Mensagens prontas para copiar e enviar. Elas ficam dentro de cada voo.</p>`+(v?'':`<div class="w">Abra um voo para ver as mensagens dele.</div>`)
  +`<div class="acts">`+tile('pulse','Status do voo','Status, previsão para motoristas e para o rádio',"tab('st')",!v||f)
  +tile('down','Desembarque Modec','Mensagem para o motorista e relatório completo',"tab('md')",!v)
- +tile('car','Desembarque Locatrans','Previsão, motorista e colaborador',"tab('lo')",!v||f)+`</div>`+(v?'':`<div class="row" style="margin-top:14px"><button class="p" onclick="rst()">Ver voos</button></div>`))}
+ +tile('car','Desembarque Locatrans','Previsão, motorista e colaborador',"tab('lo')",!v||f)+`</div>`
+ +`<div class="cd" id="cm22wrap"><b>Central de Comunicações 2.2</b><p class="sm" style="margin-top:6px">Biblioteca de mensagens padronizadas com personalização por voo, cópia e compartilhamento.</p><div id="cm22-root"></div></div>`
+ +(v?'':`<div class="row" style="margin-top:14px"><button class="p" onclick="rst()">Ver voos</button></div>`));
+ try{if(window.COMM22&&COMM22.mount)COMM22.mount('cm22-root')}catch(e){console.error(e)}}
 function cfg(){
  scr('cfg',`<h2>Configurações</h2><div class="cd"><b>Aparência</b><p class="sm" style="margin-top:6px">Escolha o modo que fica mais confortável para os seus olhos.</p><button class="p" data-theme onclick="theme()"></button></div><div class="cd"><b>Tamanho da interface</b><p class="sm" style="margin-top:6px">Aumenta ou diminui tudo na tela: letras, botões e cartões. 100% é o tamanho que o seu aparelho já usa.</p><div class="zc"><button data-zm onclick="zoomBy(-1)" aria-label="Diminuir a interface">A−</button><output data-zv aria-live="polite"></output><button data-zp onclick="zoomBy(1)" aria-label="Aumentar a interface">A+</button><button onclick="zoomSet(1,1)">Voltar ao padrão</button></div></div>`
  +`<div id="vops-cfg"></div>`+syncCard()+learnedCard()+ag21CfgCard()
- +`<div class="cd"><b>Sobre</b><p class="sm" style="margin-top:6px"><b>V-OPS · Flight &amp; Ground Operations</b><br>Versão 2.1.0 (base 8.2.1). Seus voos ficam salvos neste aparelho e, com a conta Google conectada, também na sua conta na nuvem.</p><p class="sm">Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></p></div>`);themeUI();zoomUI()}
+ +`<div class="cd"><b>Sobre</b><p class="sm" style="margin-top:6px"><b>V-OPS · Flight &amp; Ground Operations</b><br>Versão 2.2.0 (base 8.2.1). Seus voos ficam salvos neste aparelho e, com a conta Google conectada, também na sua conta na nuvem.</p><p class="sm">Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></p></div>`);themeUI();zoomUI()}
 function nav(n){closeSheet();
  if(n==='inicio')return inicio();if(n==='voos')return rst();if(n==='prox')return prox();if(n==='cfg')return cfg();if(n==='comm')return comm();
  const t={checkin:'ck',status:'st',desemb:(S&&S.tab==='lo'?'lo':'md')}[n];
@@ -1039,7 +1064,7 @@ function openSheet(){const s=$('#vsheet');s.hidden=false;document.body.classList
 function closeSheet(){const s=$('#vsheet');if(s&&!s.hidden){s.hidden=true;document.body.classList.remove('lock')}}
 function buildNav(){
  const it=([k,t,i],c)=>`<button class="${c}" data-n="${k}" onclick="nav('${k}')">${IC(i)}<span>${t}</span></button>`,by={};NAV.forEach(x=>by[x[0]]=x);
- $('#vsn').innerHTML=`<button class="brand" onclick="nav('inicio')" aria-label="V-OPS, Flight and Ground Operations. Ir para o Início"><img class="logo" src="icon-192.png" alt="" width="44" height="44"><span><b>V-OPS</b><small>Flight &amp; Ground Operations</small></span></button><div class="ns">${NAV.map(x=>it(x,'ni')).join('')}</div><div class="sfoot">V-OPS 2.1.0<br>Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></div>`;
+ $('#vsn').innerHTML=`<button class="brand" onclick="nav('inicio')" aria-label="V-OPS, Flight and Ground Operations. Ir para o Início"><img class="logo" src="icon-192.png" alt="" width="44" height="44"><span><b>V-OPS</b><small>Flight &amp; Ground Operations</small></span></button><div class="ns">${NAV.map(x=>it(x,'ni')).join('')}</div><div class="sfoot">V-OPS 2.2.0<br>Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></div>`;
  $('#vbn').innerHTML=['inicio','voos','prox','checkin','status'].map(k=>it(by[k],'bi')).join('')+`<button class="bi" data-n="mais" onclick="openSheet()" aria-haspopup="dialog">${IC('more')}<span>Mais</span></button>`;
  $('#vsheet').innerHTML=`<div class="sh-bg" onclick="closeSheet()"></div><div class="sh-p"><div class="sh-h"><b>Mais opções</b><button onclick="closeSheet()">${IC('x')}<span>Fechar</span></button></div>${['inicio','prox','desemb','comm','cfg'].map(k=>it(by[k],'ni')).join('')}</div>`}
 function navSync(){const a=$('#app');if(!a)return;const sc=a.querySelector(':scope>.screen'),live=VIVO();let c='voos';
@@ -1160,6 +1185,332 @@ const AG21=(()=>{const K_SNO='loc6_r21_snooze',K_SEEN='loc6_r21_seen';let cache=
  return {init,tick,openById,adiar,openBell,openScreen,askNotif,cfgTxt};})();
 function ag21CfgCard(){return AG21.cfgTxt?`<div class='cd'><b>Notificações operacionais</b><p class='sm' style='margin-top:6px'>Receba lembretes importantes no dispositivo quando o app estiver aberto ou em segundo plano.</p><button style='width:100%;margin-top:8px' onclick='AG21.askNotif()'>${AG21.cfgTxt()}</button></div>`:''}
 function agora21(){AG21.openScreen()}
+
+/* ══ SEÇÃO 25 · CENTRAL DE COMUNICAÇÕES (V-OPS 2.2) — SOMENTE ADITIVA ══ */
+const COMM22=(()=>{
+ const KEY='loc6_cm';
+ const CATS=[
+  {id:'c1',nome:'Atraso de decolagem',icone:'clock'},
+  {id:'c2',nome:'Transferência de voo sem check-in',icone:'file'},
+  {id:'c3',nome:'Transferência de voo após check-in',icone:'file'},
+  {id:'c4',nome:'Voo cancelado',icone:'x'},
+  {id:'c5',nome:'Retorno ao hotel',icone:'car'},
+  {id:'c6',nome:'Chamada de motorista',icone:'car'},
+  {id:'c7',nome:'Entrada de veículo',icone:'check'},
+  {id:'c8',nome:'Conferência de nomes pelo rádio',icone:'chat'},
+  {id:'c9',nome:'Avisos aos colaboradores',icone:'alert'},
+  {id:'c10',nome:'Mudança de portão',icone:'refresh'},
+  {id:'c11',nome:'Marcações de analista',icone:'pencil'},
+  {id:'c12',nome:'Marcações de planner',icone:'pencil'},
+  {id:'c13',nome:'Comunicações por unidade',icone:'heli'}
+ ];
+ const DEF_MOTIVOS=[
+  {id:'met_aerojac',txt:'condições meteorológicas no Aerojac'},
+  {id:'met_rota',txt:'condições meteorológicas na rota'},
+  {id:'aer_indisp',txt:'aeronave indisponível'},
+  {id:'pane',txt:'pane da aeronave'},
+  {id:'aer_voo',txt:'aeronave em voo'},
+  {id:'excesso',txt:'retirada de passageiros por excesso de peso'},
+  {id:'aguardando',txt:'aguardando informações da companhia aérea'},
+  {id:'nao_informado',txt:'motivo não informado pela companhia aérea'},
+  {id:'outro',txt:'outro (campo livre)'}
+ ];
+ const M=(id,cat,nome,campos,corpo,tags)=>({id,cat,nome,campos,corpo,tags:tags||[]});
+ const MODELOS=[
+  M('m_checkin_inicio','c13','Check-in iniciado',[{k:'hora',rotulo:'Hora',tipo:'time',obrig:1}],`O check-in foi iniciado às {{hora}}.`,['checkin','status']),
+  M('m_status_voo','c13','Status do voo (texto do app)',[],`{{statusVoo}}`,['status']),
+  M('m_embarque_autorizado_1','c13','Embarque autorizado (curto)',[{k:'voo',rotulo:'Voo',tipo:'text',obrig:1},{k:'etd',rotulo:'ETD',tipo:'time',obrig:1}],`📢 Informo embarque autorizado do voo {{voo}} {{etd}}`,['embarque']),
+  M('m_embarque_autorizado_2','c13','Embarque autorizado (portão)',[{k:'portao',rotulo:'Portão',tipo:'text',obrig:1}],`Informo que o embarque deste voo foi autorizado no portão {{portao}}.`,['embarque']),
+  M('m_aeronavegantes_bordo','c13','Aeronavegantes a bordo',[],`Informo que os aeronavegantes estão a bordo.`,['status']),
+  M('m_passageiros_aeronave','c13','Passageiros na aeronave',[],`Informo que os passageiros estão na aeronave.`,['status']),
+  M('m_aeronave_acionada','c13','Aeronave acionada',[],`Informo que a aeronave está acionada.`,['status']),
+  M('m_aeronave_taxiando','c13','Aeronave taxiando',[],`Informo que a aeronave está taxiando.`,['status']),
+  M('m_impresso_aguardando','c13','Voo impresso aguardando embarque',[],`Informo que o voo já está impresso e aguardando embarque.`,['status']),
+  M('m_patio_abastecendo','c13','Aeronave no pátio abastecendo',[],`Informo que a aeronave já está no pátio sendo abastecida.`,['status']),
+
+  M('m_decolagem_completa','c13','Decolagem completa',[{k:'prefixo',rotulo:'Prefixo',tipo:'text',obrig:1},{k:'voo',rotulo:'Voo',tipo:'text',obrig:1},{k:'etd',rotulo:'ETD',tipo:'time',obrig:1},{k:'horaDecolagem',rotulo:'Hora da decolagem',tipo:'time',obrig:1}],`Informo que a aeronave {{prefixo}} do voo {{voo}}, do horário de {{etd}}, decolou do Aerojac às {{horaDecolagem}}.`,['decolagem']),
+  M('m_decolagem_curta','c13','Decolagem curta',[{k:'prefixo',rotulo:'Prefixo',tipo:'text',obrig:1},{k:'horaDecolagem',rotulo:'Hora da decolagem',tipo:'time',obrig:1}],`🛫 Decolagem da aeronave: {{prefixo}}
+Às: {{horaDecolagem}}`,['decolagem']),
+  M('m_pouso_aerojac','c13','Pouso no Aerojac',[{k:'horaPouso',rotulo:'Hora do pouso',tipo:'time',obrig:1}],`Informo que a aeronave deste voo pousou no Aerojac às {{horaPouso}}.`,['pouso']),
+  M('m_pouso_sem_desembarque','c13','Pouso sem desembarque da empresa',[{k:'horaPouso',rotulo:'Hora do pouso',tipo:'time',obrig:1},{k:'empresa',rotulo:'Empresa',tipo:'text',obrig:1}],`Aeronave pousou no Aerojac aprox às {{horaPouso}}. Sem {{empresa}} desembarcando neste voo. Atendimento finalizado ✅`,['pouso']),
+
+  M('m_aero_fechado','c13','Aerojac fechado',[],`🔴 Aerojac fechado devido às condições meteorológicas.`,['aeroporto']),
+  M('m_aero_minimas','c13','Aerojac operando nas mínimas',[],`🟡 Aerojac operando nas mínimas
+De acordo com informações recebidas da cia aérea`,['aeroporto']),
+  M('m_aero_aberto','c13','Aerojac aberto',[],`🟢 Aerojac aberto e em pleno funcionamento para pousos e decolagens`,['aeroporto']),
+
+  M('m_checkin_pendente','c13','Check-in pendente (nomes)',[{k:'nomes',rotulo:'Nomes pendentes',tipo:'nomes_multi',obrig:1},{k:'horaEncerramento',rotulo:'Horário de encerramento',tipo:'time',obrig:1}],`{{nomes}}
+Faltando para finalizar o check-in.
+Horário de encerramento: {{horaEncerramento}}`,['checkin']),
+
+  M('m_excesso_peso','c13','Excesso de peso (kg)',[{k:'peso',rotulo:'Peso em excesso (kg)',tipo:'number',obrig:1}],`Informo que este voo apresentou {{peso}} kg de excesso de peso.`,['peso']),
+  M('m_excesso_removidos','c13','Removidos por excesso de peso',[{k:'nomes',rotulo:'Removidos',tipo:'nomes_multi',obrig:1},{k:'embarcando',rotulo:'Embarcando',tipo:'number',obrig:0},{k:'retornando',rotulo:'Retornando',tipo:'number',obrig:0}],`{{nomes}}
+Removidos deste voo por motivo de excesso de peso.
+Nova troca: {{embarcando}} passageiros embarcando, {{retornando}} retornando.`,['peso']),
+
+  M('m_atraso_motivo_lista','c1','Atraso com novo ETD e motivo',[{k:'voo',rotulo:'Voo',tipo:'text',obrig:1},{k:'etd',rotulo:'ETD',tipo:'time',obrig:1},{k:'novoEtd',rotulo:'Novo ETD',tipo:'time',obrig:1},{k:'motivo',rotulo:'Motivo do atraso',tipo:'motivo',obrig:1}],`Informo que o voo {{voo}} de {{etd}} está atrasado. Novo horário previsto: {{novoEtd}}. Motivo: {{motivo}}.`,['atraso']),
+  M('m_atraso_met_aerojac','c1','Atraso meteorológico no Aerojac',[{k:'voo',rotulo:'Voo',tipo:'text',obrig:1}],`Informo que o voo {{voo}} está atrasado por motivos meteorológicos desfavoráveis no Aerojac.`,['atraso']),
+  M('m_atraso_met_rota','c1','Atraso meteorológico na rota',[{k:'voo',rotulo:'Voo',tipo:'text',obrig:1}],`Informo que o voo {{voo}} está atrasado por motivos meteorológicos desfavoráveis na rota.`,['atraso']),
+  M('m_atraso_sem_motivo','c1','Atraso sem motivo informado',[{k:'voo',rotulo:'Voo',tipo:'text',obrig:1}],`Informo que o voo {{voo}} está atrasado e a companhia aérea não nos informou o motivo. Estamos aguardando mais informações para embarque.`,['atraso']),
+  M('m_aeronave_indisp','c1','Aeronave indisponível',[{k:'voo',rotulo:'Voo',tipo:'text',obrig:1}],`Informo que a companhia aérea informou que a aeronave está indisponível neste momento, o que pode gerar atraso deste voo.`,['atraso']),
+  M('m_aeronave_em_voo','c1','Aeronave em voo',[{k:'voo',rotulo:'Voo',tipo:'text',obrig:0}],`Informo que o voo está atrasado porque a aeronave está em voo.`,['atraso']),
+  M('m_atraso_chamada_excesso','c1','Atraso por retirada de passageiros',[],`Informo que houve atraso na chamada para embarque devido à retirada de passageiros por excesso de peso.`,['atraso']),
+
+  M('m_informativo_radio','c13','Informativo rádio (encerramento)',[{k:'empresa',rotulo:'Empresa',tipo:'text',obrig:1}],`Para nível informativo:
+Realizado contato telefônico com rádio à bordo da unidade que confirmou que a troca de turma ocorreu corretamente e aeronave encontra-se retornando ao Aerojac, sem colaboradores {{empresa}} desembarcando neste voo.
+Atendimento finalizado ✅`,['informativo']),
+
+  M('m_transf_sem_checkin','c2','Transferência sem check-in',[{k:'voo',rotulo:'Voo',tipo:'text',obrig:1},{k:'destino',rotulo:'Destino',tipo:'text',obrig:1},{k:'observacao',rotulo:'Observação',tipo:'textarea',obrig:0}],`Transferência sem check-in registrada.
+Voo: {{voo}}
+Destino: {{destino}}
+Observação: {{observacao}}`,['transferencia']),
+  M('m_transf_pos_checkin','c3','Transferência após check-in',[{k:'voo',rotulo:'Voo',tipo:'text',obrig:1},{k:'qtde',rotulo:'Quantidade de passageiros',tipo:'number',obrig:1},{k:'observacao',rotulo:'Observação',tipo:'textarea',obrig:0}],`Transferência após check-in registrada.
+Voo: {{voo}}
+Quantidade: {{qtde}}
+Observação: {{observacao}}`,['transferencia']),
+  M('m_voo_cancelado','c4','Cancelamento de voo',[{k:'voo',rotulo:'Voo',tipo:'text',obrig:1},{k:'hora',rotulo:'Horário da informação',tipo:'time',obrig:1},{k:'observacao',rotulo:'Observação',tipo:'textarea',obrig:0}],`Voo cancelado.
+Voo: {{voo}}
+Horário da informação: {{hora}}
+Observação: {{observacao}}`,['cancelado']),
+  M('m_retorno_hotel','c5','Retorno ao hotel',[{k:'voo',rotulo:'Voo',tipo:'text',obrig:0},{k:'motorista',rotulo:'Motorista',tipo:'text',obrig:0},{k:'hora',rotulo:'Horário',tipo:'time',obrig:1}],`Retorno ao hotel solicitado.
+Voo: {{voo}}
+Motorista: {{motorista}}
+Horário: {{hora}}`,['hotel']),
+  M('m_chamada_motorista','c6','Chamada de motorista',[{k:'motorista',rotulo:'Motorista',tipo:'text',obrig:1},{k:'local',rotulo:'Local',tipo:'text',obrig:1},{k:'hora',rotulo:'Horário',tipo:'time',obrig:1}],`Chamada de motorista.
+Motorista: {{motorista}}
+Local: {{local}}
+Horário: {{hora}}`,['motorista']),
+  M('m_entrada_veiculo','c7','Entrada de veículo',[{k:'placa',rotulo:'Placa',tipo:'text',obrig:1},{k:'hora',rotulo:'Horário',tipo:'time',obrig:1},{k:'observacao',rotulo:'Observação',tipo:'textarea',obrig:0}],`Entrada de veículo registrada.
+Placa: {{placa}}
+Horário: {{hora}}
+Observação: {{observacao}}`,['veiculo']),
+  M('m_conferencia_radio','c8','Conferência pelo rádio',[{k:'voo',rotulo:'Voo',tipo:'text',obrig:1},{k:'hora',rotulo:'Horário',tipo:'time',obrig:1},{k:'observacao',rotulo:'Observação',tipo:'textarea',obrig:0}],`Conferência de nomes pelo rádio realizada.
+Voo: {{voo}}
+Horário: {{hora}}
+Observação: {{observacao}}`,['radio']),
+  M('m_aviso_colab','c9','Aviso aos colaboradores',[{k:'unidade',rotulo:'Unidade',tipo:'text',obrig:0},{k:'mensagem',rotulo:'Mensagem',tipo:'textarea',obrig:1}],`Aviso aos colaboradores.
+Unidade: {{unidade}}
+{{mensagem}}`,['colaboradores']),
+  M('m_mudanca_portao','c10','Mudança de portão',[{k:'voo',rotulo:'Voo',tipo:'text',obrig:1},{k:'portao',rotulo:'Novo portão',tipo:'text',obrig:1},{k:'hora',rotulo:'Horário',tipo:'time',obrig:1}],`Mudança de portão.
+Voo: {{voo}}
+Novo portão: {{portao}}
+Horário: {{hora}}`,['portao']),
+  M('m_marcacao_analista','c11','Marcação de analista',[{k:'voo',rotulo:'Voo',tipo:'text',obrig:1},{k:'hora',rotulo:'Horário',tipo:'time',obrig:1},{k:'observacao',rotulo:'Observação',tipo:'textarea',obrig:1}],`Marcação de analista.
+Voo: {{voo}}
+Horário: {{hora}}
+Observação: {{observacao}}`,['analista']),
+  M('m_marcacao_planner','c12','Marcação de planner',[{k:'voo',rotulo:'Voo',tipo:'text',obrig:1},{k:'hora',rotulo:'Horário',tipo:'time',obrig:1},{k:'observacao',rotulo:'Observação',tipo:'textarea',obrig:1}],`Marcação de planner.
+Voo: {{voo}}
+Horário: {{hora}}
+Observação: {{observacao}}`,['planner']),
+  M('m_com_unidade','c13','Comunicação por unidade',[{k:'unidade',rotulo:'Unidade',tipo:'text',obrig:1},{k:'mensagem',rotulo:'Mensagem',tipo:'textarea',obrig:1}],`Comunicação por unidade.
+Unidade: {{unidade}}
+Mensagem: {{mensagem}}`,['unidade'])
+ ];
+ const state={cat:'',q:'',mid:'',flight:'',greet:0,form:{},admin:0,motiveDraft:'',modelDraft:{nome:'',cat:'c13',corpo:''},editingModel:''};
+ const pad=n=>String(n).padStart(2,'0');
+ const nowHM=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+ const greeting=(h)=>{h=Number(h);if(!(h>=0&&h<=23))h=(new Date()).getHours();return h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'};
+ const jread=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};
+ const jwrite=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+ const norm=s=>String(s==null?'':s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+ const clone=o=>JSON.parse(JSON.stringify(o));
+ const uniq=a=>[...new Set((a||[]).map(x=>String(x||'').trim()).filter(Boolean))];
+ const seed=()=>({versao:1,modelos:clone(MODELOS),motivos:clone(DEF_MOTIVOS)});
+ const loadData=()=>{let d=jread(KEY,null);if(!d||!Array.isArray(d.modelos)||!Array.isArray(d.motivos)){d=seed();jwrite(KEY,d)}if(!Number(d.versao))d.versao=1;return d};
+ let CM=loadData();
+ const saveData=()=>{CM.versao=1;jwrite(KEY,CM)};
+ const getCat=id=>CATS.find(c=>c.id===id)||CATS[0];
+ const findModel=id=>CM.modelos.find(m=>m.id===id)||null;
+ const hasShare=()=>!!(navigator&&navigator.share);
+ const fmVal=(k)=>state.form&&state.form[k]!=null?state.form[k]:'';
+ const setVal=(k,v)=>{state.form=state.form||{};state.form[k]=v};
+
+ const allFlights=()=>{
+  const out=[];
+  try{(IX()||[]).forEach(x=>{try{const d=JSON.parse(localStorage.getItem('loc6_'+x.id)||'null');if(!d||!d.m)return;const m=d.m||{};out.push({key:'op:'+x.id,tipo:'op',id:x.id,data:d,voo:String(m.atend||m.unit||x.id||'').trim(),empresa:m.cia||'',prefixo:m.prefix||'',etd:m.etd||'',dataVoo:m.date||'',unidade:m.unit||'',horaDecolagem:d.op21&&d.op21.depReal?d.op21.depReal:''})}catch(e){}})}catch(e){}
+  try{const pv=jread('loc6_pv',[]);(Array.isArray(pv)?pv:[]).forEach((r,i)=>{const voo=r.atend||r.voo||r.ident||r.flight||r.numero||r.id||('PV-'+(i+1));out.push({key:'pv:'+String(r.id||i),tipo:'pv',id:String(r.id||i),data:r,voo:String(voo||''),empresa:r.cia||r.empresa||'',prefixo:r.prefix||r.aeronave||'',etd:r.etd||r.h||'',dataVoo:r.date||r.data||r.opDate||'',unidade:r.unit||r.unidade||'',horaDecolagem:r.depReal||''})})}catch(e){}
+  return out;
+ };
+ const getSelectedFlight=()=>allFlights().find(f=>f.key===state.flight)||null;
+ const passengerPool=(f)=>{
+  if(!f||f.tipo!=='op'||!f.data)return [];
+  const d=f.data;
+  const names=[];
+  try{(d.ida||[]).forEach(p=>p&&p.n&&names.push(String(p.n).trim()));(d.ret||[]).forEach(p=>p&&p.n&&names.push(String(p.n).trim()));if(!names.length&&Array.isArray(d.cars)){d.cars.forEach(c=>(c&&Array.isArray(c.p)?c.p:[]).forEach(p=>p&&p.n&&names.push(String(p.n).trim())))} }catch(e){}
+  return uniq(names).sort((a,b)=>a.localeCompare(b,'pt-BR'));
+ };
+ const statusByFlight=(f)=>{
+  if(!f)return '';
+  if(f.tipo==='op'){
+   try{return (relData(f.id)||{}).s||''}catch(e){return ''}
+  }
+  return '';
+ };
+ const autoTroca=(f,removed)=>{
+  if(!f||f.tipo!=='op'||!f.data)return {embarcando:'',retornando:''};
+  let checkin='';let retornando='';
+  try{const d=f.data;const all=[];if(Array.isArray(d.cars))d.cars.forEach(c=>(c&&Array.isArray(c.p)?c.p:[]).forEach(p=>p&&p.n&&all.push(String(p.n).trim())));if(all.length)checkin=String(Math.max(0,uniq(all).length-removed));if(Array.isArray(d.ret)&&d.ret.length)retornando=String(d.ret.filter(p=>p&&p.n).length)}catch(e){}
+  return {embarcando:checkin,retornando};
+ };
+ const prefillFromFlight=()=>{
+  const f=getSelectedFlight();
+  if(!f)return;
+  const base={voo:f.voo,empresa:f.empresa,prefixo:f.prefixo,etd:f.etd,data:f.dataVoo,unidade:f.unidade,horaDecolagem:f.horaDecolagem};
+  Object.keys(base).forEach(k=>{if((fmVal(k)||'')==='')setVal(k,base[k]||'')});
+  const mod=findModel(state.mid);
+  if(mod&&mod.id==='m_excesso_removidos'){
+   const names=(state.form.nomesSel||[]).length;
+   const calc=autoTroca(f,names);
+   if((fmVal('embarcando')||'')==='')setVal('embarcando',calc.embarcando);
+   if((fmVal('retornando')||'')==='')setVal('retornando',calc.retornando);
+  }
+ };
+
+ const evalExpr=(txt,ctx)=>String(txt||'').replace(/\{\{([^{}?]+)\?([^:]+):([^}]+)\}\}/g,(_,k,a,b)=>{const v=ctx[String(k).trim()];return String(v||'').trim()?a:b});
+ const renderTemplate=(tpl,ctx)=>{
+  const miss=[];
+  const text=evalExpr(String(tpl||''),ctx).replace(/\{\{\s*([\w]+)\s*\}\}/g,(m,k)=>{const v=ctx[k];if(v==null||String(v).trim()===''){miss.push(k);return `[[PENDENTE: ${k}]]`}return String(v)});
+  return {text,missing:uniq(miss)};
+ };
+ const requiredMissing=(mod)=>uniq((mod&&mod.campos||[]).filter(c=>c.obrig).map(c=>c.k).filter(k=>{const v=fmVal(k);if(Array.isArray(v))return !v.length;return !String(v||'').trim()}));
+ const requiredByForm=(mod,form)=>uniq((mod&&mod.campos||[]).filter(c=>c.obrig).map(c=>c.k).filter(k=>{const v=form&&form[k];if(Array.isArray(v))return !v.length;return !String(v||'').trim()}));
+ const makeCtx=(mod)=>{
+  const f=getSelectedFlight();
+  const ctx={};
+  (mod&&mod.campos||[]).forEach(c=>{
+   let v=fmVal(c.k);
+   if(c.tipo==='nomes_multi'){
+    const sel=Array.isArray(state.form.nomesSel)?state.form.nomesSel:[];
+    v=sel.join('\\n');
+    setVal('nomes',v);
+   }
+   if(c.tipo==='motivo'){
+    const id=String(v||'');
+    const m=CM.motivos.find(x=>x.id===id);
+    if(id==='outro')v=String(fmVal('motivoOutro')||'').trim();else v=m?m.txt:'';
+    setVal('motivo',v);
+   }
+   ctx[c.k]=v;
+  });
+  ['voo','empresa','prefixo','etd','data','unidade','horaDecolagem','horaPouso','novoEtd','portao','peso','embarcando','retornando','horaEncerramento','mensagem','observacao','motorista','local','placa','qtde'].forEach(k=>{if(ctx[k]==null||ctx[k]==='')ctx[k]=fmVal(k)});
+  ctx.statusVoo=statusByFlight(f);
+  if(!ctx.statusVoo&&typeof b1t==='function'&&ID&&S&&S.m&&state.flight===('op:'+ID)){try{ctx.statusVoo=b1t()}catch(e){}}
+  if(state.greet)ctx.saudacao=greeting();
+  return ctx;
+ };
+ const preview=()=>{const mod=findModel(state.mid);if(!mod)return {text:'Selecione uma categoria e um modelo para montar a mensagem.',missing:[]};prefillFromFlight();const ctx=makeCtx(mod);const r=renderTemplate(mod.corpo,ctx);return {text:(state.greet?`${ctx.saudacao},
+
+`:'' )+r.text,missing:r.missing};};
+
+ const setSearch=v=>{state.q=String(v||'');mount()};
+ const setCat=id=>{state.cat=id;state.mid='';state.form={};mount()};
+ const setModel=id=>{state.mid=id;state.form={};const mod=findModel(id);if(mod){const fs={};(mod.campos||[]).forEach(c=>fs[c.k]='');state.form=fs}prefillFromFlight();mount()};
+ const setFlight=k=>{state.flight=String(k||'');prefillFromFlight();mount()};
+ const setGreeting=v=>{state.greet=v?1:0;mount()};
+ const setField=(k,v)=>{setVal(k,v);if(k==='nomesSel'){setVal('nomes',(v||[]).join('\\n'))}if(k==='motivo'&&v!=='outro')setVal('motivoOutro','');prefillFromFlight();mount(false)};
+ const toggleName=n=>{const cur=Array.isArray(state.form.nomesSel)?state.form.nomesSel.slice():[];const i=cur.indexOf(n);if(i>=0)cur.splice(i,1);else cur.push(n);setField('nomesSel',cur)};
+
+ const copyMsg=()=>{const mod=findModel(state.mid);if(!mod){toast('Escolha um modelo antes de copiar.');return}
+  const req=requiredMissing(mod);const p=preview();
+  if(req.length){toast('Preencha os campos obrigatórios: '+req.join(', '));return}
+  if(p.missing.length){toast('Campos pendentes: '+p.missing.join(', '));return}
+  cpy(p.text);const b=document.getElementById('cm22-copy');if(b){b.classList.add('cm22-ok');b.innerHTML=IC('check')+'<span>Mensagem copiada ✓</span>';setTimeout(()=>{const x=document.getElementById('cm22-copy');if(x){x.classList.remove('cm22-ok');x.innerHTML=IC('copy')+'<span>Copiar mensagem</span>'}},1800)}};
+ const shareMsg=async()=>{const mod=findModel(state.mid);if(!mod)return;const req=requiredMissing(mod),p=preview();if(req.length){toast('Preencha os campos obrigatórios: '+req.join(', '));return}if(p.missing.length){toast('Campos pendentes: '+p.missing.join(', '));return}try{await navigator.share({text:p.text})}catch(e){}};
+
+ const moveMotivo=(id,d)=>{const i=CM.motivos.findIndex(m=>m.id===id);if(i<0)return;const j=i+d;if(j<0||j>=CM.motivos.length)return;const a=CM.motivos[i];CM.motivos[i]=CM.motivos[j];CM.motivos[j]=a;saveData();mount()};
+ const delMotivo=(id)=>{CM.motivos=CM.motivos.filter(m=>m.id!==id);saveData();mount()};
+ const addMotivo=()=>{const t=String(state.motiveDraft||'').trim();if(!t){toast('Digite o motivo para adicionar.');return}const id='m_'+Date.now();CM.motivos.push({id,txt:t});state.motiveDraft='';saveData();mount()};
+ const editMotivo=(id,v)=>{const m=CM.motivos.find(x=>x.id===id);if(!m)return;m.txt=String(v||'');saveData()};
+ const restoreMotivos=()=>{CM.motivos=clone(DEF_MOTIVOS);saveData();mount()};
+
+ const setAdmin=v=>{state.admin=v?1:0;mount()};
+ const setMotiveDraft=v=>{state.motiveDraft=v||''};
+ const setModelDraft=(k,v)=>{state.modelDraft=state.modelDraft||{nome:'',cat:'c13',corpo:''};state.modelDraft[k]=v};
+ const saveModelBody=(id,body)=>{const m=findModel(id);if(!m)return;m.corpo=String(body||'');saveData();toast('Modelo atualizado.')};
+ const addModel=()=>{const d=state.modelDraft||{};const nome=String(d.nome||'').trim(),corpo=String(d.corpo||'').trim(),cat=String(d.cat||'c13');if(!nome||!corpo){toast('Preencha nome e corpo do novo modelo.');return}CM.modelos.push({id:'m_user_'+Date.now(),cat,nome,campos:[{k:'mensagem',rotulo:'Mensagem',tipo:'textarea',obrig:1}],corpo,tags:['custom']});state.modelDraft={nome:'',cat:'c13',corpo:''};saveData();mount();toast('Modelo adicionado.')};
+
+ const matches=(m,q)=>{if(!q)return true;const z=norm(q);return norm(m.nome).includes(z)||norm(m.corpo).includes(z)||norm((getCat(m.cat)||{}).nome).includes(z)};
+ const catCounts=(q)=>{const c={};CATS.forEach(k=>c[k.id]=0);CM.modelos.forEach(m=>{if(matches(m,q))c[m.cat]=(c[m.cat]||0)+1});return c};
+ const fmtFlight=o=>`${o.tipo==='op'?'Operacional':'Programado'} · ${o.voo||o.id}${o.etd?(' · ETD '+o.etd):''}`;
+
+ const renderFields=(mod)=>{
+  const f=getSelectedFlight();
+  const pool=passengerPool(f);
+  return (mod.campos||[]).map(c=>{
+   const v=fmVal(c.k);
+   const req=c.obrig?` <span class='cm22-req'>*</span>`:'';
+   if(c.tipo==='textarea')return `<label class='lb'>${E(c.rotulo)}${req}</label><textarea oninput="COMM22.setField(${JSON.stringify(c.k)},this.value)">${E(v)}</textarea>`;
+   if(c.tipo==='select')return `<label class='lb'>${E(c.rotulo)}${req}</label><select onchange="COMM22.setField(${JSON.stringify(c.k)},this.value)"><option value=''>Selecione</option>${(c.opcoes||[]).map(o=>`<option value="${E(o)}" ${String(v)===String(o)?'selected':''}>${E(o)}</option>`).join('')}</select>`;
+   if(c.tipo==='motivo'){
+    const curId=(CM.motivos.find(m=>m.txt===v)||{}).id||state.form.motivo||'';
+    return `<label class='lb'>${E(c.rotulo)}${req}</label><select onchange="COMM22.setField('motivo',this.value)"><option value=''>Selecione</option>${CM.motivos.map(m=>`<option value="${E(m.id)}" ${curId===m.id?'selected':''}>${E(m.txt)}</option>`).join('')}</select>${curId==='outro'?`<label class='lb'>Detalhe do motivo${req}</label><input value="${E(fmVal('motivoOutro'))}" oninput="COMM22.setField('motivoOutro',this.value)" placeholder="Descreva o motivo">`:''}`;
+   }
+   if(c.tipo==='nomes_multi'){
+    const sel=Array.isArray(state.form.nomesSel)?state.form.nomesSel:[];
+    return `<label class='lb'>${E(c.rotulo)}${req}</label>${pool.length?`<div class='cm22-names'>${pool.map(n=>`<label><input type='checkbox' ${sel.includes(n)?'checked':''} onchange="COMM22.toggleName(${JSON.stringify(n)})"><span>${E(n)}</span></label>`).join('')}</div>`:`<div class='w'>Sem lista de passageiros disponível para o voo selecionado. Você pode selecionar outro voo ou preencher manualmente.</div>`}<label class='lb'>Nomes selecionados</label><textarea oninput="COMM22.setField('nomes',this.value)">${E(fmVal('nomes'))}</textarea>`;
+   }
+   return `<label class='lb'>${E(c.rotulo)}${req}</label><input type='${c.tipo==='number'?'number':(c.tipo==='date'?'date':(c.tipo==='time'?'time':'text'))}' value="${E(v)}" oninput="COMM22.setField(${JSON.stringify(c.k)},this.value)">`;
+  }).join('');
+ };
+
+ const renderAdmin=()=>{
+  if(!state.admin)return `<div class='row' style='margin-top:10px'><button onclick='COMM22.setAdmin(1)'>${IC('sliders')}<span>Área administrativa</span></button></div>`;
+  const models=CM.modelos.slice().sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+  return `<div class='cm22-admin'><div class='row'><b>Área administrativa</b><button onclick='COMM22.setAdmin(0)'>Fechar</button></div>
+   <h4>Motivos de atraso (editável)</h4>
+   <div class='cm22-list'>${CM.motivos.map(m=>`<div class='cm22-item'><input value="${E(m.txt)}" oninput="COMM22.editMotivo(${JSON.stringify(m.id)},this.value)"><button onclick="COMM22.moveMotivo(${JSON.stringify(m.id)},-1)">↑</button><button onclick="COMM22.moveMotivo(${JSON.stringify(m.id)},1)">↓</button><button onclick="COMM22.delMotivo(${JSON.stringify(m.id)})">Remover</button></div>`).join('')}</div>
+   <div class='row' style='margin-top:8px'><input placeholder='Novo motivo' oninput="COMM22.setMotiveDraft(this.value)"><button class='p' onclick='COMM22.addMotivo()'>Adicionar motivo</button><button onclick='COMM22.restoreMotivos()'>Restaurar padrão</button></div>
+   <h4>Modelos</h4>
+   <div class='cm22-list'>${models.map(m=>`<div class='cd' style='margin:0'><b>${E(m.nome)}</b><div class='sm'>${E((getCat(m.cat)||{}).nome||m.cat)}</div><textarea style='min-height:110px' oninput="COMM22.saveModelBody(${JSON.stringify(m.id)},this.value)">${E(m.corpo)}</textarea></div>`).join('')}</div>
+   <h4>Adicionar modelo novo</h4>
+   <label class='lb'>Nome</label><input value="${E((state.modelDraft||{}).nome||'')}" oninput="COMM22.setModelDraft('nome',this.value)">
+   <label class='lb'>Categoria</label><select onchange="COMM22.setModelDraft('cat',this.value)">${CATS.map(c=>`<option value='${E(c.id)}' ${((state.modelDraft||{}).cat||'c13')===c.id?'selected':''}>${E(c.nome)}</option>`).join('')}</select>
+   <label class='lb'>Corpo</label><textarea oninput="COMM22.setModelDraft('corpo',this.value)">${E((state.modelDraft||{}).corpo||'')}</textarea>
+   <div class='row'><button class='p' onclick='COMM22.addModel()'>Adicionar modelo</button></div>
+  </div>`;
+ };
+
+ const mount=(full=true)=>{
+  const root=document.getElementById('cm22-root');if(!root)return;
+  CM=loadData();
+  const counts=catCounts(state.q);
+  const showCats=CATS.filter(c=>counts[c.id]>0||!state.q);
+  if(!state.cat&&showCats[0])state.cat=showCats[0].id;
+  const models=CM.modelos.filter(m=>m.cat===state.cat&&matches(m,state.q));
+  if(state.mid&&!models.some(m=>m.id===state.mid))state.mid='';
+  const mod=findModel(state.mid);
+  const flights=allFlights();
+  const pr=preview();
+  const req=mod?requiredMissing(mod):[];
+
+  root.innerHTML=`<div class='cm22-top'>
+   <input placeholder='Buscar por categoria, modelo ou texto' value="${E(state.q)}" oninput="COMM22.setSearch(this.value)">
+   <select onchange="COMM22.setFlight(this.value)"><option value=''>Voo (opcional)</option>${flights.map(f=>`<option value='${E(f.key)}' ${state.flight===f.key?'selected':''}>${E(fmtFlight(f))}</option>`).join('')}</select>
+   <label style='display:flex;align-items:center;gap:8px'><input type='checkbox' ${state.greet?'checked':''} onchange='COMM22.setGreeting(this.checked)'><span>Adicionar saudação (${greeting()})</span></label>
+  </div>
+  <div class='cm22-grid' style='margin-top:10px'>${showCats.map(c=>`<button class='cm22-cat ${state.cat===c.id?'p':''}' onclick="COMM22.setCat(${JSON.stringify(c.id)})"><div class='row'><span>${IC(c.icone)}</span><span class='tag'>${counts[c.id]||0} modelo(s)</span></div><b>${E(c.nome)}</b><small>Toque para ver os modelos.</small></button>`).join('')}</div>
+  <div class='cd cm22-form'>
+   <label class='lb'>Modelo</label>
+   <select onchange="COMM22.setModel(this.value)"><option value=''>Selecione um modelo</option>${models.map(m=>`<option value='${E(m.id)}' ${state.mid===m.id?'selected':''}>${E(m.nome)}</option>`).join('')}</select>
+   ${mod?`<div class='sm' style='margin-top:6px'>Categoria: <b>${E((getCat(mod.cat)||{}).nome||'')}</b></div>`:''}
+   ${mod?renderFields(mod):`<div class='w'>Selecione um modelo para preencher os campos.</div>`}
+   <label class='lb'>Pré-visualização</label>
+   <div class='cm22-preview'>${E(pr.text).replace(/\[\[PENDENTE: ([^\]]+)\]\]/g,'<span class="cm22-pend">[[PENDENTE: $1]]</span>')}</div>
+   ${(req.length||pr.missing.length)?`<div class='w'>Pendências para copiar: ${E(uniq([...req,...pr.missing]).join(', '))}</div>`:''}
+   <div class='row' style='margin-top:10px'><button id='cm22-copy' class='p' onclick='COMM22.copyMsg()'>${IC('copy')}<span>Copiar mensagem</span></button>${hasShare()?`<button onclick='COMM22.shareMsg()'>${IC('share')}<span>Compartilhar</span></button>`:''}</div>
+   <div class='cm22-muted' style='margin-top:8px'>Campos obrigatórios marcados com <span class='cm22-req'>*</span>. O app não preenche suposições: variável sem valor aparece como pendência.</div>
+   ${renderAdmin()}
+  </div>`;
+ };
+
+ const api={CATS,DEF_MOTIVOS,MODELOS,seed,loadData,renderTemplate,greeting,autoTroca,requiredMissing,requiredByForm};
+ return {mount,setSearch,setCat,setModel,setFlight,setGreeting,setField,toggleName,copyMsg,shareMsg,setAdmin,setMotiveDraft,addMotivo,moveMotivo,delMotivo,restoreMotivos,editMotivo,setModelDraft,saveModelBody,addModel,API:api};
+})();
+if(typeof window!=='undefined')window.COMM22=COMM22;
+if(typeof module!=='undefined'&&module.exports){module.exports=Object.assign(module.exports||{}, {COMM22_API:COMM22.API});}
+
+
 /* ══ SEÇÃO 23 · IMPORTAR MANIFESTO EM PDF (V-OPS 1.2) — SOMENTE ADITIVA
    Acrescenta um cartão "Ou envie o PDF do manifesto" na tela Novo voo. O PDF é lido NESTE aparelho (PDF.js guardado em
    vendor/pdfjs/, sem internet e sem enviar nada a servidor). O texto extraído é colocado no campo 1 (o mesmo da colagem);
