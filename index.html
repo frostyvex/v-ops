@@ -1,9 +1,13 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#5426A8"><meta name="description" content="V-OPS · Flight &amp; Ground Operations"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="V-OPS">
 <title>V-OPS · Flight &amp; Ground Operations</title>
 <script>try{var _z=parseFloat(localStorage.getItem("vopsz"));if(_z>=.6&&_z<=1.6)document.documentElement.style.setProperty("--z",_z)}catch(e){}</script>
 <!-- V-OPS 1.4 · configuração pública do Firebase (projeto v-ops-8aa9f). Não há segredo aqui: a proteção está nas regras do Firestore. -->
+<script>/* Sem zoom por pinça/duplo toque (parece app). O tamanho da interface é ajustado pelos botões + e − do cabeçalho. */
+["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(x){x.preventDefault()},{passive:false})});
+document.addEventListener("touchmove",function(x){if(x.touches&&x.touches.length>1)x.preventDefault()},{passive:false});
+document.addEventListener("dblclick",function(x){x.preventDefault()},{passive:false});</script>
 <script src="firebase-config.js"></script>
 <script>try{if(window.VOPS_FIREBASE&&VOPS_FIREBASE.apiKey)document.documentElement.dataset.vopsGate='1'}catch(e){}</script>
 <style>
@@ -32,7 +36,7 @@
 --bgfx:radial-gradient(900px 420px at 90% -8%,rgba(112,65,198,.45),transparent 62%),radial-gradient(700px 380px at -8% 4%,rgba(101,220,192,.10),transparent 60%);
 }
 *{box-sizing:border-box}
-html{zoom:var(--z,1);-webkit-text-size-adjust:100%;scroll-padding-top:160px;scroll-padding-bottom:128px}
+html{touch-action:pan-x pan-y;zoom:var(--z,1);-webkit-text-size-adjust:100%;scroll-padding-top:160px;scroll-padding-bottom:128px}
 html,body{overscroll-behavior-y:none}
 body{margin:0;font:18px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);background-image:var(--bgfx);background-attachment:fixed;color:var(--tx);padding-left:var(--sw);padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
 body.lock{overflow:hidden}
@@ -433,6 +437,8 @@ const lbl=()=>{const m=S.m||{},fd=S.fd?S.fd.split('-').reverse().join('/'):'';
 function load(){try{return JSON.parse(localStorage.getItem('loc6_'+ID))}catch(e){return null}}
 function save(){if(!ID)return;try{localStorage.setItem('loc6_'+ID,JSON.stringify(S));const ix=IX(),k=ix.find(x=>x.id===ID);const dd=dkey(S,ID),aa=(S.m&&S.m.atend)||'',hh=hkey(S,ID),ff=(S.free||S.fl)?1:0,zz=S.fin?1:0;k?(k.t=lbl(),k.d=dd,k.a=aa,k.h=hh,k.f=ff,k.z=zz):ix.push({id:ID,t:lbl(),d:dd,a:aa,h:hh,f:ff,z:zz});localStorage.setItem('loc6i',JSON.stringify(ix))}catch(e){}}
 S=load()||{};
+/* Ponte para vops-cloud.js: ID e S são "let" e não aparecem em window. */
+window.vopsBridge={id:()=>ID,reload:()=>{S=load()||{}},open:()=>!!(ID&&S&&S.m),render:()=>{if(S.ok)app();else rev()}};
 const newId=()=>{ID=Date.now().toString(36);history.replaceState(null,'','#'+ID)};
 const hhmm=x=>{x=((x%1440)+1440)%1440;return pad(Math.floor(x/60))+':'+pad(x%60)};
 /* ══ SEÇÃO 6 · RELATÓRIO RÁPIDO (botão "Relatório" na lista de voos)
@@ -1242,7 +1248,7 @@ function comm(){const v=VIVO(),f=v&&S.free;
 function cfg(){
  scr('cfg',`<h2>Configurações</h2><div class="cd"><b>Aparência</b><p class="sm" style="margin-top:6px">Escolha o modo que fica mais confortável para os seus olhos.</p><button class="p" data-theme onclick="theme()"></button></div><div class="cd"><b>Tamanho da interface</b><p class="sm" style="margin-top:6px">Aumenta ou diminui tudo na tela: letras, botões e cartões. 100% é o tamanho que o seu aparelho já usa.</p><div class="zc"><button data-zm onclick="zoomBy(-1)" aria-label="Diminuir a interface">A−</button><output data-zv aria-live="polite"></output><button data-zp onclick="zoomBy(1)" aria-label="Aumentar a interface">A+</button><button onclick="zoomSet(1,1)">Voltar ao padrão</button></div></div>`
  +`<div id="vops-cfg"></div>`+syncCard()+learnedCard()+ag21CfgCard()
- +`<div class="cd"><b>Sobre</b><p class="sm" style="margin-top:6px"><b>V-OPS · Flight &amp; Ground Operations</b><br>Versão 4.2.0 (base 8.2.1). Seus voos ficam salvos neste aparelho e, com a conta Google conectada, também na sua conta na nuvem.</p><p class="sm">Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></p></div>`);themeUI();zoomUI()}
+ +`<div class="cd"><b>Sobre</b><p class="sm" style="margin-top:6px"><b>V-OPS · Flight &amp; Ground Operations</b><br>Versão 4.2.1 (base 8.2.1). Seus voos ficam salvos neste aparelho e, com a conta Google conectada, também na sua conta na nuvem.</p><p class="sm">Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></p></div>`);themeUI();zoomUI()}
 function nav(n){closeSheet();
  if(n==='inicio')return inicio();if(n==='voos')return rst();if(n==='prox')return prox();if(n==='cfg')return cfg();if(n==='manual')return manualAtend();if(n==='comm')return (VIVO()&&!S.free&&!(ID&&S&&S.m&&!S.ok))?tab('cm'):comm();
  const t={checkin:'ck',status:'st',desemb:(S&&S.tab==='lo'?'lo':'md')}[n];

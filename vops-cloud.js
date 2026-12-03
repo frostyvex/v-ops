@@ -33,7 +33,7 @@
   /* ─────────────────────────── configuração ─────────────────────────── */
   var CFG = (root && root.VOPS_FIREBASE) || {};
   var SDK = 'https://www.gstatic.com/firebasejs/10.12.5/';
-  var APP_VER = '1.4.0';
+  var APP_VER = '1.4.1';
   var SCHEMA = 1;
 
   function isConfigured() {
@@ -72,16 +72,23 @@
   var K_CM = 'loc6_cm';
   var K_FLIGHT = 'loc6_';
   /* Chaves que NÃO são dados de conta (tema, zoom, tabela de equipamentos, chave legada). */
-  var KEEP = { loc6t: 1, loc6_eq: 1, loc6_key: 1, loc6_since: 1, vopsz: 1, loc6u_last: 1, loc6_pm: 1, loc6_ce: 1, loc6_cg: 1, loc6_q: 1, loc6_cm: 1 };
+  var KEEP = { loc6_pv: 1, loc6t: 1, loc6_eq: 1, loc6_key: 1, loc6_since: 1, vopsz: 1, loc6u_last: 1, loc6_pm: 1, loc6_ce: 1, loc6_cg: 1, loc6_q: 1, loc6_cm: 1 };
 
-  function isFlightKey(k) { return k.indexOf(K_FLIGHT) === 0 && k.length > K_FLIGHT.length && k !== K_IX && !KEEP[k] && k.indexOf('loc6u_') !== 0; }
+  /* Id de voo = letras/números (base 36), podendo ter hífen das cópias (a-c1x). Chaves auxiliares do app
+     (loc6_r21_seen, loc6_r21_dis, loc6_eq, loc6_pv...) têm sublinhado ou estão em KEEP e ficam de fora. */
+  function isFlightKey(k) {
+    return k.indexOf(K_FLIGHT) === 0 && k.length > K_FLIGHT.length && k !== K_IX && !KEEP[k] &&
+      k.indexOf('loc6u_') !== 0 && /^[0-9a-z][0-9a-z-]*$/.test(k.slice(K_FLIGHT.length));
+  }
 
   function readIndex() { var v = jget(K_IX, []); return Array.isArray(v) ? v : []; }
   function readFlight(id) { return jget(K_FLIGHT + id, null); }
 
+  var internalWrite = 0;
   function writeFlight(id, data) {
     if (!id) return false;
-    return jset(K_FLIGHT + id, data);
+    internalWrite++;
+    try { return jset(K_FLIGHT + id, data); } finally { internalWrite--; }
   }
 
   function indexEntry(id, data) {
@@ -106,6 +113,14 @@
   }
 
   function pad(n) { return String(n).padStart(2, '0'); }
+
+  /* ID do voo aberto. No index.html ele é "let" (não vira window.ID), por isso vem pela ponte. */
+  function currentId() {
+    try {
+      if (root && root.vopsBridge) return root.vopsBridge.id() || '';
+      return (root && root.ID) || '';
+    } catch (e) { return ''; }
+  }
 
   function upsertIndex(id, data) {
     var ix = readIndex();
@@ -182,17 +197,26 @@
     jset(mirrorKey(uid), { uid: uid, at: clock(), ix: s.ix, voos: s.voos, pm: s.pm, ce: s.ce, cg: s.cg, pv: s.pv, cm: s.cm });
   }
 
+  /* O espelho só PREENCHE o que falta neste aparelho. Nunca sobrescreve um voo que já existe:
+     o espelho pode estar mais antigo que o que você digitou (era isso que zerava o voo ao reabrir). */
   function hydrateFromMirror(uid) {
     var m = jget(mirrorKey(uid), null);
     if (!m || !m.voos) return 0;
     var n = 0;
-    Object.keys(m.voos).forEach(function (id) { if (writeFlight(id, m.voos[id])) n++; });
-    jset(K_IX, Array.isArray(m.ix) ? m.ix : []);
-    if (m.pm) jset(K_PM, m.pm);
-    if (m.ce) jset(K_CE, m.ce);
-    if (m.cg) jset(K_CG, m.cg);
-    if (Array.isArray(m.pv)) jset(K_PV, m.pv);
-    if (m.cm && typeof m.cm === 'object') jset(K_CM, m.cm);
+    var pend = {};
+    jget(queueKey(uid), []).forEach(function (x) { if (x && x.op === 'del') pend[x.id] = 1; });
+    var ix = readIndex();
+    Object.keys(m.voos).forEach(function (id) {
+      if (pend[id] || id === 'pv') return;
+      if (readFlight(id) == null && writeFlight(id, m.voos[id])) {
+        n++;
+        if (!ix.some(function (x) { return x && x.id === id; })) ix.push(indexEntry(id, m.voos[id]));
+      }
+    });
+    jset(K_IX, ix);
+    mergePrefs({ pm: m.pm, ce: m.ce, cg: m.cg });
+    if (Array.isArray(m.pv) && !(jget(K_PV, []) || []).length) jset(K_PV, m.pv);
+    if (m.cm && typeof m.cm === 'object' && jget(K_CM, null) == null) jset(K_CM, m.cm);
     return n;
   }
 
@@ -262,7 +286,7 @@
       watchVoos: function (uid, cb, onErr) {
         return onSnapshot(query(collection(db, 'users', uid, 'voos')), function (qs) {
           var ch = [];
-          qs.docChanges().forEach(function (c) { ch.push({ id: c.doc.id, type: c.type, data: c.doc.data() }); });
+          qs.docChanges().forEach(function (c) { ch.push({ id: c.doc.id, type: c.type, data: c.doc.data(), pending: !!(c.doc.metadata && c.doc.metadata.hasPendingWrites) }); });
           cb(ch);
         }, onErr);
       },
@@ -283,6 +307,13 @@
     jset(queueKey(st.uid), q);
     setStatus('sync');
     scheduleFlush();
+    scheduleMirror();
+  }
+
+  var mirrorTimer = null;
+  function scheduleMirror() {
+    if (mirrorTimer) clearTimeout(mirrorTimer);
+    mirrorTimer = setTimeout(function () { if (st.uid) saveMirror(st.uid); }, 2500);
   }
 
   function touchDelete(id) {
@@ -345,11 +376,11 @@
     return st.adapter.getVoo(uid, id).then(function (remote) {
       var r = remote && remote.exists ? remote.data : null;
       var seen = base[id] || 0;
-      if (r && !r.del && (r.upd || 0) > seen && hash(r.data) !== hash(local)) {
+      if (r && !r.del && r.dev !== deviceId() && (r.upd || 0) > seen && hash(r.data) !== hash(local)) {
         /* Alteração simultânea: preserva as duas versões, não sobrescreve. */
         return makeConflict(id, local, r, base);
       }
-      var payload = { id: id, upd: clock(), dev: deviceId(), rev: ((r && r.rev) || 0) + 1, schema: SCHEMA, data: local };
+      var payload = { id: id, upd: Math.max(clock(), ((r && r.upd) || 0) + 1), dev: deviceId(), rev: ((r && r.rev) || 0) + 1, schema: SCHEMA, data: local };
       return st.adapter.setVoo(uid, id, payload).then(function () {
         base[id] = payload.upd;
         delete st.dirty[id];
@@ -407,33 +438,70 @@
   function onRemoteChanges(changes) {
     if (!st.uid) return;
     var base = jget(baseKey(st.uid), {});
-    var touched = false;
+    var touched = false, openChanged = false;
+    var openId = currentId();
     (changes || []).forEach(function (c) {
-      if (!c || !c.id) return;
+      if (!c || !c.id || c.id === 'pv') return;
       var d = c.data || {};
+      if (c.pending) return;                       /* eco da gravação deste próprio aparelho */
       if (c.type === 'removed' || d.del) {
-        if (readFlight(c.id)) { removeLocal(c.id); touched = true; }
+        if (readFlight(c.id)) { removeLocal(c.id); touched = true; if (c.id === openId) openChanged = true; }
         delete base[c.id];
         return;
       }
       if (!d.data) return;
       var localUpd = (base[c.id] || 0);
       if ((d.upd || 0) <= localUpd) return;
-      if (st.dirty[c.id]) {
-        /* este aparelho tem alteração não enviada: preserva as duas */
-        makeConflict(c.id, readFlight(c.id), d, base);
+      var local = readFlight(c.id);
+      if (d.dev && d.dev === deviceId() && local) {  /* foi este aparelho que gravou */
+        base[c.id] = d.upd || 0;
+        return;
+      }
+      if (local && hash(local) === hash(d.data)) { base[c.id] = d.upd || 0; return; }
+      if (st.dirty[c.id] || (local && !localUpd)) {
+        /* alteração não enviada (ou voo antigo nunca sincronizado): preserva as duas */
+        makeConflict(c.id, local, d, base);
         touched = true;
+        if (c.id === openId) openChanged = true;
         return;
       }
       applyRemote(c.id, d.data);
       base[c.id] = d.upd || 0;
       touched = true;
+      if (c.id === openId) openChanged = true;
     });
     jset(baseKey(st.uid), base);
-    if (touched) { saveMirror(st.uid); paintAll(); }
+    if (touched) {
+      saveMirror(st.uid);
+      paintAll();
+      if (openChanged) refreshApp();
+    }
+  }
+
+  /* Voos deste aparelho que estão mais novos que a nuvem e nunca foram enviados. */
+  function reconcile() {
+    if (!st.uid || !st.adapter) return Promise.resolve();
+    return st.adapter.listVoos(st.uid).then(function (list) {
+      var base = jget(baseKey(st.uid), {});
+      (list || []).forEach(function (x) {
+        var r = x && x.data;
+        if (!r || r.del || !r.data) return;
+        var local = readFlight(x.id);
+        if (!local) return;
+        if (hash(local) === hash(r.data)) { base[x.id] = Math.max(base[x.id] || 0, r.upd || 0); return; }
+        if ((base[x.id] || 0) >= (r.upd || 0)) touch(x.id);
+      });
+      jset(baseKey(st.uid), base);
+    }).catch(handleError);
   }
 
   /* ───────────────────── preferências (memórias) ───────────────────── */
+  var prefsTimer = null;
+  function schedulePrefs() {
+    if (prefsTimer) clearTimeout(prefsTimer);
+    prefsTimer = setTimeout(function () { pushPrefs(); }, 2000);
+  }
+
   function pushPrefs() {
     if (!st.uid || !st.adapter) return Promise.resolve();
     var pm = jget(K_PM, {}), ce = jget(K_CE, []), cg = jget(K_CG, []);
@@ -488,11 +556,13 @@
     hydrateFromMirror(uid);
     st.base = jget(baseKey(uid), {});
     st.dirty = {};
+    jget(queueKey(uid), []).forEach(function (x) { if (x && x.op === 'set' && x.id) st.dirty[x.id] = 1; });
     hideGate();
     paintChip();
     startWatch();
     setStatus('sync');
     flush();
+    setTimeout(function () { reconcile(); }, 1200);
     setTimeout(function () { pushPrefs(); }, 1500);
     setTimeout(function () { maybeOfferMigration(); }, 900);
     paintAll();
@@ -949,8 +1019,18 @@
   function refreshApp() {
     if (!root) return;
     try {
-      if (typeof root.rst === 'function' && !root.ID) { root.rst(); return; }
-      if (root.ID && root.S && root.S.m) { if (root.S.ok) root.app(); else root.rev(); return; }
+      var b = root.vopsBridge;
+      if (b && b.id()) {
+        b.reload();                                /* memória do app = o que acabou de chegar da nuvem */
+        var ae = DOC && DOC.activeElement;
+        if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) {   /* não atrapalha quem está digitando */
+          clearTimeout(refreshApp._t);
+          refreshApp._t = setTimeout(refreshApp, 1500);
+          return;
+        }
+        if (b.open()) { b.render(); return; }
+      }
+      if (typeof root.rst === 'function' && !(b ? b.id() : root.ID)) { root.rst(); return; }
       if (typeof root.inicio === 'function') root.inicio();
     } catch (e) {}
   }
@@ -1077,7 +1157,7 @@
       var _save = root.save;
       var wrapped = function () {
         var r = _save.apply(this, arguments);
-        try { if (root.ID) touch(root.ID); } catch (e) {}
+        try { var cid = currentId(); if (cid) touch(cid); } catch (e) {}
         return r;
       };
       wrapped.__vops = 1;
@@ -1093,11 +1173,42 @@
       wdel.__vops = 1;
       root.del = wdel;
     }
+    /* Qualquer gravação de voo no localStorage conta (marcar pax, horário, status, desembarque...),
+       não só as que passam por save(). As gravações da própria sincronização são ignoradas. */
+    try {
+      var SP = root.Storage && root.Storage.prototype;
+      if (SP && !SP.setItem.__vops) {
+        var _si = SP.setItem;
+        var wsi = function (k, v) {
+          var r = _si.apply(this, arguments);
+          try {
+            var key = String(k);
+            if (!internalWrite && st.uid && this === root.localStorage) {
+              if (isFlightKey(key)) touch(key.slice(K_FLIGHT.length));
+              else if (key === K_PM || key === K_CE || key === K_CG) schedulePrefs();
+            }
+          } catch (e) {}
+          return r;
+        };
+        wsi.__vops = 1;
+        SP.setItem = wsi;
+      }
+    } catch (e) {}
+    function bgSave() { if (st.uid) { saveMirror(st.uid); flush(); } }
     if (root.addEventListener) {
       root.addEventListener('online', function () { setStatus('sync'); flush(); });
       root.addEventListener('offline', function () { setStatus('off'); });
-      root.addEventListener('beforeunload', function () { if (st.uid) saveMirror(st.uid); });
+      root.addEventListener('beforeunload', bgSave);
+      root.addEventListener('pagehide', bgSave);                 /* iPhone não dispara beforeunload */
     }
+    if (DOC && DOC.addEventListener) {
+      DOC.addEventListener('visibilitychange', function () {
+        if (!st.uid) return;
+        if (DOC.visibilityState === 'hidden') bgSave();
+        else { flush(); reconcile(); }
+      });
+    }
+    try { if (root.navigator && root.navigator.storage && root.navigator.storage.persist) root.navigator.storage.persist(); } catch (e) {}
     /* O cartão "Conta e nuvem" é desenhado quando a tela Configurações aparece. */
     if (root.MutationObserver && DOC && DOC.body) {
       try {
@@ -1106,6 +1217,26 @@
         }).observe(DOC.body, { childList: true, subtree: true });
       } catch (e) {}
     }
+  }
+
+  /* Botão "Sincronizar agora": envia o que está pendente, busca o que há de novo na nuvem e avisa o resultado. */
+  function syncNowBtn() {
+    if (!st.uid || !st.adapter) { toast('Entre com a conta Google para sincronizar'); return Promise.resolve(); }
+    if (root && root.navigator && root.navigator.onLine === false) { setStatus('off'); toast('Sem conexão. Seus dados ficam salvos e sobem quando voltar a internet.'); return Promise.resolve(); }
+    toast('Sincronizando…');
+    setStatus('sync');
+    return reconcile()
+      .then(function () { return flush(); })
+      .then(function () { return st.adapter.listVoos(st.uid); })
+      .then(function (list) {
+        onRemoteChanges((list || []).map(function (x) { return { id: x.id, type: 'modified', data: x.data, pending: false }; }));
+        return flush();
+      })
+      .then(function () {
+        if (st.status === 'err') toast(st.msg || 'Falha na sincronização');
+        else { setStatus('ok'); toast('Sincronizado às ' + pad(new Date(clock()).getHours()) + ':' + pad(new Date(clock()).getMinutes())); }
+      })
+      .catch(handleError);
   }
 
   /* ─────────────────────────── API pública ────────────────────────── */
@@ -1120,7 +1251,8 @@
     hideGate: hideGate,
     openAccount: openAccount,
     closeAccount: closeAccount,
-    flushNow: function () { return flush(); },
+    flushNow: syncNowBtn,
+    reconcile: reconcile,
     exportBackup: exportBackup,
     importPick: importPick,
     importConfirm: importConfirm,
