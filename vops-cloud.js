@@ -760,7 +760,7 @@
   function gateHTML() {
     var pend = !isConfigured();
     return '<div class="gate-in">' +
-      '<div class="gate-brand"><img src="icon-192.png" alt="" width="72" height="72"><div><h1>V-OPS</h1><p>Flight &amp; Ground Operations</p></div></div>' +
+      '<div class="gate-brand"><img src="icon-192-v2.png" alt="" width="72" height="72"><div><h1>V-OPS</h1><p>Flight &amp; Ground Operations</p></div></div>' +
       '<div class="gate-card">' +
       '<h2>Entrar na sua conta</h2>' +
       '<p class="sm">O acesso serve para guardar seus voos na nuvem e abrir os mesmos registros em outros aparelhos. Cada conta Google tem o seu próprio espaço — ninguém vê os dados de outra pessoa.</p>' +

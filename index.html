@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#5426A8"><meta name="description" content="V-OPS · Flight &amp; Ground Operations"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="V-OPS">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#5426A8"><meta name="description" content="V-OPS · Flight &amp; Ground Operations"><link rel="apple-touch-icon" href="apple-touch-icon-v2.png"><link rel="icon" type="image/png" sizes="64x64" href="favicon-64-v2.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="V-OPS"><link rel="preload" as="image" href="splash-v.jpg" media="(orientation: portrait) and (max-aspect-ratio: 17/20)"><link rel="preload" as="image" href="splash-h.jpg" media="(orientation: landscape), (min-aspect-ratio: 17/20)">
 <title>V-OPS · Flight &amp; Ground Operations</title>
 <script>try{var _z=parseFloat(localStorage.getItem("vopsz"));if(_z>=.6&&_z<=1.6)document.documentElement.style.setProperty("--z",_z)}catch(e){}</script>
 <!-- V-OPS 1.4 · configuração pública do Firebase (projeto v-ops-8aa9f). Não há segredo aqui: a proteção está nas regras do Firestore. -->
@@ -325,7 +325,24 @@ html[data-vops-gate="1"] #app,html[data-vops-gate="1"] #fb{visibility:hidden}
 #tabs .lk.on{background:rgba(109,91,181,.16);border-color:#6d5bb5}
 #tabs .lk:active{transform:scale(.94)}
 @media (max-width:640px){.uchip .un{display:none}.vsync span{display:none}.vsync{padding:6px}}
-</style></head><body>
+
+/* ── Tela de abertura V-OPS (somente visual; não mexe em dados nem funções) ── */
+#vops-splash{position:fixed;left:0;top:0;zoom:calc(1/var(--z,1));width:100vw;height:100vh;height:100dvh;z-index:2147483000;overflow:hidden;pointer-events:none;
+background:#1e1064 linear-gradient(180deg,#1e1064 0%,#3a1fa0 45%,#160d59 75%,#150847 100%);opacity:1;transition:opacity .35s ease;
+animation:vopsSplashOut .01s linear 3.5s forwards}
+#vops-splash img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 42%}
+#vops-splash.out{opacity:0}
+@keyframes vopsSplashOut{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#vops-splash{transition:none}}
+</style><noscript><style>#vops-splash{display:none}</style></noscript></head><body><div id="vops-splash" aria-hidden="true"><picture><source media="(orientation: landscape), (min-aspect-ratio: 17/20)" srcset="splash-h.jpg"><img src="splash-v.jpg" alt="" decoding="async" fetchpriority="high" draggable="false"></picture></div>
+<script>(function(){var s=document.getElementById("vops-splash");if(!s)return;var MIN=1000,TC="#1e1064",mt=document.querySelector('meta[name=theme-color]'),old=mt&&mt.getAttribute("content"),gone=0,dom=0,
+rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+if(mt)mt.setAttribute("content",TC);
+function kill(){if(gone)return;gone=1;if(mt&&mt.getAttribute("content")===TC&&old)mt.setAttribute("content",old);if(s.parentNode)s.parentNode.removeChild(s)}
+function hide(){if(gone)return;if(mt&&mt.getAttribute("content")===TC&&old)mt.setAttribute("content",old);if(rm){kill();return}s.classList.add("out");setTimeout(kill,420)}
+function go(){var t=performance.now();setTimeout(hide,Math.max(0,MIN-t))}
+if(document.readyState!=="loading")go();else document.addEventListener("DOMContentLoaded",go);
+setTimeout(hide,4000)})();</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></symbol>
 <symbol id="i-heli" viewBox="0 0 24 24"><path d="M3 5h18M12 5v3"/><path d="M6 14.5c0-3.3 2.7-6.5 6.5-6.5H15a4 4 0 0 1 4 4v2.5z"/><path d="M6 12H2.5M2.5 9.5v5"/><path d="M7 20h11M9.5 16.8V20m5-3.2V20"/></symbol>
 <symbol id="i-user" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 11l2 2 4-4"/></symbol>
@@ -360,7 +377,7 @@ html[data-vops-gate="1"] #app,html[data-vops-gate="1"] #fb{visibility:hidden}
 <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></symbol>
 <symbol id="i-car" viewBox="0 0 24 24"><path d="M4 17v-5l2-5h12l2 5v5"/><path d="M3 17h18v2H3z"/><path d="M7 13h.01M17 13h.01"/></symbol>
 </svg>
-<div id="hd"><div id="top"><button class="brand brand-h" onclick="nav('inicio')" aria-label="V-OPS, Flight and Ground Operations. Ir para o Início"><img class="logo" src="icon-192.png" alt="" width="44" height="44"><span><b>V-OPS</b><small>Flight &amp; Ground Operations</small></span></button><div class="hstat"><span class="op"><i class="dot" aria-hidden="true"></i>Operacional<span id="vnet" hidden>&nbsp;· sem internet</span></span><time id="vclk"></time></div><div id="vops-sync" class="vsync" data-s="idle" hidden></div><div id="vops-user" hidden></div><button id="zm" class="icb zb" onclick="zoomBy(-1)" aria-label="Diminuir o tamanho da interface" title="Diminuir interface">A<small>−</small></button><button id="zp" class="icb zb" onclick="zoomBy(1)" aria-label="Aumentar o tamanho da interface" title="Aumentar interface">A<small>+</small></button><button id="vbell" class="icb" onclick="toast('Sem avisos no momento')" aria-label="Avisos: nenhum aviso no momento" title="Avisos"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg></button><button id="th" class="icb" onclick="theme()"></button></div><div id="fb"></div></div>
+<div id="hd"><div id="top"><button class="brand brand-h" onclick="nav('inicio')" aria-label="V-OPS, Flight and Ground Operations. Ir para o Início"><img class="logo" src="icon-192-v2.png" alt="" width="44" height="44"><span><b>V-OPS</b><small>Flight &amp; Ground Operations</small></span></button><div class="hstat"><span class="op"><i class="dot" aria-hidden="true"></i>Operacional<span id="vnet" hidden>&nbsp;· sem internet</span></span><time id="vclk"></time></div><div id="vops-sync" class="vsync" data-s="idle" hidden></div><div id="vops-user" hidden></div><button id="zm" class="icb zb" onclick="zoomBy(-1)" aria-label="Diminuir o tamanho da interface" title="Diminuir interface">A<small>−</small></button><button id="zp" class="icb zb" onclick="zoomBy(1)" aria-label="Aumentar o tamanho da interface" title="Aumentar interface">A<small>+</small></button><button id="vbell" class="icb" onclick="toast('Sem avisos no momento')" aria-label="Avisos: nenhum aviso no momento" title="Avisos"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg></button><button id="th" class="icb" onclick="theme()"></button></div><div id="fb"></div></div>
 <nav id="vsn" aria-label="Menu principal"></nav>
 <main id="app"></main>
 <div id="vops-conf" hidden style="max-width:900px;margin:10px auto 0;padding:0 16px"></div>
@@ -1142,7 +1159,7 @@ function clr(){ID='';S={};history.replaceState(null,'',location.pathname)}
 function scr(v,h,n){$('#app').innerHTML=`<div class="screen" data-view="${v}"${n?` data-n="${n}"`:''}>${h}</div>`;scrollTo(0,0)}
 const tile=(ic,t,d,oc,off)=>`<button class="tile"${off?' disabled':''} onclick="${oc}"><span class="ic">${IC(ic)}</span><span class="tx"><b>${t}</b><small>${d}</small></span>${IC('chev','go')}</button>`;
 function inicio(){const n=IX().length;
- scr('inicio',`<section class="hero"><img class="logo-l" src="icon-192.png" alt="" width="96" height="96"><div><h1>V-OPS</h1><p>Flight &amp; Ground Operations</p></div></section><h2 class="q">O que você quer fazer?</h2><div class="acts">`
+ scr('inicio',`<section class="hero"><img class="logo-l" src="icon-192-v2.png" alt="" width="96" height="96"><div><h1>V-OPS</h1><p>Flight &amp; Ground Operations</p></div></section><h2 class="q">O que você quer fazer?</h2><div class="acts">`
  +tile('plus','Novo voo','Colar o manifesto e começar','clr();novo()')
  +tile('heli','Voos salvos',n?n+(n===1?' voo salvo':' voos salvos')+' neste aparelho':'Nenhum voo salvo ainda','rst()')
  +tile('clock','Próximos voos','Planejar os voos programados','prox()')
@@ -1248,7 +1265,7 @@ function comm(){const v=VIVO(),f=v&&S.free;
 function cfg(){
  scr('cfg',`<h2>Configurações</h2><div class="cd"><b>Aparência</b><p class="sm" style="margin-top:6px">Escolha o modo que fica mais confortável para os seus olhos.</p><button class="p" data-theme onclick="theme()"></button></div><div class="cd"><b>Tamanho da interface</b><p class="sm" style="margin-top:6px">Aumenta ou diminui tudo na tela: letras, botões e cartões. 100% é o tamanho que o seu aparelho já usa.</p><div class="zc"><button data-zm onclick="zoomBy(-1)" aria-label="Diminuir a interface">A−</button><output data-zv aria-live="polite"></output><button data-zp onclick="zoomBy(1)" aria-label="Aumentar a interface">A+</button><button onclick="zoomSet(1,1)">Voltar ao padrão</button></div></div>`
  +`<div id="vops-cfg"></div>`+syncCard()+learnedCard()+ag21CfgCard()
- +`<div class="cd"><b>Sobre</b><p class="sm" style="margin-top:6px"><b>V-OPS · Flight &amp; Ground Operations</b><br>Versão 4.2.1 (base 8.2.1). Seus voos ficam salvos neste aparelho e, com a conta Google conectada, também na sua conta na nuvem.</p><p class="sm">Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></p></div>`);themeUI();zoomUI()}
+ +`<div class="cd"><b>Sobre</b><p class="sm" style="margin-top:6px"><b>V-OPS · Flight &amp; Ground Operations</b><br>Versão 4.3.1 (base 8.2.1). Seus voos ficam salvos neste aparelho e, com a conta Google conectada, também na sua conta na nuvem.</p><p class="sm">Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></p></div>`);themeUI();zoomUI()}
 function nav(n){closeSheet();
  if(n==='inicio')return inicio();if(n==='voos')return rst();if(n==='prox')return prox();if(n==='cfg')return cfg();if(n==='manual')return manualAtend();if(n==='comm')return (VIVO()&&!S.free&&!(ID&&S&&S.m&&!S.ok))?tab('cm'):comm();
  const t={checkin:'ck',status:'st',desemb:(S&&S.tab==='lo'?'lo':'md')}[n];
@@ -1260,7 +1277,7 @@ function openSheet(){const s=$('#vsheet');s.hidden=false;document.body.classList
 function closeSheet(){const s=$('#vsheet');if(s&&!s.hidden){s.hidden=true;document.body.classList.remove('lock')}}
 function buildNav(){
  const it=([k,t,i],c)=>`<button class="${c}" data-n="${k}" onclick="nav('${k}')">${IC(i)}<span>${t}</span></button>`,by={};NAV.forEach(x=>by[x[0]]=x);
- $('#vsn').innerHTML=`<button class="brand" onclick="nav('inicio')" aria-label="V-OPS, Flight and Ground Operations. Ir para o Início"><img class="logo" src="icon-192.png" alt="" width="44" height="44"><span><b>V-OPS</b><small>Flight &amp; Ground Operations</small></span></button><div class="ns">${NAV.map(x=>it(x,'ni')).join('')}</div><div class="sfoot">V-OPS 4.2.0<br>Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></div>`;
+ $('#vsn').innerHTML=`<button class="brand" onclick="nav('inicio')" aria-label="V-OPS, Flight and Ground Operations. Ir para o Início"><img class="logo" src="icon-192-v2.png" alt="" width="44" height="44"><span><b>V-OPS</b><small>Flight &amp; Ground Operations</small></span></button><div class="ns">${NAV.map(x=>it(x,'ni')).join('')}</div><div class="sfoot">V-OPS 4.2.0<br>Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></div>`;
  $('#vbn').innerHTML=['inicio','voos','prox','checkin','status'].map(k=>it(by[k],'bi')).join('')+`<button class="bi" data-n="mais" onclick="openSheet()" aria-haspopup="dialog">${IC('more')}<span>Mais</span></button>`;
  $('#vsheet').innerHTML=`<div class="sh-bg" onclick="closeSheet()"></div><div class="sh-p"><div class="sh-h"><b>Mais opções</b><button onclick="closeSheet()">${IC('x')}<span>Fechar</span></button></div>${['inicio','prox','desemb','comm','manual','cfg'].map(k=>it(by[k],'ni')).join('')}</div>`}
 function navSync(){const a=$('#app');if(!a)return;const sc=a.querySelector(':scope>.screen'),live=VIVO();let c='voos';
@@ -1371,7 +1388,7 @@ const AG21=(()=>{const K_SNO='loc6_r21_snooze',K_SEEN='loc6_r21_seen',K_DIS='loc
  const groups={};rest.forEach(t=>{(groups[t.vooId]=groups[t.vooId]||{voo:t.voo,l:[]}).l.push(t)});
  const list=Object.keys(groups).map(k=>`<div class='cd'><b>${E(groups[k].voo)}</b>${groups[k].l.map(card).join('')}</div>`).join('');
  scr('agora',`<h2>O que fazer agora?</h2><div class='row'><button onclick='rst()'>Ver voos</button><button onclick='openBell()'>Abrir sininho</button></div>${main}${list?`<div class='ag-list'>${list}</div>`:(!top?empty:'')}${!top&&list?'':`<div class='sm'>As pendências não desaparecem ao serem vistas. Elas saem quando você registra a etapa seguinte, finaliza ou transfere o voo, ou toca no X para limpar.</div>`}`,'agora')};
- const notify=async t=>{if(typeof Notification==='undefined'||Notification.permission!=='granted')return;const ttl='V-OPS · Prioridade operacional',opt={body:t.texto,tag:t.id,renotify:false,icon:'icon-192.png',badge:'favicon-64.png'};try{if(navigator.serviceWorker&&navigator.serviceWorker.ready){const r=await navigator.serviceWorker.ready;await r.showNotification(ttl,opt);return}}catch(e){}try{new Notification(ttl,opt)}catch(e){}};
+ const notify=async t=>{if(typeof Notification==='undefined'||Notification.permission!=='granted')return;const ttl='V-OPS · Prioridade operacional',opt={body:t.texto,tag:t.id,renotify:false,icon:'icon-192-v2.png',badge:'favicon-64-v2.png'};try{if(navigator.serviceWorker&&navigator.serviceWorker.ready){const r=await navigator.serviceWorker.ready;await r.showNotification(ttl,opt);return}}catch(e){}try{new Notification(ttl,opt)}catch(e){}};
  const syncBell=()=>{ensureBell();const n=cache.length,b=bellBtn(),nb=document.getElementById('vbelln');if(nb){nb.hidden=!n;nb.textContent=n>99?'99+':String(n)}if(b)b.title=n?`${n} pendência(s) operacional(is)`:'Sem pendências operacionais';};
  const fire=()=>{const now=Date.now(),v=seen(),alive={};cache.forEach(t=>alive[t.id]=1);Object.keys(v).forEach(k=>{if(!alive[k])delete v[k]});for(const t of cache){if(v[t.id])continue;if(!VOPS21.inAlarmWindow(t,now)&&t.horarioRelacionado>now)continue;v[t.id]=now;toast(t.texto);notify(t)}jset(K_SEEN,v)};
  const autoFinalize=()=>{if(!ID||!S||!S.m||S.fin||S.free||S.fl||finalLock)return;try{if(VOPS21.paxDone(S)){finalLock=1;finalizar();setTimeout(()=>{finalLock=0},400)}}catch(e){finalLock=0}};
