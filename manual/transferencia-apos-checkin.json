@@ -1,0 +1,16 @@
+{
+  "id": "transferencia-apos-checkin",
+  "titulo": "Transferência após check-in",
+  "status": "pendente",
+  "aprovacao": {
+    "por": "",
+    "data": "",
+    "versao": ""
+  },
+  "quando": "",
+  "antes": [],
+  "passos": [],
+  "mensagens": [],
+  "erros": [],
+  "confirmar": []
+}

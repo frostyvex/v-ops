@@ -1,0 +1,16 @@
+{
+  "id": "desembarque-modec",
+  "titulo": "Desembarque MODEC",
+  "status": "pendente",
+  "aprovacao": {
+    "por": "",
+    "data": "",
+    "versao": ""
+  },
+  "quando": "",
+  "antes": [],
+  "passos": [],
+  "mensagens": [],
+  "erros": [],
+  "confirmar": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "transferencia-sem-checkin",
+  "titulo": "Transferência sem check-in realizado",
+  "status": "pendente",
+  "aprovacao": {
+    "por": "",
+    "data": "",
+    "versao": ""
+  },
+  "quando": "",
+  "antes": [],
+  "passos": [],
+  "mensagens": [],
+  "erros": [],
+  "confirmar": []
+}

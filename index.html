@@ -92,6 +92,7 @@ span.w{display:inline-flex;align-items:center;padding:2px 10px;margin:0 4px;bord
 .px:last-child{border-bottom:0}
 .px>label{flex:1 1 calc(100% - 64px);display:block;min-width:0}
 .px b{display:block;font-size:19px}
+.px b.pn{display:inline;font-size:18px}
 .ped>label{flex:1 1 100%;min-width:0}
 .ped>input[type=checkbox],.ped>.ib{display:none}
 .ib{display:inline-flex;flex:1 1 84px;flex-direction:column;align-items:center;gap:4px;line-height:1.1;padding:8px 6px;min-width:72px;min-height:64px;font-size:14px;font-weight:600}
@@ -237,6 +238,16 @@ main{padding:36px 32px}
 .cm22-chip{min-height:44px;padding:8px 12px}
 .cm22-chip.on{background:var(--ok,#16a34a);color:var(--on-ok,#fff);border-color:transparent}
 .cm22-edit{min-height:180px;margin-top:10px;font:15px/1.45 ui-monospace,Menlo,Consolas,monospace}
+.hlp{min-width:44px;font-weight:800;border-radius:999px}
+.dia .dia-l{padding:10px 0;border-bottom:1px solid var(--bd);line-height:1.35}
+.dia .dia-l:last-child{border-bottom:0}
+.dia .dia-l[role=button]{cursor:pointer}
+.dia .dia-l.cur{border-left:3px solid var(--pr,#5b2cb3);padding-left:8px}
+.dia .dia-l.dia-dec-pend{color:#b45309}
+.dia .dia-b{min-height:36px;padding:4px 10px;font-size:14px;margin-left:4px}
+.mn-cat{margin:18px 0 8px}
+.mn-passos{padding-left:22px;margin:0}.mn-passos li{margin:0 0 10px}
+.mn-msg{margin:0 0 14px}
 .cm22-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .cm22-top>*{flex:1 1 220px}
 .cm22-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
@@ -298,7 +309,15 @@ html[data-vops-gate="1"] #app,html[data-vops-gate="1"] #fb{visibility:hidden}
 #vops-conf[hidden]{display:none}
 #vops-toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,20px);background:#241a38;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;z-index:140;opacity:0;pointer-events:none;transition:.2s;max-width:92vw;text-align:center}
 #vops-toast.on{opacity:1;transform:translate(-50%,0)}
-#tabs .lk{margin-left:auto;font-size:17px;line-height:1;padding:5px 10px;border-radius:10px;background:transparent;border:1px solid var(--bd,rgba(84,38,168,.18));cursor:pointer}
+#tabs{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none}
+#tabs::-webkit-scrollbar{display:none}
+#tabs button{display:inline-block;flex:0 0 auto;min-height:38px;padding:6px clamp(3px,1vw,8px);font-size:clamp(9px,2.55vw,12.5px);letter-spacing:-.1px;line-height:1.1;white-space:nowrap;border-radius:10px;box-shadow:none}
+#tabs button svg{display:none}
+#tabs .ts{display:none}
+#tabs .hlp{min-width:0;padding:6px clamp(5px,1.6vw,9px)}
+@media (max-width:900px){#tabs .tl{display:none}#tabs .ts{display:inline}}
+#tabs{gap:2px}
+#tabs .lk{margin-left:auto;min-height:38px;font-size:14px;line-height:1;padding:5px 5px;border-radius:10px;background:transparent;border:1px solid var(--bd,rgba(84,38,168,.18));cursor:pointer}
 #tabs .lk.on{background:rgba(109,91,181,.16);border-color:#6d5bb5}
 #tabs .lk:active{transform:scale(.94)}
 @media (max-width:640px){.uchip .un{display:none}.vsync span{display:none}.vsync{padding:6px}}
@@ -495,12 +514,77 @@ function pvMakeOp(v){const oS=S,oID=ID;let nid=Date.now().toString(36);while(loc
  try{ID=nid;S=parse('','');S.ok=true;S.tab='ck';S.m.cia=v.cia||'';S.m.ciaSrc='manual';S.m.prefix=v.ac||'';S.m.date=PVCore.br(v.op);S.m.etd=v.etd||'';save()}finally{S=oS;ID=oID}
  return nid}
 function pvOpenOp(id){const all=pvGet(),k=all.findIndex(x=>x.id===id);if(k<0)return;const v=all[k];let op=v.opId&&localStorage.getItem('loc6_'+v.opId)?v.opId:'';if(!op){op=pvMakeOp(v);all[k].opId=op;all[k].ts=Date.now();pvSet(all)}abrirVoo(op)}
-function prox(){const q=PVCore.norm(PV_STATE.q||''),all=PVCore.sort(pvGet()),flt=all.filter(x=>!q||PVCore.norm([x.voo,x.cia,x.dest,x.ac].join(' ')).includes(q));
+/* ===== V-OPS 4.2 · Voos de hoje: fase de cada voo (check-in, aguardando decolagem, desembarque) =====
+   Uma única regra alimenta três telas: Status (situação do dia), Check-in (pendentes) e Próximos voos (em aberto).
+   Voo operacional = os salvos neste aparelho (manifesto). Voo programado de hoje que ainda não virou operação também entra. */
+const DIA=(()=>{
+ const p2=n=>String(n).padStart(2,'0');
+ const hmMin=v=>{const m=String(v||'').trim().match(/^(\d{1,2}):(\d{2})$/);return m?(+m[1])*60+(+m[2]):null};
+ const fmt=x=>{x=((Math.round(x)%1440)+1440)%1440;return p2(Math.floor(x/60))+':'+p2(x%60)};
+ const nowMin=t=>{const d=new Date(t);return d.getHours()*60+d.getMinutes()};
+ const isoHoje=t=>{const d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+ const tempo=u=>{const x=u&&UN[u];return x&&x[2]?hmMin(x[2]):null};
+ const lead=f=>{try{return VOPS21.detectRule(f).checkinLead}catch(e){return 60}};
+ const loc=m=>{try{const l=lc(m);return l?' no '+l:''}catch(e){return ''}};
+ const pvUnit=v=>{const t=PVCore.norm([v.voo,v.dest].join(' '));for(const k of Object.keys(UN)){if(new RegExp('(^|[^a-z0-9])'+k.toLowerCase()+'([^a-z0-9]|$)').test(t))return k}for(const k of Object.keys(UN)){const n=PVCore.norm(UN[k][1]||'');if(n&&t.includes(n))return k}return ''};
+ const paxFim=f=>{try{const a=(f.cars||[]).flatMap(c=>c&&Array.isArray(c.p)?c.p:[]).filter(p=>p&&p.n);return a.length>0&&a.every(p=>p.s===1||p.s===2)}catch(e){return false}};
+ /* Voos de hoje (operacionais + programados ainda não abertos). */
+ const todos=(t)=>{
+  t=t||Date.now();const br=isoHoje(t).split('-').reverse().join('/'),iso=isoHoje(t),out=[];
+  IX().forEach(x=>{let f=null;try{f=JSON.parse(localStorage.getItem('loc6_'+x.id)||'null')}catch(e){}
+   if(!f||!f.m||f.free||f.fl||f.m.date!==br)return;
+   out.push({k:'op',id:x.id,ident:String(f.m.unit||f.m.atend||x.id).trim(),etd:f.m.etd||'',m:f.m,f});
+  });
+  pvGet().forEach(v=>{if(v.op!==iso)return;if(v.opId&&localStorage.getItem('loc6_'+v.opId))return;
+   const u=pvUnit(v);out.push({k:'pv',id:v.id,ident:String(v.voo||u||'—').trim(),etd:v.etd||'',m:{unit:u,cia:v.cia||'',atend:v.voo||'',prefix:v.ac||'',etd:v.etd||'',tipo:''},f:null,sit:v.sit});
+  });
+  return out.sort((a,b)=>(hmMin(a.etd)==null?9e4:hmMin(a.etd))-(hmMin(b.etd)==null?9e4:hmMin(b.etd)));
+ };
+ /* Fase atual de um voo. k: ci-antes · ci-and · aguarda · dec-pend · desemb · fim */
+ const fase=(e,t)=>{
+  t=t||Date.now();const nm=nowMin(t),m=e.m,f=e.f,etd=hmMin(m.etd),tp=tempo(m.unit),L=loc(m);
+  if(f&&f.fin)return {k:'fim',txt:'finalizado'};
+  if(f&&f.tr)return {k:'fim',txt:'transferido'};
+  if(f&&paxFim(f))return {k:'fim',txt:'desembarque concluído'};
+  if(e.sit==='concluido'||e.sit==='transferido'||e.sit==='pousou')return {k:'fim',txt:'encerrado'};
+  const dep=f&&f.op21?hmMin(f.op21.depReal):null,man=f&&f.pouso?hmMin(f.pouso):null;
+  const etaR=dep!=null&&tp!=null?dep+tp:null,etaP=etd!=null&&tp!=null?etd+tp:null;
+  const eta=man!=null?man:(etaR!=null?etaR:etaP);
+  if(dep!=null||e.sit==='decolou'){
+   return eta!=null?{k:'desemb',txt:`desembarque ${fmt(eta)}${L}`,eta}:{k:'desemb',txt:`decolou${dep!=null?' às '+fmt(dep):''} (sem tempo de voo cadastrado)`};
+  }
+  if(etd!=null&&nm>=etd){
+   return {k:'dec-pend',txt:eta!=null?`decolagem não registrada · desembarque ~${fmt(eta)}${L}`:'decolagem não registrada',eta};
+  }
+  if(f&&f.gen)return {k:'aguarda',txt:`aguardando decolagem às ${m.etd}`};
+  const ld=lead(e.f||{m}),ini=etd!=null?etd-ld:null;
+  if(ini!=null&&nm<ini)return {k:'ci-antes',txt:`check-in às ${fmt(ini)}${L}`};
+  const iniReal=f&&f.man&&hmMin(f.man.ci);
+  return {k:'ci-and',txt:`check-in em andamento${L}${etd!=null?` (encerra ${fmt(etd-40)})`:''}${iniReal!=null?' · iniciou '+fmt(iniReal):''}`};
+ };
+ /* "Em aberto": operacional não encerrado; programado até o pouso previsto + 30 min. */
+ const aberto=(e,t)=>{const fz=fase(e,t);if(fz.k==='fim')return null;
+  if(e.k==='pv'){const etd=hmMin(e.m.etd),tp=tempo(e.m.unit);if(etd==null)return fz;const lim=etd+(tp!=null?tp:240)+30;if(nowMin(t||Date.now())>lim)return null}
+  return fz};
+ const lista=(t)=>todos(t).map(e=>({e,fz:aberto(e,t)})).filter(x=>x.fz);
+ const linha=(x,cur)=>{const e=x.e,fz=x.fz,isCur=e.k==='op'&&e.id===cur;
+  const ac=e.k==='op'?(isCur?'':`onclick="DIA.abrir('${e.id}')" role="button" tabindex="0"`):'';
+  const extra=e.k==='pv'?`<span class="tag">programado</span> <button class="dia-b" onclick="pvOpenOp('${e.id}')">Abrir operação</button>`:(isCur?'<span class="tag">este voo</span>':'');
+  return `<div class="dia-l ${isCur?'cur':''} dia-${fz.k}" ${ac}><b>${E(e.ident)}${e.etd?' '+E(e.etd):''}</b> - ${E(fz.txt)} ${extra}</div>`};
+ const cardLista=(titulo,itens,cur,vazio)=>`<div class="cd dia"><b>${E(titulo)}</b>${itens.length?itens.map(x=>linha(x,cur)).join(''):`<div class="sm" style="margin-top:6px">${E(vazio)}</div>`}</div>`;
+ const cardStatus=()=>cardLista('Situação dos voos de hoje',lista(),ID,'Nenhum voo de hoje em aberto.');
+ const cardProx=()=>cardLista('Hoje · voos em aberto para atender',lista(),'','Nenhum voo de hoje em aberto.');
+ const cardCheckin=()=>cardLista('Voos de hoje com check-in em aberto',lista().filter(x=>x.fz.k==='ci-antes'||x.fz.k==='ci-and'),ID,'Nenhum voo de hoje com check-in pendente.');
+ const abrir=id=>{try{abrirVoo(id)}catch(e){}};
+ return {todos,fase,aberto,lista,cardStatus,cardProx,cardCheckin,abrir,fmt};
+})();
+function prox(soLista){const q=PVCore.norm(PV_STATE.q||''),all=PVCore.sort(pvGet()),flt=all.filter(x=>!q||PVCore.norm([x.voo,x.cia,x.dest,x.ac].join(' ')).includes(q));
  const G={};flt.forEach(x=>{const d=PVCore.isoOk(x.op)?x.op:'0000-00-00';(G[d]=G[d]||[]).push(x)});
  const body=Object.keys(G).sort().map(d=>{const sc=pvEscList(G[d].map(x=>x.esc).filter(x=>x&&x!==d));const extra=sc.length?`<span class="sm">Escala: ${sc.join(' · ')}</span>`:'';
   return `<div class="dh"><span>${PVCore.br(d)||'Sem data'} · ${PVCore.dname(d)||'sem dia'}</span>${extra}</div>`+G[d].map(v=>`<div class="cd"><div class="pv-head"><b>${E(v.voo||'—')}</b>${pvTag(v.sit)}</div><div class="sm">${E(v.cia||'—')} · ${E(v.dest||'—')}</div><div class="sm">ETD ${E(v.etd||'—')} · Aeronave ${E(v.ac||'—')}</div>${v.obs?`<div class="sm" style="margin-top:6px">Obs: ${E(v.obs)}</div>`:''}<div class="row" style="margin-top:8px"><button class="p" onclick="pvOpenOp('${v.id}')">Abrir operação</button><button onclick="pvOpen('${v.id}')">Editar</button><button onclick="pvDelete('${v.id}')">Excluir</button></div></div>`).join('')
  }).join('')||`<div class="cd"><b>Nenhum voo programado</b><div class="sm" style="margin-top:6px">Cadastre os próximos voos para planejar com antecedência. Eles ficam separados dos voos operacionais.</div></div>`;
- scr('prox',`<h2>Próximos Voos</h2><div class="row"><button class="p" onclick="pvOpen()">+ Novo voo programado</button><button onclick="rst()">Ver voos operacionais</button></div><input style="margin-top:10px" placeholder="Buscar por identificação, empresa, destino ou aeronave" value="${E(PV_STATE.q||'')}" oninput="PV_STATE.q=this.value;prox()"><div id="pvlist">${body}</div>`,'prox')}
+ if(soLista===1&&document.getElementById('pvlist')){document.getElementById('pvlist').innerHTML=body;return}
+ scr('prox',`<h2>Próximos Voos</h2><div class="row"><button class="p" onclick="pvOpen()">+ Novo voo programado</button><button onclick="rst()">Ver voos operacionais</button></div>${DIA.cardProx()}<input style="margin-top:10px" placeholder="Buscar por identificação, empresa, destino ou aeronave" value="${E(PV_STATE.q||'')}" oninput="PV_STATE.q=this.value;prox(1)"><div id="pvlist">${body}</div>`,'prox')}
 addEventListener('hashchange',()=>{ID=location.hash.slice(1);S=load()||{};if(!ID)lista();else if(!S.m)home();else S.ok?app():rev()});
 /* Tamanho da interface: escala TUDO (letras, botões, cartões, ícones). 100% = como o navegador/aparelho já mostra. Salvo neste aparelho. */
 const ZMIN=.6,ZMAX=1.6;
@@ -752,7 +836,7 @@ function rev(){const m=S.m,cia=CIAS.map(c=>c[1]);
  <div class="row"><button onclick="home()">Voltar</button><button class="p" onclick="S.ok=true;save();app()">Confirmar</button></div>`;scrollTo(0,0)}
 /* ══ SEÇÃO 14 · CASCA DO APP (abas e navegação)
    app() desenha cabeçalho + abas · tab() troca de aba · rst() "Nova operação". ══ */
-function app(){const m=S.m;$('#app').innerHTML=`<div id="tabs">${S.free?'':`<button class="${S.tab==='ck'?'on':''}" onclick="tab('ck')">1 Check-in</button><button class="${S.tab==='st'?'on':''}" onclick="tab('st')">2 Status</button><button class="${S.tab==='cm'?'on':''}" onclick="tab('cm')">3 Comunicações</button>`}<button class="${S.tab==='md'?'on':''}" onclick="tab('md')">${S.free?'':'4 '}${S.tr?'Retorno hotel':'Modec'}</button>${S.free?'':`<button class="${S.tab==='lo'?'on':''}" onclick="tab('lo')">5 Locatrans</button>`}<button onclick="rst()">📋 Voos</button>${lockBtn()}</div><div id="fin" hidden></div><div class="sm">${S.free?`<b>Desembarque Modec livre · ${E(m.prefix)}</b>`:`<b>${E(m.unit)} · ${E(m.prefix)}</b> · ${E(m.date)} ${E(dow(m))} · ETD ${E(m.etd)}`}${S.fin?' · 🔒 finalizado':''}</div><div id="v"></div>`;({ck:ck,st:st,cm:cm,md:md,lo:lo}[S.tab]||ck)();scrollTo(0,0);lockFin()}
+function app(){const m=S.m;$('#app').innerHTML=`<div id="tabs">${S.free?'':`<button class="${S.tab==='ck'?'on':''}" onclick="tab('ck')">1 Check-in</button><button class="${S.tab==='st'?'on':''}" onclick="tab('st')">2 Status</button><button class="${S.tab==='cm'?'on':''}" onclick="tab('cm')">3 <span class="tl">Comunicações</span><span class="ts">Comun.</span></button>`}<button class="${S.tab==='md'?'on':''}" onclick="tab('md')">${S.free?'':'4 '}${S.tr?'Retorno hotel':'Modec'}</button>${S.free?'':`<button class="${S.tab==='lo'?'on':''}" onclick="tab('lo')">5 <span class="tl">Locatrans</span><span class="ts">Locat.</span></button>`}<button onclick="rst()">📋 Voos</button><button class="hlp" onclick="manualAjuda()" aria-label="Ajuda: abrir o procedimento desta tela" title="Ajuda">?</button>${lockBtn()}</div><div id="fin" hidden></div><div class="sm">${S.free?`<b>Desembarque Modec livre · ${E(m.prefix)}</b>`:`<b>${E(m.unit)} · ${E(m.prefix)}</b> · ${E(m.date)} ${E(dow(m))} · ETD ${E(m.etd)}`}${S.fin?' · 🔒 finalizado':''}</div><div id="v"></div>`;({ck:ck,st:st,cm:cm,md:md,lo:lo}[S.tab]||ck)();scrollTo(0,0);lockFin()}
 function tab(t){S.tab=t;save();app()}
 function cm(){$('#v').innerHTML='<div id="cm22-root"></div>';try{COMM22.mount('cm22-root','op:'+ID)}catch(e){console.error(e)}}
 /* Descartar o voo aberto (ex.: clicou errado ao ler o manifesto): apaga e volta à lista; "Desfazer" por 10 s. */
@@ -793,6 +877,7 @@ function se(k,i,v){S[k][i].e=cleanE(v);S[k][i].ed=0;save();ck()}
    parseRaw = lê a lista crua do rádio (nome, função, empresa) · rrX/rrOk = prévia e adição ao Retorno. ══ */
 const telD=t=>{let d=String(t||'').replace(/\D/g,'');if(d.length===10||d.length===11)d='55'+d;return d};
 const telFmt=t=>{const d=String(t||'').replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,'');return d.length===11?'('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7):d.length===10?'('+d.slice(0,2)+') '+d.slice(2,6)+'-'+d.slice(6):t};
+const pxLine=(k,i,p)=>p.ed?`<b>${i+1}. ${E(p.n)}</b>${manTag(p)}${ec(k,i,p)}`:`<b class="pn">${i+1}. ${E(p.n)}</b> - ${ec(k,i,p)||'Empresa não informada'}${p.c?` [${E(p.c)}]`:''}${manTag(p)}`;
 const telLn=p=>p.t?`<span class="sm" style="display:block">📞 ${E(telFmt(p.t))} · <a href="tel:+${telD(p.t)}">Ligar</a> · <a href="https://wa.me/${telD(p.t)}" target="_blank" rel="noopener">WhatsApp</a></span>`:'';
 const sugT=()=>String(S.ida.length).padStart(2,'0')+'x'+String(S.ret.length).padStart(2,'0');
 const manTag=p=>p.man?'<span class="sm" style="display:block;color:#a78bfa">Adicionado manualmente · fora do manifesto</span>':'',manSt=p=>p.man?' style="border-left:3px solid #a78bfa;padding-left:8px"':(p.mem?' style="border-left:3px solid #7dd3fc;padding-left:8px"':'');
@@ -827,9 +912,9 @@ function rrPrev(){const P=S.rrP;if(!P)return '';const nw=P.out.filter(x=>!x.dup)
 const rdBox=()=>`<div class="cd"><b>Colar lista do rádio no Retorno</b><div class="sm">Cole a lista crua (NOME, FUNÇÃO, EMPRESA). Entram todos, de qualquer empresa.</div><textarea id="rr" style="min-height:90px" oninput="S.rrTx=this.value;save()">${E(S.rrTx||'')}</textarea><div class="row" style="margin-top:6px"><button onclick="dict('#rr',this)">🎤 Ditar</button><button class="p" onclick="rrX()">Ler lista</button></div>${rrPrev()}</div>`;
 /* ══ ETAPA 1 · CHECK-IN (ck): abas Ida (com checkbox e progresso) e Retorno (só visualização), botões copiar/lápis/✕. ══ */
 function ck(){const n=S.ida.filter(p=>p.k).length,t=S.ida.length,v=S.ck2||'ida';
- const ida=`<div class="cd"><b>Check-in: <span>${n}/${t}</span></b> <span class="sm">${t-n} pendentes</span><div class="bar"><i style="width:${t?n/t*100:0}%"></i></div><button style="margin-top:8px" onclick="S.ida.forEach(p=>p.k=0);save();ck()">Limpar</button></div><div class="cd">${S.ida.map((p,i)=>`<div class="px${p.ed?' ped':''}"${manSt(p)}><input type=checkbox ${p.k?'checked':''} onchange="S.ida[${i}].k=this.checked?1:0;save();ck()"><label><b>${i+1}. ${E(p.n)}</b>${manTag(p)}${ec('ida',i,p)}${p.c?`<span class="sm"><br>(${E(p.c)})</span>`:''}${telLn(p)}</label><button class="ib" aria-label="Editar" onclick="ed('ida',${i})">✏️<small>Editar</small></button><button class="ib" aria-label="Copiar" onclick="cp(${i})">⧉<small>Copiar</small></button>${xBtn('ida',i)}</div>`).join('')}</div>`;
- const ret=`<div class="cd"><b>Retorno (só visualização): ${S.ret.length} passageiros</b>${S.ret.map((p,i)=>`<div class="px${p.ed?' ped':''}"${manSt(p)}><label><b>${i+1}. ${E(p.n)}</b>${manTag(p)}${ec('ret',i,p)}${p.c?`<span class="sm"><br>(${E(p.c)})</span>`:''}${telLn(p)}</label><button class="ib" aria-label="Editar" onclick="ed('ret',${i})">✏️<small>Editar</small></button><button class="ib" aria-label="Copiar" onclick="cr(${i})">⧉<small>Copiar</small></button>${xBtn('ret',i)}</div>`).join('')}</div>`;
- $('#v').innerHTML=`${tipCk()}<datalist id="dl-c">${COMP.map(x=>`<option value="${E(x)}">`).join('')}</datalist><datalist id="dl-g">${CARGOS.map(x=>`<option value="${E(x)}">`).join('')}</datalist><div class="row" style="margin-bottom:8px"><button class="${v==='ida'?'on':''}" onclick="S.ck2='ida';ck()">Ida (${t})</button><button class="${v==='ret'?'on':''}" onclick="S.ck2='ret';ck()">Retorno (${S.ret.length})</button></div>`+(v==='ida'?ida+manForm('ida'):ret+manForm('ret')+rdBox())+`<button class="p" style="width:100%" onclick="tab('st')">Continuar para Status do Voo</button>`}
+ const ida=`<div class="cd"><b>Check-in: <span>${n}/${t}</span></b> <span class="sm">${t-n} pendentes</span><div class="bar"><i style="width:${t?n/t*100:0}%"></i></div><button style="margin-top:8px" onclick="S.ida.forEach(p=>p.k=0);save();ck()">Limpar</button></div><div class="cd">${S.ida.map((p,i)=>`<div class="px${p.ed?' ped':''}"${manSt(p)}><input type=checkbox ${p.k?'checked':''} onchange="S.ida[${i}].k=this.checked?1:0;save();ck()"><label>${pxLine('ida',i,p)}${telLn(p)}</label><button class="ib" aria-label="Editar" onclick="ed('ida',${i})">✏️<small>Editar</small></button><button class="ib" aria-label="Copiar" onclick="cp(${i})">⧉<small>Copiar</small></button>${xBtn('ida',i)}</div>`).join('')}</div>`;
+ const ret=`<div class="cd"><b>Retorno (só visualização): ${S.ret.length} passageiros</b>${S.ret.map((p,i)=>`<div class="px${p.ed?' ped':''}"${manSt(p)}><label>${pxLine('ret',i,p)}${telLn(p)}</label><button class="ib" aria-label="Editar" onclick="ed('ret',${i})">✏️<small>Editar</small></button><button class="ib" aria-label="Copiar" onclick="cr(${i})">⧉<small>Copiar</small></button>${xBtn('ret',i)}</div>`).join('')}</div>`;
+ $('#v').innerHTML=`${tipCk()}${DIA.cardCheckin()}<datalist id="dl-c">${COMP.map(x=>`<option value="${E(x)}">`).join('')}</datalist><datalist id="dl-g">${CARGOS.map(x=>`<option value="${E(x)}">`).join('')}</datalist><div class="row" style="margin-bottom:8px"><button class="${v==='ida'?'on':''}" onclick="S.ck2='ida';ck()">Ida (${t})</button><button class="${v==='ret'?'on':''}" onclick="S.ck2='ret';ck()">Retorno (${S.ret.length})</button></div>`+(v==='ida'?ida+manForm('ida'):ret+manForm('ret')+rdBox())+`<button class="p" style="width:100%" onclick="tab('st')">Continuar para Status do Voo</button>`}
 function fixAC(){const m=S.m;if(m&&m.nmod&&!AC[m.prefix])AC[m.prefix]=[m.nmod,m.ncia||'']}
 function nAC(k,v){v=v.trim();S.m[k]=v;if(k==='ncia'&&v&&!S.m.cia){S.m.cia=v;S.m.ciaSrc='digitado'}fixAC();save();st()}
 function toast(m){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;z-index:200;opacity:0;transition:opacity .2s;max-width:90%;text-align:center';document.body.appendChild(t)}t.textContent=m;t.style.opacity=1;clearTimeout(t._t);t._t=setTimeout(()=>{t.style.opacity=0},2200)}
@@ -848,7 +933,7 @@ function sn(k,on){S.man[k].on=on;save();st()}
    Botões: Gerar Status do Voo (pv) · Gerar relatório do voo transferido (tr1). ══ */
 function st(){const m=S.m,M=S.man,mo=(fixAC(),AC[m.prefix]);
  const yn=(k,l)=>`<div class="cd"><b>${l}</b><div class="row" style="margin-top:6px"><button class="${M[k].on?'on':''}" onclick="sn('${k}',true)">Sim</button><button class="${M[k].on?'':'on'}" onclick="sn('${k}',false)">Não</button></div>${M[k].on?`<textarea style="min-height:70px;margin-top:6px" oninput="S.man.${k}.tx=this.value;save();pv()">${E(M[k].tx)}</textarea>`:''}</div>`;
- $('#v').innerHTML=`${tipSt()}<div class="cd"><b>Início do check-in</b><div class="row" style="margin-top:6px"><input id="ci" value="${E(M.ci)}" placeholder="HH:MM" oninput="S.man.ci=this.value;save();pv();ckm()"><button onclick="ag()">Agora</button></div><label class="sm">Troca (00x00)</label><input value="${E(M.troca)}" oninput="S.man.troca=this.value;save();pv()"></div>
+ $('#v').innerHTML=`${tipSt()}${DIA.cardStatus()}<div class="cd"><b>Início do check-in</b><div class="row" style="margin-top:6px"><input id="ci" value="${E(M.ci)}" placeholder="HH:MM" oninput="S.man.ci=this.value;save();pv();ckm()"><button onclick="ag()">Agora</button></div><label class="sm">Troca (00x00)</label><input value="${E(M.troca)}" oninput="S.man.troca=this.value;save();pv()"></div>
  <div class="cd"><b>Mensagens de check-in (Teams)</b><div id="ckm">${ckmUI()}</div></div>
  <div class="cd"><b>No-show</b><div class="row" style="margin-top:6px"><button class="${M.ns.on?'on':''}" onclick="sn('ns',true)">Sim</button><button class="${M.ns.on?'':'on'}" onclick="sn('ns',false)">Não</button></div>${M.ns.on?`<div>${S.ida.map((p,i)=>`<button class="chip ${M.ns.sel.includes(i)?'on':''}" onclick="ns(${i})">${E(p.n)}</button>`).join('')}</div><input placeholder="Outro nome" value="${E(M.ns.tx)}" oninput="S.man.ns.tx=this.value;save();pv()">`:''}</div>
  ${yn('rt','Material RT')}${yn('ml','Malote')}
@@ -906,7 +991,17 @@ function pv(g){if(g)S.gen=1;if(!S.gen)return;try{refreshWarn()}catch(e){}const m
 const pad=n=>String(n).padStart(2,'0'),nowHM=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())},pouso=()=>S.pouso||prev(S.m)||'';
 function adj(d){const [h,m]=(pouso()||nowHM()).split(':').map(Number),x=((h*60+m+d)%1440+1440)%1440;S.pouso=pad(Math.floor(x/60))+':'+pad(x%60);save();refresh()}
 function refresh(){S.tab==='md'?md():lo()}
-const pc=()=>`<div class="cd"><b>Horário de pouso (aprox.)</b><div class="row" style="margin-top:6px"><input value="${E(pouso())}" placeholder="HH:MM" onchange="S.pouso=this.value;save();refresh()"><button onclick="S.pouso=nowHM();save();refresh()">Agora</button></div><div class="row" style="margin-top:6px">${[-10,-5,5,10].map(d=>`<button onclick="adj(${d})">${d>0?'+':''}${d}</button>`).join('')}</div></div>`;
+/* Decolagem real → mensagem pronta + pouso calculado com o tempo de voo da unidade (UN[unidade][2]). */
+const hmOkV=v=>/^\d{1,2}:\d{2}$/.test(String(v||'').trim());
+const hmNorm=v=>{const [a,b]=String(v).trim().split(':').map(Number);return pad(a)+':'+pad(b)};
+function unTempo(){const m=S.m||{};let u=m.unit&&UN[m.unit];if(!u&&S.fu)u=Object.values(UN).find(x=>x[1]===S.fu);return u&&u[2]?u:null}
+function decMsg(){const m=S.m||{},dep=(S.op21&&S.op21.depReal)||'',id=m.unit||S.fu||'';return (id&&m.etd?`Voo ${id} de ${m.etd}\n`:'')+`🛫 Decolagem da aeronave: ${m.prefix||'[prefixo]'}\nÀs: ${hmOkV(dep)?hmNorm(dep):'[hora]'}`}
+function decHint(){const dep=(S.op21&&S.op21.depReal)||'';if(!hmOkV(dep))return 'Informe a decolagem real: o pouso é calculado na hora.';const u=unTempo();if(!u)return 'Sem tempo de voo cadastrado para esta unidade: ajuste o pouso à mão.';return `Pouso calculado: ${pouso()} (decolagem ${hmNorm(dep)} + ${u[2]} de voo)`}
+function decPrev(){const a=document.getElementById('dmsg'),b=document.getElementById('dhint');if(a)a.textContent=decMsg();if(b)b.textContent=decHint()}
+function decApply(v,full){S.op21=S.op21||{};v=String(v||'').trim();S.op21.depReal=hmOkV(v)?hmNorm(v):v;if(hmOkV(v)){const u=unTempo();if(u){const t=hm(S.op21.depReal)+hm(u[2]);S.pouso=pad(Math.floor(t/60)%24)+':'+pad(t%60)}}save();full?refresh():decPrev()}
+function decCopy(){const d=(S.op21&&S.op21.depReal)||'';if(!hmOkV(d)){toast('Informe o horário real de decolagem.');return}if(!(S.m&&S.m.prefix)){toast('Falta o prefixo da aeronave.');return}cpy(decMsg())}
+const dcCard=()=>`<div class="cd"><b>Horário real de decolagem</b><div class="row" style="margin-top:6px"><input id="dreal" inputmode="numeric" value="${E((S.op21&&S.op21.depReal)||'')}" placeholder="HH:MM" oninput="decApply(this.value,false)" onchange="decApply(this.value,true)"><button onclick="decApply(nowHM(),true)">Agora</button></div><pre id="dmsg" style="margin-top:8px">${E(decMsg())}</pre><div class="row" style="margin-top:6px"><button class="p" onclick="decCopy()">Copiar mensagem</button></div><div class="sm" id="dhint" style="margin-top:6px">${E(decHint())}</div></div>`;
+const pc=()=>`<div class="cd"><b>Horário de pouso (aprox.)</b><div class="row" style="margin-top:6px"><input id="pouso-in" value="${E(pouso())}" placeholder="HH:MM" onchange="S.pouso=this.value;save();refresh()"><button onclick="S.pouso=nowHM();save();refresh()">Agora</button></div><div class="row" style="margin-top:6px">${[-10,-5,5,10].map(d=>`<button onclick="adj(${d})">${d>0?'+':''}${d}</button>`).join('')}</div></div>`;
 const PR=['da','das','de','do','dos','e'],DM={rodoviaria:'Rodoviária',niteroi:'Niterói',galeao:'Galeão',sao:'São',jose:'José'};
 function fd(x){return x.trim().replace(/^[-\s]+|[-\s]+$/g,'').split(/\s+/).map((w,i)=>{const k=nz(w);if(DM[k])return DM[k];if(i&&PR.includes(k))return k;if(/^[A-Z]{3}$/.test(w))return w;return w.charAt(0).toUpperCase()+w.slice(1).toLowerCase()}).join(' ')}
 const CR=/(?:\bVTR|\bC-|\bcarro|\bviatura)\s*-?\s*(\d{2,3})\b/i;
@@ -959,9 +1054,9 @@ function rp(){const m=S.m,C=S.cars||[];if(!C.length)return '';const all=C.flatMa
  return `<div class="cd"><pre>${E(RP)}</pre><button class="p" onclick="cpy(RP)">📋 Copiar desembarque completo</button> <button style="margin-top:6px" onclick="wa(RP)">Enviar no WhatsApp</button></div>`}
 function md(){const C=S.cars=S.cars||[],a=C.flatMap(c=>c.p).filter(p=>p.n),ch=a.filter(p=>p.s===1).length,di=a.filter(p=>p.s===2).length,t=a.length;
  S.modec=modT();const pn=window.PN=[...new Set([...S.modec,...S.ret.map(p=>p.n),...S.ida.map(p=>p.n)])];
- $('#v').innerHTML=`${tipMd()}<datalist id="dl-p">${pn.map(n=>`<option value="${E(n)}">`).join('')}</datalist><datalist id="dl-d">${DESTS.map(n=>`<option value="${E(n)}">`).join('')}</datalist>`+fcard()+(S.tr?'':pc())
+ $('#v').innerHTML=`${tipMd()}<datalist id="dl-p">${pn.map(n=>`<option value="${E(n)}">`).join('')}</datalist><datalist id="dl-d">${DESTS.map(n=>`<option value="${E(n)}">`).join('')}</datalist>`+fcard()+dcCard()+(S.tr?'':pc())
  +`<div class="cd"><label class="sm">Local de busca no Aerojac</label><select style="width:100%;padding:10px;border-radius:10px;background:var(--cd);color:var(--tx);border:1px solid var(--bd)" onchange="S.lb=this.value;save();md()">${['saguão principal Petrobras','hangar da Omni','hangar da Líder','hangar da CHC','hangar da Bristow'].map(o=>`<option ${(S.lb||lc(S.m))===o?'selected':''}>${o}</option>`).join('')}</select></div>`
- +`<div class="cd"><b>Horário real de decolagem</b><div class="sm" style="margin-top:6px">Usado para calcular o ETA do retorno operacional.</div><div class="row" style="margin-top:6px"><input id="dreal" value="${E((S.op21&&S.op21.depReal)||'')}" placeholder="HH:MM" oninput="S.op21=S.op21||{};S.op21.depReal=this.value;save()"><button onclick="S.op21=S.op21||{};S.op21.depReal=new Date().toTimeString().slice(0,5);save();md()">Agora</button></div></div>`
+ 
  +`<div class="cd"><b>Colar texto das OS (opcional)</b><div class="sm">Pode colar bagunçado. O que não for entendido aparece em aviso, e você completa à mão nos carros abaixo.</div><textarea id="os" style="min-height:90px"></textarea><div class="row" style="margin-top:6px"><button onclick="dict('#os',this)">🎤 Ditar</button><button class="p" onclick="rOS()">Ler OS</button></div><div class="sm">Ditado: precisa de internet. Ex.: "carro 144 leva o Alex e o André para Niterói e depois a Juliana para Rio das Ostras".</div></div>`
  +ppUI()+((S.W||[]).length?`<div class="cd">${S.W.map(w=>`<div class="w">⚠️ ${E(w)}</div>`).join('')}</div>`:'')
  +(t?`<div class="cd"><b>Chegou ${ch} · Dispensou ${di} · Pendente ${t-ch-di}</b><div class="bar"><i style="width:${(ch+di)/t*100}%"></i></div></div>`:'')
@@ -1035,7 +1130,7 @@ try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigato
    IC() desenha um ícone do conjunto (sprite no topo do <body>) · nav() troca de área ·
    decorate() põe ícone nos botões que o JS antigo cria (sem mudar o texto das mensagens). ══ */
 const IC=(n,c)=>`<svg class="i${c?' '+c:''}" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg>`;
-const NAV=[['inicio','Início','home'],['voos','Voos','heli'],['prox','Próximos','clock'],['checkin','Check-in','user'],['status','Status','pulse'],['desemb','Desembarque','down'],['comm','Comunicações','chat'],['cfg','Configurações','sliders']];
+const NAV=[['inicio','Início','home'],['voos','Voos','heli'],['prox','Próximos','clock'],['checkin','Check-in','user'],['status','Status','pulse'],['desemb','Desembarque','down'],['comm','Comunicações','chat'],['manual','Manual','file'],['cfg','Configurações','sliders']];
 const VIVO=()=>!!(ID&&S&&S.m&&S.ok);
 function clr(){ID='';S={};history.replaceState(null,'',location.pathname)}
 function scr(v,h,n){$('#app').innerHTML=`<div class="screen" data-view="${v}"${n?` data-n="${n}"`:''}>${h}</div>`;scrollTo(0,0)}
@@ -1047,9 +1142,96 @@ function inicio(){const n=IX().length;
  +tile('clock','Próximos voos','Planejar os voos programados','prox()')
  +tile('bell','O que fazer agora?','Prioridades operacionais e lembretes','agora21()')
  +tile('down','Desembarque Modec','Sem manifesto (uso livre)','clr();freeMd()')
- +tile('car','Desembarque Locatrans','Sem manifesto (uso livre)','clr();freeLo()')+`</div>`)}
+ +tile('car','Desembarque Locatrans','Sem manifesto (uso livre)','clr();freeLo()')
+ +tile('file','Manual de Atendimento','Procedimentos passo a passo','manualAtend()')+`</div>`)}
 function need(n){const L={checkin:'o Check-in',status:'o Status do voo',desemb:'o Desembarque'};
  scr('need',`<h2>Escolha um voo primeiro</h2><div class="cd"><p>Para usar ${L[n]||'esta área'}, abra um voo salvo ou comece um novo.</p><div class="row"><button class="p" onclick="rst()">Ver voos</button><button onclick="clr();novo()">Novo voo</button></div></div>`,n)}
+/* ===== V-OPS 4.0 · Manual de Atendimento =====
+   O conteúdo NÃO fica aqui: vem dos arquivos da pasta manual/ (index.json + um JSON por procedimento).
+   Regra: só aparece como procedimento o que estiver com status "aprovado" e com as 6 seções preenchidas.
+   Qualquer outra coisa aparece como "em elaboração", sem nenhum passo. */
+const MANUAL=(()=>{
+ const BASE='manual/',SEC=[['quando','Quando utilizar'],['antes','O que verificar antes de começar'],['passos','Passos'],['mensagens','Mensagens prontas'],['erros','Erros comuns'],['confirmar','Como confirmar que terminou corretamente']];
+ const PREVIA=/[?&]manualPreview=1/.test(location.search);
+ let IDX=null,PROC={},MSGS=[];
+ const getJ=async f=>{const r=await fetch(BASE+f,{cache:'no-cache'});if(!r.ok)throw new Error(r.status);return JSON.parse(await r.text())};
+ const txt=v=>String(v==null?'':v).trim();
+ const arr=v=>Array.isArray(v)?v:(txt(v)?[v]:[]);
+ const itemTxt=x=>typeof x==='object'&&x?[x.titulo,x.texto].map(txt).filter(Boolean).join(' ') :txt(x);
+ const temMarca=t=>/\[PREENCHER/i.test(t)||/\bEXEMPLO\b/.test(t);
+ /* devolve {ok, faltam[]} — ok só com status aprovado, 6 seções preenchidas, aprovação registrada e nenhum texto de exemplo */
+ const avaliar=d=>{
+  const falta=[];
+  if(!d||typeof d!=='object')return {ok:false,faltam:['arquivo inválido']};
+  if(d.status!=='aprovado')falta.push('status não é "aprovado"');
+  SEC.forEach(([k,l])=>{
+   const v=arr(d[k]);
+   if(!v.length||!v.some(x=>itemTxt(x)))falta.push(l);
+   if(k==='mensagens')v.forEach(m=>{if(!(m&&txt(m.titulo)&&txt(m.texto)))falta.push('mensagem sem título ou texto')});
+  });
+  const ap=d.aprovacao||{};if(!txt(ap.por)||!txt(ap.data))falta.push('aprovação (quem e quando)');
+  if(temMarca(JSON.stringify(d)))falta.push('contém texto de exemplo ([PREENCHER] / EXEMPLO)');
+  return {ok:!falta.length,faltam:uniqL(falta)};
+ };
+ const uniqL=a=>[...new Set(a)];
+ const carregar=async()=>{
+  if(IDX&&IDX._ok)return IDX;
+  try{IDX=await getJ('index.json');IDX._ok=1}catch(e){IDX={_ok:0,erro:1,categorias:[],procedimentos:{},contextos:{}};return IDX}
+  const ids=Object.keys(IDX.procedimentos||{});
+  await Promise.all(ids.map(async id=>{try{const d=await getJ(IDX.procedimentos[id].arquivo);PROC[id]={d,av:avaliar(d)}}catch(e){PROC[id]={d:null,av:{ok:false,faltam:['arquivo não carregou']},erro:1}}}));
+  return IDX;
+ };
+ const recarregar=()=>{IDX=null;PROC={};return carregar()};
+ const titulo=id=>((IDX.procedimentos[id]||{}).titulo)||id;
+ const visivel=id=>{const p=PROC[id];return !!p&&(p.av.ok||(PREVIA&&p.d))};
+ const back=()=>`<div class="row" style="margin:6px 0 12px;flex-wrap:wrap"><button onclick="manualAtend()">${IC('back')}<span>Manual</span></button>${(VIVO()&&S.tab)?`<button onclick="tab(S.tab)">${IC('heli')}<span>Voltar ao voo</span></button>`:''}</div>`;
+ const ul=a=>`<ul>${a.map(x=>`<li>${E(itemTxt(x))}</li>`).join('')}</ul>`;
+ const secao=(d,k,l)=>{
+  const v=arr(d[k]);if(!v.length)return '';
+  let h;
+  if(k==='passos')h=`<ol class="mn-passos">${v.map(x=>typeof x==='object'&&x?`<li><b>${E(txt(x.titulo))}</b>${txt(x.texto)?`<div class="sm">${E(txt(x.texto))}</div>`:''}</li>`:`<li>${E(txt(x))}</li>`).join('')}</ol>`;
+  else if(k==='mensagens'){MSGS=MSGS.concat(v.map(m=>txt(m.texto)));const base=MSGS.length-v.length;h=v.map((m,i)=>`<div class="mn-msg"><b>${E(txt(m.titulo))}</b><div class="cm22-preview">${E(txt(m.texto))}</div><div class="row" style="margin-top:8px"><button class="p" onclick="MANUAL.copiar(${base+i},this)">${IC('copy')}<span>Copiar</span></button></div></div>`).join('')}
+  else h=ul(v);
+  return `<div class="cd"><b>${E(l)}</b><div style="margin-top:8px">${h}</div></div>`;
+ };
+ const telaLista=async(soCat)=>{
+  scr('manual','<h2>Manual de Atendimento</h2><p class="sm">Carregando…</p>');
+  await carregar();
+  if(IDX.erro){scr('manual',`<h2>Manual de Atendimento</h2><div class="w">Não consegui carregar o manual agora. Verifique a conexão e tente de novo. Se o aparelho já abriu o manual antes, ele funciona offline.</div><div class="row"><button class="p" onclick="MANUAL.recarregar().then(()=>manualAtend())">Tentar de novo</button></div>`);return}
+  const cats=(IDX.categorias||[]).filter(c=>!soCat||c.id===soCat);
+  const h=cats.map(c=>`<h3 class="mn-cat">${E(c.nome)}</h3><div class="acts">${(c.procedimentos||[]).map(id=>{const p=PROC[id],ok=p&&p.av.ok;return tile(ok?'file':'clock',E(titulo(id)),ok?'Procedimento aprovado':'Em elaboração · conteúdo oficial pendente',`manualProc(${E(JSON.stringify(id))})`,false)}).join('')}</div>`).join('');
+  scr('manual',`<h2>Manual de Atendimento</h2>${PREVIA?'<div class="w"><b>MODO PRÉVIA:</b> rascunhos aparecem com faixa vermelha e NÃO são procedimentos aprovados.</div>':''}${(VIVO()&&S.tab)?`<div class="row" style="margin-bottom:10px"><button onclick="tab(S.tab)">${IC('heli')}<span>Voltar ao voo</span></button></div>`:''}${soCat?`<div class="row" style="margin-bottom:10px"><button onclick="manualAtend()">${IC('back')}<span>Todas as categorias</span></button></div>`:''}${h||'<div class="sm">Nenhum procedimento cadastrado.</div>'}`);
+ };
+ const telaProc=async id=>{
+  scr('manual','<h2>Manual de Atendimento</h2><p class="sm">Carregando…</p>');
+  await carregar();
+  const p=PROC[id];
+  if(!p){scr('manual',back()+'<div class="w">Procedimento não encontrado no manual.</div>');return}
+  if(!visivel(id)){
+   scr('manual',back()+`<h2>${E(titulo(id))}</h2><div class="w"><b>Em elaboração.</b> O conteúdo oficial deste procedimento ainda não foi publicado. Não use outro texto no lugar dele. Fale com o responsável pelo manual.</div>`);return}
+  const d=p.d;MSGS=[];
+  const ap=d.aprovacao||{};
+  const rasc=!p.av.ok;
+  scr('manual',back()+`<h2>${E(txt(d.titulo)||titulo(id))}</h2>`
+   +(rasc?`<div class="w" style="border-color:#dc2626"><b style="color:#b91c1c">RASCUNHO — NÃO APROVADO. Não usar como instrução oficial.</b><div class="sm">Falta: ${E(p.av.faltam.join('; '))}</div></div>`
+         :`<p class="sm">Manual oficial${txt(ap.versao)?' · versão '+E(txt(ap.versao)):''} · aprovado por ${E(txt(ap.por))} em ${E(txt(ap.data))}</p>`)
+   +SEC.map(([k,l])=>secao(d,k,l)).join(''));
+ };
+ const copiar=(i,btn)=>{const t=MSGS[i];if(!t)return;cpy(t);if(btn){const o=btn.innerHTML;btn.innerHTML=IC('check')+'<span>Copiado ✓</span>';setTimeout(()=>{btn.innerHTML=o},1800)}};
+ /* botão (?): abre o procedimento ligado à tela atual, conforme "contextos" em manual/index.json */
+ const ajuda=async()=>{
+  const ctx=(typeof S==='object'&&S&&S.tab)||'';
+  await carregar();
+  const alvo=(IDX.contextos||{})[ctx]||'manual';
+  if(alvo==='manual')return telaLista();
+  if(alvo.indexOf('cat:')===0)return telaLista(alvo.slice(4));
+  return telaProc(alvo);
+ };
+ return {lista:telaLista,proc:telaProc,ajuda,copiar,recarregar,avaliar,carregar};
+})();
+function manualAtend(){MANUAL.lista()}
+function manualProc(id){MANUAL.proc(id)}
+function manualAjuda(){MANUAL.ajuda()}
 function comm(){const v=VIVO(),f=v&&S.free;
  scr('comm',`<h2>Comunicações</h2><p class="sm">Mensagens prontas para copiar e enviar. Elas ficam dentro de cada voo, na aba 3.</p>`+(v?'':`<div class="w">Abra um voo para ver as mensagens dele.</div>`)
  +`<div class="acts">`+tile('chat','Comunicações do voo','Andamento, Aerojac e transferência',"tab('cm')",!v||f)+tile('pulse','Status do voo','Status, previsão para motoristas e para o rádio',"tab('st')",!v||f)
@@ -1060,9 +1242,9 @@ function comm(){const v=VIVO(),f=v&&S.free;
 function cfg(){
  scr('cfg',`<h2>Configurações</h2><div class="cd"><b>Aparência</b><p class="sm" style="margin-top:6px">Escolha o modo que fica mais confortável para os seus olhos.</p><button class="p" data-theme onclick="theme()"></button></div><div class="cd"><b>Tamanho da interface</b><p class="sm" style="margin-top:6px">Aumenta ou diminui tudo na tela: letras, botões e cartões. 100% é o tamanho que o seu aparelho já usa.</p><div class="zc"><button data-zm onclick="zoomBy(-1)" aria-label="Diminuir a interface">A−</button><output data-zv aria-live="polite"></output><button data-zp onclick="zoomBy(1)" aria-label="Aumentar a interface">A+</button><button onclick="zoomSet(1,1)">Voltar ao padrão</button></div></div>`
  +`<div id="vops-cfg"></div>`+syncCard()+learnedCard()+ag21CfgCard()
- +`<div class="cd"><b>Sobre</b><p class="sm" style="margin-top:6px"><b>V-OPS · Flight &amp; Ground Operations</b><br>Versão 2.3.0 (base 8.2.1). Seus voos ficam salvos neste aparelho e, com a conta Google conectada, também na sua conta na nuvem.</p><p class="sm">Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></p></div>`);themeUI();zoomUI()}
+ +`<div class="cd"><b>Sobre</b><p class="sm" style="margin-top:6px"><b>V-OPS · Flight &amp; Ground Operations</b><br>Versão 4.2.0 (base 8.2.1). Seus voos ficam salvos neste aparelho e, com a conta Google conectada, também na sua conta na nuvem.</p><p class="sm">Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></p></div>`);themeUI();zoomUI()}
 function nav(n){closeSheet();
- if(n==='inicio')return inicio();if(n==='voos')return rst();if(n==='prox')return prox();if(n==='cfg')return cfg();if(n==='comm')return (VIVO()&&!S.free&&!(ID&&S&&S.m&&!S.ok))?tab('cm'):comm();
+ if(n==='inicio')return inicio();if(n==='voos')return rst();if(n==='prox')return prox();if(n==='cfg')return cfg();if(n==='manual')return manualAtend();if(n==='comm')return (VIVO()&&!S.free&&!(ID&&S&&S.m&&!S.ok))?tab('cm'):comm();
  const t={checkin:'ck',status:'st',desemb:(S&&S.tab==='lo'?'lo':'md')}[n];
  if(ID&&S&&S.m&&!S.ok){rev();toast('Confirme os dados do voo para continuar');return}
  if(!VIVO())return need(n);
@@ -1072,12 +1254,12 @@ function openSheet(){const s=$('#vsheet');s.hidden=false;document.body.classList
 function closeSheet(){const s=$('#vsheet');if(s&&!s.hidden){s.hidden=true;document.body.classList.remove('lock')}}
 function buildNav(){
  const it=([k,t,i],c)=>`<button class="${c}" data-n="${k}" onclick="nav('${k}')">${IC(i)}<span>${t}</span></button>`,by={};NAV.forEach(x=>by[x[0]]=x);
- $('#vsn').innerHTML=`<button class="brand" onclick="nav('inicio')" aria-label="V-OPS, Flight and Ground Operations. Ir para o Início"><img class="logo" src="icon-192.png" alt="" width="44" height="44"><span><b>V-OPS</b><small>Flight &amp; Ground Operations</small></span></button><div class="ns">${NAV.map(x=>it(x,'ni')).join('')}</div><div class="sfoot">V-OPS 2.3.0<br>Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></div>`;
+ $('#vsn').innerHTML=`<button class="brand" onclick="nav('inicio')" aria-label="V-OPS, Flight and Ground Operations. Ir para o Início"><img class="logo" src="icon-192.png" alt="" width="44" height="44"><span><b>V-OPS</b><small>Flight &amp; Ground Operations</small></span></button><div class="ns">${NAV.map(x=>it(x,'ni')).join('')}</div><div class="sfoot">V-OPS 4.2.0<br>Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></div>`;
  $('#vbn').innerHTML=['inicio','voos','prox','checkin','status'].map(k=>it(by[k],'bi')).join('')+`<button class="bi" data-n="mais" onclick="openSheet()" aria-haspopup="dialog">${IC('more')}<span>Mais</span></button>`;
- $('#vsheet').innerHTML=`<div class="sh-bg" onclick="closeSheet()"></div><div class="sh-p"><div class="sh-h"><b>Mais opções</b><button onclick="closeSheet()">${IC('x')}<span>Fechar</span></button></div>${['inicio','prox','desemb','comm','cfg'].map(k=>it(by[k],'ni')).join('')}</div>`}
+ $('#vsheet').innerHTML=`<div class="sh-bg" onclick="closeSheet()"></div><div class="sh-p"><div class="sh-h"><b>Mais opções</b><button onclick="closeSheet()">${IC('x')}<span>Fechar</span></button></div>${['inicio','prox','desemb','comm','manual','cfg'].map(k=>it(by[k],'ni')).join('')}</div>`}
 function navSync(){const a=$('#app');if(!a)return;const sc=a.querySelector(':scope>.screen'),live=VIVO();let c='voos';
  if(sc)c=sc.dataset.view==='need'?sc.dataset.n:sc.dataset.view;else if(live)c={ck:'checkin',st:'status',cm:'comm',md:'desemb',lo:'desemb'}[S.tab]||'checkin';
- const mais=['desemb','comm','cfg'].includes(c),fr=!!(live&&S.free);
+ const mais=['desemb','comm','manual','cfg'].includes(c),fr=!!(live&&S.free);
  document.querySelectorAll('.ni,.bi').forEach(b=>{const k=b.dataset.n,on=k==='mais'?mais:k===c;b.classList.toggle('cur',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
   b.classList.toggle('dim',(['checkin','status','desemb','comm'].includes(k)&&!live)||(fr&&['checkin','status'].includes(k)))});
  if(!sc&&live&&!S.free&&(S.tab==='md'||S.tab==='lo')&&a.querySelector('#v')&&!a.querySelector('.seg')){const t=document.getElementById('tabs'),d=document.createElement('div');d.className='seg';d.setAttribute('role','group');d.setAttribute('aria-label','Tipo de desembarque');
@@ -1127,7 +1309,7 @@ const VOPS21=(()=>{const COMPANY_RULES=[
  const parseDateBR=s=>{const m=String(s||'').match(/(\d{2})\/(\d{2})\/(\d{4})/);if(!m)return null;return {d:+m[1],m:+m[2],y:+m[3]}};
  const mkTs=(dateBR,hm)=>{if(!dateBR||!hmOk(hm))return null;const [h,m]=hm.split(':').map(Number);return new Date(dateBR.y,dateBR.m-1,dateBR.d,h,m,0,0).getTime()};
  const fmtHM=ts=>{const d=new Date(ts);return pad(d.getHours())+':'+pad(d.getMinutes())};
- const detectRule=f=>{const m=f&&f.m||{},txt=norm([m.cia,m.atend,m.unit,m.tipo].filter(Boolean).join(' '));for(const r of COMPANY_RULES){if(r.id==='default')continue;if(r.match.some(k=>txt.includes(norm(k))))return r}return COMPANY_RULES[COMPANY_RULES.length-1]};
+ const detectRule=f=>{const m=f&&f.m||{},un=(typeof UN!=='undefined'&&UN[m.unit])||[],txt=norm([m.cia,m.atend,m.unit,m.tipo,un[1]].filter(Boolean).join(' '));for(const r of COMPANY_RULES){if(r.id==='default')continue;if(r.match.some(k=>txt.includes(norm(k))))return r}return COMPANY_RULES[COMPANY_RULES.length-1]};
  const flightIdent=(id,f)=>{const m=f&&f.m||{};return String(m.atend||m.unit||id||'VOO').trim()};
  const paxDone=f=>{if(!f||!Array.isArray(f.cars))return false;const a=f.cars.flatMap(c=>Array.isArray(c&&c.p)?c.p:[]).filter(p=>p&&p.n);if(!a.length)return false;return a.every(p=>p.s===1||p.s===2)};
  const statusDone=f=>!!(f&&f.gen);
@@ -1276,7 +1458,7 @@ const COMM22=(()=>{
   return {detalhes,modecLista:modec,equipe};
  };
  const autoVals=f=>{if(!f)return {};return Object.assign({voo:f.voo,prefixo:f.prefixo,etd:f.etd,horaDecolagem:f.horaDecolagem,horaEncerramento:calcEnc(f.etd)},flightBlocks(f))};
- const passengerPool=f=>{const names=[];try{((f&&f.data&&f.data.ida)||[]).forEach(p=>p&&p.n&&names.push(String(p.n).trim()))}catch(e){}return uniq(names).sort((a,b)=>a.localeCompare(b,'pt-BR'))};
+ const passengerPool=f=>{const names=[];try{((f&&f.data&&f.data.ida)||[]).forEach(p=>{if(!(p&&p.n))return;let e=String(p.e||'').trim();if(!e||e==='Empresa não informada')e='Empresa não informada';else if(typeof cap1==='function')e=cap1(e);names.push(String(p.n).trim()+' - '+e)})}catch(e){}return uniq(names).sort((a,b)=>a.localeCompare(b,'pt-BR'))};
 
  /* valor de um campo = o que o usuário digitou, senão o automático do voo */
  const form=mid=>(state.forms[mid]=state.forms[mid]||{});

@@ -1,0 +1,16 @@
+{
+  "id": "desembarque-locatrans",
+  "titulo": "Desembarque Locatrans",
+  "status": "pendente",
+  "aprovacao": {
+    "por": "",
+    "data": "",
+    "versao": ""
+  },
+  "quando": "",
+  "antes": [],
+  "passos": [],
+  "mensagens": [],
+  "erros": [],
+  "confirmar": []
+}

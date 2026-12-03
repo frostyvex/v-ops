@@ -1,0 +1,29 @@
+{
+  "titulo": "Manual de Atendimento",
+  "aviso": "Este manual só mostra procedimentos marcados como aprovados e completos.",
+  "categorias": [
+    {
+      "id": "transferencia",
+      "nome": "Transferência de voo",
+      "procedimentos": ["transferencia-sem-checkin", "transferencia-apos-checkin"]
+    },
+    {
+      "id": "desembarque",
+      "nome": "Desembarque",
+      "procedimentos": ["desembarque-modec", "desembarque-locatrans"]
+    }
+  ],
+  "procedimentos": {
+    "transferencia-sem-checkin": { "titulo": "Transferência sem check-in realizado", "arquivo": "transferencia-sem-checkin.json" },
+    "transferencia-apos-checkin": { "titulo": "Transferência após check-in", "arquivo": "transferencia-apos-checkin.json" },
+    "desembarque-modec": { "titulo": "Desembarque MODEC", "arquivo": "desembarque-modec.json" },
+    "desembarque-locatrans": { "titulo": "Desembarque Locatrans", "arquivo": "desembarque-locatrans.json" }
+  },
+  "contextos": {
+    "ck": "manual",
+    "st": "manual",
+    "cm": "cat:transferencia",
+    "md": "desembarque-modec",
+    "lo": "desembarque-locatrans"
+  }
+}

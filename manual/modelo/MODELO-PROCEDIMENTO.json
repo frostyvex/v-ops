@@ -1,0 +1,36 @@
+{
+  "_LEIA": "MODELO DE EDIÇÃO. Este arquivo NÃO é lido pelo app. Copie para a pasta manual/, renomeie, preencha SOMENTE com o texto do manual oficial e troque status para \"aprovado\".",
+  "id": "identificador-sem-espaco",
+  "titulo": "Título do procedimento",
+  "status": "pendente",
+  "aprovacao": {
+    "por": "[PREENCHER] nome de quem aprovou",
+    "data": "[PREENCHER] AAAA-MM-DD",
+    "versao": "[PREENCHER] versão do manual"
+  },
+  "quando": "[PREENCHER] texto do manual oficial: quando utilizar.",
+  "antes": [
+    "[PREENCHER] item de verificação 1",
+    "[PREENCHER] item de verificação 2"
+  ],
+  "passos": [
+    "[PREENCHER] passo 1 (curto)",
+    "[PREENCHER] passo 2 (curto)",
+    {
+      "titulo": "[PREENCHER] passo com título",
+      "texto": "[PREENCHER] detalhe do passo"
+    }
+  ],
+  "mensagens": [
+    {
+      "titulo": "[PREENCHER] nome da mensagem",
+      "texto": "[PREENCHER] texto exato da mensagem oficial para copiar"
+    }
+  ],
+  "erros": [
+    "[PREENCHER] erro comum 1"
+  ],
+  "confirmar": [
+    "[PREENCHER] como confirmar que terminou corretamente"
+  ]
+}
