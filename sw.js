@@ -1,7 +1,7 @@
 /* Service worker: deixa o painel funcionar sem internet.
    Estratégia: tenta a internet primeiro (pega a versão nova); se estiver offline, usa a cópia guardada.
    Para forçar atualização em todos os aparelhos, troque o número em VERSAO ao publicar uma versão nova. */
-const VERSAO = 'v-ops-2.3.0';
+const VERSAO = 'v-ops-4.2.0';
 const CACHE = 'vops-' + VERSAO;
 const ARQUIVOS = ['./', './index.html', './vops-cloud.js', './firebase-config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon-64.png', './vendor/pdfjs/pdf.min.mjs', './vendor/pdfjs/pdf.worker.min.mjs'];
 
