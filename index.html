@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#5426A8"><meta name="description" content="V-OPS · Flight &amp; Ground Operations"><link rel="apple-touch-icon" href="apple-touch-icon-v2.png"><link rel="icon" type="image/png" sizes="64x64" href="favicon-64-v2.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="V-OPS"><link rel="preload" as="image" href="splash-v.jpg" media="(orientation: portrait) and (max-aspect-ratio: 17/20)"><link rel="preload" as="image" href="splash-h.jpg" media="(orientation: landscape), (min-aspect-ratio: 17/20)">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#5426A8"><meta name="description" content="V-OPS · Flight &amp; Ground Operations"><link rel="apple-touch-icon" href="apple-touch-icon-v2.png"><link rel="icon" type="image/png" sizes="64x64" href="favicon-64-v2.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="V-OPS"><link rel="preload" as="image" href="splash-poster.jpg"><link rel="preload" as="video" href="splash.mp4" type="video/mp4">
 <title>V-OPS · Flight &amp; Ground Operations</title>
 <script>try{var _z=parseFloat(localStorage.getItem("vopsz"));if(_z>=.6&&_z<=1.6)document.documentElement.style.setProperty("--z",_z)}catch(e){}</script>
 <!-- V-OPS 1.4 · configuração pública do Firebase (projeto v-ops-8aa9f). Não há segredo aqui: a proteção está nas regras do Firestore. -->
@@ -329,20 +329,26 @@ html[data-vops-gate="1"] #app,html[data-vops-gate="1"] #fb{visibility:hidden}
 /* ── Tela de abertura V-OPS (somente visual; não mexe em dados nem funções) ── */
 #vops-splash{position:fixed;left:0;top:0;zoom:calc(1/var(--z,1));width:100vw;height:100vh;height:100dvh;z-index:2147483000;overflow:hidden;pointer-events:none;
 background:#1e1064 linear-gradient(180deg,#1e1064 0%,#3a1fa0 45%,#160d59 75%,#150847 100%);opacity:1;transition:opacity .35s ease;
-animation:vopsSplashOut .01s linear 3.5s forwards}
-#vops-splash img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 42%}
+animation:vopsSplashOut .01s linear 9s forwards}
+#vops-splash .vs-bg{position:absolute;left:0;top:0;width:100%;height:100%;background:url(splash-bg.jpg) 50% 50%/cover no-repeat}
+#vops-splash video{position:absolute;display:block;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;background:transparent}
+/* Telas em pé e estreitas: o vídeo widescreen é ampliado para o nome caber inteiro (símbolo + "Flight & Ground Operations"),
+   centralizado no símbolo; o excesso lateral é cortado e as bordas de cima/baixo se fundem ao fundo desfocado. */
+@media (orientation:portrait) and (max-aspect-ratio:17/20){#vops-splash video{width:270vw;height:151.9vw;left:50%;top:calc(40vh - 64.6vw);top:calc(40dvh - 64.6vw);transform:translateX(-50%);
+-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 13%,#000 87%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 13%,#000 87%,transparent 100%)}}
 #vops-splash.out{opacity:0}
 @keyframes vopsSplashOut{to{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){#vops-splash{transition:none}}
-</style><noscript><style>#vops-splash{display:none}</style></noscript></head><body><div id="vops-splash" aria-hidden="true"><picture><source media="(orientation: landscape), (min-aspect-ratio: 17/20)" srcset="splash-h.jpg"><img src="splash-v.jpg" alt="" decoding="async" fetchpriority="high" draggable="false"></picture></div>
-<script>(function(){var s=document.getElementById("vops-splash");if(!s)return;var MIN=1000,TC="#1e1064",mt=document.querySelector('meta[name=theme-color]'),old=mt&&mt.getAttribute("content"),gone=0,dom=0,
+</style><noscript><style>#vops-splash{display:none}</style></noscript></head><body><div id="vops-splash" aria-hidden="true"><div class="vs-bg"></div><video id="vops-sv" muted autoplay loop playsinline preload="auto" poster="splash-poster.jpg" disablepictureinpicture disableremoteplayback tabindex="-1"><source src="splash.mp4" type="video/mp4"></video></div>
+<script>(function(){var s=document.getElementById("vops-splash");if(!s)return;var MIN=3000,TC="#1e1064",mt=document.querySelector('meta[name=theme-color]'),old=mt&&mt.getAttribute("content"),gone=0,dom=0,
 rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 if(mt)mt.setAttribute("content",TC);
+var sv=document.getElementById("vops-sv");if(sv){sv.muted=true;if(rm){sv.removeAttribute("autoplay");try{sv.pause()}catch(e){}}else{try{var pp=sv.play();if(pp&&pp.catch)pp.catch(function(){})}catch(e){}}}
 function kill(){if(gone)return;gone=1;if(mt&&mt.getAttribute("content")===TC&&old)mt.setAttribute("content",old);if(s.parentNode)s.parentNode.removeChild(s)}
 function hide(){if(gone)return;if(mt&&mt.getAttribute("content")===TC&&old)mt.setAttribute("content",old);if(rm){kill();return}s.classList.add("out");setTimeout(kill,420)}
 function go(){var t=performance.now();setTimeout(hide,Math.max(0,MIN-t))}
-if(document.readyState!=="loading")go();else document.addEventListener("DOMContentLoaded",go);
-setTimeout(hide,4000)})();</script>
+if(document.readyState==="complete")go();else window.addEventListener("load",go);
+setTimeout(hide,8000)})();</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></symbol>
 <symbol id="i-heli" viewBox="0 0 24 24"><path d="M3 5h18M12 5v3"/><path d="M6 14.5c0-3.3 2.7-6.5 6.5-6.5H15a4 4 0 0 1 4 4v2.5z"/><path d="M6 12H2.5M2.5 9.5v5"/><path d="M7 20h11M9.5 16.8V20m5-3.2V20"/></symbol>
 <symbol id="i-user" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 11l2 2 4-4"/></symbol>
@@ -1265,7 +1271,7 @@ function comm(){const v=VIVO(),f=v&&S.free;
 function cfg(){
  scr('cfg',`<h2>Configurações</h2><div class="cd"><b>Aparência</b><p class="sm" style="margin-top:6px">Escolha o modo que fica mais confortável para os seus olhos.</p><button class="p" data-theme onclick="theme()"></button></div><div class="cd"><b>Tamanho da interface</b><p class="sm" style="margin-top:6px">Aumenta ou diminui tudo na tela: letras, botões e cartões. 100% é o tamanho que o seu aparelho já usa.</p><div class="zc"><button data-zm onclick="zoomBy(-1)" aria-label="Diminuir a interface">A−</button><output data-zv aria-live="polite"></output><button data-zp onclick="zoomBy(1)" aria-label="Aumentar a interface">A+</button><button onclick="zoomSet(1,1)">Voltar ao padrão</button></div></div>`
  +`<div id="vops-cfg"></div>`+syncCard()+learnedCard()+ag21CfgCard()
- +`<div class="cd"><b>Sobre</b><p class="sm" style="margin-top:6px"><b>V-OPS · Flight &amp; Ground Operations</b><br>Versão 4.3.1 (base 8.2.1). Seus voos ficam salvos neste aparelho e, com a conta Google conectada, também na sua conta na nuvem.</p><p class="sm">Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></p></div>`);themeUI();zoomUI()}
+ +`<div class="cd"><b>Sobre</b><p class="sm" style="margin-top:6px"><b>V-OPS · Flight &amp; Ground Operations</b><br>Versão 4.4.0 (base 8.2.1). Seus voos ficam salvos neste aparelho e, com a conta Google conectada, também na sua conta na nuvem.</p><p class="sm">Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></p></div>`);themeUI();zoomUI()}
 function nav(n){closeSheet();
  if(n==='inicio')return inicio();if(n==='voos')return rst();if(n==='prox')return prox();if(n==='cfg')return cfg();if(n==='manual')return manualAtend();if(n==='comm')return (VIVO()&&!S.free&&!(ID&&S&&S.m&&!S.ok))?tab('cm'):comm();
  const t={checkin:'ck',status:'st',desemb:(S&&S.tab==='lo'?'lo':'md')}[n];

@@ -1,9 +1,9 @@
 /* Service worker: deixa o painel funcionar sem internet.
    Estratégia: tenta a internet primeiro (pega a versão nova); se estiver offline, usa a cópia guardada.
    Para forçar atualização em todos os aparelhos, troque o número em VERSAO ao publicar uma versão nova. */
-const VERSAO = 'v-ops-4.3.1';
+const VERSAO = 'v-ops-4.4.0';
 const CACHE = 'vops-' + VERSAO;
-const ARQUIVOS = ['./', './index.html', './vops-cloud.js', './firebase-config.js', './manifest.webmanifest', './splash-v.jpg', './splash-h.jpg', './apple-touch-icon-v2.png', './favicon-64-v2.png', './icon-192-v2.png', './icon-512-v2.png', './icon-maskable-192-v2.png', './icon-maskable-512-v2.png', './vendor/pdfjs/pdf.min.mjs', './vendor/pdfjs/pdf.worker.min.mjs'];
+const ARQUIVOS = ['./', './index.html', './vops-cloud.js', './firebase-config.js', './manifest.webmanifest', './splash-poster.jpg', './splash-bg.jpg', './apple-touch-icon-v2.png', './favicon-64-v2.png', './icon-192-v2.png', './icon-512-v2.png', './icon-maskable-192-v2.png', './icon-maskable-512-v2.png', './vendor/pdfjs/pdf.min.mjs', './vendor/pdfjs/pdf.worker.min.mjs'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS)).then(() => self.skipWaiting()));
@@ -33,6 +33,7 @@ self.addEventListener('fetch', e => {
   }
 
   if (u.origin !== location.origin) return; // não mexe no Google/WhatsApp
+  if (/\.mp4$/i.test(u.pathname)) return; // vídeo de abertura: o navegador cuida (pedidos Range); sem rede, aparece a imagem do 1º quadro
   e.respondWith(
     fetch(r)
       .then(res => { const c = res.clone(); caches.open(CACHE).then(x => x.put(r, c)); return res; })
