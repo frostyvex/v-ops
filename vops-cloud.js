@@ -33,7 +33,7 @@
   /* ─────────────────────────── configuração ─────────────────────────── */
   var CFG = (root && root.VOPS_FIREBASE) || {};
   var SDK = 'https://www.gstatic.com/firebasejs/10.12.5/';
-  var APP_VER = '1.4.1';
+  var APP_VER = '1.5.0';
   var SCHEMA = 1;
 
   function isConfigured() {
@@ -70,9 +70,10 @@
   var K_Q = 'loc6_q';
   var K_PV = 'loc6_pv';
   var K_CM = 'loc6_cm';
+  var K_PMD = 'loc6_pmd';   /* exclusões de memória por passageiro (para a exclusão chegar aos outros aparelhos) */
   var K_FLIGHT = 'loc6_';
   /* Chaves que NÃO são dados de conta (tema, zoom, tabela de equipamentos, chave legada). */
-  var KEEP = { loc6_pv: 1, loc6t: 1, loc6_eq: 1, loc6_key: 1, loc6_since: 1, vopsz: 1, loc6u_last: 1, loc6_pm: 1, loc6_ce: 1, loc6_cg: 1, loc6_q: 1, loc6_cm: 1 };
+  var KEEP = { loc6_pv: 1, loc6t: 1, loc6_eq: 1, loc6_key: 1, loc6_since: 1, vopsz: 1, loc6u_last: 1, loc6_pm: 1, loc6_ce: 1, loc6_cg: 1, loc6_q: 1, loc6_cm: 1, loc6_pmd: 1 };
 
   /* Id de voo = letras/números (base 36), podendo ter hífen das cópias (a-c1x). Chaves auxiliares do app
      (loc6_r21_seen, loc6_r21_dis, loc6_eq, loc6_pv...) têm sublinhado ou estão em KEEP e ficam de fora. */
@@ -151,6 +152,7 @@
       ix: ix,
       voos: voos,
       pm: jget(K_PM, {}),
+      pmd: jget(K_PMD, {}),
       ce: jget(K_CE, []),
       cg: jget(K_CG, []),
       q: jget(K_Q, []),
@@ -183,7 +185,7 @@
     readIndex().forEach(function (x) { if (x && x.id) ids[x.id] = 1; });
     store.keys().forEach(function (k) { if (isFlightKey(k)) ids[k.slice(K_FLIGHT.length)] = 1; });
     Object.keys(ids).forEach(function (id) { store.del(K_FLIGHT + id); });
-    store.del(K_IX); store.del(K_PM); store.del(K_CE); store.del(K_CG); store.del(K_Q); store.del(K_PV); store.del(K_CM);
+    store.del(K_IX); store.del(K_PM); store.del(K_PMD); store.del(K_CE); store.del(K_CG); store.del(K_Q); store.del(K_PV); store.del(K_CM);
   }
 
   /* ───────────────────── espelho por conta (offline) ────────────────── */
@@ -194,7 +196,7 @@
   function saveMirror(uid) {
     if (!uid) return;
     var s = snapshotLocal();
-    jset(mirrorKey(uid), { uid: uid, at: clock(), ix: s.ix, voos: s.voos, pm: s.pm, ce: s.ce, cg: s.cg, pv: s.pv, cm: s.cm });
+    jset(mirrorKey(uid), { uid: uid, at: clock(), ix: s.ix, voos: s.voos, pm: s.pm, pmd: s.pmd, ce: s.ce, cg: s.cg, pv: s.pv, cm: s.cm });
   }
 
   /* O espelho só PREENCHE o que falta neste aparelho. Nunca sobrescreve um voo que já existe:
@@ -214,7 +216,7 @@
       }
     });
     jset(K_IX, ix);
-    mergePrefs({ pm: m.pm, ce: m.ce, cg: m.cg });
+    mergePrefs({ pm: m.pm, pmd: m.pmd, ce: m.ce, cg: m.cg });
     if (Array.isArray(m.pv) && !(jget(K_PV, []) || []).length) jset(K_PV, m.pv);
     if (m.cm && typeof m.cm === 'object' && jget(K_CM, null) == null) jset(K_CM, m.cm);
     return n;
@@ -235,7 +237,7 @@
     status: 'idle', msg: '', lastOk: 0,
     dirty: {}, base: {}, conflicts: [], unsub: [], flushing: false,
     app: null, auth: null, db: null, sdk: null, adapter: null,
-    pendingMigrate: null, gateHidden: false, localOnly: false
+    pendingMigrate: null, gateHidden: false, localOnly: false, prefsPending: false
   };
 
   function setStatus(s, msg) {
@@ -267,7 +269,7 @@
   /* ───────────────────── adaptador Firestore ───────────────────────── */
   function firestoreAdapter(db, fns) {
     var doc = fns.doc, getDoc = fns.getDoc, setDoc = fns.setDoc, collection = fns.collection,
-        onSnapshot = fns.onSnapshot, query = fns.query, getDocs = fns.getDocs;
+        onSnapshot = fns.onSnapshot, query = fns.query, getDocs = fns.getDocs, runTransaction = fns.runTransaction;
     function vooRef(uid, id) { return doc(db, 'users', uid, 'voos', id); }
     function prefsRef(uid) { return doc(db, 'users', uid, 'meta', 'prefs'); }
     return {
@@ -293,7 +295,23 @@
       getPrefs: function (uid) {
         return getDoc(prefsRef(uid)).then(function (s) { return s.exists() ? s.data() : null; });
       },
-      setPrefs: function (uid, data) { return setDoc(prefsRef(uid), data); }
+      setPrefs: function (uid, data) { return setDoc(prefsRef(uid), data); },
+      /* Lê, junta e grava numa transação: dois aparelhos nunca se sobrescrevem. */
+      updatePrefs: function (uid, fn) {
+        return runTransaction(db, function (tx) {
+          var ref = prefsRef(uid);
+          return tx.get(ref).then(function (s) {
+            var next = fn(s.exists() ? s.data() : null);
+            tx.set(ref, next);
+            return next;
+          });
+        });
+      },
+      watchPrefs: function (uid, cb, onErr) {
+        return onSnapshot(prefsRef(uid), function (s) {
+          cb(s.exists() ? s.data() : null, !!(s.metadata && s.metadata.hasPendingWrites));
+        }, onErr);
+      }
     };
   }
 
@@ -336,7 +354,7 @@
     if (!st.uid || !st.adapter || st.flushing) return Promise.resolve();
     if (root && root.navigator && root.navigator.onLine === false) { setStatus('off'); return Promise.resolve(); }
     var q = jget(queueKey(st.uid), []);
-    if (!q.length) { if (st.status !== 'ok') setStatus('ok'); return Promise.resolve(); }
+    if (!q.length) { if (st.status !== 'ok') setStatus('ok'); retryPrefs(); return Promise.resolve(); }
     st.flushing = true;
     setStatus('sync');
     var base = jget(baseKey(st.uid), {});
@@ -389,24 +407,113 @@
     });
   }
 
-  function makeConflict(id, local, remote, base) {
+  /* ───────────── qual versão do voo tem mais trabalho feito ─────────────
+     Usado só para escolher a versão PRINCIPAL quando dois aparelhos divergem.
+     A outra nunca é apagada: fica como cópia até você escolher. */
+  function leafCount(o, depth) {
+    if (depth > 6 || o == null) return 0;
+    if (Array.isArray(o)) { var n = 0; o.forEach(function (x) { n += leafCount(x, depth + 1); }); return n; }
+    if (typeof o === 'object') { var m = 0; Object.keys(o).forEach(function (k) { m += leafCount(o[k], depth + 1); }); return m; }
+    if (typeof o === 'string') return o.trim() ? 1 : 0;
+    return o ? 1 : 0;
+  }
+  function flightStats(d) {
+    var s = { pax: 0, ck: 0, ed: 0, fin: !!(d && d.fin), leaf: 0 };
+    ['ida', 'ret'].forEach(function (k) {
+      ((d && d[k]) || []).forEach(function (p) {
+        if (!p) return;
+        s.pax++;
+        if (p.k) s.ck++;
+        if (p.mem || p.man || p.t) s.ed++;
+      });
+    });
+    s.leaf = leafCount(d, 0);
+    return s;
+  }
+  function flightScore(d) {
+    var s = flightStats(d);
+    return (s.fin ? 100000 : 0) + s.ck * 100 + s.ed * 100 + s.pax * 5 + s.leaf;
+  }
+  /* Voo "vazio": sem nenhum passageiro (e que não é desembarque livre). */
+  function isBlankFlight(d) {
+    if (!d || typeof d !== 'object') return true;
+    if (d.free || d.fl) return false;
+    return (((d.ida || []).length) + ((d.ret || []).length)) === 0;
+  }
+
+  function cfKey(uid) { return 'loc6u_' + uid + '_cf'; }
+  function saveConflicts() { if (st.uid) jset(cfKey(st.uid), st.conflicts); }
+  function loadConflicts(uid) {
+    var l = jget(cfKey(uid), []);
+    return (Array.isArray(l) ? l : []).filter(function (c) { return c && c.id && c.copyId && readFlight(c.copyId) && readFlight(c.id); });
+  }
+  function tagCopy(cid) {
+    var ix = readIndex();
+    ix.forEach(function (e) { if (e && e.id === cid && String(e.t).indexOf('· cópia') < 0) e.t = e.t + ' · cópia'; });
+    jset(K_IX, ix);
+  }
+
+  /* Dois aparelhos mexeram no mesmo voo. As duas versões ficam guardadas (principal + cópia).
+     A principal é a que tem mais trabalho feito — nunca a vazia. Depois você escolhe. */
+  function makeConflict(id, local, remote, base, opts) {
+    opts = opts || {};
     var uid = st.uid;
+    var rdata = remote.data, ru = remote.upd || 0;
+    var keepLocal = flightScore(local) > flightScore(rdata);
     var cid = id + '-c' + clock().toString(36);
-    var copy = JSON.parse(JSON.stringify(local));
-    var payload = { id: cid, upd: clock(), dev: deviceId(), rev: 1, schema: SCHEMA, data: copy, conflictOf: id };
-    return st.adapter.setVoo(uid, cid, payload).then(function () {
-      /* nuvem mantém a versão remota; este aparelho passa a ver a remota + a cópia local */
-      applyRemote(id, remote.data);
-      writeFlight(cid, copy);
-      upsertIndex(cid, copy);
-      base[id] = remote.upd || 0;
-      base[cid] = payload.upd;
+    var copyData = JSON.parse(JSON.stringify(keepLocal ? rdata : local));
+    var copyPayload = { id: cid, upd: clock(), dev: deviceId(), rev: 1, schema: SCHEMA, data: copyData, conflictOf: id };
+    var mainPayload = keepLocal
+      ? { id: id, upd: Math.max(clock(), ru + 1), dev: deviceId(), rev: (remote.rev || 0) + 1, schema: SCHEMA, data: local }
+      : null;
+    return st.adapter.setVoo(uid, cid, copyPayload).then(function () {
+      return mainPayload ? st.adapter.setVoo(uid, id, mainPayload) : null;
+    }).then(function () {
+      if (!keepLocal) applyRemote(id, rdata);
+      writeFlight(cid, copyData);
+      upsertIndex(cid, copyData);
+      tagCopy(cid);
+      base[id] = keepLocal ? mainPayload.upd : ru;
+      base[cid] = copyPayload.upd;
       delete st.dirty[id];
-      st.conflicts.push({ id: id, copyId: cid, at: clock() });
-      setStatus('err', 'Alteração simultânea no voo ' + (indexEntry(id, remote.data).t || id) + ' — sua versão foi preservada como cópia');
+      st.conflicts.push({
+        id: id, copyId: cid, mainSide: keepLocal ? 'local' : 'remote', at: clock(), remoteAt: ru,
+        local: flightStats(local), remote: flightStats(rdata),
+        title: indexEntry(id, keepLocal ? local : rdata).t
+      });
+      saveConflicts();
+      setStatus('ok');
       paintConflicts();
+      if (!keepLocal && id === currentId()) refreshApp();
+      if (!opts.quiet) openConflict(cid);
       return { ok: true, conflict: true };
     });
+  }
+
+  /* choice: 'local' (a deste aparelho), 'remote' (a da nuvem) ou 'both' (manter as duas por enquanto). */
+  function resolveConflict(copyId, choice) {
+    var c = null;
+    st.conflicts.forEach(function (x) { if (x.copyId === copyId) c = x; });
+    if (!c) return Promise.resolve(false);
+    if (choice === 'both') { dismissConflict(copyId); closeConflict(); return Promise.resolve(true); }
+    var wantLocal = choice === 'local';
+    var copy = readFlight(copyId), main = readFlight(c.id);
+    if (!copy || !main) { dismissConflict(copyId); closeConflict(); return Promise.resolve(false); }
+    if ((c.mainSide === 'local') !== wantLocal) {          /* trocar: a cópia vira o voo principal */
+      writeFlight(c.id, copy);
+      upsertIndex(c.id, copy);
+      touch(c.id);
+    }
+    removeLocal(copyId);
+    touchDelete(copyId);
+    st.conflicts = st.conflicts.filter(function (x) { return x.copyId !== copyId; });
+    saveConflicts();
+    closeConflict();
+    paintConflicts();
+    paintAll();
+    if (c.id === currentId()) refreshApp();
+    toast('Mantida a versão ' + (wantLocal ? 'deste aparelho' : 'da nuvem'));
+    return flush();
   }
 
   function applyRemote(id, data) {
@@ -458,14 +565,16 @@
         return;
       }
       if (local && hash(local) === hash(d.data)) { base[c.id] = d.upd || 0; return; }
-      if (st.dirty[c.id] || (local && !localUpd)) {
-        /* alteração não enviada (ou voo antigo nunca sincronizado): preserva as duas */
-        makeConflict(c.id, local, d, base);
+      if (st.dirty[c.id] || (local && !localUpd) || (local && isBlankFlight(d.data) && !isBlankFlight(local))) {
+        /* alteração não enviada, voo antigo nunca sincronizado, ou a nuvem trouxe um voo VAZIO por cima
+           de um voo preenchido: preserva as duas e deixa a mais trabalhada como principal */
+        makeConflict(c.id, local, d, base).catch(handleError);
         touched = true;
         if (c.id === openId) openChanged = true;
         return;
       }
       applyRemote(c.id, d.data);
+      if (d.conflictOf) tagCopy(c.id);
       base[c.id] = d.upd || 0;
       touched = true;
       if (c.id === openId) openChanged = true;
@@ -495,34 +604,88 @@
     }).catch(handleError);
   }
 
-  /* ───────────────────── preferências (memórias) ───────────────────── */
+  /* ───────────────────── preferências (memórias) ─────────────────────
+     Empresa, cargo e telefone por passageiro (pm), empresas aprendidas (ce), cargos aprendidos (cg) e
+     exclusões (pmd). Cada aparelho LÊ a nuvem, JUNTA com o que tem e só então grava (transação),
+     então um celular nunca apaga o que o outro salvou. */
   var prefsTimer = null;
   function schedulePrefs() {
     if (prefsTimer) clearTimeout(prefsTimer);
     prefsTimer = setTimeout(function () { pushPrefs(); }, 2000);
   }
 
-  function pushPrefs() {
-    if (!st.uid || !st.adapter) return Promise.resolve();
-    var pm = jget(K_PM, {}), ce = jget(K_CE, []), cg = jget(K_CG, []);
-    return st.adapter.setPrefs(st.uid, { pm: pm, ce: ce, cg: cg, upd: clock(), schema: SCHEMA }).catch(handleError);
+  function localPrefs() {
+    return { pm: jget(K_PM, {}), pmd: jget(K_PMD, {}), ce: jget(K_CE, []), cg: jget(K_CG, []) };
+  }
+
+  function unionList(a, b) {
+    var out = [];
+    [a, b].forEach(function (l) { (Array.isArray(l) ? l : []).forEach(function (n) { if (n && out.indexOf(n) < 0) out.push(n); }); });
+    return out;
+  }
+
+  /* Junta duas versões das preferências. A edição mais recente de cada passageiro vence;
+     uma exclusão mais nova que a edição apaga a memória nos dois lados. */
+  function mergePrefsData(a, b) {
+    a = a || {}; b = b || {};
+    var pm = {}, pmd = {};
+    [a.pmd, b.pmd].forEach(function (m) {
+      Object.keys(m || {}).forEach(function (k) { pmd[k] = Math.max(pmd[k] || 0, +m[k] || 0); });
+    });
+    [a.pm, b.pm].forEach(function (m) {
+      Object.keys(m || {}).forEach(function (k) {
+        var v = m[k];
+        if (!v || typeof v !== 'object') return;
+        var cur = pm[k];
+        if (!cur || (v.u || 0) > (cur.u || 0)) pm[k] = v;
+      });
+    });
+    Object.keys(pm).forEach(function (k) { if ((pmd[k] || 0) >= (pm[k].u || 0)) delete pm[k]; });
+    Object.keys(pmd).forEach(function (k) { if (pm[k]) delete pmd[k]; });
+    return { pm: pm, pmd: pmd, ce: unionList(a.ce, b.ce), cg: unionList(a.cg, b.cg) };
+  }
+
+  /* Grava o resultado da junção neste aparelho SEM disparar nova gravação na nuvem (internalWrite). */
+  function writeMergedLocal(m) {
+    internalWrite++;
+    try {
+      [[K_PM, m.pm], [K_PMD, m.pmd], [K_CE, m.ce], [K_CG, m.cg]].forEach(function (x) {
+        var cur = store.get(x[0]);
+        var nxt = JSON.stringify(x[1]);
+        if (cur !== nxt) store.set(x[0], nxt);
+      });
+    } finally { internalWrite--; }
+    /* O app guarda as listas de empresa/cargo na memória: avisa para atualizar o autocompletar. */
+    try { if (root && root.vopsBridge && root.vopsBridge.learn) root.vopsBridge.learn(); } catch (e) {}
   }
 
   function mergePrefs(remote) {
-    if (!remote) return;
-    var pm = jget(K_PM, {});
-    Object.keys(remote.pm || {}).forEach(function (k) {
-      var a = pm[k], b = remote.pm[k];
-      if (!a || ((b && b.u) || 0) > ((a && a.u) || 0)) pm[k] = b;
-    });
-    jset(K_PM, pm);
-    var ce = jget(K_CE, []);
-    (remote.ce || []).forEach(function (n) { if (n && ce.indexOf(n) < 0) ce.push(n); });
-    jset(K_CE, ce);
-    var cg = jget(K_CG, []);
-    (remote.cg || []).forEach(function (n) { if (n && cg.indexOf(n) < 0) cg.push(n); });
-    jset(K_CG, cg);
+    if (!remote) return null;
+    var m = mergePrefsData(localPrefs(), remote);
+    writeMergedLocal(m);
+    return m;
   }
+
+  function pushPrefs() {
+    if (!st.uid || !st.adapter) return Promise.resolve();
+    var build = function (remote) {
+      var m = mergePrefsData(localPrefs(), remote);
+      return { pm: m.pm, pmd: m.pmd, ce: m.ce, cg: m.cg, upd: clock(), schema: SCHEMA };
+    };
+    var run;
+    if (st.adapter.updatePrefs) run = st.adapter.updatePrefs(st.uid, build);
+    else run = st.adapter.getPrefs(st.uid).then(function (remote) {
+      var next = build(remote);
+      return st.adapter.setPrefs(st.uid, next).then(function () { return next; });
+    });
+    return run.then(function (next) {
+      st.prefsPending = false;
+      writeMergedLocal(next);
+      return next;
+    }).catch(function (e) { st.prefsPending = true; handleError(e); });
+  }
+
+  function retryPrefs() { if (st.prefsPending) pushPrefs(); }
 
   /* ─────────────────────────── sessão ──────────────────────────────── */
   function deviceId() {
@@ -536,9 +699,15 @@
     stopWatch();
     if (!st.adapter || !st.uid) return;
     st.unsub.push(st.adapter.watchVoos(st.uid, onRemoteChanges, handleError));
-    st.adapter.getPrefs(st.uid).then(function (p) {
-      if (p) { mergePrefs(p); paintAll(); }
-    }).catch(handleError);
+    if (st.adapter.watchPrefs) {
+      st.unsub.push(st.adapter.watchPrefs(st.uid, function (p, pending) {
+        if (!pending && p) { mergePrefs(p); paintAll(); }
+      }, handleError));
+    } else {
+      st.adapter.getPrefs(st.uid).then(function (p) {
+        if (p) { mergePrefs(p); paintAll(); }
+      }).catch(handleError);
+    }
   }
 
   function stopWatch() {
@@ -556,6 +725,7 @@
     hydrateFromMirror(uid);
     st.base = jget(baseKey(uid), {});
     st.dirty = {};
+    st.conflicts = loadConflicts(uid);
     jget(queueKey(uid), []).forEach(function (x) { if (x && x.op === 'set' && x.id) st.dirty[x.id] = 1; });
     hideGate();
     paintChip();
@@ -646,9 +816,7 @@
           var remote = r && r.exists ? r.data : null;
           if (remote && !remote.del) {
             if (hash(remote.data) === hash(local)) { rep.jaImportados++; base[it.id] = remote.upd || 0; return; }
-            var cid = it.id + '-m' + clock().toString(36);
-            var payload = { id: cid, upd: clock(), dev: deviceId(), rev: 1, schema: SCHEMA, data: local, conflictOf: it.id };
-            return st.adapter.setVoo(st.uid, cid, payload).then(function () { rep.copias++; base[cid] = payload.upd; });
+            return makeConflict(it.id, local, remote, base, { quiet: true }).then(function () { rep.copias++; });
           }
           var p = { id: it.id, upd: clock(), dev: deviceId(), rev: 1, schema: SCHEMA, data: local };
           return st.adapter.setVoo(st.uid, it.id, p).then(function () { rep.importados++; base[it.id] = p.upd; });
@@ -675,7 +843,7 @@
       exportadoEm: new Date(clock()).toISOString(),
       conta: st.user ? { uid: st.uid, email: st.user.email || '', nome: st.user.displayName || '' } : null,
       totais: { voos: Object.keys(s.voos).length, passageiros: countPax(s.voos), programados: Array.isArray(s.pv) ? s.pv.length : 0 },
-      voos: s.voos, programados: Array.isArray(s.pv) ? s.pv : [], comunicacoes: (s.cm && typeof s.cm === 'object') ? s.cm : null, indice: s.ix, prefs: { pm: s.pm, ce: s.ce, cg: s.cg }
+      voos: s.voos, programados: Array.isArray(s.pv) ? s.pv : [], comunicacoes: (s.cm && typeof s.cm === 'object') ? s.cm : null, indice: s.ix, prefs: { pm: s.pm, pmd: s.pmd, ce: s.ce, cg: s.cg }
     };
   }
 
@@ -873,17 +1041,70 @@
     if (!host) return;
     if (!st.conflicts.length) { host.hidden = true; host.innerHTML = ''; return; }
     host.hidden = false;
-    host.innerHTML = '<div class="cd" style="border-left:3px solid #f59e0b"><b>Alteração simultânea</b>' +
-      '<div class="sm">O mesmo voo foi alterado em dois aparelhos. Nada foi perdido: a versão deste aparelho ficou salva como cópia.</div>' +
+    host.innerHTML = '<div class="cd" style="border-left:3px solid #f59e0b"><b>Voo alterado em dois aparelhos</b>' +
+      '<div class="sm">Nada foi perdido: as duas versões estão guardadas. Escolha qual manter.</div>' +
       st.conflicts.slice(-3).map(function (c) {
-        return '<div class="row" style="margin-top:6px"><button onclick="location.hash=\'' + esc(c.copyId) + '\'">Abrir cópia</button>' +
+        return '<div class="sm" style="margin-top:8px">' + esc(c.title || c.id) + '</div>' +
+          '<div class="row" style="margin-top:4px"><button class="p" onclick="VOPSCloud.openConflict(\'' + esc(c.copyId) + '\')">Escolher versão</button>' +
+          '<button onclick="location.hash=\'' + esc(c.copyId) + '\'">Abrir cópia</button>' +
           '<button onclick="VOPSCloud.dismissConflict(\'' + esc(c.copyId) + '\')">Dispensar</button></div>';
       }).join('') + '</div>';
   }
 
   function dismissConflict(copyId) {
     st.conflicts = st.conflicts.filter(function (c) { return c.copyId !== copyId; });
+    saveConflicts();
     paintConflicts();
+  }
+
+  function statTxt(s) {
+    s = s || {};
+    return (s.pax || 0) + ' passageiro(s) · ' + (s.ck || 0) + ' check-in(s) marcado(s) · ' + (s.ed || 0) + ' editado(s) (empresa/cargo/telefone)' + (s.fin ? ' · finalizado' : '');
+  }
+
+  function openConflict(copyId) {
+    if (!DOC) return;
+    var c = null;
+    st.conflicts.forEach(function (x) { if (x.copyId === copyId) c = x; });
+    if (!c) return;
+    closeConflict();
+    var rt = c.remoteAt ? new Date(c.remoteAt) : null;
+    var when = rt ? ' · alterada em ' + pad(rt.getDate()) + '/' + pad(rt.getMonth() + 1) + ' às ' + pad(rt.getHours()) + ':' + pad(rt.getMinutes()) : '';
+    var q = "'" + esc(copyId) + "'";
+    function card(titulo, stats, extra, side) {
+      var principal = (c.mainSide === side);
+      return '<div class="vc' + (principal ? ' main' : '') + '"><b>' + titulo + '</b>' +
+        (principal ? '<span class="sm" style="display:block;color:#7c3aed">Está como voo principal agora (a mais trabalhada)</span>' : '<span class="sm" style="display:block">Está guardada como cópia</span>') +
+        '<div class="sm" style="margin-top:4px">' + esc(statTxt(stats)) + esc(extra) + '</div>' +
+        '<button class="p" style="width:100%;margin-top:8px" onclick="VOPSCloud.resolveConfirm(this,' + q + ',\'' + side + '\')">Manter esta</button></div>';
+    }
+    var ov = DOC.createElement('div');
+    ov.id = 'vops-cf';
+    ov.className = 'vops-ov';
+    ov.innerHTML = '<div class="cd vops-modal" role="dialog" aria-modal="true" aria-label="Escolher a versão do voo">' +
+      '<b>Este voo foi alterado em dois aparelhos</b>' +
+      '<div class="sm" style="margin-top:4px">' + esc(c.title || c.id) + '</div>' +
+      '<div class="sm" style="margin-top:6px">Nada foi perdido. A versão com mais trabalho feito ficou como principal e a outra foi guardada como cópia. Escolha qual manter.</div>' +
+      '<div class="vc-grid">' + card('Deste aparelho', c.local, '', 'local') + card('Da nuvem (outro aparelho)', c.remote, when, 'remote') + '</div>' +
+      '<div class="row" style="margin-top:10px"><button onclick="VOPSCloud.resolveConflict(' + q + ',\'both\')">Decidir depois (manter as duas)</button></div>' +
+      '<div class="sm" style="margin-top:8px">“Manter esta” pede um segundo toque para confirmar e apaga a outra versão, também na nuvem.</div>' +
+      '</div>';
+    DOC.body.appendChild(ov);
+  }
+
+  function closeConflict() {
+    var ov = DOC && DOC.getElementById('vops-cf');
+    if (ov) ov.remove();
+  }
+
+  /* Dois toques: o primeiro só pede confirmação. */
+  function resolveConfirm(btn, copyId, choice) {
+    if (btn && !btn.dataset.c) {
+      btn.dataset.c = '1';
+      btn.textContent = 'Toque de novo para confirmar';
+      return;
+    }
+    return resolveConflict(copyId, choice);
   }
 
   function showMigrateModal(d, novos, cloudIds) {
@@ -1132,7 +1353,7 @@
       st.adapter = firestoreAdapter(st.db, {
         doc: fsMod.doc, getDoc: fsMod.getDoc, setDoc: fsMod.setDoc,
         collection: fsMod.collection, onSnapshot: fsMod.onSnapshot,
-        query: fsMod.query, getDocs: fsMod.getDocs
+        query: fsMod.query, getDocs: fsMod.getDocs, runTransaction: fsMod.runTransaction
       });
       authMod.getRedirectResult(st.auth).catch(function () {});
       authMod.onAuthStateChanged(st.auth, function (u) {
@@ -1185,7 +1406,7 @@
             var key = String(k);
             if (!internalWrite && st.uid && this === root.localStorage) {
               if (isFlightKey(key)) touch(key.slice(K_FLIGHT.length));
-              else if (key === K_PM || key === K_CE || key === K_CG) schedulePrefs();
+              else if (key === K_PM || key === K_PMD || key === K_CE || key === K_CG) schedulePrefs();
             }
           } catch (e) {}
           return r;
@@ -1196,7 +1417,7 @@
     } catch (e) {}
     function bgSave() { if (st.uid) { saveMirror(st.uid); flush(); } }
     if (root.addEventListener) {
-      root.addEventListener('online', function () { setStatus('sync'); flush(); });
+      root.addEventListener('online', function () { setStatus('sync'); flush(); retryPrefs(); });
       root.addEventListener('offline', function () { setStatus('off'); });
       root.addEventListener('beforeunload', bgSave);
       root.addEventListener('pagehide', bgSave);                 /* iPhone não dispara beforeunload */
@@ -1263,6 +1484,10 @@
     migrateNow: migrateNow,
     closeMigrate: closeMigrate,
     dismissConflict: dismissConflict,
+    openConflict: openConflict,
+    closeConflict: closeConflict,
+    resolveConflict: resolveConflict,
+    resolveConfirm: resolveConfirm,
     refreshApp: refreshApp,
     state: function () { return st; },
     statusLabel: statusLabel,
@@ -1272,8 +1497,8 @@
       saveMirror: saveMirror, detectLocal: detectLocal, indexEntry: indexEntry, hash: hash,
       buildBackup: buildBackup, validateBackup: validateBackup, importBackup: importBackup,
       touch: touch, touchDelete: touchDelete, flush: flush, onRemoteChanges: onRemoteChanges,
-      mergePrefs: mergePrefs, pushPrefs: pushPrefs, setStatus: setStatus, countPax: countPax,
-      keys: { IX: K_IX, PM: K_PM, CE: K_CE, CG: K_CG, Q: K_Q, PV: K_PV, FLIGHT: K_FLIGHT }
+      mergePrefs: mergePrefs, mergePrefsData: mergePrefsData, pushPrefs: pushPrefs, flightScore: flightScore, flightStats: flightStats, resolveConflict: resolveConflict, setStatus: setStatus, countPax: countPax,
+      keys: { IX: K_IX, PM: K_PM, PMD: K_PMD, CE: K_CE, CG: K_CG, Q: K_Q, PV: K_PV, FLIGHT: K_FLIGHT }
     },
     _store: function (s) { if (s) store = s; return store; },
     _clock: function (f) { if (f) clock = f; return clock; },
