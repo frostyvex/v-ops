@@ -8,6 +8,7 @@
 ["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(x){x.preventDefault()},{passive:false})});
 document.addEventListener("touchmove",function(x){if(x.touches&&x.touches.length>1)x.preventDefault()},{passive:false});
 document.addEventListener("dblclick",function(x){x.preventDefault()},{passive:false});</script>
+<script src="versao.js"></script>
 <script src="firebase-config.js"></script>
 <script>try{if(window.VOPS_FIREBASE&&VOPS_FIREBASE.apiKey)document.documentElement.dataset.vopsGate='1'}catch(e){}</script>
 <style>
@@ -1249,7 +1250,7 @@ if(SYNC_URL){setTimeout(syncNow,1200);setInterval(()=>{if(document.visibilitySta
 /* ══ COMPARTILHAR: abre a folha de compartilhamento do aparelho com o texto pronto ══ */
 async function wa(t){t=String(t||'');try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}cpy(t);toast('Compartilhar indisponível aqui. Texto copiado.')}
 /* ══ APP INSTALÁVEL / OFFLINE (PWA): só funciona quando a página está num endereço https (GitHub Pages). ══ */
-try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
 /* ══ SEÇÃO 22 · V-OPS 1.1 · CAMADA VISUAL (menu, cabeçalho, ícones e telas de apoio)
    SÓ apresentação e navegação. Chama funções que já existiam (lista, rst, tab, novo, freeMd, freeLo, rev, theme,
    syncCard, learnedCard). NÃO toca em leitura de manifesto, check-in, status, desembarque, regras, cálculos,
@@ -1369,7 +1370,7 @@ function comm(){const v=VIVO(),f=v&&S.free;
 function cfg(){
  scr('cfg',`<h2>Configurações</h2><div class="cd"><b>Aparência</b><p class="sm" style="margin-top:6px">Escolha o modo que fica mais confortável para os seus olhos.</p><button class="p" data-theme onclick="theme()"></button></div><div class="cd"><b>Tamanho da interface</b><p class="sm" style="margin-top:6px">Aumenta ou diminui tudo na tela: letras, botões e cartões. 100% é o tamanho que o seu aparelho já usa.</p><div class="zc"><button data-zm onclick="zoomBy(-1)" aria-label="Diminuir a interface">A−</button><output data-zv aria-live="polite"></output><button data-zp onclick="zoomBy(1)" aria-label="Aumentar a interface">A+</button><button onclick="zoomSet(1,1)">Voltar ao padrão</button></div></div>`
  +`<div id="vops-cfg"></div>`+syncCard()+learnedCard()+ag21CfgCard()
- +`<div class="cd"><b>Sobre</b><p class="sm" style="margin-top:6px"><b>V-OPS · Flight &amp; Ground Operations</b><br>Versão 4.19.0 (base 8.2.1). Seus voos ficam salvos neste aparelho e, com a conta Google conectada, também na sua conta na nuvem.</p><p class="sm">Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></p></div>`);themeUI();zoomUI()}
+ +`<div class="cd"><b>Sobre</b><p class="sm" style="margin-top:6px"><b>V-OPS · Flight &amp; Ground Operations</b><br>Versão ${window.VOPS_VERSAO||''}. Seus voos ficam salvos neste aparelho e, com a conta Google conectada, também na sua conta na nuvem.</p><p class="sm">Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></p></div>`);themeUI();zoomUI()}
 function nav(n){closeSheet();
  if(n==='inicio')return inicio();if(n==='voos')return rst();if(n==='prox')return prox();if(n==='cfg')return cfg();if(n==='manual')return manualAtend();if(n==='comm')return (VIVO()&&!S.free&&!(ID&&S&&S.m&&!S.ok))?tab('cm'):comm();
  const t={checkin:'ck',status:'st',desemb:(S&&S.tab==='lo'?'lo':'md')}[n];
@@ -1381,7 +1382,7 @@ function openSheet(){const s=$('#vsheet');s.hidden=false;document.body.classList
 function closeSheet(){const s=$('#vsheet');if(s&&!s.hidden){s.hidden=true;document.body.classList.remove('lock')}}
 function buildNav(){
  const it=([k,t,i],c)=>`<button class="${c}" data-n="${k}" onclick="nav('${k}')">${IC(i)}<span>${t}</span></button>`,by={};NAV.forEach(x=>by[x[0]]=x);
- $('#vsn').innerHTML=`<button class="brand" onclick="nav('inicio')" aria-label="V-OPS, Flight and Ground Operations. Ir para o Início"><img class="logo" src="icon-192-v2.png" alt="" width="44" height="44"><span><b>V-OPS</b><small>Flight &amp; Ground Operations</small></span></button><div class="ns">${NAV.map(x=>it(x,'ni')).join('')}</div><div class="sfoot">V-OPS 4.2.0<br>Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></div>`;
+ $('#vsn').innerHTML=`<button class="brand" onclick="nav('inicio')" aria-label="V-OPS, Flight and Ground Operations. Ir para o Início"><img class="logo" src="icon-192-v2.png" alt="" width="44" height="44"><span><b>V-OPS</b><small>Flight &amp; Ground Operations</small></span></button><div class="ns">${NAV.map(x=>it(x,'ni')).join('')}</div><div class="sfoot">V-OPS ${window.VOPS_VERSAO||''}<br>Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></div>`;
  $('#vbn').innerHTML=['inicio','voos','prox','checkin','status'].map(k=>it(by[k],'bi')).join('')+`<button class="bi" data-n="mais" onclick="openSheet()" aria-haspopup="dialog">${IC('more')}<span>Mais</span></button>`;
  $('#vsheet').innerHTML=`<div class="sh-bg" onclick="closeSheet()"></div><div class="sh-p"><div class="sh-h"><b>Mais opções</b><button onclick="closeSheet()">${IC('x')}<span>Fechar</span></button></div>${['inicio','prox','desemb','comm','manual','cfg'].map(k=>it(by[k],'ni')).join('')}</div>`}
 function navSync(){const a=$('#app');if(!a)return;const sc=a.querySelector(':scope>.screen'),live=VIVO();let c='voos';

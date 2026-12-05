@@ -74,7 +74,7 @@ try:
     ok('Aviso do Status cita o Retorno do Check-in',pg.evaluate("document.querySelector('#pwb').textContent.includes('Nenhum colaborador Modec no retorno. Se tiver a lista do rádio, cole no Retorno do Check-in.')"))
     pg.evaluate("tab('ck')"); pg.wait_for_timeout(200)
     ok('Dica do Check-in cita a lista do rádio',pg.evaluate("document.querySelector('#v').textContent.includes('Lista do rádio: no Retorno, abra \"Lista de desembarque do rádio\"')"))
-    ok('sw.js tem VERSAO v-ops-4.x.y (4.15 em diante: número não é mais fixado aqui)',pg.evaluate("fetch('sw.js').then(r=>r.text()).then(t=>/VERSAO = 'v-ops-4\\.\\d+\\.\\d+'/.test(t))"))
+    ok('versão v-ops-4.x.y (4.20: o número vive em versao.js e o sw.js monta VERSAO a partir dele)',pg.evaluate("Promise.all([fetch('sw.js').then(r=>r.text()),fetch('versao.js').then(r=>r.text())]).then(([a,b])=>/VERSAO = 'v-ops-' \\+ self\\.VOPS_VERSAO/.test(a)&&/VOPS_VERSAO='4\\.\\d+\\.\\d+'/.test(b))"))
     # (e)
     ok('Sem erros de console/JavaScript',not errs,str(errs))
     b.close()
