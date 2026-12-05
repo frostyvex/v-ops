@@ -58,15 +58,16 @@ try:
     ok('Lista marca os 3 bloqueados como "Em elaboração" e os 4 completos como aprovados',st.count('Em elaboração · conteúdo oficial pendente')==3 and st.count('Procedimento aprovado')==4,str(st))
     # 3 ajuda contextual
     pg.evaluate("abrirVoo('a')"); pg.wait_for_timeout(600)
-    ok('Botão (?) existe na barra do voo',pg.evaluate("!!document.querySelector('#tabs .hlp')"))
+    # 4.12.0: o botão "?" saiu da barra de abas; manualAjuda() (o que ele chamava) continua existindo e é o que os testes abaixo acionam
+    ok('Botão (?) não está mais na barra do voo (4.12.0) e manualAjuda() continua existindo',pg.evaluate("!document.querySelector('#tabs .hlp')&&typeof manualAjuda==='function'"))
     for tab,esp in [('md','Desembarque MODEC'),('lo','Desembarque Locatrans')]:
-      pg.evaluate(f"tab('{tab}')"); pg.wait_for_timeout(400); pg.click('#tabs .hlp'); pg.wait_for_timeout(500)
+      pg.evaluate(f"tab('{tab}')"); pg.wait_for_timeout(400); pg.evaluate("manualAjuda()"); pg.wait_for_timeout(500)
       t=pg.evaluate("document.querySelector('.screen[data-view=manual] h2').textContent")
       ok(f'(?) na aba {tab} abre direto "{esp}"',t==esp,t)
-    pg.evaluate("tab('cm')"); pg.wait_for_timeout(400); pg.click('#tabs .hlp'); pg.wait_for_timeout(500)
+    pg.evaluate("tab('cm')"); pg.wait_for_timeout(400); pg.evaluate("manualAjuda()"); pg.wait_for_timeout(500)
     ct=pg.evaluate("[...document.querySelectorAll('.mn-cat')].map(t=>t.textContent)"); tl=pg.evaluate("document.querySelectorAll('.screen[data-view=manual] .tile').length")
     ok('(?) na aba Comunicações abre a categoria Transferência (2 procedimentos)',ct==['Transferência de voo'] and tl==2,f'{ct} {tl}')
-    pg.evaluate("tab('ck')"); pg.wait_for_timeout(400); pg.click('#tabs .hlp'); pg.wait_for_timeout(500)
+    pg.evaluate("tab('ck')"); pg.wait_for_timeout(400); pg.evaluate("manualAjuda()"); pg.wait_for_timeout(500)
     ok('(?) em Check-in abre o Manual completo',pg.evaluate("document.querySelectorAll('.mn-cat').length")==2)
     pg.evaluate("[...document.querySelectorAll('.screen button')].find(b=>/Voltar ao voo/.test(b.textContent)).click()"); pg.wait_for_timeout(500)
     ok('"Voltar ao voo" retorna à aba onde estava',pg.evaluate("S.tab")=='ck' and pg.evaluate("!!document.querySelector('#tabs')"))

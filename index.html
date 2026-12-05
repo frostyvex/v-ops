@@ -323,17 +323,17 @@ html[data-vops-gate="1"] #app,html[data-vops-gate="1"] #fb{visibility:hidden}
 #vops-conf[hidden]{display:none}
 #vops-toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,20px);background:#241a38;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;z-index:140;opacity:0;pointer-events:none;transition:.2s;max-width:92vw;text-align:center}
 #vops-toast.on{opacity:1;transform:translate(-50%,0)}
-#tabs{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none}
-#tabs::-webkit-scrollbar{display:none}
-#tabs button{display:inline-block;flex:0 0 auto;min-height:38px;padding:6px clamp(3px,1vw,8px);font-size:clamp(9px,2.55vw,12.5px);letter-spacing:-.1px;line-height:1.1;white-space:nowrap;border-radius:10px;box-shadow:none}
+#tabs{display:flex;flex-wrap:nowrap;align-items:stretch;gap:3px;width:100%;overflow:visible}
+#tabs button{display:inline-flex;align-items:center;justify-content:center;flex:1 1 auto;min-width:0;min-height:34px;padding:4px 3px;font-size:clamp(10px,3.1vw,13px);letter-spacing:-.2px;line-height:1.1;white-space:nowrap;border-radius:9px;box-shadow:none}
 #tabs button svg{display:none}
 #tabs .ts{display:none}
 #tabs .hlp{min-width:0;padding:6px clamp(5px,1.6vw,9px)}
 @media (max-width:900px){#tabs .tl{display:none}#tabs .ts{display:inline}}
-#tabs{gap:2px}
-#tabs .lk{margin-left:auto;min-height:38px;font-size:14px;line-height:1;padding:5px 5px;border-radius:10px;background:transparent;border:1px solid var(--bd,rgba(84,38,168,.18));cursor:pointer}
+#tabs .lk{flex:0 0 auto;margin-left:0;min-height:34px;font-size:14px;line-height:1;padding:4px 7px;border-radius:9px;background:transparent;border:1px solid var(--bd,rgba(84,38,168,.18));cursor:pointer}
 #tabs .lk.on{background:rgba(109,91,181,.16);border-color:#6d5bb5}
 #tabs .lk:active{transform:scale(.94)}
+.segd{display:flex;gap:6px;margin:0 0 10px}
+.segd button{flex:1 1 0;min-height:38px;padding:4px 8px;font-size:14px}
 @media (max-width:640px){.uchip .un{display:none}.vsync span{display:none}.vsync{padding:6px}}
 
 /* ── Tela de abertura V-OPS (somente visual; não mexe em dados nem funções) ── */
@@ -895,7 +895,7 @@ function rev(){const m=S.m,cia=CIAS.map(c=>c[1]);
  <div class="row"><button onclick="home()">Voltar</button><button class="p" onclick="S.ok=true;save();app()">Confirmar</button></div>`;scrollTo(0,0)}
 /* ══ SEÇÃO 14 · CASCA DO APP (abas e navegação)
    app() desenha cabeçalho + abas · tab() troca de aba · rst() "Nova operação". ══ */
-function app(){const m=S.m;$('#app').innerHTML=`<div id="tabs">${S.free?'':`<button class="${S.tab==='ck'?'on':''}" onclick="tab('ck')">1 Check-in</button><button class="${S.tab==='st'?'on':''}" onclick="tab('st')">2 Status</button><button class="${S.tab==='cm'?'on':''}" onclick="tab('cm')">3 <span class="tl">Comunicações</span><span class="ts">Comun.</span></button>`}<button class="${S.tab==='md'?'on':''}" onclick="tab('md')">${S.free?'':'4 '}${S.tr?'Retorno hotel':'Modec'}</button>${S.free?'':`<button class="${S.tab==='lo'?'on':''}" onclick="tab('lo')">5 <span class="tl">Locatrans</span><span class="ts">Locat.</span></button>`}<button onclick="rst()">📋 Voos</button><button class="hlp" onclick="manualAjuda()" aria-label="Ajuda: abrir o procedimento desta tela" title="Ajuda">?</button>${lockBtn()}</div><div id="fin" hidden></div><div class="sm">${S.free?`<b>Desembarque Modec livre · ${E(m.prefix)}</b>`:`<b>${E(m.unit)} · ${E(m.prefix)}</b> · ${E(m.date)} ${E(dow(m))} · ETD ${E(m.etd)}`}${S.fin?' · 🔒 finalizado':''}</div><div id="v"></div>`;({ck:ck,st:st,cm:cm,md:md,lo:lo}[S.tab]||ck)();scrollTo(0,0);lockFin()}
+function app(){const m=S.m;$('#app').innerHTML=`<div id="tabs">${S.free?'':`<button class="${S.tab==='ck'?'on':''}" onclick="tab('ck')">1 Check-in</button><button class="${S.tab==='st'?'on':''}" onclick="tab('st')">2 Status</button><button class="${S.tab==='cm'?'on':''}" onclick="tab('cm')">3 <span class="tl">Comunicações</span><span class="ts">Comun.</span></button>`}<button class="${S.tab==='md'||S.tab==='lo'?'on':''}" onclick="tab('${S.tab==='lo'?'lo':'md'}')">${S.free?'':'4 '}<span class="tl">${S.tr?'Retorno hotel':'Desembarque'}</span><span class="ts">${S.tr?'Ret. hotel':'Desemb.'}</span></button><button onclick="rst()">📋 Voos</button>${lockBtn()}</div><div id="fin" hidden></div><div class="sm">${S.free?`<b>Desembarque Modec livre · ${E(m.prefix)}</b>`:`<b>${E(m.unit)} · ${E(m.prefix)}</b> · ${E(m.date)} ${E(dow(m))} · ETD ${E(m.etd)}`}${S.fin?' · 🔒 finalizado':''}</div><div id="v"></div>`;({ck:ck,st:st,cm:cm,md:md,lo:lo}[S.tab]||ck)();scrollTo(0,0);lockFin()}
 function tab(t){S.tab=t;save();app()}
 function cm(){$('#v').innerHTML='<div id="cm22-root"></div>';try{COMM22.mount('cm22-root','op:'+ID)}catch(e){console.error(e)}}
 /* Descartar o voo aberto (ex.: clicou errado ao ler o manifesto): apaga e volta à lista; "Desfazer" por 10 s. */
@@ -1067,7 +1067,7 @@ function ns(i){const a=S.man.ns.sel,k=a.indexOf(i);k<0?a.push(i):a.splice(k,1);s
 /* Avisos antes de gerar: só informam o que falta, NUNCA impedem de gerar. Atualizam ao tocar em Gerar. */
 function warnPre(){const m=S.m,w=[];if(!m.atend)w.push('Sem atendimento');if(!m.prefix)w.push('Sem prefixo da aeronave');if(!m.cia)w.push('Companhia aérea não identificada');if(!m.unit)w.push('Unidade do voo não identificada (sem previsão de retorno)');if(!m.etd)w.push('Sem horário de saída');if(!S.man.troca)w.push('Troca vazia');
  const ne=S.ret.filter(p=>p.e==='Empresa não informada').length;if(ne)w.push(ne+' passageiro(s) do retorno sem empresa');if(!ML().length)w.push('Nenhum colaborador Modec no retorno');
- return (w.length?`<div class="cd"><b>Antes de gerar</b><div class="sm">Você pode gerar mesmo assim.</div>${w.map(x=>`<div class="w">⚠️ ${E(x)}</div>`).join('')}</div>`:'')+(S.gen?tip('Conferir antes de enviar','<label><input type="checkbox" style="width:auto"> Atendimento é o do voo de hoje</label><br><label><input type="checkbox" style="width:auto"> Troca (00x00) confere</label><br><label><input type="checkbox" style="width:auto"> Aeronave e companhia estão certas</label><br><label><input type="checkbox" style="width:auto"> Lista de Modec está completa</label><br><label><input type="checkbox" style="width:auto"> Material RT, Malote e No-show conferidos</label>'):'')}
+ return (w.length?`<div class="cd"><b>Antes de gerar</b><div class="sm">Você pode gerar mesmo assim.</div>${w.map(x=>`<div class="w">⚠️ ${E(x)}</div>`).join('')}</div>`:'')}
 function refreshWarn(){const e=document.querySelector('#pwb');if(e)e.innerHTML=warnPre()}
 function pv(g){if(g)S.gen=1;if(!S.gen)return;try{refreshWarn()}catch(e){}const m=S.m,M=S.man,u=UN[m.unit]||['','',''],mo=(fixAC(),AC[m.prefix]),nm=[...M.ns.sel.sort((a,b)=>a-b).map(i=>S.ida[i].n),...M.ns.tx.split('\n').map(s=>s.trim()).filter(Boolean)];
  const mod=ML().map((n,i)=>`${i+1}. ${n}`).join('\n')||'Nenhum colaborador Modec identificado no manifesto de desembarque.';
@@ -1075,7 +1075,7 @@ function pv(g){if(g)S.gen=1;if(!S.gen)return;try{refreshWarn()}catch(e){}const m
  const hd=`🔮 ${u[1]} - ${prev(m)}\n🛩 ${m.prefix}\n📍${local(m)}\n\n`;
  const b2=`Previsão de retorno:\n\n${hd}Caso o nome do pax não conste na listagem de desembarque, por favor, entrar em contato no privado.\n\nColaboradores Modec:\n\n${mod}`;
  const b3=`Previsão de retorno:\n\n${hd}Colaboradores Modec:\n\n${mod}\n\nRádio, pode conferir se os nomes dos pax Modec que tenho estão corretos por gentileza?`;
- window.B=[b1,b2,b3];$('#out').innerHTML=B.map((b,i)=>`<div class="cd"><pre>${E(b)}</pre><button onclick="cpy(B[${i}])">Copiar</button> <button onclick="wa(B[${i}])">WhatsApp</button></div>`).join('')+'<pre>Atendimento finalizado ✅\nPronto para o próximo! Pode mandar</pre>'}
+ window.B=[b1,b2,b3];$('#out').innerHTML=B.map((b,i)=>`<div class="cd"><pre>${E(b)}</pre><button onclick="cpy(B[${i}])">Copiar</button> <button onclick="wa(B[${i}])">WhatsApp</button></div>`).join('')}
 
 /* ══ SEÇÃO 19 · UTILITÁRIOS DE HORA E DESTINOS
    pad/adj = números e horas · fd/fdest/DESTS = padronizam destinos terrestres (Rodoviária Novo Rio, SDU, Galeão…). ══ */
@@ -1152,9 +1152,10 @@ function rp(){const m=S.m,C=S.cars||[];if(!C.length)return '';const all=C.flatMa
  C.forEach(c=>{L.push('🚘 '+(c.n==='sem número'?'Carro sem número':'Carro '+c.n));c.p.forEach(p=>L.push('🚹 '+p.n+(p.s==2?' — Dispensou o carro':'')));L.push('📍 '+[...new Set(c.p.map(p=>p.d).filter(Boolean))].join(' / '),'')});
  if(al.length)L.push('⚠️ Sem OS identificada: '+(al.length>1?al.slice(0,-1).join(', ')+' e '+al.slice(-1):al[0]),'');L.push('Atendimento finalizado ✅');window.RP=L.join('\n');
  return `<div class="cd"><pre>${E(RP)}</pre><button class="p" onclick="cpy(RP)">📋 Copiar desembarque completo</button> <button style="margin-top:6px" onclick="wa(RP)">Enviar no WhatsApp</button></div>`}
+const segDes=()=>S.free?'':`<div class="segd"><button class="${S.tab==='md'?'on':''}" onclick="tab('md')">${S.tr?'Retorno hotel':'Modec'}</button><button class="${S.tab==='lo'?'on':''}" onclick="tab('lo')">Locatrans</button></div>`;
 function md(){const C=S.cars=S.cars||[],a=C.flatMap(c=>c.p).filter(p=>p.n),ch=a.filter(p=>p.s===1).length,di=a.filter(p=>p.s===2).length,t=a.length;
  S.modec=modT();const pn=window.PN=[...new Set([...S.modec,...S.ret.map(p=>p.n),...S.ida.map(p=>p.n)])];
- $('#v').innerHTML=`${tipMd()}<datalist id="dl-p">${pn.map(n=>`<option value="${E(n)}">`).join('')}</datalist><datalist id="dl-d">${DESTS.map(n=>`<option value="${E(n)}">`).join('')}</datalist>`+fcard()+dcCard()+(S.tr?'':pc())
+ $('#v').innerHTML=`${segDes()}${tipMd()}<datalist id="dl-p">${pn.map(n=>`<option value="${E(n)}">`).join('')}</datalist><datalist id="dl-d">${DESTS.map(n=>`<option value="${E(n)}">`).join('')}</datalist>`+fcard()+dcCard()+(S.tr?'':pc())
  +`<div class="cd"><label class="sm">Local de busca no Aerojac</label><select style="width:100%;padding:10px;border-radius:10px;background:var(--cd);color:var(--tx);border:1px solid var(--bd)" onchange="S.lb=this.value;save();md()">${['saguão principal Petrobras','hangar da Omni','hangar da Líder','hangar da CHC','hangar da Bristow'].map(o=>`<option ${(S.lb||lc(S.m))===o?'selected':''}>${o}</option>`).join('')}</select></div>`
  
  +`<div class="cd"><b>Colar texto das OS (opcional)</b><div class="sm">Pode colar bagunçado. O que não for entendido aparece em aviso, e você completa à mão nos carros abaixo.</div><textarea id="os" style="min-height:90px"></textarea><div class="row" style="margin-top:6px"><button onclick="dict('#os',this)">🎤 Ditar</button><button class="p" onclick="rOS()">Ler OS</button></div><div class="sm">Ditado: precisa de internet. Ex.: "carro 144 leva o Alex e o André para Niterói e depois a Juliana para Rio das Ostras".</div></div>`
@@ -1180,7 +1181,7 @@ function blockFill(t,names,res){const bl=[];let cur=null;t.split('\n').forEach(l
    lm() monta as 3 mensagens (previsão, motorista, colaborador). ══ */
 function freeLo(){if(!ID)newId();S=parse('','');S.fl=1;S.fd=isoOf(new Date());S.ok=true;S.tab='lo';S.al=[];save();app()}
 function lo(){const o=S.lo=S.lo||{nome:'',txt:'',rows:[],emp:'',un:'',pf:'',mot:'',mt:'',vei:''},f=(k,l)=>`<label class="sm">${l}</label><input value="${E(o[k])}" oninput="S.lo.${k}=this.value;save()">`;
- $('#v').innerHTML=pc()+`<div class="cd">${f('nome','Seu nome')}<label class="sm">Cole a programação</label><textarea oninput="S.lo.txt=this.value;save()" style="min-height:110px">${E(o.txt)}</textarea><button class="p" style="margin-top:6px" onclick="pLo()">Gerar prévia</button></div>`+(o.rows.length||o.mot?`<div class="cd">${f('emp','Empresa')}${f('un','Unidade/embarcação')}${f('pf','Aeronave')}${f('mot','Motorista')}${f('mt','Tel. motorista')}${f('vei','Veículo/placa')}<b>Colaboradores (nome, telefone, destino)</b>${o.rows.map((r,i)=>`<div class="row"><input value="${E(r.n)}" oninput="S.lo.rows[${i}].n=this.value;save()"><input value="${E(r.t)}" oninput="S.lo.rows[${i}].t=this.value;save()"><input value="${E(r.d)}" oninput="S.lo.rows[${i}].d=this.value;save()"></div>`).join('')}<button class="p" style="margin-top:8px;width:100%" onclick="S.lo.g=1;save();lo()">Gerar mensagens</button></div>`:'')+(o.g?lm():'')}
+ $('#v').innerHTML=segDes()+pc()+`<div class="cd">${f('nome','Seu nome')}<label class="sm">Cole a programação</label><textarea oninput="S.lo.txt=this.value;save()" style="min-height:110px">${E(o.txt)}</textarea><button class="p" style="margin-top:6px" onclick="pLo()">Gerar prévia</button></div>`+(o.rows.length||o.mot?`<div class="cd">${f('emp','Empresa')}${f('un','Unidade/embarcação')}${f('pf','Aeronave')}${f('mot','Motorista')}${f('mt','Tel. motorista')}${f('vei','Veículo/placa')}<b>Colaboradores (nome, telefone, destino)</b>${o.rows.map((r,i)=>`<div class="row"><input value="${E(r.n)}" oninput="S.lo.rows[${i}].n=this.value;save()"><input value="${E(r.t)}" oninput="S.lo.rows[${i}].t=this.value;save()"><input value="${E(r.d)}" oninput="S.lo.rows[${i}].d=this.value;save()"></div>`).join('')}<button class="p" style="margin-top:8px;width:100%" onclick="S.lo.g=1;save();lo()">Gerar mensagens</button></div>`:'')+(o.g?lm():'')}
 function pLo(){const o=S.lo,t=o.txt,x=t.replace(/\n/g,' '),W='[A-Za-zÁÉÍÓÚÂÊÔÃÕÇáéíóúâêôãõç]',pat=new RegExp('([A-ZÁÉÍÓÚÂÊÔÃÕÇ]'+W+'+(?: '+W+'+){1,6}) (\\d{2}[ -]9?\\d{4,5}-?\\d{4})','g'),dl=t.split('\n'),di=dl.findIndex(l=>l.trim()==='DE');let m,d='';
  if(di>=0&&dl[di+1])d=fd(dl[di+1].split(/ - (?=[A-Z][a-z])/)[0]);o.rows=[];while((m=pat.exec(x)))o.rows.push({n:T(m[1]),t:m[2],d});
  const e=t.match(/\b(BRUNEL|APEX|MODEC|SBM)\b/i);if(e)o.emp=T(e[1]);const u=t.match(/Bacalhau|MV\d\d/i);if(u)o.un=u[0];
@@ -1342,7 +1343,7 @@ function comm(){const v=VIVO(),f=v&&S.free;
 function cfg(){
  scr('cfg',`<h2>Configurações</h2><div class="cd"><b>Aparência</b><p class="sm" style="margin-top:6px">Escolha o modo que fica mais confortável para os seus olhos.</p><button class="p" data-theme onclick="theme()"></button></div><div class="cd"><b>Tamanho da interface</b><p class="sm" style="margin-top:6px">Aumenta ou diminui tudo na tela: letras, botões e cartões. 100% é o tamanho que o seu aparelho já usa.</p><div class="zc"><button data-zm onclick="zoomBy(-1)" aria-label="Diminuir a interface">A−</button><output data-zv aria-live="polite"></output><button data-zp onclick="zoomBy(1)" aria-label="Aumentar a interface">A+</button><button onclick="zoomSet(1,1)">Voltar ao padrão</button></div></div>`
  +`<div id="vops-cfg"></div>`+syncCard()+learnedCard()+ag21CfgCard()
- +`<div class="cd"><b>Sobre</b><p class="sm" style="margin-top:6px"><b>V-OPS · Flight &amp; Ground Operations</b><br>Versão 4.9.0 (base 8.2.1). Seus voos ficam salvos neste aparelho e, com a conta Google conectada, também na sua conta na nuvem.</p><p class="sm">Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></p></div>`);themeUI();zoomUI()}
+ +`<div class="cd"><b>Sobre</b><p class="sm" style="margin-top:6px"><b>V-OPS · Flight &amp; Ground Operations</b><br>Versão 4.12.0 (base 8.2.1). Seus voos ficam salvos neste aparelho e, com a conta Google conectada, também na sua conta na nuvem.</p><p class="sm">Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></p></div>`);themeUI();zoomUI()}
 function nav(n){closeSheet();
  if(n==='inicio')return inicio();if(n==='voos')return rst();if(n==='prox')return prox();if(n==='cfg')return cfg();if(n==='manual')return manualAtend();if(n==='comm')return (VIVO()&&!S.free&&!(ID&&S&&S.m&&!S.ok))?tab('cm'):comm();
  const t={checkin:'ck',status:'st',desemb:(S&&S.tab==='lo'?'lo':'md')}[n];

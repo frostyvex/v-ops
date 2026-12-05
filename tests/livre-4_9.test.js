@@ -37,5 +37,5 @@ t('microfone nos campos do formulário e do cadastro manual',()=>{["dict('#pvCia
 t('prévia das OS (ppUI) aprende o destino digitado',()=>assert(h.includes('S.pp.rows[${i}].d=fdest(this.value)||fd(this.value);learnDest(S.pp.rows[${i}].d);save()')));
 t('funções antigas continuam no código (sem uso): oo, od, sp, msPick, pvSelSwap',()=>['const oo=','const od=','function sp(','function msPick(','function pvSelSwap('].forEach(x=>assert(h.includes(x),x)));
 t('Check-in (list="dl-c" no lápis) e "Cia aérea" da tela Conferir não mudaram',()=>{assert(h.includes('id="ee${k}${i}" list="dl-c"'));assert(h.includes("['Cia aérea','cia']"))});
-t('sw.js tem VERSAO v-ops-4.9.0 e o rótulo "Sobre" diz 4.9.0',()=>{const sw=fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8');assert(sw.includes("const VERSAO = 'v-ops-4.9.0';"));assert(h.includes('Versão 4.9.0'));assert(!h.includes('Versão 4.8.2'))});
+t('sw.js tem VERSAO v-ops-4.x e o rótulo "Sobre" não é mais o da 4.8.2 (4.11.0: não prende mais ao número 4.9.0)',()=>{const sw=fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8');assert(/const VERSAO = 'v-ops-4\.\d+\.\d+';/.test(sw));assert(/Versão 4\.\d+\.\d+/.test(h));assert(!h.includes('Versão 4.8.2'))});
 console.log('\n'+ok+' testes passaram');
