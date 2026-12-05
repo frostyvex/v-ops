@@ -678,6 +678,7 @@ Baker Hughes Energy Technology | Baker Hughes | Bakerhughes
 Brunel Energy Services | Brunel Energy | Brunel
 CMI Brasil Servicos De Manutencao D Equi | Cmi Brasil
 CSE Mecanica E Instrumentacao
+Cummins Vendas E Servicos
 DR1
 Ecovis Serviços Ltda
 Equinor Brasil | Equinor
@@ -1318,7 +1319,7 @@ function comm(){const v=VIVO(),f=v&&S.free;
 function cfg(){
  scr('cfg',`<h2>Configurações</h2><div class="cd"><b>Aparência</b><p class="sm" style="margin-top:6px">Escolha o modo que fica mais confortável para os seus olhos.</p><button class="p" data-theme onclick="theme()"></button></div><div class="cd"><b>Tamanho da interface</b><p class="sm" style="margin-top:6px">Aumenta ou diminui tudo na tela: letras, botões e cartões. 100% é o tamanho que o seu aparelho já usa.</p><div class="zc"><button data-zm onclick="zoomBy(-1)" aria-label="Diminuir a interface">A−</button><output data-zv aria-live="polite"></output><button data-zp onclick="zoomBy(1)" aria-label="Aumentar a interface">A+</button><button onclick="zoomSet(1,1)">Voltar ao padrão</button></div></div>`
  +`<div id="vops-cfg"></div>`+syncCard()+learnedCard()+ag21CfgCard()
- +`<div class="cd"><b>Sobre</b><p class="sm" style="margin-top:6px"><b>V-OPS · Flight &amp; Ground Operations</b><br>Versão 4.5.0 (base 8.2.1). Seus voos ficam salvos neste aparelho e, com a conta Google conectada, também na sua conta na nuvem.</p><p class="sm">Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></p></div>`);themeUI();zoomUI()}
+ +`<div class="cd"><b>Sobre</b><p class="sm" style="margin-top:6px"><b>V-OPS · Flight &amp; Ground Operations</b><br>Versão 4.7.0 (base 8.2.1). Seus voos ficam salvos neste aparelho e, com a conta Google conectada, também na sua conta na nuvem.</p><p class="sm">Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></p></div>`);themeUI();zoomUI()}
 function nav(n){closeSheet();
  if(n==='inicio')return inicio();if(n==='voos')return rst();if(n==='prox')return prox();if(n==='cfg')return cfg();if(n==='manual')return manualAtend();if(n==='comm')return (VIVO()&&!S.free&&!(ID&&S&&S.m&&!S.ok))?tab('cm'):comm();
  const t={checkin:'ck',status:'st',desemb:(S&&S.tab==='lo'?'lo':'md')}[n];
