@@ -1468,7 +1468,7 @@ const AG21=(()=>{const K_SNO='loc6_r21_snooze',K_SEEN='loc6_r21_seen',K_DIS='loc
  const jget=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'');return v==null?d:v}catch(e){return d}};
  const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
  const sno=()=>jget(K_SNO,{}),seen=()=>jget(K_SEEN,{}),dis=()=>jget(K_DIS,{});
-  const proximos=(list,now)=>{const by={};(list||[]).forEach(t=>{(by[t.vooId]=by[t.vooId]||[]).push(t)});const out=[];Object.keys(by).forEach(k=>{const a=by[k].slice().sort((x,y)=>x.horarioRelacionado-y.horarioRelacionado);out.push(a.find(t=>t.horarioRelacionado>=now-120000)||a[a.length-1])});return VOPS21.sort(out)};
+ const proximos=(list,now)=>{const by={};(list||[]).forEach(t=>{(by[t.vooId]=by[t.vooId]||[]).push(t)});const out=[];Object.keys(by).forEach(k=>{const a=by[k].slice().sort((x,y)=>x.horarioRelacionado-y.horarioRelacionado);out.push(a.find(t=>t.horarioRelacionado>=now-120000)||a[a.length-1])});return VOPS21.sort(out)};
  const flights=()=>{const out={};(IX()||[]).forEach(x=>{try{const d=JSON.parse(localStorage.getItem('loc6_'+x.id)||'null');if(d&&d.m&&!d.free&&!d.fl)out[x.id]=d}catch(e){}});if(ID&&S&&S.m&&!S.free&&!S.fl)out[ID]=S;return out};
  const units=()=>{const m={};try{Object.keys(UN||{}).forEach(k=>{const v=UN[k];if(v&&v.length>2&&Number.isFinite(Number(v[2])))m[k]=Number(v[2])})}catch(e){}return m};
  const sev=t=>`ag-sev-${t.severidade}`;
