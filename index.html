@@ -1369,7 +1369,7 @@ function comm(){const v=VIVO(),f=v&&S.free;
 function cfg(){
  scr('cfg',`<h2>Configurações</h2><div class="cd"><b>Aparência</b><p class="sm" style="margin-top:6px">Escolha o modo que fica mais confortável para os seus olhos.</p><button class="p" data-theme onclick="theme()"></button></div><div class="cd"><b>Tamanho da interface</b><p class="sm" style="margin-top:6px">Aumenta ou diminui tudo na tela: letras, botões e cartões. 100% é o tamanho que o seu aparelho já usa.</p><div class="zc"><button data-zm onclick="zoomBy(-1)" aria-label="Diminuir a interface">A−</button><output data-zv aria-live="polite"></output><button data-zp onclick="zoomBy(1)" aria-label="Aumentar a interface">A+</button><button onclick="zoomSet(1,1)">Voltar ao padrão</button></div></div>`
  +`<div id="vops-cfg"></div>`+syncCard()+learnedCard()+ag21CfgCard()
- +`<div class="cd"><b>Sobre</b><p class="sm" style="margin-top:6px"><b>V-OPS · Flight &amp; Ground Operations</b><br>Versão 4.18.0 (base 8.2.1). Seus voos ficam salvos neste aparelho e, com a conta Google conectada, também na sua conta na nuvem.</p><p class="sm">Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></p></div>`);themeUI();zoomUI()}
+ +`<div class="cd"><b>Sobre</b><p class="sm" style="margin-top:6px"><b>V-OPS · Flight &amp; Ground Operations</b><br>Versão 4.19.0 (base 8.2.1). Seus voos ficam salvos neste aparelho e, com a conta Google conectada, também na sua conta na nuvem.</p><p class="sm">Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></p></div>`);themeUI();zoomUI()}
 function nav(n){closeSheet();
  if(n==='inicio')return inicio();if(n==='voos')return rst();if(n==='prox')return prox();if(n==='cfg')return cfg();if(n==='manual')return manualAtend();if(n==='comm')return (VIVO()&&!S.free&&!(ID&&S&&S.m&&!S.ok))?tab('cm'):comm();
  const t={checkin:'ck',status:'st',desemb:(S&&S.tab==='lo'?'lo':'md')}[n];
@@ -1464,10 +1464,11 @@ const VOPS21=(()=>{const COMPANY_RULES=[
 if(typeof window!=='undefined')window.VOPS21=VOPS21;
 if(typeof module!=='undefined'&&module.exports)module.exports=VOPS21;
 
-const AG21=(()=>{const K_SNO='loc6_r21_snooze',K_SEEN='loc6_r21_seen',K_DIS='loc6_r21_dis';let cache=[],tm=null,finalLock=0;
+const AG21=(()=>{const K_SNO='loc6_r21_snooze',K_SEEN='loc6_r21_seen',K_DIS='loc6_r21_dis';let cache=[],cacheAll=[],tm=null,finalLock=0;
  const jget=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'');return v==null?d:v}catch(e){return d}};
  const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
  const sno=()=>jget(K_SNO,{}),seen=()=>jget(K_SEEN,{}),dis=()=>jget(K_DIS,{});
+  const proximos=(list,now)=>{const by={};(list||[]).forEach(t=>{(by[t.vooId]=by[t.vooId]||[]).push(t)});const out=[];Object.keys(by).forEach(k=>{const a=by[k].slice().sort((x,y)=>x.horarioRelacionado-y.horarioRelacionado);out.push(a.find(t=>t.horarioRelacionado>=now-120000)||a[a.length-1])});return VOPS21.sort(out)};
  const flights=()=>{const out={};(IX()||[]).forEach(x=>{try{const d=JSON.parse(localStorage.getItem('loc6_'+x.id)||'null');if(d&&d.m&&!d.free&&!d.fl)out[x.id]=d}catch(e){}});if(ID&&S&&S.m&&!S.free&&!S.fl)out[ID]=S;return out};
  const units=()=>{const m={};try{Object.keys(UN||{}).forEach(k=>{const v=UN[k];if(v&&v.length>2&&Number.isFinite(Number(v[2])))m[k]=Number(v[2])})}catch(e){}return m};
  const sev=t=>`ag-sev-${t.severidade}`;
@@ -1494,17 +1495,17 @@ const AG21=(()=>{const K_SNO='loc6_r21_snooze',K_SEEN='loc6_r21_seen',K_DIS='loc
  scr('agora',`<h2>O que fazer agora?</h2><div class='row'><button onclick='rst()'>Ver voos</button><button onclick='openBell()'>Abrir sininho</button></div>${main}${list?`<div class='ag-list'>${list}</div>`:(!top?empty:'')}${!top&&list?'':`<div class='sm'>As pendências não desaparecem ao serem vistas. Elas saem quando você registra a etapa seguinte, finaliza ou transfere o voo, ou toca no X para limpar.</div>`}`,'agora')};
  const notify=async t=>{if(typeof Notification==='undefined'||Notification.permission!=='granted')return;const ttl='V-OPS · Prioridade operacional',opt={body:t.texto,tag:t.id,renotify:false,icon:'icon-192-v2.png',badge:'favicon-64-v2.png'};try{if(navigator.serviceWorker&&navigator.serviceWorker.ready){const r=await navigator.serviceWorker.ready;await r.showNotification(ttl,opt);return}}catch(e){}try{new Notification(ttl,opt)}catch(e){}};
  const syncBell=()=>{ensureBell();const n=cache.length,b=bellBtn(),nb=document.getElementById('vbelln');if(nb){nb.hidden=!n;nb.textContent=n>99?'99+':String(n)}if(b)b.title=n?`${n} pendência(s) operacional(is)`:'Sem pendências operacionais';};
- const fire=()=>{const now=Date.now(),v=seen(),alive={};cache.forEach(t=>alive[t.id]=1);Object.keys(v).forEach(k=>{if(!alive[k])delete v[k]});for(const t of cache){if(v[t.id])continue;if(!VOPS21.inAlarmWindow(t,now)&&t.horarioRelacionado>now)continue;v[t.id]=now;toast(t.texto);notify(t)}jset(K_SEEN,v)};
+ const fire=()=>{const now=Date.now(),v=seen(),alive={};cacheAll.forEach(t=>alive[t.id]=1);Object.keys(v).forEach(k=>{if(!alive[k])delete v[k]});for(const t of cache){if(v[t.id])continue;if(!VOPS21.inAlarmWindow(t,now)&&t.horarioRelacionado>now)continue;v[t.id]=now;toast(t.texto);notify(t)}jset(K_SEEN,v)};
  const autoFinalize=()=>{if(!ID||!S||!S.m||S.fin||S.free||S.fl||finalLock)return;try{if(VOPS21.paxDone(S)){finalLock=1;finalizar();setTimeout(()=>{finalLock=0},400)}}catch(e){finalLock=0}};
  const prune=fl=>{const d=dis();let ch=0;Object.keys(d).forEach(k=>{if(!fl[k.split('::')[0]]){delete d[k];ch=1}});if(ch)jset(K_DIS,d)};
- const tick=(emit)=>{const fl=flights();prune(fl);cache=VOPS21.build(fl,{now:Date.now(),unitMinutesMap:units(),snooze:sno(),dismissed:dis()});syncBell();if(emit)fire();autoFinalize()};
+ const tick=(emit)=>{const fl=flights();prune(fl);cacheAll=VOPS21.build(fl,{now:Date.now(),unitMinutesMap:units(),snooze:sno(),dismissed:dis()});cache=proximos(cacheAll,Date.now());syncBell();if(emit)fire();autoFinalize()};
  const openById=id=>openTask(cache.find(t=>t.id===id));
  const closeSys=async ids=>{try{if(navigator.serviceWorker&&navigator.serviceWorker.ready){const r=await navigator.serviceWorker.ready;for(const id of ids){const l=await r.getNotifications({tag:id});l.forEach(n=>n.close())}}}catch(e){}};
  const refreshOpen=()=>{const sh=document.getElementById('vsheet');if(sh&&!sh.hidden){openBell();return}if(document.querySelector('.screen[data-view="agora"]')){const y=window.scrollY;openScreen();scrollTo(0,y)}};
  const dispensar=id=>{const d=dis();d[id]=Date.now();jset(K_DIS,d);closeSys([id]);tick(0);refreshOpen()};
  const dispensarTodas=()=>{const d=dis(),ids=cache.map(t=>t.id);ids.forEach(i=>d[i]=Date.now());jset(K_DIS,d);closeSys(ids);tick(0);refreshOpen();toast('Avisos limpos.')};
  const init=()=>{ensureBell();tick(0);if(tm)clearInterval(tm);tm=setInterval(()=>tick(1),30000);const osave=save;save=function(){const r=osave.apply(this,arguments);tick(1);return r};const orst=rst;rst=function(){const r=orst.apply(this,arguments);tick(0);return r}};
- return {init,tick,openById,adiar,dispensar,dispensarTodas,openBell,openScreen,askNotif,cfgTxt};})();
+ return {init,tick,openById,adiar,dispensar,dispensarTodas,openBell,openScreen,askNotif,cfgTxt,proximos};})();
 function ag21CfgCard(){return AG21.cfgTxt?`<div class='cd'><b>Notificações operacionais</b><p class='sm' style='margin-top:6px'>Receba lembretes importantes no dispositivo quando o app estiver aberto ou em segundo plano.</p><button style='width:100%;margin-top:8px' onclick='AG21.askNotif()'>${AG21.cfgTxt()}</button></div>`:''}
 function agora21(){AG21.openScreen()}
 
