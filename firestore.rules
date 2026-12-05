@@ -24,9 +24,35 @@ service cloud.firestore {
       return autenticado() && request.auth.uid == uid;
     }
 
+    /* Equipe: só quem tem um documento em /equipe/{email} (criado por você no console) vê e grava
+       o cadastro compartilhado de passageiros. O e-mail do documento é o da conta Google, em minúsculas. */
+    function equipe() {
+      return autenticado()
+        && request.auth.token.email != null
+        && exists(/databases/$(database)/documents/equipe/$(request.auth.token.email));
+    }
+
     /* Nada fora da árvore /users é acessível. */
     match /{document=**} {
       allow read, write: if false;
+    }
+
+    /* Lista da equipe: cada pessoa só consegue ver o próprio documento. Só você cria/apaga pelo console. */
+    match /equipe/{email} {
+      allow read: if autenticado() && request.auth.token.email == email;
+      allow write: if false;
+    }
+
+    /* Cadastro compartilhado de passageiros (nome, empresa, cargo, telefone). Um documento por passageiro.
+       Ninguém apaga: a exclusão é um registro com del = true. */
+    match /pax/{paxId} {
+      allow read: if equipe();
+      allow create, update: if equipe()
+        && request.resource.data.schema == 1
+        && request.resource.data.k is string
+        && request.resource.data.u is number
+        && request.resource.data.size() <= 10;
+      allow delete: if false;
     }
 
     match /users/{uid} {

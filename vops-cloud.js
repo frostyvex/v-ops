@@ -269,7 +269,8 @@
   /* ───────────────────── adaptador Firestore ───────────────────────── */
   function firestoreAdapter(db, fns) {
     var doc = fns.doc, getDoc = fns.getDoc, setDoc = fns.setDoc, collection = fns.collection,
-        onSnapshot = fns.onSnapshot, query = fns.query, getDocs = fns.getDocs, runTransaction = fns.runTransaction;
+        onSnapshot = fns.onSnapshot, query = fns.query, getDocs = fns.getDocs, runTransaction = fns.runTransaction,
+        where = fns.where;
     function vooRef(uid, id) { return doc(db, 'users', uid, 'voos', id); }
     function prefsRef(uid) { return doc(db, 'users', uid, 'meta', 'prefs'); }
     return {
@@ -310,6 +311,44 @@
       watchPrefs: function (uid, cb, onErr) {
         return onSnapshot(prefsRef(uid), function (s) {
           cb(s.exists() ? s.data() : null, !!(s.metadata && s.metadata.hasPendingWrites));
+        }, onErr);
+      },
+      /* Documentos extras da conta (voos programados = 'pv', mensagens = 'cm'). */
+      getMeta: function (uid, name) {
+        return getDoc(doc(db, 'users', uid, 'meta', name)).then(function (s) { return s.exists() ? s.data() : null; });
+      },
+      setMeta: function (uid, name, data) { return setDoc(doc(db, 'users', uid, 'meta', name), data); },
+      updateMeta: function (uid, name, fn) {
+        return runTransaction(db, function (tx) {
+          var ref = doc(db, 'users', uid, 'meta', name);
+          return tx.get(ref).then(function (s) {
+            var next = fn(s.exists() ? s.data() : null);
+            if (next) tx.set(ref, next);
+            return next;
+          });
+        });
+      },
+      watchMeta: function (uid, name, cb, onErr) {
+        return onSnapshot(doc(db, 'users', uid, 'meta', name), function (s) {
+          cb(s.exists() ? s.data() : null, !!(s.metadata && s.metadata.hasPendingWrites));
+        }, onErr);
+      },
+      /* Cadastro de passageiros compartilhado entre os colegas da equipe (coleção /pax). */
+      pushPax: function (id, e) {
+        return runTransaction(db, function (tx) {
+          var ref = doc(db, 'pax', id);
+          return tx.get(ref).then(function (s) {
+            if (s.exists() && ((s.data().u || 0) >= e.u)) return false;
+            tx.set(ref, e);
+            return true;
+          });
+        });
+      },
+      watchPax: function (since, cb, onErr) {
+        return onSnapshot(query(collection(db, 'pax'), where('u', '>', since)), function (qs) {
+          var ch = [];
+          qs.docChanges().forEach(function (c) { ch.push({ id: c.doc.id, data: c.doc.data(), pending: !!(c.doc.metadata && c.doc.metadata.hasPendingWrites) }); });
+          cb(ch);
         }, onErr);
       }
     };
@@ -356,6 +395,7 @@
     var q = jget(queueKey(st.uid), []);
     if (!q.length) { if (st.status !== 'ok') setStatus('ok'); retryPrefs(); return Promise.resolve(); }
     st.flushing = true;
+    st.flushAt = clock();
     setStatus('sync');
     var base = jget(baseKey(st.uid), {});
     var done = [];
@@ -681,11 +721,184 @@
     return run.then(function (next) {
       st.prefsPending = false;
       writeMergedLocal(next);
+      pushShared();
       return next;
     }).catch(function (e) { st.prefsPending = true; handleError(e); });
   }
 
   function retryPrefs() { if (st.prefsPending) pushPrefs(); }
+
+
+  /* ───────── voos programados (pv), mensagens (cm) e passageiros da equipe ─────────
+     Tudo fica na conta da pessoa; só o cadastro de passageiros é compartilhado com a equipe. */
+  function sortKeys(v) {
+    if (Array.isArray(v)) return v.map(sortKeys);
+    if (v && typeof v === 'object') { var o = {}; Object.keys(v).sort().forEach(function (k) { o[k] = sortKeys(v[k]); }); return o; }
+    return v;
+  }
+  function chash(v) { return hash(sortKeys(v)); }
+  function silentErr(e) {
+    var code = String((e && (e.code || e.message)) || e);
+    if (/permission-denied/i.test(code)) st.sharedOff = true;
+  }
+
+  function pvBaseKey(uid) { return 'loc6u_' + uid + '_pvb'; }
+  function pvHashKey(uid) { return 'loc6u_' + uid + '_pvh'; }
+  function cmMetaKey(uid) { return 'loc6u_' + uid + '_cmm'; }
+  function ut(x) { return Math.max(+(x && x.u) || 0, +(x && x.ts) || 0); }
+  function localPv() { var v = jget(K_PV, []); return Array.isArray(v) ? v.filter(function (x) { return x && typeof x === 'object'; }) : []; }
+  function sortPv(items) { try { if (typeof PVCore !== 'undefined' && PVCore.sort) return PVCore.sort(items); } catch (e) {} return items; }
+  function writePvLocal(items) {
+    var nxt = JSON.stringify(items);
+    if (store.get(K_PV) === nxt) return false;
+    internalWrite++;
+    try { store.set(K_PV, nxt); } finally { internalWrite--; }
+    return true;
+  }
+
+  /* Junta voos programados de dois aparelhos: vale o mais novo de cada voo; o que foi apagado fica marcado
+     (para não voltar do outro aparelho). */
+  function mergePv(local, remote, base) {
+    remote = remote || {};
+    var gone = {};
+    var rg = remote.gone || {};
+    Object.keys(rg).forEach(function (k) { gone[k] = +rg[k] || 0; });
+    var have = {};
+    (local || []).forEach(function (x) { if (x && x.id) have[x.id] = 1; });
+    (base || []).forEach(function (id) { if (!have[id] && !gone[id]) gone[id] = clock(); });
+    var map = {};
+    (remote.items || []).concat(local || []).forEach(function (x) {
+      if (!x || typeof x !== 'object' || !x.id) return;
+      var cur = map[x.id];
+      if (!cur || ut(x) >= ut(cur)) map[x.id] = x;
+    });
+    var items = [];
+    Object.keys(map).forEach(function (id) { if (!gone[id] || ut(map[id]) > gone[id]) items.push(map[id]); });
+    var cut = clock() - 90 * 86400000;
+    Object.keys(gone).forEach(function (id) { if (gone[id] < cut) delete gone[id]; });
+    return { items: items, gone: gone };
+  }
+
+  var metaBusy = { pv: false, cm: false };
+
+  function pvDirty() { return st.uid && chash(localPv()) !== jget(pvHashKey(st.uid), ''); }
+
+  function pushPv() {
+    if (!st.uid || !st.adapter || !st.adapter.updateMeta || metaBusy.pv) return Promise.resolve();
+    metaBusy.pv = true;
+    var uid = st.uid, merged = null;
+    return st.adapter.updateMeta(uid, 'pv', function (remote) {
+      merged = mergePv(localPv(), remote, jget(pvBaseKey(uid), []));
+      if (remote && chash(remote.items || []) === chash(merged.items) && chash(remote.gone || {}) === chash(merged.gone)) return null;
+      return { schema: SCHEMA, upd: clock(), dev: deviceId(), items: merged.items, gone: merged.gone };
+    }).then(function () {
+      metaBusy.pv = false;
+      if (!merged) return;
+      var items = sortPv(merged.items);
+      writePvLocal(items);
+      jset(pvBaseKey(uid), items.map(function (x) { return x.id; }));
+      jset(pvHashKey(uid), chash(localPv()));
+    }).catch(function (e) { metaBusy.pv = false; handleError(e); });
+  }
+
+  function applyPvRemote(remote) {
+    if (!st.uid || !remote) return;
+    var uid = st.uid;
+    var merged = mergePv(localPv(), remote, jget(pvBaseKey(uid), []));
+    var items = sortPv(merged.items);
+    writePvLocal(items);
+    jset(pvBaseKey(uid), items.map(function (x) { return x.id; }));
+    paintAll();
+  }
+
+  /* Mensagens (motivos e modelos): vale a última edição; aparelho novo recebe o que está na nuvem. */
+  function applyCmRemote(remote) {
+    var uid = st.uid, rd = remote && remote.data;
+    if (!uid || !rd || typeof rd !== 'object') return;
+    var local = jget(K_CM, null), meta = jget(cmMetaKey(uid), null);
+    if (local && meta && chash(local) !== meta.h) return;           /* edição local ainda não enviada vence */
+    if (local && chash(local) === chash(rd)) { jset(cmMetaKey(uid), { h: chash(rd), r: remote.upd || 0 }); return; }
+    internalWrite++;
+    try { store.set(K_CM, JSON.stringify(rd)); } finally { internalWrite--; }
+    jset(cmMetaKey(uid), { h: chash(rd), r: remote.upd || 0 });
+  }
+
+  function syncCm() {
+    if (!st.uid || !st.adapter || !st.adapter.getMeta || metaBusy.cm) return Promise.resolve();
+    var uid = st.uid, local = jget(K_CM, null), meta = jget(cmMetaKey(uid), null);
+    if (local && meta && chash(local) === meta.h) return Promise.resolve();   /* nada novo para enviar */
+    metaBusy.cm = true;
+    return st.adapter.getMeta(uid, 'cm').then(function (remote) {
+      var rd = remote && remote.data;
+      if (rd && (!meta || !local)) { applyCmRemote(remote); return; }          /* aparelho novo: a nuvem vale */
+      if (rd && local && chash(rd) === chash(local)) { jset(cmMetaKey(uid), { h: chash(local), r: remote.upd || 0 }); return; }
+      if (!local) return;
+      var p = { schema: SCHEMA, upd: clock(), dev: deviceId(), data: local };
+      return st.adapter.setMeta(uid, 'cm', p).then(function () { jset(cmMetaKey(uid), { h: chash(local), r: p.upd }); });
+    }).then(function () { metaBusy.cm = false; }).catch(function (e) { metaBusy.cm = false; handleError(e); });
+  }
+
+  function syncMeta() {
+    if (!st.uid || !st.adapter) return Promise.resolve();
+    var a = pvDirty() ? pushPv() : Promise.resolve();
+    return a.then(function () { return syncCm(); });
+  }
+  var metaTimer = null;
+  function scheduleMeta() {
+    if (metaTimer) clearTimeout(metaTimer);
+    metaTimer = setTimeout(function () { syncMeta(); }, 1500);
+  }
+
+  /* ── passageiros compartilhados com a equipe ── */
+  function spKey(uid) { return 'loc6u_' + uid + '_sp'; }
+  function spullKey(uid) { return 'loc6u_' + uid + '_spull'; }
+  function paxId(k) { return 'p' + hash(k); }
+
+  function pushShared() {
+    if (!st.uid || !st.adapter || !st.adapter.pushPax || st.sharedOff || st.spBusy) return Promise.resolve();
+    var uid = st.uid, sp = jget(spKey(uid), {}), pm = jget(K_PM, {}), pmd = jget(K_PMD, {}), todo = [];
+    Object.keys(pm).forEach(function (k) {
+      var v = pm[k];
+      if (v && (v.u || 0) > (sp[k] || 0)) todo.push({ schema: SCHEMA, k: k, u: v.u || 0, n: String(v.n || k), e: String(v.e || ''), c: String(v.c || ''), t: String(v.t || ''), d: String(v.d || ''), del: false });
+    });
+    Object.keys(pmd).forEach(function (k) {
+      if (!pm[k] && (pmd[k] || 0) > (sp[k] || 0)) todo.push({ schema: SCHEMA, k: k, u: pmd[k] || 0, n: '', e: '', c: '', t: '', d: '', del: true });
+    });
+    todo = todo.slice(0, 25);
+    if (!todo.length) return Promise.resolve();
+    st.spBusy = true;
+    var chain = Promise.resolve();
+    todo.forEach(function (e) {
+      chain = chain.then(function () {
+        return st.adapter.pushPax(paxId(e.k), e).then(function () { sp[e.k] = e.u; });
+      });
+    });
+    return chain.catch(silentErr).then(function () { st.spBusy = false; jset(spKey(uid), sp); });
+  }
+
+  function applyShared(changes) {
+    if (!st.uid) return;
+    var uid = st.uid, remote = { pm: {}, pmd: {} }, sp = jget(spKey(uid), {}), since = jget(spullKey(uid), 0), n = 0;
+    (changes || []).forEach(function (c) {
+      var d = c && c.data;
+      if (!d || !d.k || c.pending) return;
+      var u = +d.u || 0;
+      if (u > since) since = u;
+      if (u > (sp[d.k] || 0)) sp[d.k] = u;                            /* não reenviar o que veio da equipe */
+      if (d.del) remote.pmd[d.k] = u;
+      else remote.pm[d.k] = { n: d.n || d.k, e: d.e || undefined, c: d.c || undefined, t: d.t || undefined, d: d.d || undefined, u: u };
+      n++;
+    });
+    if (!n) return;
+    writeMergedLocal(mergePrefsData(localPrefs(), remote));
+    jset(spKey(uid), sp);
+    jset(spullKey(uid), since);
+  }
+
+  function startShared() {
+    if (!st.adapter || !st.adapter.watchPax || !st.uid) return;
+    st.unsub.push(st.adapter.watchPax(jget(spullKey(st.uid), 0), applyShared, silentErr));
+  }
 
   /* ─────────────────────────── sessão ──────────────────────────────── */
   function deviceId() {
@@ -708,6 +921,11 @@
         if (p) { mergePrefs(p); paintAll(); }
       }).catch(handleError);
     }
+    if (st.adapter.watchMeta) {
+      st.unsub.push(st.adapter.watchMeta(st.uid, 'pv', function (r, pending) { if (!pending && r) applyPvRemote(r); }, handleError));
+      st.unsub.push(st.adapter.watchMeta(st.uid, 'cm', function (r, pending) { if (!pending && r) applyCmRemote(r); }, handleError));
+    }
+    startShared();
   }
 
   function stopWatch() {
@@ -734,6 +952,8 @@
     flush();
     setTimeout(function () { reconcile(); }, 1200);
     setTimeout(function () { pushPrefs(); }, 1500);
+    setTimeout(function () { syncMeta(); }, 1900);
+    setTimeout(function () { pushShared(); }, 2600);
     setTimeout(function () { maybeOfferMigration(); }, 900);
     paintAll();
   }
@@ -1353,7 +1573,7 @@
       st.adapter = firestoreAdapter(st.db, {
         doc: fsMod.doc, getDoc: fsMod.getDoc, setDoc: fsMod.setDoc,
         collection: fsMod.collection, onSnapshot: fsMod.onSnapshot,
-        query: fsMod.query, getDocs: fsMod.getDocs, runTransaction: fsMod.runTransaction
+        query: fsMod.query, getDocs: fsMod.getDocs, runTransaction: fsMod.runTransaction, where: fsMod.where
       });
       authMod.getRedirectResult(st.auth).catch(function () {});
       authMod.onAuthStateChanged(st.auth, function (u) {
@@ -1407,6 +1627,7 @@
             if (!internalWrite && st.uid && this === root.localStorage) {
               if (isFlightKey(key)) touch(key.slice(K_FLIGHT.length));
               else if (key === K_PM || key === K_PMD || key === K_CE || key === K_CG) schedulePrefs();
+              else if (key === K_PV || key === K_CM) scheduleMeta();
             }
           } catch (e) {}
           return r;
@@ -1427,6 +1648,28 @@
         if (!st.uid) return;
         if (DOC.visibilityState === 'hidden') bgSave();
         else { flush(); reconcile(); }
+      });
+    }
+    /* Sincronização automática a cada 15 s (o iPhone fecha o app em segundo plano sem avisar, então nada fica só no aparelho).
+       Também destrava um envio que ficou preso quando a página foi congelada no meio. */
+    var SYNC_MS = 15000;
+    function heartbeat() {
+      if (!st.uid || !st.adapter) return;
+      if (DOC && DOC.visibilityState === 'hidden') return;
+      if (st.flushing && st.flushAt && clock() - st.flushAt > 20000) st.flushing = false;
+      try { saveMirror(st.uid); } catch (e) {}
+      flush();
+      reconcile();
+      retryPrefs();
+      syncMeta();
+      pushShared();
+    }
+    try { root.setInterval(heartbeat, SYNC_MS); } catch (e) {}
+    if (root.addEventListener) {
+      root.addEventListener('pageshow', function () {
+        if (!st.uid) return;
+        if (st.flushing) st.flushing = false;
+        flush(); reconcile();
       });
     }
     try { if (root.navigator && root.navigator.storage && root.navigator.storage.persist) root.navigator.storage.persist(); } catch (e) {}
