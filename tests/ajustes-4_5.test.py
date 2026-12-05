@@ -40,6 +40,7 @@ try:
     ok('Nomes antigos continuam sendo detectados (Modec, Palfinger, Sauer)',pg.evaluate("['Joao Modec','Ana Palfinger','Luis Sauer Compressores'].map(t=>findCo(t)&&findCo(t).name)")==['Modec','Palfinger Marine Do Brasil Ltda.','Sauer Compressores'])
     # ---- lista suspensa ao adicionar
     pg.evaluate("abrirVoo('a')"); pg.wait_for_timeout(600)
+    pg.click('summary:has-text("Adicionar passageiro manualmente")'); pg.wait_for_timeout(200)  # 4.14: o formulário agora começa recolhido
     # 4.9.0: a empresa deixou de ser <select>; agora é campo livre com sugestões (datalist dl-c)
     ok('Adicionar passageiro: empresa é campo livre com sugestões (input + datalist dl-c)',pg.evaluate("(()=>{const e=document.querySelector('#meida');return e.tagName==='INPUT'&&e.getAttribute('list')==='dl-c'&&!document.querySelector('#msida')})()"))
     opts=pg.evaluate("[...document.querySelectorAll('#dl-c option')].map(o=>o.value)")

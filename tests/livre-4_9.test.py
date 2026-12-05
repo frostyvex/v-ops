@@ -55,6 +55,7 @@ try:
 
     # ---------- Cadastro manual de passageiro ----------
     pg.evaluate("abrirVoo('a')"); pg.wait_for_timeout(600)
+    pg.click('summary:has-text("Adicionar passageiro manualmente")'); pg.wait_for_timeout(200)  # 4.14: o formulário agora começa recolhido
     ok('Cadastro manual: empresa é <input list="dl-c"> e não existe #msida',ev(pg,"(()=>{const e=document.querySelector('#meida');return e.tagName==='INPUT'&&e.getAttribute('list')==='dl-c'&&!document.querySelector('#msida')})()"))
     ok('Cadastro manual: microfone ao lado da empresa',ev(pg,'''(()=>{const b=document.querySelector('#meida').parentNode.querySelector('button.ib.mic');return !!b&&b.querySelector('use').getAttribute('href')==='#i-mic'&&b.textContent.trim()==='Ditar'})()'''))
     pg.screenshot(path='/tmp/s2_cadastro_manual.png')

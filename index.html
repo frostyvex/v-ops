@@ -352,6 +352,23 @@ animation:vopsSplashOut .01s linear 9s forwards}
 .vrow{display:flex;flex-wrap:nowrap;gap:6px;margin-top:8px}
 .vrow button{flex:1 1 0;min-width:0;min-height:40px;padding:6px 2px;gap:4px;font-size:clamp(11.5px,3.2vw,15px);white-space:nowrap;border-radius:10px;overflow:hidden;text-overflow:ellipsis}
 #lv .cd{padding:14px}
+.ocr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--bd)}
+.ocr:first-of-type{border-top:0}
+.ocl{font-weight:700}
+.seg2{display:flex;gap:6px}
+.seg2 button{min-height:36px;min-width:60px;padding:4px 12px;font-size:14px}
+.ocx{margin:0 0 8px}
+.ocx textarea,.ocx input{margin-top:6px}
+.cd.oc{padding:10px 16px}
+.cd.oc .ocr{padding:1px 0}
+.cm22-fold{padding:0;margin:0}
+.cm22-hd{width:100%;min-height:46px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;box-shadow:none;background:transparent;border:0}
+.cm22-hd b{font-size:15px;line-height:1.2}
+.cm22-msg{padding:6px 8px;margin:0}
+.cm22-open .cd{margin:0}
+.cm22-act{display:flex;flex-wrap:nowrap;gap:6px}
+.cm22-act button{flex:1 1 0;min-width:0;min-height:42px;padding:6px 6px;font-size:clamp(12px,3.4vw,14px);gap:5px;white-space:nowrap}
+.cm22-act svg{width:16px;height:16px;flex:none}
 </style><noscript><style>#vops-splash{display:none}</style></noscript></head><body><div id="vops-splash" aria-hidden="true"><div class="vs-bg"></div><video id="vops-sv" muted autoplay loop playsinline preload="auto" poster="splash-poster.jpg" disablepictureinpicture disableremoteplayback tabindex="-1"><source src="splash.mp4" type="video/mp4"></video></div>
 <script>(function(){var s=document.getElementById("vops-splash");if(!s)return;var MIN=3000,TC="#1e1064",mt=document.querySelector('meta[name=theme-color]'),old=mt&&mt.getAttribute("content"),gone=0,dom=0,
 rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -861,7 +878,8 @@ const tipK=t=>'vops_tip_'+String(t).replace(/<[^>]*>/g,'').trim();
 const tipGet=(t,o)=>{try{const v=localStorage.getItem(tipK(t));if(v==='1')return true;if(v==='0')return false}catch(e){}return !!o};
 function tipSv(el,t){setTimeout(()=>{try{localStorage.setItem(tipK(t),el.parentNode.open?'1':'0')}catch(e){}},0)}
 const tip=(t,h,o)=>`<details class="cd tip"${tipGet(t,o)?' open':''}><summary onclick="tipSv(this,this.textContent)"><b>${t}</b></summary><div class="sm">${h}</div></details>`;
-const tipCk=()=>tip('Como usar o Check-in','<b>Ida:</b> marque a caixinha de quem já fez check-in. <b>Retorno:</b> só para consulta. <b>Editar:</b> corrige empresa, cargo e telefone (fica salvo para os próximos voos). <b>Copiar:</b> copia "Nome — Empresa". <b>Tirar:</b> tira da lista (dá para desfazer por 10 segundos). Para incluir alguém que não está no manifesto, use "Adicionar passageiro manualmente" no fim da lista.<br>Barra lilás = adicionado por você. Barra azul = dados salvos por você.<br>Quando terminar, toque em <b>Continuar para Status do Voo</b>.');
+const fold=(t,h,o)=>`<details class="cd tip"${tipGet(t,o)?' open':''}><summary onclick="tipSv(this,this.textContent)"><b>${t}</b></summary><div style="margin-top:10px">${h}</div></details>`;
+const tipCk=()=>tip('Como usar o Check-in','<b>Ida:</b> marque a caixinha de quem já fez check-in. <b>Retorno:</b> só para consulta. <b>Editar:</b> corrige empresa, cargo e telefone (fica salvo para os próximos voos). <b>Copiar:</b> copia "Nome — Empresa". <b>Tirar:</b> tira da lista (dá para desfazer por 10 segundos). Para incluir alguém que não está no manifesto, use "Adicionar passageiro manualmente" no fim da lista.<br>Barra lilás = adicionado por você. Barra azul = dados salvos por você.<br>Quando terminar, toque em <b>Continuar para Status do Voo</b>.<br><b>Lista do rádio:</b> no Retorno, abra "Lista de desembarque do rádio" para definir os Modec.');
 const tipSt=()=>tip('Como usar o Status do Voo','Os dados do voo vêm do manifesto. Preencha só o que é manual (horário do check-in, Troca, No-show, Material RT, Malote). Toque em <b>Gerar Status do Voo</b>: aparecem 3 textos prontos (status, motoristas e rádio); use <b>Copiar</b> em cada um. Os avisos amarelos não impedem de gerar.');
 const tipMd=()=>tip('Como usar o Desembarque','<b>1.</b> Cole o texto das OS (3Marcs/WhatsApp) ou dite. <b>2.</b> Toque em <b>Ler OS</b> e confira a prévia (carro, nome, destino). <b>3.</b> Toque em <b>Confirmar e montar cartões</b>. <b>4.</b> Quando o passageiro chegar ao carro, toque em <b>Chegou</b> (ou <b>Dispensou</b>). <b>5.</b> Com todos resolvidos, copie a mensagem do carro e, no fim, o <b>desembarque completo</b>.');
 /* Voo de exemplo para treino: preenche o campo do manifesto com nomes fictícios e a data de hoje. */
@@ -986,7 +1004,7 @@ function acNome(inp){const h=inp.nextElementSibling;if(!h||!h.classList.contains
 function acNomePick(i,k){const p=PAXR[i];if(!p)return;const n=$('#mn'+k),e=$('#me'+k),c=$('#mc'+k),t=$('#mt'+k);n.value=p.n;if(p.d){n.dataset.d=p.d;n.dataset.dn=nz(p.n)}else{delete n.dataset.d;delete n.dataset.dn}
  e.value=p.e||'';
  c.value=p.c||'';t.value=p.t||'';const h=n.nextElementSibling;if(h)h.innerHTML='';PAXR=[]}
-const manForm=k=>`<div class="cd"><b>Adicionar passageiro manualmente</b><div class="sm">Só o nome é obrigatório.</div><input id="mn${k}" autocomplete="off" oninput="acNome(this)" onblur="acHide(this)" placeholder="Nome completo"><div class="ac"></div><div class="row"><input id="me${k}" list="dl-c" autocomplete="off" placeholder="Empresa (opcional): digite ou escolha"><button type="button" class="ib mic" onclick="dict('#me${k}',this)">🎤<small>Ditar</small></button></div><input id="mc${k}" autocomplete="off" oninput="acCargo(this)" onblur="acHide(this)" placeholder="Cargo (opcional)"><div class="ac"></div><input id="mt${k}" type="tel" inputmode="tel" placeholder="Telefone (opcional)"><button class="p" style="width:100%;margin-top:6px" onclick="manAdd('${k}')">Adicionar ${k==='ida'?'à Ida':'ao Retorno'}</button></div>`;
+const manForm=k=>fold('Adicionar passageiro manualmente',`<div class="sm">Só o nome é obrigatório.</div><input id="mn${k}" autocomplete="off" oninput="acNome(this)" onblur="acHide(this)" placeholder="Nome completo"><div class="ac"></div><div class="row"><input id="me${k}" list="dl-c" autocomplete="off" placeholder="Empresa (opcional): digite ou escolha"><button type="button" class="ib mic" onclick="dict('#me${k}',this)">🎤<small>Ditar</small></button></div><input id="mc${k}" autocomplete="off" oninput="acCargo(this)" onblur="acHide(this)" placeholder="Cargo (opcional)"><div class="ac"></div><input id="mt${k}" type="tel" inputmode="tel" placeholder="Telefone (opcional)"><button class="p" style="width:100%;margin-top:6px" onclick="manAdd('${k}')">Adicionar ${k==='ida'?'à Ida':'ao Retorno'}</button>`,0);
 const xBtn=(k,i)=>`<button class="ib" aria-label="Tirar da lista" onclick="if(this.dataset.c){delP('${k}',${i})}else{this.dataset.c=1;this.querySelector('small').textContent='Confirma?'}">✕<small>Tirar</small></button>`;
 function parseRaw(t){const known=[...new Set([...S.ret,...S.ida].map(p=>p.n))],out=[],bad=[],seen=new Set();
  t.split('\n').map(l=>l.trim()).filter(Boolean).forEach(l=>{if(/^nome\b.*\b(empresa|fun[cç][aã]o)\b/i.test(l))return;let nm='',fn='',emp='',fl=0,rest=null;const P=l.split(/\t+|\s*\|\s*/).map(x=>x.trim()).filter(Boolean),w=l.split(/\s+/);
@@ -1003,12 +1021,12 @@ function parseRaw(t){const known=[...new Set([...S.ret,...S.ida].map(p=>p.n))],o
 function rrX(){S.rrTx=$('#rr').value;S.rrP=parseRaw(S.rrTx);save();ck()}
 function rrOk(){S.rrP.out.filter(x=>!x.dup).forEach(x=>{const p={n:x.n,e:x.e,c:x.c,man:1,k:0};addP('ret',p)});S.rrP=null;S.rrTx='';save();ck();toast('Lista adicionada ao Retorno')}
 function rrPrev(){const P=S.rrP;if(!P)return '';const nw=P.out.filter(x=>!x.dup).length;return `<div class="sm" style="margin-top:6px">Prévia: ${nw} novos${P.out.length-nw?' · '+(P.out.length-nw)+' já estão no Retorno':''}</div>`+P.out.map(x=>`<div${x.dup?' style="opacity:.5"':''}>🚹 ${E(x.n)} <span class="sm">· ${E(cap1(x.e))}${x.c?' · '+E(x.c):''}</span>${x.fl?' <span class="w">conferir</span>':''}${x.dup?' <span class="sm">(já está)</span>':''}</div>`).join('')+P.bad.map(b=>`<div class="w">Linha não entendida, não incluída: ${E(b.slice(0,70))}</div>`).join('')+(nw?`<button class="p" style="width:100%;margin-top:6px" onclick="rrOk()">Adicionar ${nw} ao Retorno</button>`:'')}
-const rdBox=()=>`<div class="cd"><b>Colar lista do rádio no Retorno</b><div class="sm">Cole a lista crua (NOME, FUNÇÃO, EMPRESA). Entram todos, de qualquer empresa.</div><textarea id="rr" style="min-height:90px" oninput="S.rrTx=this.value;save()">${E(S.rrTx||'')}</textarea><div class="row" style="margin-top:6px"><button onclick="dict('#rr',this)">🎤 Ditar</button><button class="p" onclick="rrX()">Ler lista</button></div>${rrPrev()}</div>`;
+const rdBox=()=>fold('Colar lista do rádio no Retorno',`<div class="sm">Cole a lista crua (NOME, FUNÇÃO, EMPRESA). Entram todos, de qualquer empresa.</div><textarea id="rr" style="min-height:90px" oninput="S.rrTx=this.value;save()">${E(S.rrTx||'')}</textarea><div class="row" style="margin-top:6px"><button onclick="dict('#rr',this)">🎤 Ditar</button><button class="p" onclick="rrX()">Ler lista</button></div>${rrPrev()}`,0);
 /* ══ ETAPA 1 · CHECK-IN (ck): abas Ida (com checkbox e progresso) e Retorno (só visualização), botões copiar/lápis/✕. ══ */
 function ck(){const n=S.ida.filter(p=>p.k).length,t=S.ida.length,v=S.ck2||'ida';
  const ida=`<div class="cd"><b>Check-in: <span>${n}/${t}</span></b> <span class="sm">${t-n} pendentes</span><div class="bar"><i style="width:${t?n/t*100:0}%"></i></div><button style="margin-top:8px" onclick="S.ida.forEach(p=>p.k=0);save();ck()">Limpar</button></div><div class="cd">${S.ida.map((p,i)=>`<div class="px${p.ed?' ped':''}"${manSt(p)}><input type=checkbox ${p.k?'checked':''} onchange="S.ida[${i}].k=this.checked?1:0;save();ck()"><label>${pxLine('ida',i,p)}${telLn(p)}</label><button class="ib" aria-label="Editar" onclick="ed('ida',${i})">✏️<small>Editar</small></button><button class="ib" aria-label="Copiar" onclick="cp(${i})">⧉<small>Copiar</small></button>${xBtn('ida',i)}</div>`).join('')}</div>`;
  const ret=`<div class="cd"><b>Retorno (só visualização): ${S.ret.length} passageiros</b>${S.ret.map((p,i)=>`<div class="px${p.ed?' ped':''}"${manSt(p)}><label>${pxLine('ret',i,p)}${telLn(p)}</label><button class="ib" aria-label="Editar" onclick="ed('ret',${i})">✏️<small>Editar</small></button><button class="ib" aria-label="Copiar" onclick="cr(${i})">⧉<small>Copiar</small></button>${xBtn('ret',i)}</div>`).join('')}</div>`;
- $('#v').innerHTML=`${tipCk()}${DIA.cardCheckin()}<datalist id="dl-c">${COMP.map(x=>`<option value="${E(x)}">`).join('')}</datalist><datalist id="dl-g">${CARGOS.map(x=>`<option value="${E(x)}">`).join('')}</datalist><div class="row" style="margin-bottom:8px"><button class="${v==='ida'?'on':''}" onclick="S.ck2='ida';ck()">Ida (${t})</button><button class="${v==='ret'?'on':''}" onclick="S.ck2='ret';ck()">Retorno (${S.ret.length})</button></div>`+(v==='ida'?ida+manForm('ida'):ret+manForm('ret')+rdBox())+`<button class="p" style="width:100%" onclick="tab('st')">Continuar para Status do Voo</button>`}
+ $('#v').innerHTML=`${tipCk()}${DIA.cardCheckin()}<datalist id="dl-c">${COMP.map(x=>`<option value="${E(x)}">`).join('')}</datalist><datalist id="dl-g">${CARGOS.map(x=>`<option value="${E(x)}">`).join('')}</datalist><div class="row" style="margin-bottom:8px"><button class="${v==='ida'?'on':''}" onclick="S.ck2='ida';ck()">Ida (${t})</button><button class="${v==='ret'?'on':''}" onclick="S.ck2='ret';ck()">Retorno (${S.ret.length})</button></div>`+(v==='ida'?ida+manForm('ida'):ret+manForm('ret')+rdBox()+rdUI())+`<button class="p" style="width:100%" onclick="tab('st')">Continuar para Status do Voo</button>`}
 function fixAC(){const m=S.m;if(m&&m.nmod&&!AC[m.prefix])AC[m.prefix]=[m.nmod,m.ncia||'']}
 function nAC(k,v){v=v.trim();S.m[k]=v;if(k==='ncia'&&v&&!S.m.cia){S.m.cia=v;S.m.ciaSrc='digitado'}fixAC();save();st()}
 function toast(m){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;z-index:200;opacity:0;transition:opacity .2s;max-width:90%;text-align:center';document.body.appendChild(t)}t.textContent=m;t.style.opacity=1;clearTimeout(t._t);t._t=setTimeout(()=>{t.style.opacity=0},2200)}
@@ -1027,13 +1045,17 @@ function sn(k,on){S.man[k].on=on;save();st()}
    Botões: Gerar Status do Voo (pv) · Gerar relatório do voo transferido (tr1). ══ */
 function st(){const m=S.m,M=S.man,mo=(fixAC(),AC[m.prefix]);
  const yn=(k,l)=>`<div class="cd"><b>${l}</b><div class="row" style="margin-top:6px"><button class="${M[k].on?'on':''}" onclick="sn('${k}',true)">Sim</button><button class="${M[k].on?'':'on'}" onclick="sn('${k}',false)">Não</button></div>${M[k].on?`<textarea style="min-height:70px;margin-top:6px" oninput="S.man.${k}.tx=this.value;save();pv()">${E(M[k].tx)}</textarea>`:''}</div>`;
+const ocorr=()=>{const M=S.man,row=(k,l,ex)=>`<div class="ocr"><span class="ocl">${l}</span><div class="seg2"><button class="${M[k].on?'on':''}" onclick="sn('${k}',true)">Sim</button><button class="${M[k].on?'':'on'}" onclick="sn('${k}',false)">Não</button></div></div>${M[k].on?`<div class="ocx">${ex}</div>`:''}`;
+return `<div class="cd oc"><b>Ocorrências do voo</b>`
++row('ns','No-show',`<div>${S.ida.map((p,i)=>`<button class="chip ${M.ns.sel.includes(i)?'on':''}" onclick="ns(${i})">${E(p.n)}</button>`).join('')}</div><input placeholder="Outro nome" value="${E(M.ns.tx)}" oninput="S.man.ns.tx=this.value;save();pv()">`)
++row('rt','Material RT',`<textarea style="min-height:56px" oninput="S.man.rt.tx=this.value;save();pv()">${E(M.rt.tx)}</textarea>`)
++row('ml','Malote',`<textarea style="min-height:56px" oninput="S.man.ml.tx=this.value;save();pv()">${E(M.ml.tx)}</textarea>`)+`</div>`};
  $('#v').innerHTML=`${tipSt()}${DIA.cardStatus()}<div class="cd"><b>Início do check-in</b><div class="row" style="margin-top:6px"><input id="ci" type="time" value="${E(tv(M.ci))}" placeholder="HH:MM" oninput="S.man.ci=this.value;save();pv();ckm()"><button onclick="ag()">Agora</button></div><label class="sm">Troca (00x00)</label><input value="${E(M.troca)}" oninput="S.man.troca=this.value;save();pv()"></div>
  <div class="cd"><b>Mensagens de check-in (Teams)</b><div id="ckm">${ckmUI()}</div></div>
- <div class="cd"><b>No-show</b><div class="row" style="margin-top:6px"><button class="${M.ns.on?'on':''}" onclick="sn('ns',true)">Sim</button><button class="${M.ns.on?'':'on'}" onclick="sn('ns',false)">Não</button></div>${M.ns.on?`<div>${S.ida.map((p,i)=>`<button class="chip ${M.ns.sel.includes(i)?'on':''}" onclick="ns(${i})">${E(p.n)}</button>`).join('')}</div><input placeholder="Outro nome" value="${E(M.ns.tx)}" oninput="S.man.ns.tx=this.value;save();pv()">`:''}</div>
- ${yn('rt','Material RT')}${yn('ml','Malote')}
+ ${ocorr()}
  <div class="cd sm">Cia: <b>${E(m.cia||'—')}</b> (${E(m.ciaSrc||'')}) · Modelo: <b>${E(mo?mo[0]:'S92-A / AW189 / AW139 / H175')}</b> · Local: <b>${E(local(m)||'—')}</b>${prev(m)?'':'<div class="w">Sem previsão: unidade ou saída ausente</div>'}</div>
  ${m.prefix&&(!AC[m.prefix]||m.nmod)?`<div class="cd sm"><div class="w">${E(m.prefix)} não está no cadastro de aeronaves. Informe o modelo e a companhia:</div><div class="row"><input class="big" placeholder="Modelo (ex.: AW139)" value="${E(m.nmod||'')}" onchange="nAC('nmod',this.value)"><input class="big" placeholder="Companhia" value="${E(m.ncia||'')}" onchange="nAC('ncia',this.value)"></div>${m.nmod?`<button style="margin-top:6px" onclick="cpy(S.m.prefix+' | '+S.m.nmod+' | '+(S.m.ncia||''))">Copiar linha para o cadastro</button>`:''}</div>`:''}
- ${rdUI()}<div id="pwb">${warnPre()}</div><div id="out"></div><button class="p" style="width:100%" onclick="pv(1)">Gerar Status do Voo</button><button style="width:100%;margin-top:8px" onclick="tr1()">Gerar relatório do voo transferido</button><div id="trout">${S.tr?trUI():''}</div>`;if(S.gen)pv(1)}
+ <div id="pwb">${warnPre()}</div><div id="out"></div><button class="p" style="width:100%" onclick="pv(1)">Gerar Status do Voo</button><button style="width:100%;margin-top:8px" onclick="tr1()">Gerar relatório do voo transferido</button><div id="trout">${S.tr?trUI():''}</div>`;if(S.gen)pv(1)}
 /* ══ SEÇÃO 17 · LISTA MODEC (manifesto ou rádio)
    ML = lista Modec atual · parseRd = extrai Modec da lista do rádio (só empresa MODEC/MDE) ·
    rdX/rdOk/rdDel/rdUI = prévia, aplicar e remover a lista do rádio. ══ */
@@ -1050,12 +1072,12 @@ function parseRd(t,dm){const known=[...new Set([...S.ret,...S.ida].map(p=>p.n))]
   const f=known.find(n=>nz(n)===nz(nm));if(!f&&dm){const c=known.filter(n=>nz(n).split(' ').length>1&&nz(n).startsWith(nz(nm)));if(c.length===1){nm=c[0]}}
   const g=known.find(n=>nz(n)===nz(nm)),n=g||T(nm.toLowerCase());if(seen.has(nz(n)))return;seen.add(nz(n));out.push({n,fl:fl||(dm&&!g?1:0),fora:!g})});
  return {out,bad}}
-function rdX(){S.rdTx=$('#rd').value;S.rdP=parseRd(S.rdTx,S.rdD);save();st()}
-function rdOk(){S.radio=S.rdP.out.map(x=>x.n);S.rdP=null;save();st()}
-function rdDel(){S.radio=null;S.rdP=null;save();st()}
+function rdX(){S.rdTx=$('#rd').value;S.rdP=parseRd(S.rdTx,S.rdD);save();ck()}
+function rdOk(){S.radio=S.rdP.out.map(x=>x.n);S.rdP=null;save();ck()}
+function rdDel(){S.radio=null;S.rdP=null;save();ck()}
 function rdUI(){const sem=!S.ret.some(p=>isM(p.e)),ne=S.ret.filter(p=>p.e==='Empresa não informada').length;
- return `<div class="cd"><b>Lista de desembarque do rádio (opcional)</b>${sem||ne>1?'<div class="w">Retorno sem Modec identificado ou com empresa não informada. Se tiver a lista do rádio, cole aqui.</div>':''}<textarea id="rd" style="min-height:90px" placeholder="Cole as colunas NOME, FUNÇÃO, EMPRESA" oninput="S.rdTx=this.value;save()">${E(S.rdTx||'')}</textarea><label class="sm"><input type="checkbox" style="width:auto" ${S.rdD?'checked':''} onchange="S.rdD=this.checked;save()"> Só nomes (ditado): linhas sem empresa contam como Modec</label><div class="row" style="margin-top:6px"><button onclick="dict('#rd',this)">🎤 Ditar</button><button class="p" onclick="rdX()">Extrair Modec</button></div>${rdPrev()}</div>`}
-function rdPrev(){let h='';const P=S.rdP;if(P){h+=`<div class="sm" style="margin-top:6px">Prévia (${P.out.length} Modec):</div>`+P.out.map(x=>`<div>🚹 ${E(x.n)}${x.fl?' <span class="w">conferir</span>':''}${x.fora?' <span class="sm">(fora do manifesto)</span>':''}</div>`).join('')+P.bad.map(b=>`<div class="w">Linha não entendida, não incluída: ${E(b.slice(0,70))}</div>`).join('')+`<button class="p" style="width:100%;margin-top:6px" onclick="rdOk()">Aplicar aos blocos 2 e 3</button>`}
+ return fold('Lista de desembarque do rádio (opcional)',`${sem||ne>1?'<div class="w">Retorno sem Modec identificado ou com empresa não informada. Se tiver a lista do rádio, cole aqui.</div>':''}<textarea id="rd" style="min-height:90px" placeholder="Cole as colunas NOME, FUNÇÃO, EMPRESA" oninput="S.rdTx=this.value;save()">${E(S.rdTx||'')}</textarea><label class="sm"><input type="checkbox" style="width:auto" ${S.rdD?'checked':''} onchange="S.rdD=this.checked;save()"> Só nomes (ditado): linhas sem empresa contam como Modec</label><div class="row" style="margin-top:6px"><button onclick="dict('#rd',this)">🎤 Ditar</button><button class="p" onclick="rdX()">Extrair Modec</button></div>${rdPrev()}`,0)}
+function rdPrev(){let h='';const P=S.rdP;if(P){h+=`<div class="sm" style="margin-top:6px">Prévia (${P.out.length} Modec):</div>`+P.out.map(x=>`<div>🚹 ${E(x.n)}${x.fl?' <span class="w">conferir</span>':''}${x.fora?' <span class="sm">(fora do manifesto)</span>':''}</div>`).join('')+P.bad.map(b=>`<div class="w">Linha não entendida, não incluída: ${E(b.slice(0,70))}</div>`).join('')+`<button class="p" style="width:100%;margin-top:6px" onclick="rdOk()">Aplicar à lista de desembarque</button>`}
  if(Array.isArray(S.radio)){const mf=S.ret.filter(p=>isM(p.e)).map(p=>p.n).filter(n=>!S.radio.some(r=>nz(r)===nz(n)));h+=`<div class="sm" style="margin-top:6px">✅ Lista do rádio aplicada (${S.radio.length}).</div>`+(mf.length?`<div class="w">Modec no retorno do manifesto que não consta na lista do rádio: ${E(mf.join(', '))}</div>`:'')+`<button style="margin-top:6px" onclick="rdDel()">Remover lista do rádio</button>`}return h}
 /* Mensagens do check-in para colar no Teams. Saudação: antes das 12:00 = Bom dia; a partir das 12:00 = Boa tarde.
    "Iniciado" usa a hora escrita no campo; "On hold" usa a hora do momento em que se toca em Copiar. */
@@ -1069,13 +1091,13 @@ function ns(i){const a=S.man.ns.sel,k=a.indexOf(i);k<0?a.push(i):a.splice(k,1);s
 /* ══ SEÇÃO 18 · GERAÇÃO DOS 3 BLOCOS (pv): 1) Status do voo · 2) Previsão para motoristas · 3) Previsão para o rádio. ══ */
 /* Avisos antes de gerar: só informam o que falta, NUNCA impedem de gerar. Atualizam ao tocar em Gerar. */
 function warnPre(){const m=S.m,w=[];if(!m.atend)w.push('Sem atendimento');if(!m.prefix)w.push('Sem prefixo da aeronave');if(!m.cia)w.push('Companhia aérea não identificada');if(!m.unit)w.push('Unidade do voo não identificada (sem previsão de retorno)');if(!m.etd)w.push('Sem horário de saída');if(!S.man.troca)w.push('Troca vazia');
- const ne=S.ret.filter(p=>p.e==='Empresa não informada').length;if(ne)w.push(ne+' passageiro(s) do retorno sem empresa');if(!ML().length)w.push('Nenhum colaborador Modec no retorno');
+ const ne=S.ret.filter(p=>p.e==='Empresa não informada').length;if(ne)w.push(ne+' passageiro(s) do retorno sem empresa');if(!ML().length)w.push('Nenhum colaborador Modec no retorno. Se tiver a lista do rádio, cole no Retorno do Check-in.');
  return (w.length?`<div class="cd"><b>Antes de gerar</b><div class="sm">Você pode gerar mesmo assim.</div>${w.map(x=>`<div class="w">⚠️ ${E(x)}</div>`).join('')}</div>`:'')}
 function refreshWarn(){const e=document.querySelector('#pwb');if(e)e.innerHTML=warnPre()}
 function pv(g){if(g)S.gen=1;if(!S.gen)return;try{refreshWarn()}catch(e){}const m=S.m,M=S.man,u=UN[m.unit]||['','',''],mo=(fixAC(),AC[m.prefix]),nm=[...M.ns.sel.sort((a,b)=>a-b).map(i=>S.ida[i].n),...M.ns.tx.split('\n').map(s=>s.trim()).filter(Boolean)];
  const mod=ML().map((n,i)=>`${i+1}. ${n}`).join('\n')||'Nenhum colaborador Modec identificado no manifesto de desembarque.';
  const b1=`Detalhes do voo ${u[0]}${u[1]?' - '+u[1]:''}\n\nVoo de: ${voo(m)}\nAtendimento: ${m.atend}\nCia aérea: ${m.cia}\nAeronave: ${m.prefix}\nModelo: ${mo?mo[0]:'S92-A / AW189 / AW139 / H175'}\nCheck-in: ${M.ci}\nTroca: ${M.troca}\nNo-show: ${M.ns.on?'Sim':'Não'}${M.ns.on&&nm.length?'\n'+nm.join('\n'):''}\nMaterial RT: ${M.rt.on?'Sim':'Não'}${M.rt.on&&M.rt.tx.trim()?'\n'+M.rt.tx.trim():''}\nMalote: ${M.ml.on?'Sim':'Não'}${M.ml.on&&M.ml.tx.trim()?'\n'+M.ml.tx.trim():''}`;
- const hd=`🔮 ${u[1]} - ${prev(m)}\n🛩 ${m.prefix}\n📍${local(m)}\n\n`;
+ const hd=`🔮 ${u[1]} - ${pouso()}\n🛩 ${m.prefix}\n📍${local(m)}\n\n`;
  const b2=`Previsão de retorno:\n\n${hd}Caso o nome do pax não conste na listagem de desembarque, por favor, entrar em contato no privado.\n\nColaboradores Modec:\n\n${mod}`;
  const b3=`Previsão de retorno:\n\n${hd}Colaboradores Modec:\n\n${mod}\n\nRádio, pode conferir se os nomes dos pax Modec que tenho estão corretos por gentileza?`;
  window.B=[b1,b2,b3];$('#out').innerHTML=B.map((b,i)=>`<div class="cd"><pre>${E(b)}</pre><button onclick="cpy(B[${i}])">Copiar</button> <button onclick="wa(B[${i}])">WhatsApp</button></div>`).join('')}
@@ -1092,7 +1114,8 @@ const hmNorm=v=>{const [a,b]=String(v).trim().split(':').map(Number);return pad(
 function unTempo(){const m=S.m||{};let u=m.unit&&UN[m.unit];if(!u&&S.fu)u=Object.values(UN).find(x=>x[1]===S.fu);return u&&u[2]?u:null}
 function decMsg(){const m=S.m||{},dep=(S.op21&&S.op21.depReal)||'',id=m.unit||S.fu||'';return (id&&m.etd?`Voo ${id} de ${m.etd}\n`:'')+`🛫 Decolagem da aeronave: ${m.prefix||'[prefixo]'}\nÀs: ${hmOkV(dep)?hmNorm(dep):'[hora]'}`}
 function decHint(){const dep=(S.op21&&S.op21.depReal)||'';if(!hmOkV(dep))return 'Informe a decolagem real: o pouso é calculado na hora.';const u=unTempo();if(!u)return 'Sem tempo de voo cadastrado para esta unidade: ajuste o pouso à mão.';return `Pouso calculado: ${pouso()} (decolagem ${hmNorm(dep)} + ${u[2]} de voo)`}
-function decPrev(){const a=document.getElementById('dmsg'),b=document.getElementById('dhint');if(a)a.textContent=decMsg();if(b)b.textContent=decHint()}
+function prevRet(){const m=S.m,u=UN[m.unit];if(S.free||S.tr||!u)return '';const mod=ML().map((n,i)=>`${i+1}. ${n}`).join('\n')||'Nenhum colaborador Modec identificado no manifesto de desembarque.';return `Previsão de retorno:\n\n🔮 ${u[1]} - ${pouso()}\n🛩 ${m.prefix}\n📍${local(m)}\n\nColaboradores Modec:\n\n${mod}`}
+function decPrev(){const a=document.getElementById('dmsg'),b=document.getElementById('dhint');if(a)a.textContent=decMsg();if(b)b.textContent=decHint();const p=document.getElementById('prevret-pre');if(p)p.textContent=prevRet()}
 function decApply(v,full){S.op21=S.op21||{};v=String(v||'').trim();S.op21.depReal=hmOkV(v)?hmNorm(v):v;if(hmOkV(v)){const u=unTempo();if(u){const t=hm(S.op21.depReal)+hm(u[2]);S.pouso=pad(Math.floor(t/60)%24)+':'+pad(t%60)}}save();full?refresh():decPrev()}
 function decCopy(){const d=(S.op21&&S.op21.depReal)||'';if(!hmOkV(d)){toast('Informe o horário real de decolagem.');return}if(!(S.m&&S.m.prefix)){toast('Falta o prefixo da aeronave.');return}cpy(decMsg())}
 const dcCard=()=>`<div class="cd"><b>Horário real de decolagem</b><div class="row" style="margin-top:6px"><input id="dreal" type="time" value="${E(tv(S.op21&&S.op21.depReal))}" placeholder="HH:MM" oninput="decApply(this.value,false)" onchange="decApply(this.value,true)"><button onclick="decApply(nowHM(),true)">Agora</button></div><pre id="dmsg" style="margin-top:8px">${E(decMsg())}</pre><div class="row" style="margin-top:6px"><button class="p" onclick="decCopy()">Copiar mensagem</button></div><div class="sm" id="dhint" style="margin-top:6px">${E(decHint())}</div></div>`;
@@ -1158,7 +1181,7 @@ function rp(){const m=S.m,C=S.cars||[];if(!C.length)return '';const all=C.flatMa
 const segDes=()=>S.free?'':`<div class="segd"><button class="${S.tab==='md'?'on':''}" onclick="tab('md')">${S.tr?'Retorno hotel':'Modec'}</button><button class="${S.tab==='lo'?'on':''}" onclick="tab('lo')">Locatrans</button></div>`;
 function md(){const C=S.cars=S.cars||[],a=C.flatMap(c=>c.p).filter(p=>p.n),ch=a.filter(p=>p.s===1).length,di=a.filter(p=>p.s===2).length,t=a.length;
  S.modec=modT();const pn=window.PN=[...new Set([...S.modec,...S.ret.map(p=>p.n),...S.ida.map(p=>p.n)])];
- $('#v').innerHTML=`${segDes()}${tipMd()}<datalist id="dl-p">${pn.map(n=>`<option value="${E(n)}">`).join('')}</datalist><datalist id="dl-d">${DESTS.map(n=>`<option value="${E(n)}">`).join('')}</datalist>`+fcard()+dcCard()+(S.tr?'':pc())
+ $('#v').innerHTML=`${segDes()}${tipMd()}<datalist id="dl-p">${pn.map(n=>`<option value="${E(n)}">`).join('')}</datalist><datalist id="dl-d">${DESTS.map(n=>`<option value="${E(n)}">`).join('')}</datalist>`+fcard()+dcCard()+(S.tr?'':pc())+(S.free||S.tr||!prevRet()?'':fold('Previsão de retorno (para se guiar)',`<pre id="prevret-pre">${E(prevRet())}</pre><div class="sm">Para mudar o horário, ajuste o pouso acima ou a decolagem real.</div>`,1))
  +`<div class="cd"><label class="sm">Local de busca no Aerojac</label><select style="width:100%;padding:10px;border-radius:10px;background:var(--cd);color:var(--tx);border:1px solid var(--bd)" onchange="S.lb=this.value;save();md()">${['saguão principal Petrobras','hangar da Omni','hangar da Líder','hangar da CHC','hangar da Bristow'].map(o=>`<option ${(S.lb||lc(S.m))===o?'selected':''}>${o}</option>`).join('')}</select></div>`
  
  +`<div class="cd"><b>Colar texto das OS (opcional)</b><div class="sm">Pode colar bagunçado. O que não for entendido aparece em aviso, e você completa à mão nos carros abaixo.</div><textarea id="os" style="min-height:90px"></textarea><div class="row" style="margin-top:6px"><button onclick="dict('#os',this)">🎤 Ditar</button><button class="p" onclick="rOS()">Ler OS</button></div><div class="sm">Ditado: precisa de internet. Ex.: "carro 144 leva o Alex e o André para Niterói e depois a Juliana para Rio das Ostras".</div></div>`
@@ -1346,7 +1369,7 @@ function comm(){const v=VIVO(),f=v&&S.free;
 function cfg(){
  scr('cfg',`<h2>Configurações</h2><div class="cd"><b>Aparência</b><p class="sm" style="margin-top:6px">Escolha o modo que fica mais confortável para os seus olhos.</p><button class="p" data-theme onclick="theme()"></button></div><div class="cd"><b>Tamanho da interface</b><p class="sm" style="margin-top:6px">Aumenta ou diminui tudo na tela: letras, botões e cartões. 100% é o tamanho que o seu aparelho já usa.</p><div class="zc"><button data-zm onclick="zoomBy(-1)" aria-label="Diminuir a interface">A−</button><output data-zv aria-live="polite"></output><button data-zp onclick="zoomBy(1)" aria-label="Aumentar a interface">A+</button><button onclick="zoomSet(1,1)">Voltar ao padrão</button></div></div>`
  +`<div id="vops-cfg"></div>`+syncCard()+learnedCard()+ag21CfgCard()
- +`<div class="cd"><b>Sobre</b><p class="sm" style="margin-top:6px"><b>V-OPS · Flight &amp; Ground Operations</b><br>Versão 4.13.0 (base 8.2.1). Seus voos ficam salvos neste aparelho e, com a conta Google conectada, também na sua conta na nuvem.</p><p class="sm">Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></p></div>`);themeUI();zoomUI()}
+ +`<div class="cd"><b>Sobre</b><p class="sm" style="margin-top:6px"><b>V-OPS · Flight &amp; Ground Operations</b><br>Versão 4.17.0 (base 8.2.1). Seus voos ficam salvos neste aparelho e, com a conta Google conectada, também na sua conta na nuvem.</p><p class="sm">Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></p></div>`);themeUI();zoomUI()}
 function nav(n){closeSheet();
  if(n==='inicio')return inicio();if(n==='voos')return rst();if(n==='prox')return prox();if(n==='cfg')return cfg();if(n==='manual')return manualAtend();if(n==='comm')return (VIVO()&&!S.free&&!(ID&&S&&S.m&&!S.ok))?tab('cm'):comm();
  const t={checkin:'ck',status:'st',desemb:(S&&S.tab==='lo'?'lo':'md')}[n];
@@ -1522,7 +1545,7 @@ const COMM22=(()=>{
   M('m_transf_pos_checkin','c2','Transferência após o check-in',[F_VOO,F_ETD,F_MODEC,F_EQ],`🚨 Informo que este voo {{voo}} de {{etd}} foi transferido.\n\nColaboradores Modec para Hotelaria:\n{{modecLista}}\n\nTenho esses nomes no meu manifesto de embarque, podem confirmar por gentileza?\n\n{{equipe}}`),
   M('m_transf_sem_checkin','c2','Transferência sem check-in',[F_VOO,F_ETD,{k:'detalhes',rotulo:'Detalhes do voo',tipo:'textarea',obrig:1},F_MODEC,F_EQ],`🚨 Informo que este voo {{voo}} de {{etd}} foi transferido antes de realizar o check-in.\n\n{{detalhes}}\n\nColaboradores Modec para Hotelaria:\n{{modecLista}}\n\nTenho esses nomes no meu manifesto de embarque, podem confirmar por gentileza?\n\n{{equipe}}`)
  ];
- const state={open:'',fid:'',root:'cm22-root',forms:{},edit:{},admin:0,motiveDraft:'',modelDraft:{nome:'',cat:'c13',corpo:''}};
+ const state={open:'',fid:'',root:'cm22-root',forms:{},edit:{},mopen:{},admin:0,motiveDraft:'',modelDraft:{nome:'',cat:'c13',corpo:''}};
  const pad=n=>String(n).padStart(2,'0');
  const greeting=(h)=>{h=Number(h);if(!(h>=0&&h<=23))h=(new Date()).getHours();return h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'};
  const jread=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};
@@ -1594,6 +1617,7 @@ const COMM22=(()=>{
 
  /* ── ações ── */
  const toggleCat=id=>{state.open=state.open===id?'':id;draw()};
+ const toggleMsg=mid=>{const y=window.scrollY;state.mopen[mid]=!state.mopen[mid];draw();window.scrollTo(0,y)};
  const setField=(mid,k,v)=>{form(mid)[k]=v;const mod=findModel(mid);const el=document.getElementById('cm22-pv-'+mid);if(el&&mod)el.innerHTML=pvHTML(msgText(mod));};
  const setMotivo=(mid,id)=>{const fm=form(mid);fm.motivoId=fm.motivoId===id?'':id;if(fm.motivoId!=='outro')fm.motivoOutro='';draw()};
  const toggleName=(mid,n)=>{const fm=form(mid),cur=Array.isArray(fm.nomesSel)?fm.nomesSel.slice():[],i=cur.indexOf(n);if(i>=0)cur.splice(i,1);else cur.push(n);fm.nomesSel=cur;const mod=findModel(mid),el=document.getElementById('cm22-pv-'+mid);if(el&&mod)el.innerHTML=pvHTML(msgText(mod))};
@@ -1633,11 +1657,13 @@ const COMM22=(()=>{
   return `<label class='lb'>${E(c.rotulo)}</label><input type='${c.tipo==='number'?'number':(c.tipo==='time'?'time':'text')}' value="${E(v)}" oninput="${set}">`;
  };
  const cardHTML=mod=>{
-  const mid=mod.id,ed=state.edit[mid]!=null;
-  return `<div class='cd cm22-msg'><b>${E(mod.nome)}</b>
+  const mid=mod.id,ed=state.edit[mid]!=null,op=!!state.mopen[mid];
+  const hd=`<button class='cm22-hd' aria-expanded='${op}' onclick="COMM22.toggleMsg(${J(mid)})"><b>${E(mod.nome)}</b><span class='tag'>${ed?'editado · ':''}${op?'▾':'▸'}</span></button>`;
+  if(!op)return `<div class='cd cm22-msg cm22-fold'>${hd}</div>`;
+  return `<div class='cd cm22-msg'>${hd}
    ${ed?'':(mod.campos||[]).map(c=>fieldHTML(mod,c)).join('')}
    ${ed?`<textarea class='cm22-edit' oninput="COMM22.setEdit(${J(mid)},this.value)">${E(state.edit[mid])}</textarea>`:`<div class='cm22-preview' id='cm22-pv-${E(mid)}'>${pvHTML(msgText(mod))}</div>`}
-   <div class='row' style='margin-top:10px'><button id='cm22-copy-${E(mid)}' class='p' onclick="COMM22.copyMsg(${J(mid)})">${IC('copy')}<span>Copiar</span></button><button onclick="COMM22.toggleEdit(${J(mid)})">${IC('pencil')}<span>${ed?'Voltar ao automático':'Editar texto'}</span></button>${hasShare()?`<button onclick="COMM22.shareMsg(${J(mid)})">${IC('share')}<span>Compartilhar</span></button>`:''}</div></div>`;
+   <div class='row cm22-act' style='margin-top:10px'><button id='cm22-copy-${E(mid)}' class='p' onclick="COMM22.copyMsg(${J(mid)})">${IC('copy')}<span>Copiar</span></button><button ${ed?"title='Voltar ao automático' ":''}onclick="COMM22.toggleEdit(${J(mid)})">${IC('pencil')}<span>${ed?'Automático':'Editar texto'}</span></button>${hasShare()?`<button onclick="COMM22.shareMsg(${J(mid)})">${IC('share')}<span>Compartilhar</span></button>`:''}</div></div>`;
  };
  const renderAdmin=()=>{
   if(!state.admin)return `<div class='row' style='margin-top:14px'><button onclick='COMM22.setAdmin(1)'>${IC('sliders')}<span>Ajustes: motivos e modelos</span></button></div>`;
@@ -1664,10 +1690,10 @@ const COMM22=(()=>{
   }).join('')+renderAdmin();
  };
  /* Abre a central dentro do voo (aba 3). Trocar de voo zera o que foi digitado. */
- const mount=(rootId,key)=>{state.root=rootId||state.root;if(key!==undefined){const id=String(key||'').replace(/^op:/,'');if(state.fid!==id){state.fid=id;state.forms={};state.edit={};state.open=''}}draw()};
+ const mount=(rootId,key)=>{state.root=rootId||state.root;if(key!==undefined){const id=String(key||'').replace(/^op:/,'');if(state.fid!==id){state.fid=id;state.forms={};state.edit={};state.open='';state.mopen={}}}draw()};
 
  const api={CATS,DEF_MOTIVOS,MODELOS,seed,loadData,renderTemplate,greeting,autoTroca,requiredByForm};
- return {mount,toggleCat,setField,setMotivo,toggleName,toggleEdit,setEdit,copyMsg,shareMsg,setAdmin,setMotiveDraft,addMotivo,moveMotivo,delMotivo,restoreMotivos,editMotivo,setModelDraft,saveModelBody,addModel,API:api};
+ return {mount,toggleCat,toggleMsg,setField,setMotivo,toggleName,toggleEdit,setEdit,copyMsg,shareMsg,setAdmin,setMotiveDraft,addMotivo,moveMotivo,delMotivo,restoreMotivos,editMotivo,setModelDraft,saveModelBody,addModel,API:api};
 })();
 if(typeof window!=='undefined')window.COMM22=COMM22;
 if(typeof module!=='undefined'&&module.exports){module.exports=Object.assign(module.exports||{}, {COMM22_API:COMM22.API});}

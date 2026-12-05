@@ -33,6 +33,7 @@ try:
     pg.set_viewport_size({'width':400,'height':900})
     # comunicações
     pg.evaluate("tab('cm')");pg.evaluate("COMM22.toggleCat('c13')")
+    pg.evaluate("COMM22.toggleMsg('m_checkin_pendente')")  # 4.17: a mensagem agora começa recolhida
     pool=pg.evaluate("[...document.querySelectorAll('.cm22-names span')].map(s=>s.textContent)")
     ok('Comunicações: lista de pendentes traz "Nome - Empresa"',pool==['Ana Souza - Petrobras','Beto Lima - Empresa não informada','Ezreal Loiro - Modec'],str(pool))
     pg.evaluate("COMM22.toggleName('m_checkin_pendente','Ezreal Loiro - Modec');COMM22.toggleName('m_checkin_pendente','Ana Souza - Petrobras')")
