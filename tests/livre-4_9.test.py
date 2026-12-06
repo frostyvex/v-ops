@@ -83,7 +83,7 @@ try:
     pg.fill('#cd0_0','hotel cartao novo'); pg.press('#cd0_0','Tab'); pg.wait_for_timeout(300)
     ok('Destino digitado é normalizado e salvo',ev(pg,"S.cars[0].p[0].d")=='Hotel Cartao Novo',ev(pg,"S.cars[0].p[0].d"))
     ok('Destino digitado no cartão ficou lembrado (loc6_cd) e em DESTS',('Hotel Cartao Novo' in ev(pg,"JSON.parse(localStorage.getItem('loc6_cd'))")) and ev(pg,"DESTS[DESTS.length-1]")=='Hotel Cartao Novo')
-    ok('Linha de resumo (nome em negrito + 📍 destino) aparece',ev(pg,"(()=>{const b=document.querySelector('#v .px b');return !!b&&b.textContent==='Joao Novo Pax'&&document.querySelector('#v .px .sm').textContent.includes('📍 Hotel Cartao Novo')})()"))
+    ok('4.20.1: sem linha de resumo repetida (nome + 📍 destino); o nome e o destino ficam só nos campos',ev(pg,"(()=>{const px=document.querySelector('#v .px');return !px.querySelector('b')&&!px.querySelector('.sm')&&!px.textContent.includes('📍')&&document.querySelector('#cn0_0').value==='Joao Novo Pax'&&document.querySelector('#cd0_0').value==='Hotel Cartao Novo'})()"))
     ok('Botões Chegou, Dispensou e remover (✕) continuam',ev(pg,'''(()=>{const bs=[...document.querySelectorAll('#v .px button')],oc=b=>b.getAttribute('onclick')||'';return bs.some(b=>b.textContent.trim()==='Chegou'&&oc(b).indexOf('s2(0,0,1)')>=0)&&bs.some(b=>b.textContent.trim()==='Dispensou'&&oc(b).indexOf('s2(0,0,2)')>=0)&&bs.some(b=>oc(b).indexOf('.splice(0,1)')>=0)})()'''))
     pg.click('button[onclick="s2(0,0,1)"]'); pg.wait_for_timeout(200)
     ok('Botão Chegou ainda funciona',ev(pg,"S.cars[0].p[0].s")==1)
