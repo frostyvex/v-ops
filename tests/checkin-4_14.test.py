@@ -68,6 +68,8 @@ try:
     # remover lista volta ao manifesto (rdDel -> ck)
     pg.evaluate("tab('ck');S.ck2='ret';ck()"); pg.wait_for_timeout(200)
     pg.click('button:has-text("Remover lista do rádio")'); pg.wait_for_timeout(300)
+    ok('4.26: o 1º toque em "Remover lista do rádio" só pede confirmação (a lista ainda existe)',pg.evaluate("S.radio!==null")and pg.evaluate("document.querySelector('button.cf')!==null"))
+    pg.click('button.cf'); pg.wait_for_timeout(300)  # 2º toque confirma (4.26: toda ação que apaga exige segunda confirmação)
     ok('Remover lista do rádio: S.radio nulo e continua no Retorno',pg.evaluate("S.radio===null")and pg.evaluate("!!document.querySelector('#rd')"))
     # avisos
     pg.evaluate("S.ret=[{n:'X Y',e:'Petrobras',c:''}];save();tab('st')"); pg.wait_for_timeout(300)

@@ -1148,7 +1148,7 @@
   function gateHTML() {
     var pend = !isConfigured();
     return '<div class="gate-in">' +
-      '<div class="gate-brand"><img src="icon-192-v2.png" alt="" width="72" height="72"><div><h1>V-OPS</h1><p>Flight &amp; Ground Operations</p></div></div>' +
+      '<div class="gate-brand"><img src="icon-192-v2.png" alt="" width="72" height="72"><div><h1>V-OPS</h1><p>Flight &amp; Ground Operations</p><p class="gate-ver">Versão ' + esc(String((root && root.VOPS_VERSAO) || '')) + '. Desenvolvido por <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></p></div></div>' +
       '<div class="gate-card">' +
       '<h2>Entrar na sua conta</h2>' +
       '<p class="sm">O acesso serve para guardar seus voos na nuvem e abrir os mesmos registros em outros aparelhos. Cada conta Google tem o seu próprio espaço — ninguém vê os dados de outra pessoa.</p>' +
@@ -1163,7 +1163,7 @@
           '<p class="sm" style="margin-top:10px">Você escolhe a conta na janela do Google. Não pedimos senha e não criamos cadastro.</p>') +
       '<div id="gate-st" class="sm" style="margin-top:10px" role="status" aria-live="polite"></div>' +
       '</div>' +
-      '<p class="gate-foot">V-OPS ' + APP_VER + ' · seus dados ficam na sua conta Google</p>' +
+      '<p class="gate-foot">Seus dados ficam na sua conta Google</p>' +
       '</div>';
   }
 

@@ -15,7 +15,7 @@ for n in NOVAS: ok(f'"{n}" está na lista oficial uma única vez (sem duplicar f
 pos={n:[i for i,l in enumerate(linhas) if l.split('|')[0].strip()==n] for n in NOVAS}
 ok('cada nova empresa tem uma linha própria',all(len(v)==1 for v in pos.values()))
 ok('as novas ficaram em ordem alfabética entre as vizinhas',all(nz(linhas[v[0]-1].split('|')[0])<=nz(n)<=nz(linhas[v[0]+1].split('|')[0]) for n,v in pos.items() if v and 0<v[0]<len(linhas)-1))
-ok('versao.js é 4.20.2',"VOPS_VERSAO='4.20.2'" in open(os.path.join(ROOT,'versao.js'),encoding='utf8').read())
+ok('versao.js tem uma versão 4.x.y (não prende a um número, 4.22)',bool(re.search(r"VOPS_VERSAO='4\.\d+\.\d+'",open(os.path.join(ROOT,'versao.js'),encoding='utf8').read())))
 srv=subprocess.Popen(['python3','-m','http.server',PORT],cwd=ROOT,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1.5)
 G="document.getElementById('vops-gate')&&document.getElementById('vops-gate').remove();document.documentElement.removeAttribute('data-vops-gate')"
 SEED="""()=>{const d=new Date(),pad=n=>String(n).padStart(2,'0');const hoje=pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear();
