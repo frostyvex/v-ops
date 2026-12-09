@@ -69,11 +69,14 @@
   var K_CG = 'loc6_cg';
   var K_Q = 'loc6_q';
   var K_PV = 'loc6_pv';
+  var K_CL = 'loc6_cl';
+  var ADMIN_EMAILS = ['frostyvex@gmail.com'];
+  var LISTAS_KEYS = ['empresas', 'destinos'];   /* para criar outra lista no futuro: acrescente o nome aqui, no teste, nas regras e em ADM_BLOCOS (index.html) */
   var K_CM = 'loc6_cm';
   var K_PMD = 'loc6_pmd';   /* exclusões de memória por passageiro (para a exclusão chegar aos outros aparelhos) */
   var K_FLIGHT = 'loc6_';
   /* Chaves que NÃO são dados de conta (tema, zoom, tabela de equipamentos, chave legada). */
-  var KEEP = { loc6_pv: 1, loc6t: 1, loc6_eq: 1, loc6_key: 1, loc6_since: 1, vopsz: 1, loc6u_last: 1, loc6_pm: 1, loc6_ce: 1, loc6_cg: 1, loc6_q: 1, loc6_cm: 1, loc6_pmd: 1 };
+  var KEEP = { loc6_pv: 1, loc6t: 1, loc6_eq: 1, loc6_key: 1, loc6_since: 1, vopsz: 1, loc6u_last: 1, loc6_pm: 1, loc6_ce: 1, loc6_cg: 1, loc6_q: 1, loc6_cm: 1, loc6_pmd: 1, loc6_cl: 1 };
 
   /* Id de voo = letras/números (base 36), podendo ter hífen das cópias (a-c1x). Chaves auxiliares do app
      (loc6_r21_seen, loc6_r21_dis, loc6_eq, loc6_pv...) têm sublinhado ou estão em KEEP e ficam de fora. */
@@ -185,7 +188,7 @@
     readIndex().forEach(function (x) { if (x && x.id) ids[x.id] = 1; });
     store.keys().forEach(function (k) { if (isFlightKey(k)) ids[k.slice(K_FLIGHT.length)] = 1; });
     Object.keys(ids).forEach(function (id) { store.del(K_FLIGHT + id); });
-    store.del(K_IX); store.del(K_PM); store.del(K_PMD); store.del(K_CE); store.del(K_CG); store.del(K_Q); store.del(K_PV); store.del(K_CM);
+    store.del(K_IX); store.del(K_PM); store.del(K_PMD); store.del(K_CE); store.del(K_CG); store.del(K_Q); store.del(K_PV); store.del(K_CM); store.del(K_CL);
   }
 
   /* ───────────────────── espelho por conta (offline) ────────────────── */
@@ -318,6 +321,8 @@
         return getDoc(doc(db, 'users', uid, 'meta', name)).then(function (s) { return s.exists() ? s.data() : null; });
       },
       setMeta: function (uid, name, data) { return setDoc(doc(db, 'users', uid, 'meta', name), data); },
+      getListas: function () { return getDoc(doc(db, 'config', 'listas')).then(function (s) { return s.exists() ? s.data() : null; }); },
+      setListas: function (data) { return setDoc(doc(db, 'config', 'listas'), data); },
       updateMeta: function (uid, name, fn) {
         return runTransaction(db, function (tx) {
           var ref = doc(db, 'users', uid, 'meta', name);
@@ -912,6 +917,7 @@
     stopWatch();
     if (!st.adapter || !st.uid) return;
     st.unsub.push(st.adapter.watchVoos(st.uid, onRemoteChanges, handleError));
+    loadListas();
     if (st.adapter.watchPrefs) {
       st.unsub.push(st.adapter.watchPrefs(st.uid, function (p, pending) {
         if (!pending && p) { mergePrefs(p); paintAll(); }
@@ -1687,6 +1693,7 @@
   function syncNowBtn() {
     if (!st.uid || !st.adapter) { toast('Entre com a conta Google para sincronizar'); return Promise.resolve(); }
     if (root && root.navigator && root.navigator.onLine === false) { setStatus('off'); toast('Sem conexão. Seus dados ficam salvos e sobem quando voltar a internet.'); return Promise.resolve(); }
+    loadListas();
     toast('Sincronizando…');
     setStatus('sync');
     return reconcile()
@@ -1704,9 +1711,27 @@
   }
 
   /* ─────────────────────────── API pública ────────────────────────── */
+  function isAdmin() { var e = st.user && String(st.user.email || '').toLowerCase(); return !!e && ADMIN_EMAILS.indexOf(e) >= 0; }
+  function limpaLista(a) { var m = {}, out = []; (Array.isArray(a) ? a : []).forEach(function (x) { x = String(x == null ? '' : x).trim(); var k = x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); if (x.length >= 2 && x.length <= 60 && !m[k]) { m[k] = 1; out.push(x); } }); return out.slice(0, 500); }
+  function listasLocal() { var o = jget(K_CL, null) || {}; var r = { upd: o.upd || 0 }; LISTAS_KEYS.forEach(function (k) { r[k] = Array.isArray(o[k]) ? o[k] : []; }); return r; }
+  function applyListas() { try { if (root && root.listasShared) root.listasShared(); } catch (e) {} }
+  function loadListas() {
+    if (!st.uid || !st.adapter || !st.adapter.getListas) return Promise.resolve();
+    return st.adapter.getListas().then(function (d) {
+      if (d && d.schema === 1) { var o = { upd: d.upd || 0 }; LISTAS_KEYS.forEach(function (k) { o[k] = limpaLista(d[k]); }); jset(K_CL, o); applyListas(); }
+    }).catch(function () { /* sem permissão ou sem internet: segue com a cópia local */ });
+  }
+  function saveListas(obj) {
+    if (!isAdmin() || !st.adapter || !st.adapter.setListas) return Promise.reject(new Error('sem permissão'));
+    var d = { schema: 1, upd: Date.now(), por: String(st.user.email || '') };
+    LISTAS_KEYS.forEach(function (k) { d[k] = limpaLista(obj && obj[k]); });
+    return st.adapter.setListas(d).then(function () { var o = { upd: d.upd }; LISTAS_KEYS.forEach(function (k) { o[k] = d[k]; }); jset(K_CL, o); applyListas(); return true; });
+  }
+
   var api = {
     versao: APP_VER,
     isConfigured: isConfigured,
+    isAdmin: isAdmin, listas: listasLocal, saveListas: saveListas, loadListas: loadListas,
     boot: boot,
     signIn: signIn,
     signOutNow: signOutNow,
