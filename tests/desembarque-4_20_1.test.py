@@ -16,7 +16,7 @@ GEO="""()=>[...document.querySelectorAll('#v .px')].map(px=>{const r=e=>{const b
  return {h:px.getBoundingClientRect().height,nrows:rows.length,txtLb:lb.map(x=>x.textContent.trim()),
   nome:r(px.querySelector('input[id^=cn]')),dest:r(px.querySelector('input[id^=cd]')),
   lbN:r(lb[0]),lbD:r(lb[1]),mics:[...px.querySelectorAll('.mic')].map(r),
-  rem:r([...px.querySelectorAll('button')].find(b=>(b.getAttribute('onclick')||'').includes('.splice('))),
+  rem:r([...px.querySelectorAll('button')].find(b=>(b.getAttribute('onclick')||'').includes('delPaxCar('))),
   resumo:!!px.querySelector('b')||!!px.querySelector('.sm')||px.textContent.includes('📍')}})"""
 res=[];errs=[]
 def ok(n,c,d=''): res.append(bool(c)); print(('OK   ' if c else 'FALHA'),n,d)
@@ -59,7 +59,9 @@ try:
         ok('Chegou continua funcionando',pg.evaluate("S.cars[0].p[1].s")==1)
         pg.click('button[onclick="s2(0,1,2)"]'); pg.wait_for_timeout(250)
         ok('Dispensou continua funcionando',pg.evaluate("S.cars[0].p[1].s")==2)
-        pg.click('button[onclick*="p.splice(2,1)"]'); pg.wait_for_timeout(250)
+        pg.click('button[onclick*="delPaxCar(0,2)"]'); pg.wait_for_timeout(250)
+        ok('4.26: o 1º toque em Remover só pede confirmação (nada some)',pg.evaluate("S.cars[0].p.length")==3 and pg.locator('button.cf').count()==1)
+        pg.click('button[onclick*="delPaxCar(0,2)"]'); pg.wait_for_timeout(250)
         ok('Remover tira o passageiro',pg.evaluate("S.cars[0].p.length")==2 and pg.evaluate("S.cars[0].p.map(p=>p.n).join()")=='Alex Souza,Andre')
       pg.context.close()
     ok('Sem erros de JavaScript',not errs,str(errs))
