@@ -11,6 +11,9 @@ rules_version = '2';
 
    Como publicar: console do Firebase → Firestore Database → aba "Regras",
    cole este arquivo inteiro e clique em "Publicar".
+
+   Administrador: o e-mail frostyvex@gmail.com (verificado) é o único que grava as listas compartilhadas
+   (empresas, destinos...) na coleção /config (documento /config/listas); a equipe só lê.
    ══════════════════════════════════════════════════════════════════════════ */
 
 service cloud.firestore {
@@ -32,6 +35,14 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/equipe/$(request.auth.token.email));
     }
 
+    /* Administrador: único e-mail que pode editar as listas compartilhadas (empresas, destinos...). */
+    function admin() {
+      return autenticado()
+        && request.auth.token.email != null
+        && request.auth.token.email == 'frostyvex@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
     /* Nada fora da árvore /users é acessível. */
     match /{document=**} {
       allow read, write: if false;
@@ -41,6 +52,18 @@ service cloud.firestore {
     match /equipe/{email} {
       allow read: if autenticado() && request.auth.token.email == email;
       allow write: if false;
+    }
+
+    /* Listas compartilhadas: a equipe lê; só o administrador grava. Um único documento: /config/listas */
+    match /config/{docId} {
+      allow read: if admin() || equipe();
+      allow write: if admin()
+        && request.resource.data.schema == 1
+        && request.resource.data.empresas is list
+        && request.resource.data.destinos is list
+        && request.resource.data.empresas.size() <= 500
+        && request.resource.data.destinos.size() <= 200
+        && request.resource.data.size() <= 12;
     }
 
     /* Cadastro compartilhado de passageiros (nome, empresa, cargo, telefone). Um documento por passageiro.

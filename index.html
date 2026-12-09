@@ -518,7 +518,7 @@ function load(){try{return JSON.parse(localStorage.getItem('loc6_'+ID))}catch(e)
 function save(){if(!ID)return;try{localStorage.setItem('loc6_'+ID,JSON.stringify(S));const ix=IX(),k=ix.find(x=>x.id===ID);const dd=dkey(S,ID),aa=(S.m&&S.m.atend)||'',hh=hkey(S,ID),ff=(S.free||S.fl)?1:0,zz=S.fin?1:0;k?(k.t=lbl(),k.d=dd,k.a=aa,k.h=hh,k.f=ff,k.z=zz):ix.push({id:ID,t:lbl(),d:dd,a:aa,h:hh,f:ff,z:zz});localStorage.setItem('loc6i',JSON.stringify(ix))}catch(e){}}
 S=load()||{};
 /* Ponte para vops-cloud.js: ID e S são "let" e não aparecem em window. */
-window.vopsBridge={id:()=>ID,reload:()=>{S=load()||{}},open:()=>!!(ID&&S&&S.m),render:()=>{if(S.ok)app();else rev()},learn:()=>{try{LS('loc6_ce').forEach(n=>{if(okE(n)&&!EMPRESAS.some(x=>nz(x)===nz(n))){EMPRESAS.push(n);COMP.push(n)}});rebuildEN();LS('loc6_cg').filter(okE).forEach(x=>{if(!CARGOS.some(y=>nz(y)===nz(x)))CARGOS.push(x)})}catch(e){}}};
+window.vopsBridge={id:()=>ID,listas:()=>listasShared(),reload:()=>{S=load()||{}},open:()=>!!(ID&&S&&S.m),render:()=>{if(S.ok)app();else rev()},learn:()=>{try{LS('loc6_ce').forEach(n=>{if(okE(n)&&!EMPRESAS.some(x=>nz(x)===nz(n))){EMPRESAS.push(n);COMP.push(n)}});rebuildEN();LS('loc6_cg').filter(okE).forEach(x=>{if(!CARGOS.some(y=>nz(y)===nz(x)))CARGOS.push(x)})}catch(e){}}};
 const newId=()=>{ID=Date.now().toString(36);history.replaceState(null,'','#'+ID)};
 const hhmm=x=>{x=((x%1440)+1440)%1440;return pad(Math.floor(x/60))+':'+pad(x%60)};
 /* ══ SEÇÃO 6 · RELATÓRIO RÁPIDO (botão "Relatório" na lista de voos)
@@ -548,6 +548,13 @@ function lista(){$('#app').innerHTML=`<h2>Voos</h2><div class="row"><button clas
 /* Cartão no fim da tela de voos: empresas que VOCÊ ensinou ao editar passageiros (salvas só neste navegador).
    O botão copia a lista para você me mandar e eu colocar na LISTA DE EMPRESAS oficial. */
 function learnedCard(){const L=LS('loc6_ce');return L.length?`<div class="cd" style="margin-top:14px"><b>Empresas que você ensinou (${L.length})</b><div class="sm">Ficam salvas só neste navegador. Copie e me envie para entrarem na lista oficial.</div><div class="sm" style="margin-top:4px">${L.map(E).join(' · ')}</div><button style="margin-top:6px" onclick="cpy(LS('loc6_ce').join(String.fromCharCode(10)))">Copiar lista</button></div>`:''}
+const ADM_BLOCOS=[['empresas','Empresas','Nova empresa'],['destinos','Destinos do desembarque','Novo destino']];
+function adminCard(){const C=window.VOPSCloud;if(!(C&&C.isAdmin&&C.isAdmin()))return '';const o=C.listas();
+ const bloco=b=>`<div style="margin-top:12px"><b>${b[1]} (${(o[b[0]]||[]).length})</b><div class="row" style="margin-top:6px"><input id="adm-${b[0]}" placeholder="${b[2]}" autocomplete="off"><button class="p" onclick="admAdd('${b[0]}')">Adicionar</button></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${(o[b[0]]||[]).map((x,i)=>`<span class="chip">${E(x)} <button type="button" aria-label="Remover ${E(x)}" onclick="admDel('${b[0]}',${i})" style="min-height:24px;min-width:24px;padding:0 6px;margin-left:4px">×</button></span>`).join('')}</div></div>`;
+ return `<div class="cd"><b>Administração · listas compartilhadas</b><p class="sm" style="margin-top:6px">O que você adicionar aqui aparece para toda a equipe, em Empresa e Destino. Este cartão só aparece na sua conta. Itens removidos somem dos aparelhos quando o app for reaberto.</p>${ADM_BLOCOS.map(bloco).join('')}</div>`}
+function admSave(o){const C=window.VOPSCloud;return C.saveListas(o).then(()=>{cfg();toast('Lista salva para a equipe.')}).catch(()=>toast('Não salvei: sem internet ou sem permissão.'))}
+function admAdd(k){const C=window.VOPSCloud,el=document.getElementById('adm-'+k);if(!C||!el)return;const v=el.value.trim();if(v.length<2||v.length>60){toast('Escreva de 2 a 60 letras.');return}const o=C.listas();if((o[k]||[]).some(x=>nz(x)===nz(v))){toast('Já existe na lista.');return}o[k]=(o[k]||[]).concat([v]);admSave(o)}
+function admDel(k,i){const C=window.VOPSCloud;if(!C)return;const o=C.listas();if(!confirm('Remover "'+(o[k]||[])[i]+'" da lista da equipe?'))return;o[k]=(o[k]||[]).filter((_,j)=>j!==i);admSave(o)}
 function novo(){newId();S={};home()}
 function del(id){let raw=null,ix0=IX();try{raw=localStorage.getItem('loc6_'+id);localStorage.removeItem('loc6_'+id);localStorage.setItem('loc6i',JSON.stringify(ix0.filter(x=>x.id!==id)))}catch(e){}lista();undoBar('Voo apagado',()=>{try{if(raw!=null)localStorage.setItem('loc6_'+id,raw);localStorage.setItem('loc6i',JSON.stringify(ix0))}catch(e){}lista()})}
 
@@ -1169,6 +1176,8 @@ const DT=['Rodoviária Novo Rio','Aeroporto Santos Dumont - SDU','Aeroporto Gale
 function learnDest(v){try{v=String(v==null?'':v).trim();if(v.length<3||v.length>60||/^[\d\s.,\-\/]+$/.test(v))return;if(DESTS.some(x=>nz(x)===nz(v)))return;DESTS.push(v);const L=LS('loc6_cd');if(!L.some(x=>nz(String(x))===nz(v)))L.push(v);localStorage.setItem('loc6_cd',JSON.stringify(L))}catch(e){}}
 function loadDests(){try{LS('loc6_cd').forEach(x=>{x=String(x==null?'':x).trim();if(x.length>=3&&x.length<=60&&!DESTS.some(y=>nz(y)===nz(x)))DESTS.push(x)})}catch(e){}}
 loadDests();
+function listasShared(){try{const o=JSON.parse(localStorage.getItem('loc6_cl')||'null');if(!o||typeof o!=='object')return;(o.empresas||[]).forEach(n=>{n=String(n==null?'':n).trim();if(n&&okE(n)&&!EMPRESAS.some(x=>nz(x)===nz(n))){EMPRESAS.push(n);COMP.push(n)}});rebuildEN();(o.destinos||[]).forEach(x=>{x=String(x==null?'':x).trim();if(x.length>=3&&x.length<=60&&!DESTS.some(y=>nz(y)===nz(x)))DESTS.push(x)})}catch(e){}}
+listasShared();
 /* Empresa digitada nos Próximos Voos: mesmo trecho que remember() usa para ensinar empresas. */
 function learnCia(e){try{if(!e||!okE(e))return;if(!EMPRESAS.some(x=>nz(x)===nz(e))){const L=LS('loc6_ce');L.push(e);localStorage.setItem('loc6_ce',JSON.stringify(L));EMPRESAS.push(e);COMP.push(e);rebuildEN();qPush({ce:e})}}catch(x){}}
 /* 4.9.0 · microfone dos cartões: a dict() só dispara "input"; quando o ditado termina, confirma o campo (dispara "change") para salvar e lembrar o destino. composedPath() porque a dict() troca o conteúdo do botão durante o clique e o alvo do evento (ícone) sai da página. */
@@ -1408,7 +1417,7 @@ function comm(){const v=VIVO(),f=v&&S.free;
 }
 function cfg(){
  scr('cfg',`<h2>Configurações</h2><div class="cd"><b>Aparência</b><p class="sm" style="margin-top:6px">Escolha o modo que fica mais confortável para os seus olhos.</p><button class="p" data-theme onclick="theme()"></button></div><div class="cd"><b>Tamanho da interface</b><p class="sm" style="margin-top:6px">Aumenta ou diminui tudo na tela: letras, botões e cartões. 100% é o tamanho que o seu aparelho já usa.</p><div class="zc"><button data-zm onclick="zoomBy(-1)" aria-label="Diminuir a interface">A−</button><output data-zv aria-live="polite"></output><button data-zp onclick="zoomBy(1)" aria-label="Aumentar a interface">A+</button><button onclick="zoomSet(1,1)">Voltar ao padrão</button></div></div>`
- +`<div id="vops-cfg"></div>`+syncCard()+learnedCard()+ag21CfgCard()
+ +`<div id="vops-cfg"></div>`+syncCard()+learnedCard()+ag21CfgCard()+adminCard()
  +`<div class="cd"><b>Sobre</b><p class="sm" style="margin-top:6px"><b>V-OPS · Flight &amp; Ground Operations</b><br>Versão ${window.VOPS_VERSAO||''}. Seus voos ficam salvos neste aparelho e, com a conta Google conectada, também na sua conta na nuvem.</p><p class="sm">Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></p></div>`);themeUI();zoomUI()}
 function nav(n){closeSheet();
  if(n==='inicio')return inicio();if(n==='voos')return rst();if(n==='prox')return prox();if(n==='cfg')return cfg();if(n==='manual')return manualAtend();if(n==='comm')return (VIVO()&&!S.free&&!(ID&&S&&S.m&&!S.ok))?tab('cm'):comm();
