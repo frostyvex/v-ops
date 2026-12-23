@@ -460,7 +460,7 @@ const $=s=>document.querySelector(s),E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'
    AC  = prefixo da aeronave → [modelo, companhia sugerida]. Prefixo novo? Acrescente uma linha.
    UN  = código da unidade → [código, nome, tempo de voo]. O tempo gera a previsão de retorno. ══ */
 const AC={'PR-JAW':['S92-A','Líder'],'PS-VGM':['S92-A','CHC'],'PR-BGM':['S92-A','Líder'],'PR-JAR':['S92-A','Líder'],'PR-JBO':['S92-A','Líder'],'PR-JBE':['S92-A','Líder'],'PR-JBQ':['S92-A','Líder'],'PR-OHI':['S92-A','Omni'],'PR-CCG':['S92-A','CHC'],'PR-EPV':['S92-A','Líder'],'PR-JKJ':['S92-A','Líder'],'PR-CHT':['S92-A','Omni'],'PR-OHG':['S92-A','Omni'],'PR-JBX':['S92-A','Líder'],'PR-JAA':['S92-A','Líder'],'PR-CPX':['S92-A','CHC'],'PR-OOV':['AW139','Omni'],'PR-OHC':['AW139','Omni'],'PR-OHD':['AW139','Omni'],'PR-OHV':['AW139','Omni'],'PR-OHJ':['AW139','Omni'],'PR-OTU':['AW139','Omni'],'PR-OOS':['AW139','Omni'],'PR-JHC':['AW139','Líder'],'PS-FCB':['AW139','CHC'],'PR-OTH':['AW139','Omni'],'PR-AEH':['AW139','Bristow'],'PR-BTW':['AW139','Bristow'],'PS-LRR':['AW139','CHC'],'PR-EFX':['AW139','Bristow'],'PR-OOW':['AW189','Omni'],'PR-OTY':['AW189','Omni'],'PR-OOR':['AW189','Omni'],'PR-OON':['AW189','Omni'],'PR-OFK':['H175','Omni'],'PR-LDG':['S76','Líder'],'PR-LDZ':['S76','Líder'],'PR-OFJ':['H160','Omni'],'PR-OOQ':['EC75','Omni']};
-const UN={BAC:['BAC','Bacalhau','2:40'],MV20:['MV20','Santos','1:33'],MV22:['MV22','Angra dos Reis','2:38'],MV23:['MV23','São Paulo','2:40'],MV24:['MV24','Mangaratiba','2:13'],MV26:['MV26','Itaguaí','2:10'],MV27:['MV27','Caraguatatuba','2:30'],MV30:['MV30','Carioca','2:30'],MV31:['MV31','Guanabara','2:10'],MV32:['MV32','Almirante Barroso','2:10'],MV33:['MV33','Anita Garibaldi','2:50']};
+const UN={BAC:['BAC','Bacalhau','2:40'],MV20:['MV20','Santos','1:33'],MV22:['MV22','Angra dos Reis','2:38'],MV23:['MV23','São Paulo','2:40'],MV24:['MV24','Mangaratiba','2:13'],MV26:['MV26','Itaguaí','2:10'],MV27:['MV27','Caraguatatuba','2:30'],MV30:['MV30','Carioca','2:30'],MV31:['MV31','Guanabara','2:10'],MV32:['MV32','Almirante Barroso','2:10'],MV33:['MV33','Anita Garibaldi','2:50'],FPIB:['FPIB','Ilhabela','2:40'],FPMR:['FPMR','Maricá','2:37'],FPPA:['FPPA','Paraty','2:30'],FPSA:['FPSA','Saquarema','2:35']};
 const EQ={MV15:['Tatiana Freitas','',''],MV18:['Giovanna Azevedo','',''],MV20:['Carolina Cabussu','Anderson Mota',''],MV22:['Ana Lima','Gabrielle Magalhães','CAR'],MV23:['Lethicia Santos','Cinthia Avelino','CSP'],MV24:['Lethicia Santos','Cinthia Avelino',''],MV26:['Fabiana Mattos','Sophia Barbosa',''],MV27:['Fabiana Mattos','Olivia Pereira',''],MV29:['Tatiana Freitas','',''],MV30:['Ana Barcelos','Olivia Pereira',''],MV31:['Ana Barcelos','',''],MV32:['Carolina Cabussu','',''],MV33:['Ana Lima','',''],BAC:['Giovanna Azevedo','Andressa Marques','']};
 /* ══ SEÇÃO 2 · VOO TRANSFERIDO
    EQ = equipe por unidade [analista, planejamento, rádio]. team() junta com o que você editou (salvo no navegador).
@@ -480,7 +480,7 @@ function trUI(){const t=S.te;
  return `<div class="cd"><b style="display:block;margin-bottom:6px">Voo transferido</b><label class="sm">Analista</label><input placeholder="Analista não identificado" value="${E(t[0])}" oninput="teSet(0,this.value)"><label class="sm">Planner</label><input placeholder="Planner não identificado" value="${E(t[1])}" oninput="teSet(1,this.value)"><pre id="trp" style="white-space:pre-wrap;font:inherit;font-feature-settings:'calt' 0;font-variant-ligatures:none;background:rgba(127,127,127,.1);border-radius:10px;padding:10px;margin:10px 0">${E(trTxt())}</pre><div class="row" style="flex-wrap:wrap"><button class="p" onclick="cpy(trTxt())">Copiar anúncio</button><button onclick="wa(trTxt())">Compartilhar</button>${t.slice(0,2).filter(Boolean).map(n=>`<button onclick="cpy('${E(n)}')">Copiar ${E(n.split(' ')[0])}</button>`).join('')}</div><div class="sm" style="margin-top:6px">A aba 3 virou "Retorno hotel" e usa os Modec do embarque (Ida).</div><button style="margin-top:6px" onclick="dupla(this,trOff)">Desfazer transferência</button></div>`}
 /* ══ SEÇÃO 3 · TABELAS DE APOIO
    FP = código FP→MV · HG = hangar por companhia · CIAS = companhias reconhecidas · DIAS = dias da semana. ══ */
-const FP={FPCS:'MV20',FPAR:'MV22',FPSP:'MV23',FPMA:'MV24',FPIT:'MV26',FPCA:'MV27',FPCR:'MV30'};
+const FP={FPCS:'MV20',FPAR:'MV22',FPSP:'MV23',FPMA:'MV24',FPIT:'MV26',FPCA:'MV27',FPCR:'MV30',FPGU:'MV31',FPIB:'FPIB',FPMR:'FPMR',FPPA:'FPPA',FPSA:'FPSA'};
 const HG={'Omni':'Hangar 42 - Omni JPA5','Líder':'Hangar 80 - Líder','CHC':'Hangar 74 - CHC Lynx','Bristow':'Hangar da Bristow'};
 const CIAS=[['omni','Omni'],['l[ií]der|lider','Líder'],['chc','CHC'],['bristow','Bristow']];
 const DIAS=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
@@ -525,7 +525,7 @@ const hhmm=x=>{x=((x%1440)+1440)%1440;return pad(Math.floor(x/60))+':'+pad(x%60)
    b1t = bloco de status sem abrir o voo · relData/rel = recarregam os dados e mostram o relatório. ══ */
 function b1t(){const m=S.m,M=S.man,u=UN[m.unit]||['','',''],mo=(fixAC(),AC[m.prefix]),nm=[...M.ns.sel.slice().sort((a,b)=>a-b).map(i=>S.ida[i].n),...M.ns.tx.split('\n').map(x=>x.trim()).filter(Boolean)];
  return `Detalhes do voo ${u[0]}${u[1]?' - '+u[1]:''}\n\nVoo de: ${voo(m)}\nAtendimento: ${m.atend}\nCia aérea: ${m.cia}\nAeronave: ${m.prefix}\nModelo: ${mo?mo[0]:'S92-A / AW189 / AW139 / H175'}\nCheck-in: ${M.ci}\nTroca: ${M.troca}\nNo-show: ${M.ns.on?'Sim':'Não'}${M.ns.on&&nm.length?'\n'+nm.join('\n'):''}\nMaterial RT: ${M.rt.on?'Sim':'Não'}${M.rt.on&&M.rt.tx.trim()?'\n'+M.rt.tx.trim():''}\nMalote: ${M.ml.on?'Sim':'Não'}${M.ml.on&&M.ml.tx.trim()?'\n'+M.ml.tx.trim():''}`}
-function relData(id){const o=S;try{S=JSON.parse(localStorage.getItem('loc6_'+id));S.modec=modT();window.RP='';rp();const u=UN[S.m.unit],p=pouso();return {s:S.man?b1t():'',r:window.RP||'',d:u&&p?hhmm(hm(p)-hm(u[2])):''}}catch(e){return {s:'',r:'',d:''}}finally{S=o}}
+function relData(id){const o=S;try{S=JSON.parse(localStorage.getItem('loc6_'+id));S.modec=modT();window.RP='';rp();const u=UN[S.m.unit],p=pouso();return {s:S.man?b1t():'',r:window.RP||'',d:u&&u[2]&&p?hhmm(hm(p)-hm(u[2])):''}}catch(e){return {s:'',r:'',d:''}}finally{S=o}}
 function rel(id){const d=relData(id),ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99;display:flex;align-items:center;justify-content:center;padding:12px';
  ov.innerHTML=`<div class="cd" style="max-width:640px;width:100%;max-height:calc(90vh / var(--z,1));overflow:auto"><b>Relatório do voo</b><div class="sm" style="margin:6px 0">Horário de decolagem do voo (calculado a partir do pouso; corrija se precisar)</div><input id="dc" class="big" type="time" value="${E(tv(d.d))}" placeholder="HH:MM"><pre id="rt"></pre><div class="row"><button class="p" id="cb">Copiar</button><button id="xb">Fechar</button></div><button id="fb2" style="width:100%;margin-top:8px"></button></div>`;
  document.body.appendChild(ov);const up=()=>{$('#rt').textContent=`Decolagem: ${$('#dc').value}\n\n${d.s}${d.r?'\n\n'+d.r:''}`};up();$('#dc').oninput=up;$('#cb').onclick=()=>cpy($('#rt').textContent);$('#xb').onclick=()=>ov.remove();
@@ -839,8 +839,8 @@ function parse(txt,chg){
  const ee=t.match(/ETD\s*\/\s*ETA\s*\n?\s*(\d{2}:\d{2})\s*\/\s*(\d{2}:\d{2})/);
  if(ee){m.etd=ee[1];m.eta=ee[2];m.date=(t.match(/(?:DATE|DATA)\s*\n?\s*(\d{2}\/\d{2}\/\d{4})/i)||dm||[])[1]||''}else{const tt=t.replace(/(?:Impresso em|Impress[ãa]o)\s*\n?\s*\d{2}\/\d{2}\/\d{4}\s+\d{2}:\d{2}:\d{2}/g,''),pv=tt.match(/Previs[ãa]o de In[ií]cio de Atendimento\s*(\d{2}\/\d{2}\/\d{4})\s+(\d{2}:\d{2})/i)||tt.match(/(\d{2}\/\d{2}\/\d{4})\s+(\d{2}:\d{2}):\d{2}/);if(pv){m.date=pv[1];m.etd=pv[2]}}
  if(/\bP[RS]-/.test(t)===false)al.push('Prefixo não identificado');
- const fp=(t.match(/\b(FP(?:CS|AR|SP|MA|IT|CA|CR))\b/)||[])[1];
- if(/MV27|Caraguatatuba/i.test(t))m.unit='MV27';else if(/Bacalhau|\bBAC\b/i.test(t))m.unit='BAC';else if(fp)m.unit=FP[fp];else{const x=t.match(/\bMV(20|22|23|24|26|30)\b/);if(x)m.unit='MV'+x[1]}
+ const fp=(t.match(/\bFP[A-Z]{2}\b/g)||[]).find(x=>FP[x])||'';
+ if(/MV27|Caraguatatuba/i.test(t))m.unit='MV27';else if(/Bacalhau|\bBAC\b/i.test(t))m.unit='BAC';else if(fp)m.unit=FP[fp];else{const x=t.match(/\bMV(20|22|23|24|26|30|31|32|33)\b/);if(x)m.unit='MV'+x[1]}
  m.tipo=/^[A-Z]+_\d{6}-\d+$/.test(m.atend)?'EQ':/^\d{3} - \d{2}[A-Z]{3}\d{4}$/.test(m.atend)?'TO':m.atend==='SPOT'?'SP':/^\d{6,}$/.test(m.atend)?'PE':'';
  const pm=m.atend.match(/^([A-Z]+)_/);
  if(pm){const c=CIAS.find(c=>new RegExp('^'+c[0]+'$','i').test(pm[1]));if(c){m.cia=c[1];m.ciaSrc='manifesto'}}
@@ -849,7 +849,7 @@ function parse(txt,chg){
  /* passageiros */
  const R=/^(\d+) (?:TT|NV|CND) \d+ \d+\/\d+ (.+?) (\d{11}|-) [MC] ?(.*?)(?: ____|\s\d+[,.]?\d*)?\s*$/gm;let x,rows=[];
  while((x=R.exec(t)))rows.push([+x[1],T(x[2].trim()),(x[4]||'').replace(/^-$/,'').replace(/\s*(____.*|\d+([,.]\d+)?(\s+.*)?)$/,'').trim(),docKey(x[3])]);
- if(!rows.length&&/^\s*(?:EMBARK|DIS?EMBARK|DESEMBARK)\b/im.test(t)){const o=planilha(t,al,m);ida=o[0];ret=o[1]}
+ if(!rows.length&&/^[ \t]*(?:(?:EMBARK|DIS?EMBARK|DESEMBARK)\b|(?:DES)?EMBARQUE\b[^\n]{0,40}[-–—])|[.\d](?:DIS?EMBARK|EMBARK)\b[^\n]*$/im.test(t)){const o=planilha(t,al,m);ida=o[0];ret=o[1]}
  else if(rows.length){const n1=+((t.match(/EMBARQUE[\s\S]{0,60}?(\d+)/)||[])[1]||0);
   rows.forEach((r,i)=>{const p={n:r[1],e:r[2]||'Empresa não informada',c:''};if(r[3])p.d=r[3];(i<(n1||rows.length/2)?ida:ret).push(p)})}
  else if(m.tipo==='PE'){/* colunas */
@@ -860,7 +860,7 @@ function parse(txt,chg){
   const c1=cmp((seg[0].split('TP GER')[1]||'')),c2=cmp(seg[1]||'');
   A.forEach((n,i)=>ida.push(Object.assign({n:T(n),e:c1[i]&&c1[i]!=='-'?c1[i]:'Empresa não informada',c:''},rt.length>=4&&rd[i]?{d:rd[i]}:{})));B.forEach((n,i)=>ret.push(Object.assign({n:T(n),e:c2[i]&&c2[i]!=='-'?c2[i]:'Empresa não informada',c:''},rt.length>=4&&rd[n1+i]?{d:rd[n1+i]}:{})));
   al.push('Manifesto veio em colunas: empresa e passageiro associados pela ordem. Confira os Modec.')}
- else{const o=eqto(t,al);ida=o[0];ret=o[1]}
+ else{const o=eqto(t,al);ida=o[0];ret=o[1];if(!ida.length&&!ret.length)ida=listaSimples(t,al,m)}
  if(!ida.length&&!ret.length)al.push('Nenhum passageiro lido. Confira o texto colado.');
  /* mudanças digitadas/ditadas */
  if(chg)applyChg(m,chg,ida);
@@ -874,20 +874,62 @@ function parse(txt,chg){
    que chegam empilhadas (todos os nomes, depois as funções, depois as empresas). A numeração não é confiável:
    o app associa pela ORDEM e avisa quando a contagem de nomes e de empresas não bate. ══ */
 const FNRX=/\b(GERENTE|COORDENADOR|ENGENHEIRO|PRESIDENTE|DIRETOR|SUPERVISOR|TECNICO|OPERADOR|ANALISTA|ASSISTENTE|AUXILIAR|MECANICO|ELETRICISTA|CHIEF|OFFICER|MANAGER|ENGINEER|TECH|VIP|VISIT|STEWARD|USHER|PILOT|SAFETY|OPERATOR|SUPT|SUPERINTENDENTE|FISCAL|INSPETOR|CAPITAO|MARINHEIRO|VISITANTE|CONVIDADO|DECKCREW|SECRETARIA|ADVOGADO)\b/i;
-function plSec(b,al,rot){const L=b.split('\n').map(x=>x.trim()).filter(Boolean),ei=L.findIndex(x=>/^EMPRESAS?$/i.test(x)),pre=ei<0?L:L.slice(0,ei),post=ei<0?[]:L.slice(ei+1);
- const noise=x=>/^(NOME|FUN[ÇC][ÃA]O|EMPRESA|BRIEFING.*|REPLY|AVAILABLE)$/i.test(x)||/\d|»|--:--|HELI/.test(x),nm=/^[A-ZÀ-Ú][A-ZÀ-Ú'.()&\/ -]*$/;
- const cand=pre.filter(x=>!noise(x)&&nm.test(x)),isFn=x=>FNRX.test(nz(x).toUpperCase())||CARGOS.some(c=>nz(c)===nz(x));
- const names=cand.filter(x=>!isFn(x)&&x.split(/\s+/).length>=2),fns=cand.filter(x=>isFn(x)||x.split(/\s+/).length<2),cos=post.filter(x=>!noise(x)&&nm.test(x));
- if(cos.length!==names.length)al.push(rot+': '+names.length+' nomes e '+cos.length+' empresas. Associei pela ordem; confira.');
- if(fns.length!==names.length)al.push(rot+': '+names.length+' nomes e '+fns.length+' funções. Confira os cargos.');
- return names.map((n,i)=>({n:T(n.toLowerCase()),e:cos[i]?(EMP_CANON[nz(cos[i])]||T(cos[i].toLowerCase())):'Empresa não informada',c:fns.length===names.length?T(fns[i].toLowerCase()):''}))}
-function planilha(t,al,m){m.tipo='PL';const dt=t.match(/(\d{2}\/\d{2}\/\d{4})/);if(dt)m.date=dt[1];
- const hm=t.match(/»+\s*(\d{1,2}):(\d{2})\s*h/i)||t.match(/\b(\d{1,2}):(\d{2})\b/);if(hm&&!m.etd)m.etd=hm[1].padStart(2,'0')+':'+hm[2];
+/* ══ LEITOR POR CONTEÚDO (comitivas, voos fretados e listas copiadas da tela)
+   O texto copiado da tela chega embaralhado: colunas separadas, números faltando, nomes quebrados ou cortados.
+   Por isso cada linha é classificada pelo que ELA É (nome, cargo, empresa ou lixo) e não pela posição.
+   Nome e empresa são ligados só quando dá para ter certeza; senão a empresa fica em branco, com aviso. ══ */
+const EMP_SEED=['MOL','MARUBENI','MITSUI & CO','ACTEMIUM','SPARROWS','SMC','REMAZEL','FERGUER','VERTICAL','AVANTIS','SBM','VEXTROM','MI ELECTRIC','STEP OIL','TRANTER','ABS','TRIANGLE OFFSHORE','IDEAL WORK','FRATELLI','BV','MEC','IRAT','PRINER','MODEC'];
+const FN_FORTE=/\b(GERENTE|COORDENADOR\w*|ENGENHEIR\w*|ENGINEER\w*|PRESIDENTE|PRESIDENT|DIRETOR|DIRECTOR|SUPERVISOR\w*|TECNICO|TECHNICIAN|TECHNICAL|OPERADOR|OPERATOR|ANALISTA|ASSISTENTE|ASSISTANT|AUXILIAR|MECANICO|MECHANIC\w*|MECHANICAL|MECH|ELETRICISTA|CHIEF|OFFICER|MANAGER|ADVISOR|CONSULTOR\w*|INSPETOR|INSPECTOR|PINTOR|PAINTER|OBSERVER|HYDROBLAST|SCAFFOLD\w*|ASSEMBLER|MONTADOR|ANDAIMES?|CALDEREIRO|STOREKEEPER|ALMOXARIFE|STEWARD|USHER|DIVER|DIVE|ESCALADOR|SOLDADOR|PLANNER|PREPOSTO|VISIT|VISITANTE|CONVIDADO|SECRETARIA|ADVOGADO|PILOT|CAPITAO|MARINHEIRO|DECKCREW|SAFETY|SUPT|SUPERINTENDENTE|FISCAL|ENC|ENCARREGADO|FSE|REP|VIP|GOVERNANCE|MANUTENCAO|ELETRICA|OPERACOES|HABITAT|ABITAT)\b/;
+const FN_FRACA=/\b(JUNIOR|JR|SENIOR|PLENO|LEAD|PROCESS|INDUSTRIAL|NIVEL|GLOBAL|MONT)\b/g;
+const JK_LINHA=/^(#|NO\.?|NOME|NAME|FUN[CÇ][AÃ]O|POSI[CÇ][AÃ]O|POSITION|EMPRESA|COMPANY|COMPAN\w*|SISPAT|CPF|PF|MUSTER|MESSROOM|REPLY|AVAILABLE|MONDAY|TUESDAY|WEDNESDAY|THURSDAY|FRIDAY|SATURDAY|SUNDAY|SEGUNDA|TERCA|QUARTA|QUINTA|SEXTA|SABADO|DOMINGO)$/;
+const JK_FRASE=/HELI LOUNGE|BRIEFING|PESAGEM|EXTRA FL|CHARTERED|CREW CHANGE|FRETADO|COMITIVA|REGULAR|EMBARK|EMBARQUE|DESEMBARQUE|HANGAR|\bVOO\b|\bFLIGHT\b/;
+const ehNomeCh=x=>/^[A-Za-zÀ-ÿ'.\- ]+$/.test(x);
+const ehFn=x=>{const n=nz(x).toUpperCase();return FN_FORTE.test(n)||CARGOS.some(c=>nz(c)===nz(x))||(n.match(FN_FRACA)||[]).length>=2};
+function leSecao(L,al,rot){
+ const PT=/^(DE|DA|DO|DOS|DAS|E)$/i,up=x=>nz(x).toUpperCase();
+ const A=L.map(x=>String(x).trim().replace(/^[\d.\-\/]+\s+(?=[A-Za-zÀ-ÿ])/,'').replace(/\s+/g,' ')).filter(x=>x&&!/[\d»@|:]/.test(x)&&!JK_LINHA.test(up(x))&&!JK_FRASE.test(up(x)));
+ const J=[];A.forEach(x=>{const p=J[J.length-1];if(p&&PT.test(p.split(' ').pop())&&ehNomeCh(p)&&ehNomeCh(x))J[J.length-1]=p+' '+x;else J.push(x)});
+ const rep={};J.forEach(x=>{const k=up(x);rep[k]=(rep[k]||0)+1});
+ const known=new Set([...COMP.map(nz),...EMP_SEED.map(nz),...Object.keys(EMP_CANON)]);
+ const cls=x=>{if(known.has(nz(x))||(rep[up(x)]>=2&&x.split(' ').length<=2&&!ehFn(x)))return 'C';if(!ehNomeCh(x))return /[()&]/.test(x)?'C':'J';if(x.split(' ').some(w=>/^[a-zà-ÿ]/.test(w)&&!PT.test(w)&&!/^(van|von|der|den|di|del|la|le|bin|bint|ibn|al|el)$/.test(w)))return 'J';if(ehFn(x))return 'F';return x.split(' ').filter(w=>w.length>=2&&!PT.test(w)).length<2?'F':'N'};
+ const K=J.map(cls),runs=[];let cur={n:[],f:[],c:[]},modo='nf';
+ J.forEach((x,i)=>{const k=K[i];if(k==='C'){cur.c.push(x);modo='c'}else if(k!=='J'){if(modo==='c'){runs.push(cur);cur={n:[],f:[],c:[]};modo='nf'}(k==='N'?cur.n:cur.f).push(x)}});
+ runs.push(cur);
+ const canon=co=>EMP_CANON[nz(co)]||T(co.toLowerCase()),nom=[],allC=[];
+ runs.forEach(r=>{r.n.forEach(n=>nom.push({n,r}));r.c.forEach(c=>allC.push(c))});
+ const D=[...new Set(allC.map(canon))],comN=runs.filter(r=>r.n.length),linha=comN.every((r,i)=>r.n.length<=3&&(r.c.length>=1||i===comN.length-1));
+ let falhou=false,ord=false;
+ const E=nom.map((x,g)=>{const r=x.r,k=r.n.length,m=r.c.length,i=r.n.indexOf(x.n);
+  if(D.length===1)return D[0];
+  if(linha){if(m===1)return canon(r.c[0]);if(m===k){ord=ord||k>1;return canon(r.c[i])}falhou=true;return ''}
+  if(allC.length===nom.length){ord=true;return canon(allC[g])}
+  falhou=true;return ''});
+ const out=nom.map((x,g)=>({n:T(x.n.toLowerCase()),e:E[g],c:x.r.n.length===1&&x.r.f.length===1?T(x.r.f[0].toLowerCase()):''}));
+ if(D.length===1&&out.length)al.push(rot+': só reconheci a empresa '+D[0]+' e apliquei a todos os '+out.length+' nomes. Se houver outras empresas, corrija em "Conferir".');
+ else if(out.length&&(falhou||out.some(p=>!p.e)))al.push(rot+': não consegui ligar cada nome à sua empresa (as colunas vieram separadas ou com contagens diferentes). Confira.');
+ else if(out.length&&ord)al.push(rot+': empresas ligadas aos nomes pela ordem em que aparecem no texto. Confira.');
+ return out.map(p=>({n:p.n,e:p.e||'Empresa não informada',c:p.c}))}
+function plSec(b,al,rot){return leSecao(b.split('\n'),al,rot)}
+function plRows(L,al,rot){return leSecao(L,al,rot)}
+/* Cabeçalho do texto: data, horário, unidade e companhia (vale para planilha e para lista simples). */
+function cabec(t,m){
+ const MES={jan:1,feb:2,fev:2,mar:3,apr:4,abr:4,may:5,mai:5,jun:6,jul:7,aug:8,ago:8,sep:9,set:9,oct:10,out:10,nov:11,dec:12,dez:12},p2=n=>String(n).padStart(2,'0');
+ let d=t.match(/(\d{2}\/\d{2}\/\d{4})/);
+ if(d)m.date=d[1];else if(d=t.match(/\b(\d{1,2})-([A-Za-z]{3})\b/)){const mm=MES[d[2].toLowerCase()];if(mm)m.date=p2(d[1])+'/'+p2(mm)+'/'+new Date().getFullYear()}
+ else if(d=t.match(/\b([A-Za-z]{3})[A-Za-z]*\/(\d{1,2})\/(\d{4})\b/)){const mm=MES[d[1].toLowerCase()];if(mm)m.date=p2(d[2])+'/'+p2(mm)+'/'+d[3]}
+ const h=t.match(/»+\s*(\d{1,2}):(\d{2})\s*(?:h|»)/i)||t.match(/\b\d{1,2}-[A-Za-z]{3}\s*-\s*(\d{1,2}):(\d{2})\b/)||t.match(/\b\d{2}\/\d{2}\/\d{4}\s+(\d{1,2}):(\d{2})\b/)||t.match(/\b(\d{1,2}):(\d{2})\b/)||t.match(/\b(\d{1,2})\s*[hH]\s*(\d{2})\b/);
+ if(h&&!m.etd)m.etd=p2(h[1])+':'+h[2];
+ const fpm=(t.match(/\bFP[A-Z]{2}\b/g)||[]).find(x=>FP[x]);if(fpm)m.unit=FP[fpm];
  const mv=t.match(/\bMV(\d\d)\b/);if(mv&&UN['MV'+mv[1]])m.unit='MV'+mv[1];
- const hs=[...t.matchAll(/^[ \t]*(EMBARK|DIS?EMBARK|DESEMBARK)\b.*$/gim)],out=[[],[]];
- hs.forEach((h,i)=>{const b=t.slice(h.index+h[0].length,i+1<hs.length?hs[i+1].index:t.length),k=/^EMBARK/i.test(h[1])?0:1;out[k]=out[k].concat(plSec(b,al,k?'Retorno':'Ida'))});
+ if(!m.cia){const c=t.match(/\b(OMNI|L[IÍ]DER|CHC|BRISTOW)\b/i);if(c){const f=CIAS.find(x=>new RegExp('^'+x[0]+'$','i').test(c[1]));if(f){m.cia=f[1];m.ciaSrc='manifesto'}}}}
+function planilha(t,al,m){m.tipo='PL';cabec(t,m);
+ const hs=[...t.matchAll(/(?:^|[^A-Za-zÀ-ÿ])(EMBARK|EMBARQUE|DIS?EMBARK|DESEMBARK|DESEMBARQUE)\b/gim)],out=[[],[]],tem=[0,0];
+ hs.forEach((h,i)=>{const b=t.slice(h.index+h[0].length,i+1<hs.length?hs[i+1].index:t.length),k=/^(EMBARK|EMBARQUE)$/i.test(h[1])?0:1;tem[k]=1;out[k]=out[k].concat(plSec(b,al,k?'Retorno':'Ida'))});
+ [0,1].forEach(k=>{out[k]=out[k].filter((p,i)=>out[k].findIndex(q=>nz(q.n)===nz(p.n))===i);if(tem[k]&&!out[k].length)al.push((k?'Retorno':'Ida')+': nenhum nome foi reconhecido nesta seção.')});
  if(/FRETAD/i.test(t))al.push('Voo fretado: o local de desembarque segue a companhia da aeronave. Confira.');
  return out}
+/* Texto sem a palavra EMBARQUE/DESEMBARQUE (lista simples): lê só os nomes e pergunta o sentido na tela Conferir. */
+function listaSimples(t,al,m){m.tipo='PL';cabec(t,m);const o=leSecao(t.split('\n'),al,'Lista');if(o.length){m.dir='?';al.push('Não encontrei EMBARQUE nem DESEMBARQUE no texto: escolha abaixo se esta lista é de Ida ou de Retorno.')}return o}
 /* ══ SEÇÃO 11 · MUDANÇAS DIGITADAS PELO USUÁRIO (prevalecem sobre o manifesto)
    applyChg lê frases como "voo mudou pra 14h30 na Omni PR-OFK" e troca horário, companhia, prefixo, modelo. ══ */
 function applyChg(m,c,ida){const vo=c.match(/\bVOO\s+(\d{4,})\b/i);if(vo){m.atend=vo[1];const tm=c.match(/\b(\d{1,2}):(\d{2})\b/);if(tm)m.etd=tm[1].padStart(2,'0')+':'+tm[2]}
@@ -902,7 +944,7 @@ const hm=s=>{const [a,b]=s.split(':').map(Number);return a*60+b};
 /* ══ SEÇÃO 12 · CÁLCULOS
    prev = previsão de retorno (ETD + tempo da unidade) · voo = "Voo de" em MM/DD/YYYY hh:mm AM/PM ·
    dow = dia da semana · local = local de desembarque (hangar ou saguão) conforme companhia/unidade. ══ */
-function prev(m){const u=UN[m.unit];if(!u||!m.etd)return '';const t=hm(m.etd)+hm(u[2]);return String(Math.floor(t/60)%24).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
+function prev(m){const u=UN[m.unit];if(!u||!u[2]||!m.etd)return '';const t=hm(m.etd)+hm(u[2]);return String(Math.floor(t/60)%24).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
 function voo(m){if(!m.date||!m.etd)return '';const [d,mo,y]=m.date.split('/');let [h,mi]=m.etd.split(':').map(Number);const ap=h>=12?'PM':'AM';h=h%12||12;return `${mo}/${d}/${y} ${String(h).padStart(2,'0')}:${String(mi).padStart(2,'0')} ${ap}`}
 function dow(m){if(!m.date)return '';const [d,mo,y]=m.date.split('/');return DIAS[new Date(+y,+mo-1,+d).getDay()]}
 function local(m){if(m.unit==='MV27')return HG.Omni;if(m.tipo==='PE'||m.tipo==='TO'&&m.unit!=='MV27'){return 'Saguão Principal da Petrobras'}return HG[m.cia]||''}
@@ -947,10 +989,12 @@ REC={stop(){on=false;try{r.stop()}catch(e){}}};btn.textContent='⏹ Parar';
 try{ini()}catch(e){REC=null;btn.textContent=lab;toast('Ditado indisponível neste navegador.')}}
 function go(){const t=$('#mt').value;if(!t.trim())return;if(!ID)newId();S=parse(t,$('#ch').value);if(/VOO DE TREINO/.test(t))S.ex=1;[...S.ida,...S.ret].forEach(applyPM);const tr=$('#ch').value.match(/\b(\d{1,2})\s*x\s*(\d{1,2})\b/i);if(tr)S.man.troca=tr[1].padStart(2,'0')+'x'+tr[2].padStart(2,'0');S.tab='ck';S.ok=false;save();rev()}
 function rev(){const m=S.m,cia=CIAS.map(c=>c[1]);
- $('#app').innerHTML=`<div class="row" style="margin-bottom:8px"><button onclick="rst()">← Voltar para voos</button><button onclick="descartar()">Descartar este voo</button></div><h2>Conferir</h2>${S.al.map(a=>`<div class="w">⚠️ ${E(a)}</div>`).join('')}<div class="cd">
+ $('#app').innerHTML=`<div class="row" style="margin-bottom:8px"><button onclick="rst()">← Voltar para voos</button><button onclick="descartar()">Descartar este voo</button></div><h2>Conferir</h2>${S.al.map(a=>`<div class="w">⚠️ ${E(a)}</div>`).join('')}${dirCard()}<div class="cd">
  ${[['Atendimento','atend'],['Cia aérea','cia'],['Aeronave','prefix'],['Unidade (BAC, MV27...)','unit'],['Data (dd/mm/aaaa)','date'],['Saída (HH:MM)','etd']].map(f=>`<label class="sm">${f[0]}</label><input${f[1]==='etd'?' type="time"':''} value="${E(f[1]==='etd'?tv(m[f[1]]):m[f[1]])}" oninput="S.m.${f[1]}=this.value;save()">`).join('')}</div>
  <div class="cd"><b>Ida: ${S.ida.length} · Retorno: ${S.ret.length}</b><div class="sm">Corrija nomes e empresas se precisar.</div>${['ida','ret'].map(k=>`<h4>${k==='ida'?'Ida':'Retorno'}</h4>${S[k].map((p,i)=>`<div class="row"><input value="${E(p.n)}" oninput="S.${k}[${i}].n=this.value;save()"><input value="${E(p.e)}" oninput="S.${k}[${i}].e=this.value;save()"></div>`).join('')}`).join('')}</div>
- <div class="row"><button onclick="home()">Voltar</button><button class="p" onclick="S.ok=true;save();app()">Confirmar</button></div>`;scrollTo(0,0)}
+ <div class="row"><button onclick="home()">Voltar</button><button class="p" onclick="if(S.m.dir==='?'){toast('Escolha primeiro: Ida ou Retorno');return}S.ok=true;save();app()">Confirmar</button></div>`;scrollTo(0,0)}
+const dirCard=()=>S.m.dir==='?'?`<div class="cd"><b>Esta lista é de qual sentido?</b><div class="row" style="margin-top:8px"><button class="p" onclick="dirSet(\'I\')">Ida</button><button class="p" onclick="dirSet(\'R\')">Retorno</button></div></div>`:'';
+function dirSet(d){if(S.m.dir!=='?')return;if(d==='R'){S.ret=S.ida;S.ida=[]}S.m.dir=d;S.man.troca=String(S.ida.length).padStart(2,'0')+'x'+String(S.ret.length).padStart(2,'0');S.al=S.al.filter(a=>!/^Não encontrei EMBARQUE/.test(a));save();rev()}
 /* ══ SEÇÃO 14 · CASCA DO APP (abas e navegação)
    app() desenha cabeçalho + abas · tab() troca de aba · rst() "Nova operação". ══ */
 function app(){const m=S.m;$('#app').innerHTML=`<div id="tabs">${S.free?'':`<button class="${S.tab==='ck'?'on':''}" onclick="tab('ck')">1 Check-in</button><button class="${S.tab==='st'?'on':''}" onclick="tab('st')">2 Status</button><button class="${S.tab==='cm'?'on':''}" onclick="tab('cm')">3 <span class="tl">Comunicações</span><span class="ts">Comun.</span></button>`}<button class="${S.tab==='md'||S.tab==='lo'?'on':''}" onclick="tab('${S.tab==='lo'?'lo':'md'}')">${S.free?'':'4 '}<span class="tl">${S.tr?'Retorno hotel':'Desembarque'}</span><span class="ts">${S.tr?'Ret. hotel':'Desemb.'}</span></button><button onclick="rst()">📋 Voos</button>${lockBtn()}</div><div id="fin" hidden></div><div class="sm">${S.free?`<b>Desembarque Modec livre · ${E(m.prefix)}</b>`:`<b>${E(m.unit)} · ${E(m.prefix)}</b> · ${E(m.date)} ${E(dow(m))} · ETD ${E(m.etd)}`}${S.fin?' · 🔒 finalizado':''}</div><div id="v"></div>`;({ck:ck,st:st,cm:cm,md:md,lo:lo}[S.tab]||ck)();scrollTo(0,0);lockFin()}
@@ -1054,12 +1098,12 @@ function parseRaw(t){const known=[...new Set([...S.ret,...S.ida].map(p=>p.n))],o
   else{for(let n=Math.min(4,w.length-2);n>=1&&!emp;n--){const cd=w.slice(-n).join(' '),ce=EN.find(x=>x.k===nz(cd));if(ce){emp=ce.n;rest=w.slice(0,-n)}}
    if(!emp&&/^[A-ZÀ-Ú0-9&.-]{3,}$/.test(w[w.length-1])&&w.length>=3&&w.slice(0,-1).some(x=>/[a-zà-ú]/.test(x))){emp=w[w.length-1];rest=w.slice(0,-1)}
    if(!emp){bad.push(l);return}
-   let k=0;for(let j=rest.length;j>=2;j--)if(known.some(n=>nz(n)===nz(rest.slice(0,j).join(' ')))){k=j;break}
+   let k=0;for(let j=rest.length;j>=2;j--)if(achaNome(known,rest.slice(0,j).join(' '))){k=j;break}
    if(!k){const mi=rest.findIndex((x,i)=>i>=2&&/^(modec|petrobras)$/i.test(x)),lo=rest.findIndex((x,i)=>i>=2&&/[a-zà-ú]/.test(x));k=mi>0?mi:lo>0?lo:rest.length;fl=1}
    nm=rest.slice(0,k).join(' ');fn=rest.slice(k).join(' ')}
   if(!nm){bad.push(l);return}
   const ce=EN.find(x=>x.k===nz(emp));emp=cleanE(ce?ce.n:T(emp.toLowerCase()));fn=fn.replace(new RegExp('^'+(ce?ce.n:emp).split(' ')[0].replace(/[^\wÀ-ú]/g,'')+'\\s+','i'),'').trim();
-  const g=known.find(n=>nz(n)===nz(nm)),n=g||T(nm.toLowerCase());if(seen.has(nz(n)))return;seen.add(nz(n));out.push({n,e:emp,c:fn,fl,dup:S.ret.some(x=>nz(x.n)===nz(n))})});return {out,bad}}
+  const g=achaNome(known,nm),n=g||T(nm.toLowerCase());if(seen.has(nz(n)))return;seen.add(nz(n));out.push({n,e:emp,c:fn,fl,dup:S.ret.some(x=>nz(x.n)===nz(n))})});return {out,bad}}
 function rrX(){S.rrTx=$('#rr').value;S.rrP=parseRaw(S.rrTx);save();ck()}
 function rrOk(){S.rrP.out.filter(x=>!x.dup).forEach(x=>{const p={n:x.n,e:x.e,c:x.c,man:1,k:0};addP('ret',p)});S.rrP=null;S.rrTx='';save();ck();toast('Lista adicionada ao Retorno')}
 function rrPrev(){const P=S.rrP;if(!P)return '';const nw=P.out.filter(x=>!x.dup).length;return `<div class="sm" style="margin-top:6px">Prévia: ${nw} novos${P.out.length-nw?' · '+(P.out.length-nw)+' já estão no Retorno':''}</div>`+P.out.map(x=>`<div${x.dup?' style="opacity:.5"':''}>🚹 ${E(x.n)} <span class="sm">· ${E(cap1(x.e))}${x.c?' · '+E(x.c):''}</span>${x.fl?' <span class="w">conferir</span>':''}${x.dup?' <span class="sm">(já está)</span>':''}</div>`).join('')+P.bad.map(b=>`<div class="w">Linha não entendida, não incluída: ${E(b.slice(0,70))}</div>`).join('')+(nw?`<button class="p" style="width:100%;margin-top:6px" onclick="rrOk()">Adicionar ${nw} ao Retorno</button>`:'')}
@@ -1106,13 +1150,13 @@ function parseRd(t,dm){const known=[...new Set([...S.ret,...S.ida].map(p=>p.n))]
  t.split('\n').map(l=>l.trim()).filter(Boolean).forEach(l=>{if(/^nome\b.*\bempresa\b/i.test(l))return;let nm='',emp='',fl=0;const P=l.split(/\t+|\s*\|\s*/).map(x=>x.trim()).filter(Boolean),w=l.split(/\s+/);
   if(P.length>=2){nm=P[0];emp=P[P.length-1]}
   else if(dm&&!/\bmodec\s*$/i.test(l)&&w.length>=2){nm=l;emp='MODEC'}
-  else if(/^modec$/i.test(w[w.length-1])&&w.length>=3){emp='MODEC';const b=w.slice(0,-1);let k=0;for(let j=b.length;j>=2;j--)if(known.some(n=>nz(n)===nz(b.slice(0,j).join(' ')))){k=j;break}
+  else if(/^modec$/i.test(w[w.length-1])&&w.length>=3){emp='MODEC';const b=w.slice(0,-1);let k=0;for(let j=b.length;j>=2;j--)if(achaNome(known,b.slice(0,j).join(' '))){k=j;break}
    if(!k){const mi=b.findIndex((x,i)=>i>=2&&/^modec$/i.test(x)),lo=b.findIndex((x,i)=>i>=2&&/[a-zà-ú]/.test(x));k=mi>0?mi:lo>0?lo:0;fl=1}nm=k?b.slice(0,k).join(' '):''}
   else{if(!/^[A-ZÀ-Ú0-9&.-]{3,}$/.test(w[w.length-1]))bad.push(l);return}
   if(!nm||!emp){bad.push(l);return}
   if(!/^(modec\b|mde$)/i.test(emp.trim()))return;
-  const f=known.find(n=>nz(n)===nz(nm));if(!f&&dm){const c=known.filter(n=>nz(n).split(' ').length>1&&nz(n).startsWith(nz(nm)));if(c.length===1){nm=c[0]}}
-  const g=known.find(n=>nz(n)===nz(nm)),n=g||T(nm.toLowerCase());if(seen.has(nz(n)))return;seen.add(nz(n));out.push({n,fl:fl||(dm&&!g?1:0),fora:!g})});
+  const f=achaNome(known,nm);if(!f&&dm){const c=known.filter(n=>nz(n).split(' ').length>1&&nz(n).startsWith(nz(nm)));if(c.length===1){nm=c[0]}}
+  const g=achaNome(known,nm),n=g||T(nm.toLowerCase());if(seen.has(nz(n)))return;seen.add(nz(n));out.push({n,fl:fl||(dm&&!g?1:0),fora:!g})});
  return {out,bad}}
 function rdX(){S.rdTx=$('#rd').value;S.rdP=parseRd(S.rdTx,S.rdD);save();ck()}
 function rdOk(){S.radio=S.rdP.out.map(x=>x.n);S.rdP=null;save();ck()}
@@ -1169,7 +1213,17 @@ const pc=()=>`<div class="cd"><b>Horário de pouso (aprox.)</b><div class="row" 
 const PR=['da','das','de','do','dos','e'],DM={rodoviaria:'Rodoviária',niteroi:'Niterói',galeao:'Galeão',sao:'São',jose:'José',joao:'João'};
 function fd(x){return x.trim().replace(/^[-\s]+|[-\s]+$/g,'').split(/\s+/).map((w,i)=>{const k=nz(w);if(DM[k])return DM[k];if(i&&PR.includes(k))return k;if(/^[A-Z]{3}$/.test(w))return w;return w.charAt(0).toUpperCase()+w.slice(1).toLowerCase()}).join(' ')}
 const CR=/(?:\bVTR|\bC-|\bcarro|\bviatura)\s*-?\s*(\d{2,3})\b/i;
-function fn(l,names){const nl=nz(l);for(const n of names){const nn=nz(n);if(nl.includes(nn))return [n,nn];for(let k=nn.length;k>14;k--)if(nl.includes(nn.slice(0,k)))return [n,nn.slice(0,k)]}return null}
+/* Nome e sobrenome em OUTRA ORDEM (comum em nomes japoneses): compara as palavras do nome sem olhar a ordem.
+   nomeToks = palavras (sem acento, sem partículas DE/DA/DO/DOS/DAS/E) · nomeKey = essas palavras em ordem alfabética · achaNome = acha na lista o mesmo nome em qualquer ordem. */
+const nomeToks=s=>(nz(String(s)).match(/[a-z0-9]+/g)||[]).filter(w=>!/^(de|da|do|dos|das|e)$/.test(w));
+const nomeKey=s=>nomeToks(s).sort().join(' ');
+const achaNome=(list,nm)=>list.find(n=>nz(n)===nz(nm))||list.find(n=>nomeToks(n).length>=2&&nomeKey(n)===nomeKey(nm));
+function fn(l,names){const nl=nz(l);for(const n of names){const nn=nz(n);if(nl.includes(nn))return [n,nn];for(let k=nn.length;k>14;k--)if(nl.includes(nn.slice(0,k)))return [n,nn.slice(0,k)]}
+ const lt=[...nl.matchAll(/[a-z0-9]+/g)].filter(x=>!/^(de|da|do|dos|das|e)$/.test(x[0])),M=[];
+ for(const n of names){const nt=nomeToks(n);if(nt.length<2)continue;const key=nt.slice().sort().join(' ');
+  for(let s=0;s+nt.length<=lt.length;s++){const w=lt.slice(s,s+nt.length);if(w.map(x=>x[0]).sort().join(' ')===key){const a=w[0].index,b=w[w.length-1].index+w[w.length-1][0].length;M.push([n,nl.slice(a,b),nt.length]);break}}}
+ if(M.length){M.sort((x,y)=>y[2]-x[2]);return [M[0][0],M[0][1]]}
+ return null}
 const DESTS=['Rodoviária Novo Rio','Rodoviária Niterói','Rodoviária Macaé','Rodoviária Rio das Ostras','Rodoviária São Pedro da Aldeia','Rodoviária Velha Campos','Aeroporto Galeão - GIG','Aeroporto Santos Dumont - SDU','Campos dos Goytacazes','Shopping Estrada Campos','Residência Campos','Residência Copacabana','Residência Ipanema','Hotel Ribalta','Hotel Ramada','Hotel Ramada Encore Barra','Hotel Hyatt Macaé','Hotel Royal Regency Palace Fla','Hotel Quara Quari Rio das Ostras','Hotel Orizzonte Niterói','Hotel Quality','Hotel Rio Olympic Park','Modec Catete','Modec Flamengo','Hospital São Lucas Copacabana','Hospital Vitória','Dental Rio Barra','Kioske do Alemão Itaboraí','Rodoviária Barra de São João'];
 const DT=['Rodoviária Novo Rio','Aeroporto Santos Dumont - SDU','Aeroporto Galeão - GIG'],srt=a=>[...a].sort((x,y)=>x.localeCompare(y,'pt')),DH=srt(DESTS.filter(d=>/^Hotel /.test(d))),DV=srt(DESTS.filter(d=>!DT.includes(d)&&!/^Hotel /.test(d)));
 /* 4.9.0 · destinos digitados ficam lembrados só neste aparelho ('loc6_cd'). Entram SEMPRE no fim de DESTS (DESTS[6] e DESTS[7] são usados por posição). */

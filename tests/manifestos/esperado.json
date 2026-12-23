@@ -1,0 +1,228 @@
+{
+ "s01_comitiva_14h_SBMI.txt": {
+  "ida": [
+   "Jaspion Japoronga Flashman",
+   "Dino Dinossauro Da Silva"
+  ],
+  "ret": [
+   "Ahri De Ionia Fox",
+   "Eren Yeager",
+   "Mikasa Ackerman",
+   "Satoru Gojo",
+   "Maomao Lakan",
+   "Yuji Itadori",
+   "Dovahkiin De Skyrim Dragonborn",
+   "Izuku Midoriya",
+   "Katsuki Bakugo"
+  ],
+  "direcao_indefinida": false,
+  "data": "30/11/2026",
+  "saida": "14:00",
+  "empresas": {
+   "Jaspion Japoronga Flashman": "Fratelli",
+   "Dino Dinossauro Da Silva": "Modec"
+  },
+  "retorno_sem_empresa": true
+ },
+ "s02_comitiva_08h_SBMI.txt": {
+  "ida": [
+   "Ahri De Ionia Fox",
+   "Eren Yeager",
+   "Mikasa Ackerman",
+   "Satoru Gojo",
+   "Maomao Lakan",
+   "Yuji Itadori",
+   "Dovahkiin De Skyrim Dragonborn",
+   "Izuku Midoriya",
+   "Katsuki Bakugo"
+  ],
+  "ret": [
+   "Viktor Hextech Da Silva",
+   "Jayce Talis Piltover",
+   "Kaisa Void De Shurima Silva"
+  ],
+  "direcao_indefinida": false,
+  "data": "30/11/2026",
+  "saida": "08:00",
+  "empresas": {
+   "Viktor Hextech Da Silva": "Ideal Work",
+   "Jayce Talis Piltover": "Ideal Work",
+   "Kaisa Void De Shurima Silva": "Modec"
+  }
+ },
+ "s03_desembarque_FPIT_fretado.txt": {
+  "ida": [],
+  "ret": [
+   "Kim Kai",
+   "Triss Merigold",
+   "Vesemir Kaer Morhen",
+   "Tanjiro Kamado",
+   "Zenitsu Agatsuma",
+   "Yasuo Ventania Feeder Brasileiro",
+   "Nezuko Kamado",
+   "Nobara Kugisaki",
+   "Inosuke Hashibira",
+   "Aoi Todo",
+   "Megumi Fushiguro"
+  ],
+  "direcao_indefinida": false,
+  "unidade": "MV26",
+  "data": "10/11/2026",
+  "saida": "14:40",
+  "empresas": {
+   "Kim Kai": "Mol",
+   "Vesemir Kaer Morhen": "Modec",
+   "Zenitsu Agatsuma": "Modec",
+   "Yasuo Ventania Feeder Brasileiro": "Modec",
+   "Aoi Todo": "Mol",
+   "Megumi Fushiguro": "Mol"
+  }
+ },
+ "s04_embarque_FPIT_fretado.txt": {
+  "ida": [
+   "Judy Alvarez Nightcity",
+   "Jackie Welles Afterlife Da Silva",
+   "Gale Dekarios Sant Ana Waterdeep",
+   "Wyll Ravengard Da Cruz",
+   "Lydia Housecarl Da Silva Whiterun",
+   "Alduin Devorador Mundos Da Silva",
+   "Oh Se Hun",
+   "Mark Lee",
+   "Shadowheart Shar De Baldur",
+   "Lee Tae Yong",
+   "Darius Noxus Guilhotina Junior"
+  ],
+  "ret": [],
+  "direcao_indefinida": false,
+  "unidade": "MV26",
+  "data": "10/11/2026",
+  "saida": "13:40",
+  "empresas": {
+   "Judy Alvarez Nightcity": "Priner",
+   "Shadowheart Shar De Baldur": "Priner",
+   "Wyll Ravengard Da Cruz": "Actemium",
+   "Darius Noxus Guilhotina Junior": "Actemium",
+   "Oh Se Hun": "Triangle Offshore",
+   "Lee Tae Yong": "Triangle Offshore"
+  }
+ },
+ "s05_tuesday_extra_fl_chc_A.txt": {
+  "ida": [
+   "Halsin Urso De Esmeralda Druida",
+   "Draven Machado Giratorio Noxiano",
+   "Silco De Zaun Shimmer",
+   "Vander Da Ultima Gota",
+   "Eemo Explorador Cogumelo De Bandle",
+   "Ekko Tempo Zaun"
+  ],
+  "ret": [],
+  "direcao_indefinida": true,
+  "dia_mes": "10/11",
+  "cia": "CHC"
+ },
+ "s06_tuesday_extra_fl_chc_B.txt": {
+  "ida": [
+   "Paarthurnax Dragao Garganta Mundo",
+   "Panam Palmer",
+   "Minsc Boo Hamster Gigante",
+   "Heimerdinger Yordle Da Silva Torreta",
+   "Zed Sensei Dos Ninjas",
+   "Karlach De Avernus Cliffgate",
+   "Blitzcrank Puxador Gancho Certeiro"
+  ],
+  "ret": [],
+  "direcao_indefinida": true,
+  "dia_mes": "10/11",
+  "cia": "CHC"
+ },
+ "s07_FPIB_fretado_CHC_embark.txt": {
+  "ida": [
+   "Lux Crownguard Demacia",
+   "Lucian Sentinela Arqueluz",
+   "Trundle Sant Anna Freljord",
+   "Yennefer Lilas Groselha De Vengerberg",
+   "Ciri Da Cintra",
+   "Nasus Cachorrao Da Silva",
+   "Twisted Fate Da Paixao",
+   "Gragas Barril Cerveja Da Tavern"
+  ],
+  "ret": [],
+  "direcao_indefinida": false,
+  "unidade": "FPIB",
+  "dia_mes": "06/11",
+  "saida": "14:00",
+  "cia": "CHC"
+ },
+ "s08_chartered_bristow_disembark.txt": {
+  "ida": [],
+  "ret": [
+   "Nautilus Ancora Abissal",
+   "Pyke Estripador Sentina",
+   "Fizz Peixinho De Bilgewa",
+   "Gangplank Laranja Salva Do Escorbuto",
+   "Graves Charuto Espingarda",
+   "Braum De Bigode Frelj",
+   "Olaf De Machado Nordico",
+   "Sion Da Silva Zumbi",
+   "Amumu Mumia Da Silva",
+   "Rammus Okay Dos Tatus"
+  ],
+  "direcao_indefinida": false,
+  "dia_mes": "06/11",
+  "saida": "14:00",
+  "cia": "Bristow",
+  "nomes_extras_aceitos": [
+   "Ador Ple"
+  ]
+ },
+ "s09_crew_change.txt": {
+  "ida": [
+   "Roach De Rivia Egua",
+   "Regis Da Silva Vampiro",
+   "Vernon Roche Temeria",
+   "Zoltan Chivay Anao",
+   "Emhyr Var Emreis Imperador De Nilfgaard",
+   "Dexter Deshawn Fixer Traira",
+   "Adam Da Arasaka Smasher Neto",
+   "Viktor Vektor Ripperdoc",
+   "Goro Takemura Da Silva Arasaka",
+   "Kerry Eurodyne Samurai",
+   "Delamain De Taxi Inteligente Maluco"
+  ],
+  "ret": [],
+  "direcao_indefinida": true,
+  "data": "06/11/2026"
+ },
+ "s10_disembark_briefing.txt": {
+  "ida": [],
+  "ret": [
+   "Cicero Bobo Dos Sithis Neto",
+   "Brynjolf Guilda Riften Ladrao",
+   "Serana Volkihar Vampira Solar",
+   "Nazeem Distrito Nuvem Chato",
+   "Balgruuf Grande Whiterun",
+   "Mjoll Leoa Dos Riften",
+   "Mehrunes Dagon Oblivion",
+   "Laezel Githyanki Klir Vlaakith",
+   "Elminster Do Queijo Aumar"
+  ],
+  "direcao_indefinida": false
+ },
+ "s11_lista_numerada_MV32.txt": {
+  "ida": [
+   "Jinshi Karyo",
+   "Singed Veneno Corredor Zaunita",
+   "Malphite Pedregulho Da Rocha",
+   "Ahri De Ionia Fox",
+   "Shaco Palhaco Da Silva Caixinha",
+   "Sona Buvelle De Demacia",
+   "Taric Brilhoso Gem",
+   "Katsuki Bakugo"
+  ],
+  "ret": [],
+  "direcao_indefinida": true,
+  "unidade": "MV32",
+  "prefixo": "PR-AEH",
+  "cia": "Bristow"
+ }
+}
