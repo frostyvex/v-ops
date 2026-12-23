@@ -61,5 +61,5 @@ t('cloud: loc6_cl protegido (KEEP) e apagado no wipeLocal; admin e listas expost
   assert(/var KEEP = \{[^}]*loc6_cl: 1/.test(cloud));assert(cloud.includes('store.del(K_CL);'));
   assert(cloud.includes('isAdmin: isAdmin, listas: listasLocal, saveListas: saveListas, loadListas: loadListas,'));
   assert((cloud.match(/loadListas\(\);/g)||[]).length===2)});
-t('versao.js em 4.28.0',()=>assert(/VOPS_VERSAO='4\.28\.0'/.test(rd('versao.js'))));
+t('versao.js tem uma versão 4.x.y (não prende a um número)',()=>assert(/VOPS_VERSAO='4\.\d+\.\d+'/.test(rd('versao.js'))));
 console.log('\n'+ok+' testes passaram');

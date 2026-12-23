@@ -1,0 +1,228 @@
+{
+ "s01_comitiva_14h_SBMI.txt": {
+  "ida": [
+   "Claudinei Canedo Cottini",
+   "Gabriel Pereira Da Silva"
+  ],
+  "ret": [
+   "Juliana De Aquino Souza",
+   "Masatoshi Numano",
+   "Shunichio Shimamura",
+   "Takashi Kashimura",
+   "Takashi Sameshima",
+   "Tetsuya Takahashi",
+   "Vinicius De Brittes Pereira",
+   "Yasuaki Higashino",
+   "Yosuke Kosugi"
+  ],
+  "direcao_indefinida": false,
+  "data": "30/11/2026",
+  "saida": "14:00",
+  "empresas": {
+   "Claudinei Canedo Cottini": "Fratelli",
+   "Gabriel Pereira Da Silva": "Modec"
+  },
+  "retorno_sem_empresa": true
+ },
+ "s02_comitiva_08h_SBMI.txt": {
+  "ida": [
+   "Juliana De Aquino Souza",
+   "Masatoshi Numano",
+   "Shunichio Shimamura",
+   "Takashi Kashimura",
+   "Takashi Sameshima",
+   "Tetsuya Takahashi",
+   "Vinicius De Brittes Pereira",
+   "Yasuaki Higashino",
+   "Yosuke Kosugi"
+  ],
+  "ret": [
+   "Dimas Tadeu Da Silva",
+   "Humberto Bezerra Nascimento",
+   "Sthefany Milane De Brito Conde"
+  ],
+  "direcao_indefinida": false,
+  "data": "30/11/2026",
+  "saida": "08:00",
+  "empresas": {
+   "Dimas Tadeu Da Silva": "Ideal Work",
+   "Humberto Bezerra Nascimento": "Ideal Work",
+   "Sthefany Milane De Brito Conde": "Modec"
+  }
+ },
+ "s03_desembarque_FPIT_fretado.txt": {
+  "ida": [],
+  "ret": [
+   "Dong Ye",
+   "Fernanda Araujo",
+   "Gustavo Correia Santos",
+   "Kensuke Yamashita",
+   "Masatomo Ogamo",
+   "Matheus Gabriel Cordeiro Escorcio",
+   "Nanami Imagawa",
+   "Sachiko Tazawa",
+   "Shigeto Akatsuka",
+   "Sho Mitsuji",
+   "Tatsuya Saeki"
+  ],
+  "direcao_indefinida": false,
+  "unidade": "MV26",
+  "data": "10/11/2026",
+  "saida": "14:40",
+  "empresas": {
+   "Dong Ye": "Mol",
+   "Gustavo Correia Santos": "Modec",
+   "Masatomo Ogamo": "Modec",
+   "Matheus Gabriel Cordeiro Escorcio": "Modec",
+   "Sho Mitsuji": "Mol",
+   "Tatsuya Saeki": "Mol"
+  }
+ },
+ "s04_embarque_FPIT_fretado.txt": {
+  "ida": [
+   "Alex Rodrigues Garcia",
+   "Carlos Ivan Raimundo Da Silva",
+   "Cassiano George Sant Ana Paulo",
+   "Gabriel Ribeiro Da Cruz",
+   "Marcus Vinicius Da Silva Correa",
+   "Maykon Douglas Medeiros Da Silva",
+   "Myo Min Oo",
+   "Pyi Kyaw",
+   "Renato Jose De Sousa",
+   "Thet Paing Myo",
+   "Vagno Moreira Rodrigues Junior"
+  ],
+  "ret": [],
+  "direcao_indefinida": false,
+  "unidade": "MV26",
+  "data": "10/11/2026",
+  "saida": "13:40",
+  "empresas": {
+   "Alex Rodrigues Garcia": "Priner",
+   "Renato Jose De Sousa": "Priner",
+   "Gabriel Ribeiro Da Cruz": "Actemium",
+   "Vagno Moreira Rodrigues Junior": "Actemium",
+   "Myo Min Oo": "Triangle Offshore",
+   "Thet Paing Myo": "Triangle Offshore"
+  }
+ },
+ "s05_tuesday_extra_fl_chc_A.txt": {
+  "ida": [
+   "Marcos Eliano De Ataide Manhaes",
+   "Felipe Cantisani Martins Cabral",
+   "Vitor De Jesus Suares",
+   "Alexandre Da Cunha Valeriano",
+   "Uiz Cesar Nascimento De Jesus",
+   "Fabiano Hora Braga"
+  ],
+  "ret": [],
+  "direcao_indefinida": true,
+  "dia_mes": "10/11",
+  "cia": "CHC"
+ },
+ "s06_tuesday_extra_fl_chc_B.txt": {
+  "ida": [
+   "Saulo Edson Aguiar Azevedo",
+   "Ricardo Diniz",
+   "Thales Barbosa Teixeira Magno",
+   "Gabriel Ramos Da Silva Santos",
+   "Rodrigo Oliveira Dos Santos",
+   "Lorhan De Souza Caetano",
+   "Winicius Mariano Swinerd Iglesias"
+  ],
+  "ret": [],
+  "direcao_indefinida": true,
+  "dia_mes": "10/11",
+  "cia": "CHC"
+ },
+ "s07_FPIB_fretado_CHC_embark.txt": {
+  "ida": [
+   "Felipe Tavares Xavier",
+   "Iago Azevedo Ferreira",
+   "Guilherme Sant Anna Bressane",
+   "Paulo Sergio Lopes De Lima",
+   "Vagner Da Manhaes",
+   "Waldemar Santiago Da Silva",
+   "Henriques Chagas Da Paixao",
+   "Andre Luiz Macedo Da Conceica"
+  ],
+  "ret": [],
+  "direcao_indefinida": false,
+  "unidade": "FPIB",
+  "dia_mes": "06/11",
+  "saida": "14:00",
+  "cia": "CHC"
+ },
+ "s08_chartered_bristow_disembark.txt": {
+  "ida": [],
+  "ret": [
+   "Alberto Marinho Hardoim",
+   "Evandro Vieira Robaino",
+   "Lucas Barbosa De Mell",
+   "Renato Cesar Silva Do Nascimento",
+   "Felipe Almeida Martins",
+   "Lucas De Oliveira Ferna",
+   "Maicon De Mello Bezerra",
+   "Vinicius Da Silva Lemos",
+   "Marcelo Genesio Da Silva",
+   "Joandesson Simao Dos Santos"
+  ],
+  "direcao_indefinida": false,
+  "dia_mes": "06/11",
+  "saida": "14:00",
+  "cia": "Bristow",
+  "nomes_extras_aceitos": [
+   "Ador Ple"
+  ]
+ },
+ "s09_crew_change.txt": {
+  "ida": [
+   "Alexandre De Lima Abreu",
+   "Arlindo Da Silva Marcolino",
+   "Decio Tavares Burle",
+   "Gabriel Gomes Peixoto",
+   "Joao Leandro Cavalcante Batista De Lima",
+   "Joao Pedro Bordalo Moreira",
+   "Lenilson Da Penha Luiz Neto",
+   "Lester Peniche Rocha",
+   "Nicklen Natan Da Silva Araujo",
+   "Rodolfo Santos Clemente",
+   "Wesllen De Almeida Leite Pereira"
+  ],
+  "ret": [],
+  "direcao_indefinida": true,
+  "data": "06/11/2026"
+ },
+ "s10_disembark_briefing.txt": {
+  "ida": [],
+  "ret": [
+   "Aristoteles Borges Dos Santos Neto",
+   "Italo Vinivius Farias Santos",
+   "Leonardo Mesquita Portugal Monteiro",
+   "Marcos Antonio Vieira Pedrosa",
+   "Mauricio Anselmo Setubal",
+   "Roger Bragante Dos Santos",
+   "Silvio Teixeira Santos",
+   "Victor Hugo Martins Pereira",
+   "Wuderlan Do Carmo Barros"
+  ],
+  "direcao_indefinida": false
+ },
+ "s11_lista_numerada_MV32.txt": {
+  "ida": [
+   "Daniela Tocchetto",
+   "Fernando Alberto Goncalves Siqueira",
+   "Igor Cardoso Da Rocha",
+   "Juliana De Aquino Souza",
+   "Julio Cesar Da Silva Pereira",
+   "Leticia Ribeiro De Oliveira",
+   "Luiz Guilherme Esch",
+   "Yosuke Kosugi"
+  ],
+  "ret": [],
+  "direcao_indefinida": true,
+  "unidade": "MV32",
+  "prefixo": "PR-AEH",
+  "cia": "Bristow"
+ }
+}
