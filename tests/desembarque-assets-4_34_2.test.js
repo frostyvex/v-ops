@@ -1,4 +1,4 @@
-/* V-OPS 4.34.3 · vetores fornecidos pelo usuário e marca MODEC correta */
+/* V-OPS 4.35.0 · vetores fornecidos pelo usuário e marca MODEC correta */
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
@@ -49,7 +49,7 @@ test('exportação permanece sem referências externas de rede', () => {
   assert(svg.includes('xmlns="http://www.w3.org/2000/svg"')); 
   assert(svg.includes('Desembarque realizado pelo preposto Geralt de Rívia.'));
 });
-test('versão atualizada para 4.34.3', () => {
-  assert(version.includes("self.VOPS_VERSAO='4.34.3'"));
+test('versão atualizada para 4.35.0', () => {
+  assert(version.includes("self.VOPS_VERSAO='4.35.0'"));
 });
 console.log('\n' + passed + ' testes de vetores e marca passaram.');
