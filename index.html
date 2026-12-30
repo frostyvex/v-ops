@@ -11,6 +11,7 @@ document.addEventListener("dblclick",function(x){x.preventDefault()},{passive:fa
 <script src="versao.js"></script>
 <script src="firebase-config.js"></script>
 <script src="preposto.js"></script>
+<script src="v-drops.js" defer></script>
 <script src="desembarque-imagem.js"></script>
 <script src="planilha-operacional.js"></script>
 <script>try{if(window.VOPS_FIREBASE&&VOPS_FIREBASE.apiKey)document.documentElement.dataset.vopsGate='1'}catch(e){}</script>
@@ -116,7 +117,7 @@ span.w{display:inline-flex;align-items:center;padding:2px 10px;margin:0 4px;bord
 .tip .sm{margin-top:10px;line-height:1.6}
 #app.fin button:disabled,#app.fin input:disabled,#app.fin textarea:disabled{opacity:.5}
 
-/* V-OPS 4.35.1 · Prévia editável TSV e cópia diária da planilha operacional */
+/* V-OPS 4.35.2 · Prévia editável TSV e cópia diária da planilha operacional */
 .op-planilha-intro{margin:6px 0 12px}
 .op-planilha-meta{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .op-planilha-pill{display:inline-flex;align-items:center;padding:5px 10px;border-radius:999px;background:var(--sf);border:1px solid var(--bd);font-size:14px;font-weight:700;color:var(--tx)}
@@ -141,7 +142,7 @@ span.w{display:inline-flex;align-items:center;padding:2px 10px;margin:0 4px;bord
 .op-planilha-report-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
 .op-planilha-report-head>b{min-width:0}
 
-/* V-OPS 4.35.1 · edição manual da exportação e cópia do dia */
+/* V-OPS 4.35.2 · edição manual da exportação e cópia do dia */
 .op-planilha-cell{width:100%;min-width:82px;min-height:36px;height:36px;padding:5px 7px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--tx);font:600 14px/1.25 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:none}
 .op-planilha-cell:hover{border-color:var(--bd);background:var(--sf)}
 .op-planilha-cell:focus{outline:2px solid var(--fc);outline-offset:0;border-color:var(--p2);background:var(--cd)}
@@ -636,7 +637,7 @@ function load(){try{return JSON.parse(localStorage.getItem('loc6_'+ID))}catch(e)
 function save(){if(!ID)return;try{localStorage.setItem('loc6_'+ID,JSON.stringify(S));const ix=IX(),k=ix.find(x=>x.id===ID);const dd=dkey(S,ID),aa=(S.m&&S.m.atend)||'',hh=hkey(S,ID),ff=(S.free||S.fl)?1:0,zz=S.fin?1:0;k?(k.t=lbl(),k.d=dd,k.a=aa,k.h=hh,k.f=ff,k.z=zz):ix.push({id:ID,t:lbl(),d:dd,a:aa,h:hh,f:ff,z:zz});localStorage.setItem('loc6i',JSON.stringify(ix))}catch(e){}}
 S=load()||{};
 /* Ponte para vops-cloud.js: ID e S são "let" e não aparecem em window. */
-window.vopsBridge={id:()=>ID,listas:()=>listasShared(),reload:()=>{S=load()||{}},open:()=>!!(ID&&S&&S.m),render:()=>{if(S.ok)app();else rev()},learn:()=>{try{LS('loc6_ce').forEach(n=>{if(okE(n)&&!EMPRESAS.some(x=>nz(x)===nz(n))){EMPRESAS.push(n);COMP.push(n)}});rebuildEN();LS('loc6_cg').filter(okE).forEach(x=>{if(!CARGOS.some(y=>nz(y)===nz(x)))CARGOS.push(x)})}catch(e){}}};
+window.vopsBridge={id:()=>ID,listas:()=>listasShared(),snapshot:()=>JSON.parse(JSON.stringify(S||{})),reload:()=>{S=load()||{}},open:()=>!!(ID&&S&&S.m),render:()=>{if(S.ok)app();else rev()},learn:()=>{try{LS('loc6_ce').forEach(n=>{if(okE(n)&&!EMPRESAS.some(x=>nz(x)===nz(n))){EMPRESAS.push(n);COMP.push(n)}});rebuildEN();LS('loc6_cg').filter(okE).forEach(x=>{if(!CARGOS.some(y=>nz(y)===nz(x)))CARGOS.push(x)})}catch(e){}}};
 const newId=()=>{ID=Date.now().toString(36);history.replaceState(null,'','#'+ID)};
 const hhmm=x=>{x=((x%1440)+1440)%1440;return pad(Math.floor(x/60))+':'+pad(x%60)};
 /* ══ SEÇÃO 6 · RELATÓRIO RÁPIDO (botão "Relatório" na lista de voos)
@@ -1253,7 +1254,7 @@ function cpy(s){s=String(s==null?'':s);if(legacy(s)){toast('Copiado ✓');return
  try{navigator.clipboard.writeText(s).then(()=>toast('Copiado ✓'),()=>manual(s))}catch(e){manual(s)}}
 function cp(i){const p=S.ida[i];cpy(p.n+(p.e&&p.e!=='Empresa não informada'?' — '+p.e:''))}function cr(i){const p=S.ret[i];cpy(p.n+(p.e&&p.e!=='Empresa não informada'?' — '+p.e:''))}
 function sn(k,on){S.man[k].on=on;save();st()}
-/* ══ V-OPS 4.35.1 · EXPORTAÇÃO TABULADA PARA PLANILHA OPERACIONAL
+/* ══ V-OPS 4.35.2 · EXPORTAÇÃO TABULADA PARA PLANILHA OPERACIONAL
    Prévia editável, observação no padrão Sim/Não e cópia de todos os voos do dia. */
 function opPlanilhaRecord(id){try{if(String(id)===String(ID)&&S&&S.m)return !S.free&&!S.fl&&!S.ex?S:null;const d=JSON.parse(localStorage.getItem('loc6_'+id)||'null');return d&&d.m&&!d.free&&!d.fl&&!d.ex?d:null}catch(e){return null}}
 function opPlanilhaCandidates(){return IX().filter(x=>x&&x.id&&x.id!==ID&&!x.f).map(x=>({id:String(x.id),data:opPlanilhaRecord(x.id),index:x})).filter(x=>!!x.data).sort((a,b)=>String(b.data.m.date||'').split('/').reverse().join('-').localeCompare(String(a.data.m.date||'').split('/').reverse().join('-'))||(String(b.data.m.etd||'').localeCompare(String(a.data.m.etd||''))));}
@@ -1498,7 +1499,7 @@ function rpImageBox(){
  const signature=data?JSON.stringify(data):'',cache=window.VOPSDesembarquePreview;
  const ready=!!(built.ok&&cache&&cache.signature===signature&&cache.url);
  const issue=errors.length?`<div class="w" role="status">${errors.map(E).join('<br>')}</div>`:'';
- return `<div class="cd" id="vops-disemb-image-card"><b>Modelo mestre de desembarque</b><p class="sm" style="margin-top:6px">Modelo SVG fixo · formato quadrado · Design B. Tipografia, posições e cartões são controlados pelo modelo; os dados preenchem os espaços previstos sem redesenhar a página.</p>${issue}${vopsVisualEditorHTML(S.vopsVisualEdit&&S.vopsVisualEdit.data?S.vopsVisualEdit.data:(data||{}))}<div id="vops-disemb-stale" class="sm" style="margin-top:10px">${ready?'Prévia atualizada.':'Confira os dados e gere a prévia do modelo.'}</div>${ready?`<img id="vops-disemb-image-preview" class="vops-disemb-image-preview" src="${cache.url}" alt="Prévia do modelo mestre de desembarque MODEC">`:''}<div class="vops-disemb-image-actions">${built.ok?`<button class="p" onclick="gerarImagemDesembarque()">${ready?'Gerar novamente':'Gerar prévia do modelo'}</button>`:''}<span id="vops-disemb-download-actions" class="vops-disemb-image-actions" ${ready?'':'hidden'}>${ready?'<button onclick="baixarImagemDesembarque()">⬇ Baixar PNG</button><button onclick="baixarPdfDesembarque()">⬇ Baixar PDF</button>':''}</span></div><div class="vops-disemb-image-note">PNG para publicar no Teams · PDF para arquivar ou imprimir. Os dois arquivos são exportados do mesmo modelo mestre. Para conteúdo maior, o modelo aumenta de tamanho sem reduzir a tipografia.</div></div>`;
+ return `<div class="cd" id="vops-disemb-image-card"><b>Modelo mestre de desembarque</b><p class="sm" style="margin-top:6px">Modelo SVG fixo · formato quadrado · Design B. Tipografia, posições e cartões são controlados pelo modelo; os dados preenchem os espaços previstos sem redesenhar a página.</p>${issue}${vopsVisualEditorHTML(S.vopsVisualEdit&&S.vopsVisualEdit.data?S.vopsVisualEdit.data:(data||{}))}<div id="vops-disemb-stale" class="sm" style="margin-top:10px">${ready?'Prévia atualizada.':'Confira os dados e gere a prévia do modelo.'}</div>${ready?`<img id="vops-disemb-image-preview" class="vops-disemb-image-preview" src="${cache.url}" alt="Prévia do modelo mestre de desembarque MODEC">`:''}<div class="vops-disemb-image-actions">${built.ok?`<button class="p" onclick="gerarImagemDesembarque()">${ready?'Gerar novamente':'Gerar prévia do modelo'}</button>`:''}<span id="vops-disemb-download-actions" class="vops-disemb-image-actions" ${ready?'':'hidden'}>${ready?'<button onclick="baixarImagemDesembarque()">⬇ Salvar imagem (PNG)</button><button class="p" onclick="copiarImagemDesembarqueTeams()">▣ Copiar imagem para o Teams</button><button class="p" onclick="enviarImagemDesembarqueVDrops()">↗ Enviar imagem ao V-Drops</button>':''}</span></div><div class="vops-disemb-image-note">Use “Copiar imagem para o Teams” para colar no tópico do voo e “Enviar imagem ao V-Drops” para preparar o anexo do SharePoint. Salvar PNG permanece como alternativa manual. Para conteúdo maior, o modelo aumenta de tamanho sem reduzir a tipografia.</div></div>`;
 }
 async function gerarImagemDesembarque(){
  const API=window.VOPSDesembarqueImagem,built=dadosImagemDesembarque();
@@ -1515,6 +1516,20 @@ function vopsDownload(blob,name){const url=URL.createObjectURL(blob),a=document.
 function baixarImagemDesembarque(){
  const p=window.VOPSDesembarquePreview;if(!p||!p.url){toast('Gere a prévia antes de baixar.');return}
  const a=document.createElement('a');a.href=p.url;a.download=p.fileName||'desembarque-modec.png';document.body.appendChild(a);a.click();a.remove();
+}
+async function copiarImagemDesembarqueTeams(){
+ const p=window.VOPSDesembarquePreview;if(!p||!p.blob){toast('Gere a prévia antes de copiar.');return}
+ try{
+  if(!navigator.clipboard||typeof ClipboardItem==='undefined'||!navigator.clipboard.write)throw new Error('Este navegador não oferece cópia de imagem PNG. Use Salvar imagem (PNG).');
+  await navigator.clipboard.write([new ClipboardItem({'image/png':p.blob})]);
+  toast('Imagem copiada. Abra o tópico do voo no Teams e cole a imagem.');
+ }catch(e){console.error('V-OPS · Clipboard imagem:',e);toast(e&&e.message?e.message:'Não foi possível copiar a imagem. Use Salvar imagem (PNG).')}
+}
+async function enviarImagemDesembarqueVDrops(){
+ const p=window.VOPSDesembarquePreview;if(!p||!p.blob){toast('Gere a prévia antes de enviar.');return}
+ if(!window.VDrops||typeof window.VDrops.sendImage!=='function'){toast('V-Drops não está disponível nesta página.');return}
+ try{toast('Transferindo imagem para o V-Drops…');const result=await window.VDrops.sendImage(p.blob,p.fileName||'relatorio-desembarque.png');toast(result&&result.ok?'Imagem recebida pelo V-Drops. Abra o SharePoint MV23 e anexe pelo Assistant.':'Não foi possível confirmar a transferência.');}
+ catch(e){console.error('V-OPS · V-Drops imagem:',e);toast(e&&e.message?e.message:'Falha ao transferir a imagem. Salve o PNG como alternativa.')}
 }
 async function baixarPdfDesembarque(){
  const API=window.VOPSDesembarqueImagem,built=dadosImagemDesembarque();if(!built.ok){toast((built.errors||['Confira os dados.'])[0]);return}
