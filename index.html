@@ -10,6 +10,7 @@ document.addEventListener("touchmove",function(x){if(x.touches&&x.touches.length
 document.addEventListener("dblclick",function(x){x.preventDefault()},{passive:false});</script>
 <script src="versao.js"></script>
 <script src="firebase-config.js"></script>
+<script src="preposto.js"></script>
 <script>try{if(window.VOPS_FIREBASE&&VOPS_FIREBASE.apiKey)document.documentElement.dataset.vopsGate='1'}catch(e){}</script>
 <style>
 /* ═══ V-OPS 1.1 · IDENTIDADE VISUAL (glassmorphism com moderação) ═══
@@ -317,6 +318,20 @@ html[data-vops-gate="1"] #app,html[data-vops-gate="1"] #fb{visibility:hidden}
 [data-t=d] .gate-g{background:#fff;color:#1f1f1f}
 .gate-foot{text-align:center;font-size:11px;opacity:.6;margin:0}
 .vops-ov{position:fixed;inset:0;z-index:130;background:rgba(15,10,25,.62);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
+/* V-OPS 4.31.3 · cadastro obrigatório do preposto; acima da tela de conta/nuvem. */
+#vops-preposto-gate{position:fixed;inset:0;z-index:150;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto;background:rgba(19,12,35,.76)}
+#vops-preposto-gate[hidden]{display:none!important}
+.preposto-gate-card{width:100%;max-width:480px;background:var(--cd);color:var(--tx);border:1px solid var(--bd);border-radius:22px;padding:22px;box-shadow:0 18px 54px rgba(0,0,0,.28)}
+.preposto-gate-brand{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.preposto-gate-brand img{width:54px;height:54px;border-radius:14px}
+.preposto-gate-brand b{display:block;font-size:22px;line-height:1.1}
+.preposto-gate-brand small{display:block;color:var(--mu);font-size:13px;margin-top:3px}
+.preposto-gate-card h2{font-size:23px;margin:8px 0}
+.preposto-gate-card .sm{margin:8px 0 12px}
+.preposto-gate-card input{margin:4px 0 8px}
+.preposto-gate-card button{width:100%;margin-top:8px}
+#vops-preposto-gate-feedback{min-height:22px;color:var(--rd);font-weight:600}
+
 .vops-modal{max-width:560px;width:100%;max-height:calc(92vh / var(--z,1));overflow:auto}
 .vc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 @media(max-width:480px){.vc-grid{grid-template-columns:1fr}}
@@ -444,6 +459,20 @@ setTimeout(hide,8000)})();</script>
 <div id="vops-conf" hidden style="max-width:900px;margin:10px auto 0;padding:0 16px"></div>
 <nav id="vbn" aria-label="Menu principal"></nav>
 <div id="vsheet" hidden role="dialog" aria-modal="true" aria-label="Mais opções"></div>
+<div id="vops-preposto-gate" hidden>
+  <section class="preposto-gate-card" role="dialog" aria-modal="true" aria-labelledby="vops-preposto-gate-title" aria-describedby="vops-preposto-gate-description">
+    <div class="preposto-gate-brand"><img src="icon-192-v2.png" alt=""><div><b>V-OPS</b><small>Flight &amp; Ground Operations</small></div></div>
+    <h2 id="vops-preposto-gate-title">Identificação do Preposto</h2>
+    <p id="vops-preposto-gate-description" class="sm">Informe seu nome de preposto. Esse nome será a identificação padrão disponibilizada aos módulos do V-OPS que preencherem formulários do Teams ou gerarem planilhas com o responsável pela operação.</p>
+    <form id="vops-preposto-gate-form" novalidate>
+      <label class="sm" for="vops-preposto-gate-name">Nome e sobrenome</label>
+      <input id="vops-preposto-gate-name" type="text" name="preposto" maxlength="80" minlength="3" autocomplete="name" autocapitalize="words" spellcheck="true" placeholder="Ex.: Ana da Silva" required>
+      <p class="sm">Use pelo menos dois nomes. O nome fica salvo neste navegador/aparelho. Você poderá corrigir ou alterar essa identificação posteriormente em <b>Configurações → Perfil do Preposto</b>. Em outro navegador ou aparelho, será solicitado novamente.</p>
+      <p id="vops-preposto-gate-feedback" role="status" aria-live="polite"></p>
+      <button class="p" type="submit">Salvar e continuar</button>
+    </form>
+  </section>
+</div>
 <script>
 /* ╔══════════════════════════════════════════════════════════════════╗
    ║  LOCATRANS · painel de voos — ARQUIVO ÚNICO (HTML + CSS + JS)    ║
@@ -1475,7 +1504,7 @@ function comm(){const v=VIVO(),f=v&&S.free;
  +(v?'':`<div class="row" style="margin-top:14px"><button class="p" onclick="rst()">Ver voos</button></div>`));
 }
 function cfg(){
- scr('cfg',`<h2>Configurações</h2><div class="cd"><b>Aparência</b><p class="sm" style="margin-top:6px">Escolha o modo que fica mais confortável para os seus olhos.</p><button class="p" data-theme onclick="theme()"></button></div><div class="cd"><b>Tamanho da interface</b><p class="sm" style="margin-top:6px">Aumenta ou diminui tudo na tela: letras, botões e cartões. 100% é o tamanho que o seu aparelho já usa.</p><div class="zc"><button data-zm onclick="zoomBy(-1)" aria-label="Diminuir a interface">A−</button><output data-zv aria-live="polite"></output><button data-zp onclick="zoomBy(1)" aria-label="Aumentar a interface">A+</button><button onclick="zoomSet(1,1)">Voltar ao padrão</button></div></div>`
+ scr('cfg',`<h2>Configurações</h2>${window.VOPSPreposto?VOPSPreposto.settingsCard():''}<div class="cd"><b>Aparência</b><p class="sm" style="margin-top:6px">Escolha o modo que fica mais confortável para os seus olhos.</p><button class="p" data-theme onclick="theme()"></button></div><div class="cd"><b>Tamanho da interface</b><p class="sm" style="margin-top:6px">Aumenta ou diminui tudo na tela: letras, botões e cartões. 100% é o tamanho que o seu aparelho já usa.</p><div class="zc"><button data-zm onclick="zoomBy(-1)" aria-label="Diminuir a interface">A−</button><output data-zv aria-live="polite"></output><button data-zp onclick="zoomBy(1)" aria-label="Aumentar a interface">A+</button><button onclick="zoomSet(1,1)">Voltar ao padrão</button></div></div>`
  +`<div id="vops-cfg"></div>`+syncCard()+learnedCard()+ag21CfgCard()+adminCard()
  +`<div class="cd"><b>Sobre</b><p class="sm" style="margin-top:6px"><b>V-OPS · Flight &amp; Ground Operations</b><br>Versão ${window.VOPS_VERSAO||''}. Seus voos ficam salvos neste aparelho e, com a conta Google conectada, também na sua conta na nuvem.</p><p class="sm">Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></p></div>`);themeUI();zoomUI()}
 function nav(n){closeSheet();
