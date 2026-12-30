@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prévia · Gerador Visual de Desembarque V-OPS 4.32.0</title>
+<style>
+:root{font-family:Arial,sans-serif;color:#182536;background:#f2f4f7}*{box-sizing:border-box}body{margin:0;padding:24px}.wrap{max-width:900px;margin:0 auto}.panel{background:#fff;border:1px solid #d5dce5;border-radius:16px;padding:20px;box-shadow:0 4px 16px rgba(20,35,55,.08)}h1{font-size:22px;margin:0 0 8px}.muted{color:#586779;line-height:1.45}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.actions button{border:0;border-radius:10px;padding:12px 16px;background:#06213d;color:#fff;font-weight:700;cursor:pointer}.actions button.secondary{background:#e8edf3;color:#182536}.preview{display:block;width:100%;max-width:720px;height:auto;margin:16px auto;border-radius:12px;border:1px solid #d5dce5;background:#fff}.status{font-size:13px;color:#586779;min-height:20px}
+</style>
+<script src="desembarque-imagem.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <section class="panel">
+    <h1>Prévia do Gerador Visual de Desembarque</h1>
+    <p class="muted">V-OPS 4.32.0 · MODEC · Design B · Quadrado 1:1. Um veículo por linha, bloco azul de identificação com dimensões fixas e passageiros agrupados por destino.</p>
+    <div class="actions"><button id="generate">Gerar prévia</button><button id="download" class="secondary" disabled>Baixar PNG</button></div>
+    <p id="status" class="status" role="status">Preparando imagem de demonstração…</p>
+    <img id="preview" class="preview" alt="Prévia da imagem de desembarque MODEC" hidden>
+  </section>
+</div>
+<script>
+(async function(){
+  const sample=VOPSDesembarqueImagem.fromVehicles({
+    prefix:'PR-JBQ',arrivalTime:'12:45',preposto:'',
+    vehicles:[
+      {number:'115',passengers:[
+        {name:'Luz Morena De Orion Da Silva',destination:'Aeroporto Galeão - GIG'},
+        {name:'Baby Dinossauro Da Silva Sauro',destination:'Aeroporto Galeão - GIG'}
+      ]},
+      {number:'146',passengers:[
+        {name:'Garen Demacia Franco',destination:'Rodoviária Novo Rio'},
+        {name:'Johnny Silverhand Neto',destination:'Rodoviária Novo Rio'},
+        {name:'Jaskier Dandelion Bardo',destination:'Rodoviária Novo Rio'},
+        {name:'Evelyn De Runeterra Sadomaso',destination:'Shopping Estrada Campos'}
+      ]},
+      {number:'152',passengers:[
+        {name:'Astarion Ancunin Vampiro',destination:'Aeroporto Galeão - GIG'},
+        {name:'Ulfric Stormcloak De Skyrim',destination:'Aeroporto Galeão - GIG'}
+      ]},
+      {number:'144',passengers:[
+        {name:'Jinx Psiquiatra De Zaun',destination:'SDU / Hotel Royal Regency Palace Fla'}
+      ]}
+    ]
+  });
+  let currentUrl='';
+  async function generate(){
+    const status=document.getElementById('status'),img=document.getElementById('preview'),dl=document.getElementById('download');
+    status.textContent='Gerando a imagem…';dl.disabled=true;
+    try{
+      const blob=await VOPSDesembarqueImagem.renderBlob(sample);
+      if(currentUrl)URL.revokeObjectURL(currentUrl);
+      currentUrl=URL.createObjectURL(blob);img.src=currentUrl;img.hidden=false;dl.disabled=false;
+      status.textContent='Prévia pronta · '+blob.size.toLocaleString('pt-BR')+' bytes · '+sample.vehicles.length+' veículos.';
+    }catch(e){status.textContent='Falha ao gerar: '+e.message;}
+  }
+  document.getElementById('generate').addEventListener('click',generate);
+  document.getElementById('download').addEventListener('click',function(){if(!currentUrl)return;const a=document.createElement('a');a.href=currentUrl;a.download='desembarque-PR-JBQ-exemplo.png';a.click();});
+  await generate();
+})();
+</script>
+</body>
+</html>
