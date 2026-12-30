@@ -1,4 +1,4 @@
-# V-Drops 0.1.1 / V-OPS 4.35.2
+# V-Drops 0.1.2 / V-OPS 4.35.3
 
 ## Novidade: imagem com dois destinos
 - **Copiar imagem para o Teams:** grava PNG na área de transferência para colar no tópico do voo.
