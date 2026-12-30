@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V-OPS 4.34.3 · Prévia de desembarque — referência refinada</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf0f4;color:#1c2836;font:15px Arial,Helvetica,sans-serif}.wrap{max-width:1100px;margin:0 auto;padding:24px}.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}.bar strong{font-size:20px}.actions{display:flex;gap:8px;flex-wrap:wrap}button{border:1px solid #ccd4dd;background:#fff;border-radius:9px;padding:10px 14px;cursor:pointer;font-weight:700;color:#172b40}.primary{background:#06213d;color:#fff;border-color:#06213d}.preview{background:#fff;border:1px solid #d8dee6;border-radius:14px;padding:10px;box-shadow:0 5px 20px #1a2a3b18}.preview img{display:block;width:100%;height:auto}.caption{font-size:12px;color:#657384;margin-top:12px;line-height:1.5}@media(max-width:600px){.wrap{padding:10px}.bar strong{font-size:17px}}
+</style>
+<script src="desembarque-imagem.js"></script>
+</head>
+<body><main class="wrap"><div class="bar"><strong>V-OPS 4.34.3 · MODEC — hierarquia visual refinada</strong><div class="actions"><button class="primary" id="png">Baixar PNG</button><button id="pdf">Baixar PDF</button></div></div><div class="preview"><img id="image" alt="Prévia de desembarque MODEC com tipografia e hierarquia refinadas"></div><div class="caption">Demonstração com o exemplo PR-JBQ. O layout recupera a hierarquia visual da referência aprovada: carro e número lado a lado, nomes em negrito maior, destino em duas linhas naturais, barra vermelha ao lado do veículo e ícones vetoriais sem placas quadradas.</div></main>
+<script>
+const data=VOPSDesembarqueImagem.fromVehicles({
+ company:'MODEC',prefix:'PR-JBQ',arrivalTime:'12:45',preposto:'Badera Mohamed',vehicles:[
+ {number:'115',passengers:[{name:'Flavia Paes Manhaes Da Motta',destination:'Aeroporto Galeão - GIG'},{name:'Francisco Nicolau Da Silva Pereira',destination:'Aeroporto Galeão - GIG'}]},
+ {number:'146',passengers:[{name:'Guilherme Souza Franco',destination:'Rodoviária Novo Rio'},{name:'Jonatha Selva Carvalho',destination:'Rodoviária Novo Rio'},{name:'Jaroslaw Jan Bartczak',destination:'Rodoviária Novo Rio'},{name:'Ewellin De Gusmão Gomes',destination:'Shopping Estrada Campos'}]},
+ {number:'152',passengers:[{name:'Diego Alessandro Kohls',destination:'Aeroporto Galeão - GIG'},{name:'Sergio Ricardo Alves Dantas',destination:'Aeroporto Galeão - GIG'}]},
+ {number:'144',passengers:[{name:'Erik Felipe Luciano Silva',destination:'SDU / Hotel Royal Regency Palace Fla'}]}
+ ]
+});
+let pngBlob;
+(async()=>{const b=await VOPSDesembarqueImagem.renderBlob(data);pngBlob=b;document.getElementById('image').src=URL.createObjectURL(b)})().catch(e=>{document.querySelector('.caption').textContent='Erro ao gerar prévia: '+e.message});
+document.getElementById('png').onclick=()=>{if(!pngBlob)return;const a=document.createElement('a'),u=URL.createObjectURL(pngBlob);a.href=u;a.download='desembarque-PR-JBQ-4.34.3.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)};
+document.getElementById('pdf').onclick=async()=>{const b=await VOPSDesembarqueImagem.renderPdfBlob(data),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='desembarque-PR-JBQ-4.34.3.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)};
+</script></body></html>

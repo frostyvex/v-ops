@@ -1,4 +1,4 @@
-/* V-OPS 4.34.0 — catálogo compartilhado de aeronaves, modelos e companhias.
+/* V-OPS 4.34.3 — catálogo compartilhado de aeronaves, modelos e companhias.
    Uso: node tests/aeronaves-4_33.test.js */
 const fs = require('fs');
 const path = require('path');
@@ -121,8 +121,8 @@ test('catálogo é armazenado no mesmo documento compartilhado da equipe', () =>
 test('migração de documento antigo não sobrescreve lista inicial local', () => {
   assert(cloud.includes("Object.prototype.hasOwnProperty.call(d, 'aeronaves') ? limpaAeronaves(d.aeronaves) : listasLocal().aeronaves"));
 });
-test('versão 4.34.2 e estrutura de cache offline preservada', () => {
-  assert(version.includes("self.VOPS_VERSAO='4.34.2'"));
+test('versão 4.34.3 e estrutura de cache offline preservada', () => {
+  assert(version.includes("self.VOPS_VERSAO='4.34.3'"));
   assert(read('sw.js').includes("'./vops-cloud.js'"));
   assert(read('sw.js').includes("'./index.html'"));
 });

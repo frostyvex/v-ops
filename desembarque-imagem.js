@@ -1,4 +1,4 @@
-/* V-OPS 4.34.2 · Vetores oficiais e marca MODEC do Gerador Visual de Desembarque.
+/* V-OPS 4.34.3 · Tipografia e hierarquia visual refinadas conforme a referência aprovada.
    O SVG controla posições, dimensões e tipografia. O PNG e o PDF são exportados do mesmo modelo. */
 (function (root) {
   'use strict';
@@ -11,6 +11,10 @@
     carPath: "M3 8L5.72187 10.2682C5.90158 10.418 6.12811 10.5 6.36205 10.5H17.6379C17.8719 10.5 18.0984 10.418 18.2781 10.2682L21 8M6.5 14H6.51M17.5 14H17.51M8.16065 4.5H15.8394C16.5571 4.5 17.2198 4.88457 17.5758 5.50772L20.473 10.5777C20.8183 11.1821 21 11.8661 21 12.5623V18.5C21 19.0523 20.5523 19.5 20 19.5H19C18.4477 19.5 18 19.0523 18 18.5V17.5H6V18.5C6 19.0523 5.55228 19.5 5 19.5H4C3.44772 19.5 3 19.0523 3 18.5V12.5623C3 11.8661 3.18166 11.1821 3.52703 10.5777L6.42416 5.50772C6.78024 4.88457 7.44293 4.5 8.16065 4.5ZM7 14C7 14.2761 6.77614 14.5 6.5 14.5C6.22386 14.5 6 14.2761 6 14C6 13.7239 6.22386 13.5 6.5 13.5C6.77614 13.5 7 13.7239 7 14ZM18 14C18 14.2761 17.7761 14.5 17.5 14.5C17.2239 14.5 17 14.2761 17 14C17 13.7239 17.2239 13.5 17.5 13.5C17.7761 13.5 18 13.7239 18 14Z",
     helicopterPath: "M495.295,372.932c-9.225,0-16.705,7.479-16.705,16.705c0,9.211-7.494,16.705-16.705,16.705h-27.563v-34.067    c16.709-2.157,32.172-9.728,44.305-21.89c14.57-14.607,22.565-33.995,22.512-54.595c-0.019-7.535,0.074-7.721-0.335-9.729    c-5.25-81.902-73.639-146.994-156.793-146.994h-9.918v-33.409h150.343c9.225,0,16.705-7.479,16.705-16.705    s-7.479-16.705-16.705-16.705H150.343c-9.225,0-16.705,7.479-16.705,16.705s7.479,16.705,16.705,16.705h150.343v33.409H33.409    v-16.705c0-9.225-7.479-16.705-16.705-16.705S0,113.137,0,122.363c0,10.979,0,90.192,0,100.228    c0,9.225,7.479,16.705,16.705,16.705s16.705-7.479,16.705-16.705v-12.014l154.394,38.598c7.45,1.862,12.653,8.527,12.653,16.206    c0,44.895,27.654,83.447,66.819,99.533v41.428h-50.114c-9.225,0-16.705,7.479-16.705,16.705s7.479,16.705,16.705,16.705h244.724    c27.633,0,50.114-22.481,50.114-50.114C512,380.412,504.521,372.932,495.295,372.932z M334.095,172.476h9.918    c60.127,0,110.449,43.224,121.469,100.228H350.799c-9.211,0-16.705-7.494-16.705-16.705V172.476z M400.914,406.342H300.685    v-33.664c2.421,0.164,4.862,0.255,7.323,0.255h92.905V406.342z M308.008,339.523c-40.882,0-74.142-33.26-74.142-74.143    c0-23.038-15.61-43.03-37.96-48.619L33.409,176.137v-3.662h267.276v83.524c0,27.633,22.481,50.114,50.114,50.114h115.745    c-1.841,7.754-5.788,14.879-11.57,20.677c-8.19,8.211-19.047,12.732-30.57,12.732H308.008z"
   };
+
+  /* Silhuetas extraídas dos vetores fornecidos. O quadrado de fundo dos arquivos de pessoa/grupo foi removido para evitar aparência de cartão/arquivo. */
+  var PERSON_SILHOUETTE_PATH = 'M 28.0117 32.1836 C 23.5351 32.1836 19.9726 28.3867 19.9726 23.3477 C 19.9726 18.6367 23.5351 14.7930 28.0117 14.7930 C 32.4882 14.7930 36.0507 18.6367 36.0507 23.3477 C 36.0507 28.3867 32.4882 32.1836 28.0117 32.1836 Z M 28.0117 35.8398 C 36.3085 35.8398 41.9101 40.4102 44.5585 45.3320 C 44.5351 45.7774 44.0429 46.0586 43.3398 46.0586 L 12.7070 46.0586 C 12.0039 46.0586 11.4882 45.7774 11.4648 45.3320 C 14.1132 40.4102 19.7148 35.8398 28.0117 35.8398 Z';
+  var PEOPLE_SILHOUETTE_PATH = 'M 34.9609 38.3711 C 32.1250 38.3711 29.6875 35.8398 29.6875 32.6055 C 29.6875 29.3945 32.1484 26.9336 34.9609 26.9336 C 37.7734 26.9336 40.1641 29.3242 40.1641 32.5586 C 40.1641 35.8398 37.7734 38.3711 34.9609 38.3711 Z M 19.8437 38.6758 C 17.3828 38.6758 15.2500 36.4727 15.2500 33.6367 C 15.2500 30.8476 17.3828 28.7149 19.8437 28.7149 C 22.2812 28.7149 24.3906 30.8008 24.3906 33.6133 C 24.3906 36.4727 22.3047 38.6758 19.8437 38.6758 Z M 14.5703 51.4727 C 11.8281 51.4727 11.1250 50.7227 11.1250 48.1211 L 11.1250 45.7070 C 12.2734 43.3398 15.3437 40.8086 19.8203 40.8086 C 21.9766 40.8086 23.5703 41.3477 25.0234 42.3086 C 21.9531 44.5117 20.2890 49.7617 21.6719 51.4727 Z M 25.5625 51.4727 C 24.9297 51.4727 24.1797 50.9102 24.1797 49.7383 C 24.1797 45.5195 28.3281 40.8555 34.9375 40.8555 C 39.8828 40.8555 43.5625 43.4570 44.8750 45.9180 L 44.8750 48.1211 C 44.8750 50.7695 44.1250 51.4727 42.1094 51.4727 Z';
 
   function text(value) { return String(value == null ? '' : value).replace(/\s+/g, ' ').trim(); }
   function key(value) { return text(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR'); }
@@ -136,6 +140,15 @@
     if (line) lines.push(line);
     return lines.length ? lines : [''];
   }
+  function wrapDestination(value, maxChars) {
+    var original = text(value), k = key(original);
+    /* Quebras editoriais da referência aprovada: locais conhecidos sempre mantêm os nomes em blocos naturais. */
+    if (/aeroporto galeao/.test(k)) return ['Aeroporto', 'Galeão - GIG'];
+    if (/rodoviaria novo rio/.test(k)) return ['Rodoviária', 'Novo Rio'];
+    if (/shopping estrada campos/.test(k)) return ['Shopping', 'Estrada Campos'];
+    if (/sdu.*hotel royal.*regency palace fla/.test(k)) return ['SDU / Hotel Royal', 'Regency Palace Fla'];
+    return wrapWords(original, Math.max(12, Math.min(15, maxChars || 14)));
+  }
   function svgText(x, y, value, size, weight, fill, anchor, extra) {
     return '<text x="' + x + '" y="' + y + '" font-family="Arial,Helvetica,sans-serif" font-size="' + size + '" font-weight="' + weight + '" fill="' + fill + '" text-anchor="' + (anchor || 'start') + '"' + (extra || '') + '>' + esc(value) + '</text>';
   }
@@ -143,16 +156,16 @@
     return '<text x="' + x + '" y="' + y + '" font-family="Arial,Helvetica,sans-serif" font-size="' + size + '" font-weight="' + weight + '" fill="' + fill + '" text-anchor="' + (anchor || 'start') + '">' + lines.map(function (line, i) { return '<tspan x="' + x + '" dy="' + (i === 0 ? 0 : lineHeight) + '">' + esc(line) + '</tspan>'; }).join('') + '</text>';
   }
   function carIcon(x, y, color) {
-    /* Vector 24×24 do usuário. Caixa visual 70×70; o desenho ocupa o centro sem encostar no texto CARRO. */
-    return '<svg x="' + x + '" y="' + y + '" width="70" height="70" viewBox="0 0 24 24" aria-hidden="true"><path d="' + ART.carPath + '" fill="none" stroke="' + color + '" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    /* Vetor frontal fornecido pelo usuário; escala ampla no lado esquerdo do bloco azul. */
+    return '<svg x="' + x + '" y="' + y + '" width="108" height="100" viewBox="0 0 24 24" aria-hidden="true"><path d="' + ART.carPath + '" fill="none" stroke="' + color + '" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   }
   function personIcon(x, y, color) {
-    /* Avatar quadrado 56×56 do usuário, reduzido para 26px com 14px livres até o nome. */
-    return '<svg x="' + x + '" y="' + y + '" width="26" height="26" viewBox="0 0 56 56" aria-hidden="true"><path d="' + ART.personPath + '" fill="' + color + '"/></svg>';
+    /* Silhueta sem a placa quadrada original; avatar de leitura imediata. */
+    return '<svg x="' + x + '" y="' + y + '" width="31" height="31" viewBox="9 12 38 36" aria-hidden="true"><path d="' + PERSON_SILHOUETTE_PATH + '" fill="' + color + '"/></svg>';
   }
   function peopleIcon(x, y, color) {
-    /* Vetor de duas pessoas para a tarja de identificação do desembarque. */
-    return '<svg x="' + x + '" y="' + y + '" width="46" height="46" viewBox="0 0 56 56" aria-hidden="true"><path d="' + ART.peoplePath + '" fill="' + color + '"/></svg>';
+    /* Duas pessoas do vetor enviado, isoladas do fundo em formato de cartão. */
+    return '<svg x="' + x + '" y="' + y + '" width="68" height="52" viewBox="9 25 38 28" aria-hidden="true"><path d="' + PEOPLE_SILHOUETTE_PATH + '" fill="' + color + '"/></svg>';
   }
   function pinIcon(x, y, color) {
     return '<g transform="translate(' + x + ' ' + y + ')" fill="' + color + '"><path d="M16 0 C7 0 0 7 0 16 C0 29 16 46 16 46 C16 46 32 29 32 16 C32 7 25 0 16 0 Z"/><circle cx="16" cy="16" r="6" fill="#FFFFFF"/></g>';
@@ -168,20 +181,20 @@
   function rowLayout(vehicle, passengerWidth, destinationWidth) {
     var groups = (vehicle.groups || []).map(function (g) {
       var names = (g.passengers || []).map(function (p) {
-        var lines = wrapWords(p.name + (p.status ? ' · ' + p.status : ''), Math.max(18, Math.floor((passengerWidth - 40) / 12.5)));
+        var lines = wrapWords(p.name + (p.status ? ' · ' + p.status : ''), Math.max(22, Math.floor((passengerWidth - 42) / 13.0)));
         return { name: p.name, status: p.status || '', lines: lines };
       });
       var passengerLines = names.reduce(function (sum, n) { return sum + n.lines.length; }, 0);
       var destination = g.destination || 'DESTINO NÃO INFORMADO';
-      var destinationLines = wrapWords(destination, Math.max(16, Math.floor((destinationWidth - 50) / 12.0)));
-      var passengersH = passengerLines * 31 + 10;
-      var destinationH = destinationLines.length * 28 + 20;
-      return { destination: destination, destinationLines: destinationLines, names: names, height: Math.max(62, passengersH, destinationH) };
+      var destinationLines = wrapDestination(destination, Math.floor((destinationWidth - 70) / 14));
+      var passengersH = passengerLines * 37 + 16;
+      var destinationH = destinationLines.length * 32 + 22;
+      return { destination: destination, destinationLines: destinationLines, names: names, height: Math.max(78, passengersH, destinationH) };
     });
     return { groups: groups, height: Math.max(132, groups.reduce(function (n, g) { return n + g.height; }, 0) + Math.max(0, groups.length - 1) * 10 + 8) };
   }
   function layoutFor(data) {
-    var side = 1254, rows = [], pendingLines = [], pendingH = 0, rowStart = 486, margin = 20, footerH = 90;
+    var side = 1254, rows = [], pendingLines = [], pendingH = 0, rowStart = 480, margin = 20, footerH = 90;
     for (var pass = 0; pass < 4; pass++) {
       var contentX = 350, contentRight = side - 25, contentW = contentRight - contentX;
       var dividerX = contentX + contentW * 0.64;
@@ -226,52 +239,50 @@
 
     /* Faixa de retorno da aeronave. */
     out.push('<rect x="25" y="270" width="' + (side - 50) + '" height="105" rx="21" fill="#E4EDF5"/>');
-    var flightMessage = 'Aeronave ' + data.prefix + ' completou a missão e pousou no Aerojac aprox às ' + data.arrivalTime;
-    var flightLines = wrapWords(flightMessage, Math.max(42, Math.floor((side - 110) / 17)));
-    out.push(svgLines(side / 2, flightLines.length > 1 ? 321 : 336, flightLines, 29, 700, '#071F37', 36, 'middle'));
+    /* Quebra balanceada: evita deixar o horário isolado na segunda linha. */
+    var flightLines = [
+      'Aeronave ' + data.prefix + ' completou a missão e pousou no Aerojac',
+      'aprox às ' + data.arrivalTime
+    ];
+    out.push(svgLines(side / 2, 320, flightLines, 33, 800, '#071F37', 40, 'middle'));
 
-    /* Tarja principal. */
+    /* Tarja principal: hierarquia forte da referência aprovada, com a marca no próprio título. */
     out.push('<rect x="24" y="392" width="' + (side - 48) + '" height="72" rx="16" fill="' + navy + '"/>');
     out.push('<path d="M' + (side - 90) + ' 392 H' + (side - 24) + ' V464 H' + (side - 72) + ' Z" fill="' + red + '"/>');
-    /* Ícone e título acompanham o centro do cabeçalho em pranchas maiores. */
     out.push('<g transform="translate(' + heroShift + ' 0)">');
-    out.push(peopleIcon(94, 405, '#FFFFFF'));
-    out.push(svgText(178, 439, 'INFORMAÇÕES DE DESEMBARQUE', 31, 800, '#FFFFFF'));
+    out.push(peopleIcon(86, 400, '#FFFFFF'));
+    out.push(svgText(204, 439, 'INFORMAÇÕES DE DESEMBARQUE – ' + theme.companyName, 36, 800, '#FFFFFF'));
     out.push('</g>');
-    out.push(svgText(side - 112, 438, theme.companyName, 17, 800, '#E7EDF3', 'end'));
-
-    /* Cabeçalho das colunas. */
-    out.push(svgText(353, 480, 'PASSAGEIROS', 16, 800, muted));
-    out.push(svgText(L.destinationX + 6, 480, 'DESTINO', 16, 800, muted));
 
     var y = L.rowStart;
     L.rows.forEach(function (row, rowIndex) {
       var h = row.layout.height, vehicle = row.vehicle;
       out.push('<rect x="20" y="' + y + '" width="' + (side - 40) + '" height="' + h + '" rx="18" fill="#FFFFFF" stroke="' + theme.border + '" stroke-width="1.6"/>');
-      /* O bloco azul do carro tem 300 × 132 em todos os veículos, independentemente do conteúdo. */
+      /* Bloco azul fixo 300 × 130. Ícone à esquerda e identificação à direita, como na referência. */
       out.push('<rect x="21" y="' + (y + 1) + '" width="300" height="130" rx="17" fill="' + navy + '"/>');
-      out.push(carIcon(136, y + 5, '#FFFFFF'));
-      out.push(svgText(171, y + 89, 'CARRO', 18, 800, '#FFFFFF', 'middle'));
-      out.push(svgText(171, y + 119, vehicle.number === 'SEM NÚMERO' ? '—' : vehicle.number, 34, 800, '#FFFFFF', 'middle'));
+      out.push(carIcon(42, y + 15, '#FFFFFF'));
+      out.push(svgText(232, y + 53, 'CARRO', 30, 800, '#FFFFFF', 'middle'));
+      out.push(svgText(232, y + 108, vehicle.number === 'SEM NÚMERO' ? '—' : vehicle.number, 60, 800, '#FFFFFF', 'middle'));
+      out.push('<rect x="336" y="' + (y + 16) + '" width="8" height="' + Math.max(48, h - 32) + '" rx="4" fill="' + red + '"/>');
 
       var groupY = y + 8;
       row.layout.groups.forEach(function (group, gi) {
         if (gi) out.push('<line x1="350" y1="' + (groupY - 5) + '" x2="' + (side - 28) + '" y2="' + (groupY - 5) + '" stroke="' + theme.divider + '" stroke-width="2"/>');
         var totalPassengerLines = group.names.reduce(function (s, n) { return s + n.lines.length; }, 0);
-        var nameBlockH = totalPassengerLines * 35;
-        var py = groupY + Math.max(27, (group.height - nameBlockH) / 2 + 20);
+        var nameBlockH = totalPassengerLines * 37;
+        var py = groupY + Math.max(31, (group.height - nameBlockH) / 2 + 25);
         group.names.forEach(function (p) {
-          out.push(personIcon(365, py - 22, navy));
-          out.push(svgLines(405, py, p.lines, 25, 650, textColor, 31));
-          py += p.lines.length * 31;
+          out.push(personIcon(365, py - 27, navy));
+          out.push(svgLines(414, py, p.lines, 30, 800, textColor, 37));
+          py += p.lines.length * 37;
         });
-        var chipH = Math.max(62, group.destinationLines.length * 28 + 20);
+        var chipH = Math.max(76, group.destinationLines.length * 32 + 22);
         var chipY = groupY + (group.height - chipH) / 2;
         out.push('<line x1="' + (L.dividerX + 4) + '" y1="' + (groupY + 5) + '" x2="' + (L.dividerX + 4) + '" y2="' + (groupY + group.height - 5) + '" stroke="#78828D" stroke-width="3"/>');
         out.push('<rect x="' + L.destinationX + '" y="' + chipY + '" width="' + L.destinationWidth + '" height="' + chipH + '" rx="13" fill="#E8EEF4" stroke="#D6DEE6" stroke-width="1"/>');
         out.push(pinIcon(L.destinationX + 13, chipY + (chipH - 44) / 2, red));
-        var dSize = 21, dLine = 26, dStart = chipY + chipH / 2 - ((group.destinationLines.length - 1) * dLine) / 2 + 8;
-        out.push(svgLines(L.destinationX + 58 + (L.destinationWidth > 280 ? 0 : 0), dStart, group.destinationLines, dSize, 700, group.destination === 'DESTINO NÃO INFORMADO' ? theme.missingDestination : '#1D2B3B', dLine));
+        var dSize = 24, dLine = 30, dStart = chipY + chipH / 2 - ((group.destinationLines.length - 1) * dLine) / 2 + 9;
+        out.push(svgLines(L.destinationX + 58, dStart, group.destinationLines, dSize, 800, group.destination === 'DESTINO NÃO INFORMADO' ? theme.missingDestination : '#1D2B3B', dLine));
         groupY += group.height + 10;
       });
       y += h + (rowIndex < L.rows.length - 1 || L.pendingH ? 12 : 0);
@@ -356,7 +367,7 @@
   }
 
   var api = {
-    version: '2.1',
+    version: '2.2',
     formatTime: formatTime, aircraftLine: aircraftLine, destinationGroups: destinationGroups,
     fromVehicles: fromVehicles, parseManual: parseManual, validationErrors: validationErrors,
     resolveBranding: resolveBranding, createSVG: createSVG, layoutFor: layoutFor,
