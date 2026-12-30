@@ -106,6 +106,13 @@ test('No Show e Material RT usam Sim/Não conforme seus campos reais', () => {
   const d=record(cases[5]);const row=API.buildRecord(d,{aircraftCatalog:AC,unitCatalog:UN,preposto:'Geralt de Rívia'});
   assert.strictEqual(row.values[10],'Não');assert.strictEqual(row.values[11],'Sim');
 });
+test('No Show e Material sem confirmação ficam vazios; não são inferidos como Não', () => {
+  const d=record(cases[0]);d.man.ns.on=null;d.man.rt.on=undefined;
+  const row=API.buildRecord(d,{aircraftCatalog:AC,unitCatalog:UN,preposto:'Geralt de Rívia'});
+  assert.strictEqual(row.values[10],'');assert.strictEqual(row.values[11],'');
+  assert(row.warnings.some(x=>x.includes('NO SHOW sem confirmação')));
+  assert(row.warnings.some(x=>x.includes('MATERIAL sem confirmação')));
+});
 test('preposto salvo no atendimento prevalece sobre o perfil atual do aparelho', () => {
   const d=record(cases[0]);d.opPlanilhaPreposto='Ana da Silva';
   const row=API.buildRecord(d,{aircraftCatalog:AC,unitCatalog:UN,preposto:'Geralt de Rívia'});
@@ -155,6 +162,9 @@ test('interface informa 14 colunas, 13 TABs, preview, observação e seleção d
   for (const text of ['14 colunas por registro','13 TABs por linha','Conferência dos dados','op-planilha-observations','Incluir outros atendimentos salvos','Copiar linha deste atendimento','registros em sequência','opPlanilhaEditCell','opPlanilhaObservationToggle']) assert(html.includes(text));
   assert(!html.includes('— vazio —'));
   assert(html.includes('aria-label=\"Prévia editável das 14 colunas'));
+  assert(html.includes('data-label=\"${E(api.columns[i])}\"'));
+  assert(html.includes('function opPlanilhaReportCard(id)'));
+  assert(html.includes('Sem confirmação'));
 });
 test('módulo entra no HTML e no cache offline do service worker', () => {
   assert(html.includes('<script src="planilha-operacional.js"></script>'));
@@ -163,7 +173,7 @@ test('módulo entra no HTML e no cache offline do service worker', () => {
 test('lista inicial contém a ação para copiar todos os voos de hoje', () => {
   assert(html.includes('function opPlanilhaTodayRecords()'));
   assert(html.includes('function opPlanilhaCopyToday()'));
-  assert(html.includes('Copiar todos os voos de hoje'));
+  assert(html.includes('Copiar todos os voos do dia'));
   assert(html.includes('opPlanilhaCopyToday()'));
 });
 test('prévia deixa campos editáveis e mantém observação com controle Sim/Não por voo', () => {
@@ -245,5 +255,7 @@ test('controle de observação salva Sim/Não e mantém o texto para reativaçã
   const on=API.buildRecord(d,{aircraftCatalog:AC,unitCatalog:UN,preposto:'Geralt de Rívia'});
   assert.strictEqual(on.values[13],'Conferido no Aerojac');
 });
-test('versão avançada do build 4.35.3', () => assert(version.includes("self.VOPS_VERSAO='4.35.5'")));
+test('versão avançada do build 4.35.3', () => assert(version.includes("self.VOPS_VERSAO='4.35.7'")));
 console.log('\n'+count+' testes de exportação tabulada passaram.');
+
+
