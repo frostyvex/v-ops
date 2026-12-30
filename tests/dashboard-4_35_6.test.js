@@ -28,6 +28,7 @@ const window = {
 };
 const document = { head: { appendChild: el => { nodes.set(el.id, el); } }, body: { appendChild() {} }, createElement: () => ({ style: {}, setAttribute() {}, select() {}, remove() {} }), getElementById: element, execCommand: () => true };
 vm.runInNewContext(source, { window, document, Date, String, Object, Array, JSON, Math, Promise });
+(async function () {
 window.VOPSDashboard.open();
 assert(nodes.get('app').innerHTML.includes('PR-ABC'), 'saved operational flight renders');
 assert(nodes.get('app').innerHTML.includes('MODEC') && nodes.get('app').innerHTML.includes('SBM'), 'schedule is grouped by MODEC and SBM');
@@ -40,3 +41,4 @@ assert(copied.includes('PR-ABC') && copied.includes('07:30'), 'copy text uses se
 assert(nodes.get('vops-dashboard-style').textContent.includes('@media(max-width:560px)'), 'mobile breakpoint is defined');
 assert(nodes.get('vops-dashboard-style').textContent.includes('@media(max-width:850px)'), 'tablet breakpoint is defined');
 console.log('ok - dashboard reads operational and planned flights, groups operators, selects My Flights, copies a contextual message and defines responsive layouts');
+})().catch(function (error) { console.error(error); process.exitCode = 1; });
