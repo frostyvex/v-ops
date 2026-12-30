@@ -1,0 +1,31 @@
+PUBLICAÇÃO — V-OPS ASSISTANT BETA 0.3.2
+
+Atualizar no repositório frostyvex/v-ops.beta preservando a estrutura existente:
+- index.html
+- assistant/vops-assistant.user.js
+- assistant/vops-assistant.user.js.txt
+- vops-assistant.user.js e vops-assistant.user.js.txt na raiz (cópias de distribuição)
+- assistant-beta.html, README e demais arquivos de suporte deste pacote, quando aplicável.
+
+IMPORTANTE
+- Userscript desta entrega: 0.3.2.
+- V-OPS integrado: 4.35.3.
+- V-Drops: 0.1.2.
+- Instalar/atualizar o userscript 0.3.2.
+- Habilitar o userscript tanto no domínio publicado do V-OPS quanto em modec.sharepoint.com.
+- A transferência de imagem depende da execução do userscript nos dois sites, no mesmo perfil do navegador/gerenciador.
+
+APÓS PUBLICAR
+1. Aguarde o GitHub Pages atualizar.
+2. Atualize o userscript no Tampermonkey ou Userscripts.
+3. Reabra/recarregue o V-OPS e o formulário SharePoint.
+4. Gere uma imagem de teste.
+5. Teste Copiar imagem para o Teams e cole no tópico de teste.
+6. Teste Enviar imagem ao V-Drops. Se necessário, use Colar imagem da área de transferência.
+7. No SharePoint, confirme que a imagem foi recebida e anexada em Attachments.
+8. Execute a conferência. Não clique em Salvar durante os testes.
+
+LIMITAÇÕES AINDA NÃO VALIDADAS
+- Clipboard de imagem no Safari iOS e Firefox Android.
+- Fluxo ponta a ponta V-OPS → Assistant → anexo SharePoint em navegadores reais.
+- A anexação não salva o formulário automaticamente.

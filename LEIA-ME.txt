@@ -1,0 +1,18 @@
+V-OPS Beta — correção da verificação do assistente
+
+Arquivo: index.html
+Destino: raiz do repositório frostyvex/v-ops.beta
+
+Como aplicar:
+1. Abra o repositório no GitHub.
+2. Abra o arquivo index.html que fica na raiz.
+3. Substitua todo o conteúdo pelo index.html deste pacote.
+4. Faça Commit changes.
+5. Abra https://frostyvex.github.io/v-ops.beta/ e atualize com Ctrl+F5.
+6. Clique em Verificar assistente.
+
+Correção: cria o temporizador de segurança antes de enviar o sinal ao userscript.
+Assim, quando a resposta chegar, o evento vops-assistant-pong consegue cancelar
+o temporizador correto, evitando que a mensagem de sucesso seja sobrescrita.
+
+O pacote contém apenas a página Beta. Não altera o userscript nem o V-OPS de produção.

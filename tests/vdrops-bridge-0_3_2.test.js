@@ -1,0 +1,10 @@
+const fs=require('fs'),path=require('path'),assert=require('assert');
+const us=fs.readFileSync(path.join(__dirname,'..','vops-assistant.user.js'),'utf8');
+assert(us.includes('// @version      0.3.2'));
+assert(us.includes('// @match        https://frostyvex.github.io/*'));
+assert(us.includes("document.querySelector('script[src*=\\\"v-drops.js\\\"]') !== null"));
+assert(us.includes("listen('vops-assistant-send-image'"));
+assert(us.includes("const imageAttendance = String(image.meta?.atendimentoId || '')"));
+assert(us.includes("const packageAttendance = String(payload.meta?.atendimentoId || '')"));
+assert(us.includes('A imagem pertence a outro atendimento.'));
+console.log('ok - Assistant 0.3.2 cobre páginas V-OPS e SharePoint e bloqueia anexo cruzado');
