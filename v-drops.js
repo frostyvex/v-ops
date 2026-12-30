@@ -39,7 +39,7 @@
  }
  function assertAssistantReady(node){
   const raw=node.getAttribute('data-vops-userscript-ready');
-  if(!raw)throw Error('V-OPS Assistant não está ativo nesta página. Instale o Assistant Beta 0.3.3 e habilite-o também no endereço do V-OPS.');
+  if(!raw)throw Error('V-OPS Assistant não está ativo nesta página. Instale ou atualize o V-OPS Assistant para a versão 0.3.4 ou superior e habilite-o também no endereço do V-OPS.');
   let info={};try{info=JSON.parse(raw)}catch(_){}
   const version=String(info.version||'0');
   const nums=version.split('.').map(x=>parseInt(x,10)||0),need=[0,3,4];
