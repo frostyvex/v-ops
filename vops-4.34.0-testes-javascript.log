@@ -1,0 +1,292 @@
+===== tests/aeronaves-4_33.test.js =====
+ok - normaliza prefixo para maiúsculas e preserva os três campos
+ok - rejeita prefixo/modelo/companhia incompletos
+ok - deduplica prefixo e mantém o primeiro registro válido
+ok - migração inclui PR-CGO | AW139 | Omni como registro inicial
+ok - catálogo inicial contém aeronaves legadas que agora podem ser editadas e removidas
+ok - catálogo compartilhado substitui o mapa de aeronaves em uso
+ok - mudança de companhia/modelo atualiza o mapa e exclusão remove o prefixo
+ok - admin card usa a verificação de conta administrativa existente
+ok - popup exige prefixo, modelo e companhia aérea
+ok - prefixo duplicado é recusado e edição atualiza registro existente
+ok - exclusão exige confirmação e permissão administrativa
+ok - catálogo é armazenado no mesmo documento compartilhado da equipe
+ok - migração de documento antigo não sobrescreve lista inicial local
+ok - versão 4.34.0 e estrutura de cache offline preservada
+ok - listas existentes de empresas e destinos continuam no painel administrativo
+
+15 testes passaram.
+RESULTADO: OK
+===== tests/apagar-4_26.test.js =====
+ok - 1º toque só pede confirmação; 2º toque executa uma vez
+ok - a confirmação expira sozinha em 4 s e exige novo toque
+ok - apagar carro: remove, não deixa finalizar o voo sozinho e o Desfazer devolve na mesma posição
+ok - apagar passageiro do carro tem Desfazer
+ok - apagar linha da prévia tem Desfazer
+ok - índice inexistente não faz nada
+ok - nenhum botão de apagar ficou sem segunda confirmação
+
+7 testes passaram
+RESULTADO: OK
+===== tests/comunicacoes-4_24.test.js =====
+OK   as 3 funções foram encontradas no index.html
+OK   (a) trTxt idêntico, letra por letra, ao original · voo com equipe editada, check-in 07:00 e troca
+OK   (a) trTxt idêntico, letra por letra, ao original · voo sem equipe (te vazio) e sem check-in
+OK   (a) trTxt idêntico, letra por letra, ao original · aeronave fora do cadastro, com modelo informado (nmod)
+OK   (a) trTxt idêntico, letra por letra, ao original · aeronave fora do cadastro e sem modelo (texto padrão)
+OK   (a) trTxt idêntico, letra por letra, ao original · unidade desconhecida
+OK   (a) o texto contém as marcas do relatório (📢, Detalhes do voo, Radio) — a referência não está vazia
+OK   (a) caso extra: com Troca indefinida o texto antigo mostrava "undefined"; agora fica vazio (única diferença possível, e só quando falta o campo)
+OK   (b) trParts().detalhes de um voo com man.ci="07:00" contém "Check-in: 07:00"
+OK   (b) sem check-in a linha vira "Check-in: -"
+OK   (b) trParts usa o horário 00:00 na linha "Voo de:" (igual ao Status) e traz Modelo e cidade
+OK   (b) trParts funciona para OUTRO voo (dados salvos, sem S): usa o modelo informado (nmod) sem depender de fixAC
+OK   (b) o flightBlocks de Comunicações usa trParts e mantém modec e equipe como estavam
+OK   (c) voo aberto: chama decApply uma vez e ignora valor repetido e valor inválido
+OK   (c) outro voo: grava depReal e recalcula o pouso (21:30 + 2:30 = 00:00), chama VOPSCloud.core.touch e devolve false para voo inexistente
+OK   (c) outro voo: unidade sem tempo de voo mantém o pouso; sem VOPSCloud ainda grava; dados corrompidos devolvem false
+OK   (c) setField de Comunicações chama setDecolagem só para o campo horaDecolagem e avisa no toast
+OK   (c) setDecolagem está logo depois da decApply
+OK   (b) cardHTML: aviso e botão "Refazer com os dados do Status" só para cat c2 (visível também com o texto editado, para poder refazer); resetAuto exportado
+OK   versão: versao.js é 4.x.y (4.24.0 nesta entrega) e o sw.js não tem número escrito
+
+Aprovados: 20 · Falhas: 0
+RESULTADO: OK
+===== tests/desembarque-imagem-4_32.test.js =====
+6 verificações de compatibilidade passaram.
+RESULTADO: OK
+===== tests/desembarque-imagem-4_34.test.js =====
+ok - formata horário com dois-pontos e normaliza entrada antiga com H
+ok - mantém exatamente a frase operacional atual do V-OPS
+ok - agrupa passageiros do mesmo destino sem repetir o destino
+ok - agrupa destinos ignorando caixa e acentuação
+ok - mantém destinos diferentes em grupos distintos no mesmo veículo
+ok - aplica rodapé dinâmico com preposto e fallback sem nome
+ok - interpreta o texto manual já organizado e conserva passageiros por destino
+ok - manual aceita formato Nome | Destino
+ok - rejeita dados sem aeronave, horário ou veículo
+ok - modelo mestre é SVG quadrado e inclui cabeçalho, faixa de voo e rodapé
+ok - cada veículo recebe bloco azul fixo de 300 por 130, inclusive o carro com mais passageiros
+ok - o carro 146 cresce na área branca sem aumentar o bloco azul
+ok - destino compartilhado é impresso uma única vez por veículo
+ok - modelo mantém nome longo e destino longo sem reduzir fonte
+ok - seis veículos e nomes longos continuam quadrados e ampliam a prancha sem comprimir cartões
+ok - identidade de outra empresa continua configurável
+ok - exportação PDF produz Blob application/pdf com imagem incorporada e página quadrada
+ok - interface mantém o formulário editável e as duas opções de exportação
+ok - versão e cache offline incluem o módulo SVG sem remover os outros recursos
+
+19 testes passaram.
+RESULTADO: OK
+===== tests/destinos-4_8_2.test.js =====
+ok - Rodoviária Barra de São João está em DESTS
+ok - sem duplicatas em DESTS
+ok - Galeão continua em DESTS[6]
+ok - Santos Dumont continua em DESTS[7]
+ok - fdest reconhece com acento
+ok - fdest reconhece sem acento e em maiúsculas
+ok - fd coloca acento em João
+ok - Rodoviária Novo Rio não foi afetada
+ok - Galeão por texto continua funcionando
+
+9 testes passaram
+RESULTADO: OK
+===== tests/ditado-4_8_1.test.js =====
+ok - sequência cumulativa do Android vira uma linha só
+ok - duas frases seguidas ficam em duas linhas
+ok - mantém o texto que já estava na caixa
+ok - campo de uma linha usa espaço, sem quebra
+ok - parar restaura o rótulo original do botão
+ok - silêncio reinicia sozinho e depois desiste
+ok - microfone negado mostra aviso claro
+ok - sem internet mostra aviso claro
+
+8 testes passaram
+RESULTADO: OK
+===== tests/lembretes-4_22.test.js =====
+OK   (a) a função flightIdent é encontrada no index.html
+OK   (a) unidade MV30 + etd 08:15 → "FPCR 08:15"
+OK   (a) unidade MV22 + etd 08:20 → "MV22 08:20" (sem FP para essa unidade, usa a própria unidade)
+OK   (a) sem unidade e sem etd, com atendimento "EQ_123" → "EQ_123"
+OK   (a) sem nada, id "abc" → "abc"
+OK   (a) sem voo e sem id → "VOO"
+OK   (a) sem unidade mas com atendimento e horário → "501 08:15"
+OK   (a) se FP não existir no navegador, cai para a unidade ("MV30 08:15")
+OK   (a) com a tabela FP real do app: MV30 → "FPCR 08:15" e MV22 → "FPAR 08:20"
+OK   (b) o horário não é mais repetido no texto da decolagem
+OK   (b) os textos de check-in e desembarque continuam como estavam
+OK   (c) exatamente 3 class='ag-row' (cartão, sininho e atividade principal)
+OK   (c) os 3 têm Abrir voo, Adiar e X na ordem
+OK   (d) não existe mais "Abrir atividade principal"
+OK   (d) não sobrou "Adiar 5 min" como texto de botão (agora "Adiar", com title)
+OK   (d) comportamento: Abrir→openById, Adiar→adiar, X→limpar continuam ligados
+OK   (e) existem as regras .ag-row, .ag-row .ag-go, .ag-sn e .ag-x
+OK   (e) o X é vermelho e a regra vem DEPOIS de .ag-x svg
+OK   versao.js tem uma versão 4.x.y (não prende a um número) e o sw.js não tem número escrito
+
+Aprovados: 19 · Falhas: 0
+RESULTADO: OK
+===== tests/limpeza-4_11.test.js =====
+ok - não contém "Conferir antes de enviar"
+ok - não contém "Pronto para o próximo"
+ok - "Atendimento finalizado ✅" continua pelo menos 2 vezes (rp() e modelo de Comunicações)
+ok - rp() ainda termina com L.push('Atendimento finalizado ✅')
+ok - warnPre() existe e ainda contém "Antes de gerar"
+ok - warnPre() ainda monta os avisos (⚠️) e termina o return em :'')}
+ok - linha de pv() com window.B=[b1,b2,b3] termina em .join('')}
+ok - sw.js tem VERSAO v-ops-4.x e o rótulo "Sobre" tem versão 4.x (4.12.0: não prende mais ao número 4.11.0)
+
+8 testes passaram
+RESULTADO: OK
+===== tests/listas-4_28.test.js =====
+ok - (a) sem loc6_cl nada muda
+ok - (b) empresas e destinos novos entram uma única vez (2 chamadas)
+ok - (b) destinos novos ficam no FIM; DESTS[6] e DESTS[7] intactos
+ok - (c) duplicado com outro acento/maiúscula é ignorado
+ok - (d) JSON inválido não gera erro nem muda nada
+ok - (e) limpaLista tira vazios, duplicados e itens com mais de 60 letras
+ok - app mantém cache compartilhado separado das listas aprendidas pelo usuário
+ok - rules: função admin() e e-mail do administrador
+ok - rules: match /config/{docId} só admin grava, equipe lê
+ok - rules: admin() vem depois de equipe() e antes do comentário "Nada fora"
+ok - rules: regras antigas intactas (/equipe, /pax, /users, bloqueio geral)
+ok - cloud: loc6_cl protegido (KEEP) e apagado no wipeLocal; admin e listas expostos na api
+ok - versao.js tem uma versão 4.x.y (não prende a um número)
+
+13 testes passaram
+RESULTADO: OK
+===== tests/livre-4_9.test.js =====
+ok - aceita destino novo e coloca no FIM de DESTS
+ok - persiste em loc6_cd como lista JSON
+ok - ignora duplicado (mesmo com acento/maiúsculas diferentes)
+ok - ignora vazio, nulo e só espaços
+ok - ignora só números (com ou sem separadores)
+ok - ignora muito curto (menos de 3) e muito longo (mais de 60)
+ok - aceita exatamente 3 e exatamente 60 caracteres
+ok - destinos novos ficam sempre no fim, na ordem em que chegaram
+ok - DESTS[6] continua Galeão e DESTS[7] Santos Dumont
+ok - recarregar o app (mesmo armazenamento) traz os destinos de volta, sem duplicar
+ok - lista corrompida em loc6_cd não derruba a carga
+ok - armazenamento que falha não gera erro (try/catch)
+ok - destino digitado passa por fdest/fd antes de aprender (acento e caixa)
+ok - inicialização chama loadDests() logo depois de DESTS existir
+ok - formulário Novo voo: sem pvCiaOut/pvDestOut em lugar nenhum
+ok - formulário Novo voo: ids pvCiaSel/pvDestSel são <input> com list e datalist
+ok - list="dl-pvcia", list="dl-pvdest", list="dl-p" e list="dl-d" existem
+ok - datalists dl-p, dl-d e dl-c continuam sendo gerados
+ok - cadastro manual: um input me${k} com list="dl-c", sem select ms${k}
+ok - cartões: sem <select> de passageiro/destino e sem oo(/od( em uso
+ok - cartões: ids únicos cn${ci}_${pi} e cd${ci}_${pi} e botões de microfone
+ok - microfone nos campos do formulário e do cadastro manual
+ok - prévia das OS (ppUI) aprende o destino digitado
+ok - funções antigas continuam no código (sem uso): oo, od, sp, msPick, pvSelSwap
+ok - Check-in (list="dl-c" no lápis) e "Cia aérea" da tela Conferir não mudaram
+ok - sw.js tem VERSAO v-ops-4.x e o rótulo "Sobre" não é mais o da 4.8.2 (4.11.0: não prende mais ao número 4.9.0)
+
+26 testes passaram
+RESULTADO: OK
+===== tests/nuvem-4_5.test.js =====
+OK    A1 · cargo e telefone de um passageiro chegam ao documento de preferências da nuvem — {"ana souza":{"n":"Ana Souza","e":"Palfinger Marine Do Brasil Ltda.","c":"Soldador","t":"21999990001","u":100}}
+OK    A2 · cargo aprendido também vai
+OK    A3 · segundo aparelho NÃO apaga o que o primeiro salvou — beto lima,ana souza
+OK    A4 · o segundo aparelho passa a ter os dados do primeiro
+OK    A5 · aparelho novo recebe cargo + telefone de todos
+OK    A6 · aparelho novo recebe os cargos aprendidos
+OK    A7 · telefone/cargo editados depois substituem os antigos na nuvem
+OK    A8 · aparelho com dado mais velho não derruba o mais novo
+OK    A9 · exclusão apaga na nuvem
+OK    A10 · exclusão chega ao outro aparelho
+OK    A11 · item excluído não ressuscita depois de outro envio
+OK    B1 · Android mantém a versão que ele modificou (não vira a vazia) — pax=8
+OK    B2 · a nuvem fica com a versão modificada como principal
+OK    B3 · a vazia fica guardada como cópia (nada perdido)
+OK    B4 · cópia também vai para a nuvem
+OK    B5 · cópia aparece na lista com a etiqueta "cópia"
+OK    B6 · escolher "da nuvem" troca o voo principal pela outra versão
+OK    B7 · a cópia é apagada local e na nuvem
+OK    B8 · a escolha chega à nuvem
+OK    B9 · pendência de escolha some
+OK    B10 · aparelho com voo vazio passa a ter a versão modificada como principal
+OK    B11 · a nuvem continua com a modificada
+OK    B12 · "decidir depois" mantém principal + cópia
+OK    B13 · com as duas modificadas, a com mais trabalho fica como principal
+OK    B14 · escolher a da nuvem mantém exatamente a do iPhone
+OK    B15 · nuvem vazia por cima de voo preenchido NÃO apaga o voo local
+OK    B16 · a versão vazia da nuvem fica guardada como cópia
+OK    B17 · voo novo vindo da nuvem entra normalmente
+OK    B18 · edição posterior do outro aparelho chega sem criar cópia
+
+Aprovados: 29 · Falhas: 0
+RESULTADO: OK
+===== tests/painel-4_23.test.js =====
+OK   (a) existe o CSS .pgrid (flex, sem quebra) e .pgrid button
+OK   (a) a pc() usa class="pgrid" e não tem mais <div class="row" style="margin-top:6px">${[-10
+OK   (a) o bloco do pouso (pc) contém o pgrid
+OK   (a) os botões -10/-5/+5/+10 e adj() continuam iguais
+OK   (b) o gateHTML contém "gate-ver" e "VOPS_VERSAO"
+OK   (b) o gateHTML NÃO contém mais "' + APP_VER + '" (e o rodapé não tem número)
+OK   (b) autor @frostyvex com link do Instagram na entrada
+OK   (b) APP_VER (versão interna da nuvem) continua existindo para os backups
+OK   (c) o Início contém "hero-ver" e "VOPS_VERSAO"
+OK   (c) autor @frostyvex com link do Instagram no Início
+OK   (b/c) CSS do gate-ver e hero-ver presente
+OK   (d) sem número de versão fixo (X.Y.Z, "Versão 4…", "V-OPS 4…") no texto do gate e do Início
+OK   (d) a versão vem só do versao.js (4.x.y) e o sw.js não tem número
+OK   (e) o CSS do #fb tem font:800 e background:#0b0b0d
+OK   (e) as duas linhas antigas do #fb (roxo) foram apagadas
+OK   (e) regras do painel: span, amarelo (.p/.c), .s/.b, i oculto, u (quebra) e media 700px
+OK   (f) fbar contém <u></u> (quebra depois da cidade no celular)
+OK   (f) as 3 cidades agora usam a classe "c" (amarela)
+OK   (f) texto, ordem e título da aba continuam: unidade · cidade horário prefixo
+
+Aprovados: 19 · Falhas: 0
+RESULTADO: OK
+===== tests/preposto-4_31_3.test.js =====
+ok - aceita nome e sobrenome
+ok - aceita nomes com partículas e acentos
+ok - aceita sobrenomes compostos com hífen
+ok - rejeita campo vazio
+ok - rejeita apenas um nome
+ok - rejeita token sem letras
+ok - rejeita marcação HTML no nome
+ok - aceita apóstrofo em sobrenome
+ok - rejeita mais de 80 caracteres
+ok - normaliza espaços duplicados
+ok - não salva nome inválido
+ok - salva nome válido no localStorage
+ok - permite corrigir nome salvo
+ok - key é separada dos registros operacionais loc6_
+ok - tela obrigatória está no HTML
+ok - tela tem submissão sem opção de fechar/dispensar
+ok - Configurações inclui Perfil do Preposto
+ok - versão permanece definida pelo arquivo único versao.js
+ok - service worker inclui preposto.js no cache da versão
+ok - API pública central expõe get/getName e set
+ok - usuário com nome válido não é bloqueado novamente
+ok - cartão de configurações exibe nome salvo
+ok - cartão de configurações escapa o nome para HTML
+ok - usuário antigo sem perfil recebe o bloqueio obrigatório
+ok - submissão com um nome mantém o bloqueio
+ok - submissão válida libera o site e salva o nome
+
+26 testes passaram.
+RESULTADO: OK
+===== tests/radio-4_27.test.js =====
+ok - sem lista aplicada: avisa e oferece "Colar lista"
+ok - com lista aplicada: mostra quantos Modec e "Ver / trocar"
+ok - não aparece em voo transferido nem no modo livre
+ok - abrirRadio abre Check-in > Retorno, desdobra a caixa e rola até o campo
+ok - no Retorno a lista do rádio vem ANTES da lista de passageiros
+ok - o cartão está no Desembarque Modec, antes de "Local de busca no Aerojac"
+
+6 testes passaram
+RESULTADO: OK
+===== tests/reabrir-4_25.test.js =====
+ok - reabrir um voo todo concluído NÃO finaliza de novo
+ok - Desfazer da finalização funciona
+ok - voo concluído continua finalizando sozinho (sem ter sido reaberto)
+ok - depois de reaberto, ao surgir passageiro pendente volta a valer a finalização automática
+ok - noAutoFin() impede a finalização automática após apagar algo
+
+5 testes passaram
+RESULTADO: OK

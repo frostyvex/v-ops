@@ -1,12 +1,11 @@
-/* V-OPS 4.33.0 · Gerador visual de desembarque MODEC.
-   Renderização determinística em Canvas; nenhum texto da imagem é gerado por IA. */
+/* V-OPS 4.34.0 · Modelo mestre SVG do Gerador Visual de Desembarque.
+   O SVG controla posições, dimensões e tipografia. O PNG e o PDF são exportados do mesmo modelo. */
 (function (root) {
   'use strict';
 
   function text(value) { return String(value == null ? '' : value).replace(/\s+/g, ' ').trim(); }
-  function key(value) {
-    return text(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR');
-  }
+  function key(value) { return text(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR'); }
+  function esc(value) { return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;'); }
   function formatTime(value) {
     var v = text(value);
     var m = v.match(/\b(\d{1,2})\s*[hH:]\s*(\d{2})\b/);
@@ -43,55 +42,36 @@
       var passengers = (v.passengers || []).map(function (p) {
         return { name: text(p.name), destination: text(p.destination), status: text(p.status) };
       }).filter(function (p) { return !!p.name; });
-      return {
-        number: text(v.number) || 'SEM NÚMERO',
-        groups: destinationGroups(passengers)
-      };
+      return { number: text(v.number) || 'SEM NÚMERO', groups: destinationGroups(passengers) };
     }).filter(function (v) { return v.groups.length > 0; });
     return {
       company: text(input.company) || 'MODEC',
       branding: input.branding && typeof input.branding === 'object' ? input.branding : {},
-      prefix: text(input.prefix).toUpperCase(),
-      arrivalTime: time,
-      aircraftLine: aircraftLine(input.prefix, time),
-      vehicles: vehicles,
+      prefix: text(input.prefix).toUpperCase(), arrivalTime: time,
+      aircraftLine: aircraftLine(input.prefix, time), vehicles: vehicles,
       pendingPassengers: (input.pendingPassengers || []).map(text).filter(Boolean),
       preposto: text(input.preposto),
       footer: text(input.preposto) ? 'Desembarque realizado pelo preposto ' + text(input.preposto) + '.' : 'Desembarque realizado corretamente.'
     };
   }
-
   function parseManual(report, context) {
     context = context || {};
     var lines = String(report || '').replace(/\r/g, '').split('\n');
     var rawPrefix = '', rawTime = '', aircraftText = '';
-    lines.forEach(function (line) {
-      if (!aircraftText && /\baeronave\b/i.test(line)) aircraftText = text(line.replace(/^[\s🛩🚁]+/u, ''));
-    });
+    lines.forEach(function (line) { if (!aircraftText && /\baeronave\b/i.test(line)) aircraftText = text(line.replace(/^[\s🛩🚁]+/u, '')); });
     var prefixMatch = (aircraftText || String(report || '')).match(/\b([A-Z]{2}-[A-Z]{3})\b/i);
     rawPrefix = prefixMatch ? prefixMatch[1].toUpperCase() : text(context.prefix).toUpperCase();
     var timeMatch = (aircraftText || String(report || '')).match(/\b(\d{1,2})\s*[hH:]\s*(\d{2})\b/);
     rawTime = timeMatch ? timeMatch[1] + ':' + timeMatch[2] : context.arrivalTime;
-    var time = formatTime(rawTime);
-    var vehicles = [], current = null, waiting = [];
-
+    var time = formatTime(rawTime), vehicles = [], current = null, waiting = [];
     function flush(destination) {
       if (!waiting.length || !current) { waiting = []; return; }
-      waiting.forEach(function (p) {
-        p.destination = text(destination);
-      });
-      current.passengers = current.passengers.concat(waiting);
-      waiting = [];
+      waiting.forEach(function (p) { p.destination = text(destination); });
+      current.passengers = current.passengers.concat(waiting); waiting = [];
     }
-    function ensureCar(number) {
-      if (current) flush('');
-      current = { number: text(number) || 'SEM NÚMERO', passengers: [] };
-      vehicles.push(current);
-    }
-
+    function ensureCar(number) { if (current) flush(''); current = { number: text(number) || 'SEM NÚMERO', passengers: [] }; vehicles.push(current); }
     lines.forEach(function (line) {
-      var s = text(line);
-      if (!s) return;
+      var s = text(line); if (!s) return;
       var car = s.match(/(?:🚘\s*)?\bCarro\s*(\d{2,3}|sem\s+n[uú]mero)\b/i);
       if (car) { ensureCar(/^sem/i.test(car[1]) ? 'SEM NÚMERO' : car[1]); return; }
       if (/^Atendimento finalizado|^Desembarque realizado|^Informações de desembarque|^Previsão de retorno|^Colaboradores Modec/i.test(s)) return;
@@ -105,26 +85,16 @@
         else waiting.push({ name: text(passenger[1]), destination: '', status: '' });
         return;
       }
-      /* Formato tabular alternativo: Nome completo | Destino. */
       var pair = s.match(/^(.{5,}?)\s*\|\s*(.{3,})$/);
       if (pair && !/^(passageiro|nome)\s*\|/i.test(s)) {
-        if (!current) ensureCar('SEM NÚMERO');
-        flush('');
+        if (!current) ensureCar('SEM NÚMERO'); flush('');
         current.passengers.push({ name: text(pair[1]), destination: text(pair[2]), status: '' });
       }
     });
     if (current) flush('');
-    var data = fromVehicles({
-      prefix: rawPrefix,
-      arrivalTime: time,
-      vehicles: vehicles,
-      preposto: context.preposto,
-      company: context.company,
-      branding: context.branding
-    });
+    var data = fromVehicles({ prefix: rawPrefix, arrivalTime: time, vehicles: vehicles, preposto: context.preposto, company: context.company, branding: context.branding });
     return { ok: !!data.aircraftLine && data.vehicles.length > 0, data: data, errors: validationErrors(data) };
   }
-
   function validationErrors(data) {
     var errors = [];
     if (!data || !data.prefix) errors.push('Informe ou identifique a matrícula da aeronave.');
@@ -132,234 +102,249 @@
     if (!data || !data.vehicles || !data.vehicles.length) errors.push('Nenhum veículo com passageiros foi identificado.');
     return errors;
   }
-
-  function roundRect(ctx, x, y, w, h, r, fill, stroke, lineWidth) {
-    r = Math.min(r, w / 2, h / 2);
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
-    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth || 1; ctx.stroke(); }
-  }
-  function wrap(ctx, value, maxWidth) {
-    var words = text(value).split(' '), lines = [], line = '';
-    words.forEach(function (word) {
-      var test = line ? line + ' ' + word : word;
-      if (line && ctx.measureText(test).width > maxWidth) { lines.push(line); line = word; }
-      else line = test;
-    });
-    if (line) lines.push(line);
-    return lines.length ? lines : [''];
-  }
-  function measureGroups(ctx, vehicle, passengerWidth, destinationWidth) {
-    ctx.font = '600 24px Arial, sans-serif';
-    return (vehicle.groups || []).map(function (g) {
-      var nameLines = [];
-      g.passengers.forEach(function (p) {
-        var lines = wrap(ctx, p.name, passengerWidth - 28);
-        if (p.status) lines[lines.length - 1] += ' · ' + p.status;
-        nameLines.push(lines);
-      });
-      var count = nameLines.reduce(function (sum, lines) { return sum + lines.length; }, 0);
-      var destination = g.destination || 'DESTINO NÃO INFORMADO';
-      ctx.font = '600 21px Arial, sans-serif';
-      var destinationLines = wrap(ctx, destination, destinationWidth - 28);
-      var height = Math.max(62, count * 34 + 18, destinationLines.length * 26 + 30);
-      return { destination: destination, nameLines: nameLines, destinationLines: destinationLines, height: height };
-    });
-  }
-  function drawHelicopter(ctx, x, y, color) {
-    ctx.save(); ctx.strokeStyle = color || '#06213D'; ctx.fillStyle = color || '#06213D'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.beginPath(); ctx.moveTo(x + 6, y + 18); ctx.lineTo(x + 76, y + 18); ctx.moveTo(x + 42, y + 18); ctx.lineTo(x + 42, y + 4); ctx.moveTo(x + 17, y + 4); ctx.lineTo(x + 67, y + 4); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(x + 23, y + 34); ctx.quadraticCurveTo(x + 25, y + 17, x + 48, y + 18); ctx.quadraticCurveTo(x + 65, y + 18, x + 67, y + 34); ctx.lineTo(x + 23, y + 34); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(x + 67, y + 26); ctx.lineTo(x + 91, y + 22); ctx.lineTo(x + 95, y + 10); ctx.moveTo(x + 91, y + 22); ctx.lineTo(x + 101, y + 22); ctx.moveTo(x + 28, y + 39); ctx.lineTo(x + 22, y + 45); ctx.moveTo(x + 22, y + 45); ctx.lineTo(x + 71, y + 45); ctx.moveTo(x + 60, y + 39); ctx.lineTo(x + 66, y + 45); ctx.stroke();
-    ctx.restore();
-  }
-  function drawCar(ctx, x, y, w, h) {
-    ctx.save(); ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.beginPath(); ctx.moveTo(x + w * .18, y + h * .49); ctx.lineTo(x + w * .25, y + h * .31); ctx.lineTo(x + w * .73, y + h * .31); ctx.lineTo(x + w * .83, y + h * .49); ctx.lineTo(x + w * .86, y + h * .65); ctx.lineTo(x + w * .14, y + h * .65); ctx.closePath(); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(x + w * .33, y + h * .34); ctx.lineTo(x + w * .29, y + h * .48); ctx.moveTo(x + w * .67, y + h * .34); ctx.lineTo(x + w * .72, y + h * .48); ctx.moveTo(x + w * .14, y + h * .55); ctx.lineTo(x + w * .86, y + h * .55); ctx.stroke();
-    ctx.beginPath(); ctx.arc(x + w * .28, y + h * .66, 5, 0, Math.PI * 2); ctx.arc(x + w * .72, y + h * .66, 5, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill();
-    ctx.restore();
-  }
   function resolveBranding(data) {
     var source = data && data.branding && typeof data.branding === 'object' ? data.branding : {};
     function color(value, fallback) { return /^#[0-9a-f]{6}$/i.test(String(value || '')) ? String(value) : fallback; }
     var company = text(source.companyName) || text(data && data.company) || 'MODEC';
     return {
-      companyName: company,
-      logoText: text(source.logoText) || company,
-      primary: color(source.primary, '#06213D'),
-      accent: color(source.accent, '#D92735'),
-      background: color(source.background, '#F2F4F7'),
-      surface: color(source.surface, '#FFFFFF'),
-      border: color(source.border, '#D5DCE5'),
-      divider: color(source.divider, '#E3E8EE'),
-      secondarySurface: color(source.secondarySurface, '#EEF2F6'),
-      text: color(source.text, '#182536'),
-      muted: color(source.muted, '#556477'),
-      lightText: color(source.lightText, '#DCE5EF'),
-      secondaryText: color(source.secondaryText, '#26384B'),
-      pendingBackground: color(source.pendingBackground, '#FFF7E8'),
-      pendingBorder: color(source.pendingBorder, '#E9C98D'),
-      pendingText: color(source.pendingText, '#80520C'),
-      missingDestination: color(source.missingDestination, '#A32635')
+      companyName: company, logoText: text(source.logoText) || company,
+      primary: color(source.primary, '#06213D'), accent: color(source.accent, '#E51B2A'),
+      background: color(source.background, '#FFFFFF'), surface: color(source.surface, '#FFFFFF'),
+      border: color(source.border, '#D6DCE3'), divider: color(source.divider, '#DCE1E7'),
+      secondarySurface: color(source.secondarySurface, '#EAF0F5'), text: color(source.text, '#101D2B'),
+      muted: color(source.muted, '#536274'), lightText: color(source.lightText, '#EAF0F6'),
+      secondaryText: color(source.secondaryText, '#1E2B39'), missingDestination: color(source.missingDestination, '#A32635')
     };
   }
 
-  function createCanvas(data) {
+  function wrapWords(value, maxChars) {
+    var words = text(value).split(' ').filter(Boolean), lines = [], line = '';
+    words.forEach(function (word) {
+      var test = line ? line + ' ' + word : word;
+      if (line && test.length > maxChars) { lines.push(line); line = word; }
+      else line = test;
+    });
+    if (line) lines.push(line);
+    return lines.length ? lines : [''];
+  }
+  function svgText(x, y, value, size, weight, fill, anchor, extra) {
+    return '<text x="' + x + '" y="' + y + '" font-family="Arial,Helvetica,sans-serif" font-size="' + size + '" font-weight="' + weight + '" fill="' + fill + '" text-anchor="' + (anchor || 'start') + '"' + (extra || '') + '>' + esc(value) + '</text>';
+  }
+  function svgLines(x, y, lines, size, weight, fill, lineHeight, anchor) {
+    return '<text x="' + x + '" y="' + y + '" font-family="Arial,Helvetica,sans-serif" font-size="' + size + '" font-weight="' + weight + '" fill="' + fill + '" text-anchor="' + (anchor || 'start') + '">' + lines.map(function (line, i) { return '<tspan x="' + x + '" dy="' + (i === 0 ? 0 : lineHeight) + '">' + esc(line) + '</tspan>'; }).join('') + '</text>';
+  }
+  function carIcon(x, y, color) {
+    return '<g transform="translate(' + x + ' ' + y + ') scale(.68)" fill="none" stroke="' + color + '" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 48 L18 19 Q21 11 31 11 H69 Q79 11 82 19 L92 48 V57 Q92 63 86 63 H14 Q8 63 8 57 Z"/><path d="M22 43 L29 21 H71 L78 43 Z M8 49 H92"/><path d="M19 63 a6 6 0 1 0 12 0 M69 63 a6 6 0 1 0 12 0"/></g>';
+  }
+  function personIcon(x, y, color) {
+    return '<g transform="translate(' + x + ' ' + y + ')" fill="' + color + '"><circle cx="12" cy="8" r="8"/><path d="M1 33 Q2 18 12 18 Q22 18 23 33 Z"/></g>';
+  }
+  function pinIcon(x, y, color) {
+    return '<g transform="translate(' + x + ' ' + y + ')" fill="' + color + '"><path d="M16 0 C7 0 0 7 0 16 C0 29 16 46 16 46 C16 46 32 29 32 16 C32 7 25 0 16 0 Z"/><circle cx="16" cy="16" r="6" fill="#FFFFFF"/></g>';
+  }
+  function helicopterIcon(x, y, color) {
+    return '<g transform="translate(' + x + ' ' + y + ')" fill="none" stroke="' + color + '" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M28 18 H145 M86 18 V35 M50 35 Q54 20 82 20 H117 Q145 20 151 43 L148 58 H63 Q45 56 50 35 Z M148 42 L174 34 L179 22 M174 34 H188 M68 59 L58 69 H143 L134 59"/><path d="M76 35 V56 M117 35 L127 55"/></g>';
+  }
+  function logoMark(cx, cy) {
+    return '<g><circle cx="' + cx + '" cy="' + cy + '" r="39" fill="#FFFFFF"/><path d="M' + (cx-33) + ' ' + cy + ' A33 33 0 0 1 ' + (cx+33) + ' ' + cy + ' L' + cx + ' ' + (cy+1) + ' Z" fill="#E51B2A"/><path d="M' + (cx-33) + ' ' + cy + ' A33 33 0 0 0 ' + (cx+33) + ' ' + cy + ' L' + cx + ' ' + (cy-1) + ' Z" fill="#1767A5"/><path d="M' + (cx-35) + ' ' + (cy-3) + ' H' + (cx+35) + ' V' + (cy+5) + ' H' + (cx-35) + ' Z" fill="#FFFFFF"/><text x="' + cx + '" y="' + (cy+11) + '" font-family="Arial,Helvetica,sans-serif" font-size="37" font-weight="900" text-anchor="middle" fill="#111820">M</text></g>';
+  }
+  function rowLayout(vehicle, passengerWidth, destinationWidth) {
+    var groups = (vehicle.groups || []).map(function (g) {
+      var names = (g.passengers || []).map(function (p) {
+        var lines = wrapWords(p.name + (p.status ? ' · ' + p.status : ''), Math.max(18, Math.floor((passengerWidth - 40) / 12.5)));
+        return { name: p.name, status: p.status || '', lines: lines };
+      });
+      var passengerLines = names.reduce(function (sum, n) { return sum + n.lines.length; }, 0);
+      var destination = g.destination || 'DESTINO NÃO INFORMADO';
+      var destinationLines = wrapWords(destination, Math.max(16, Math.floor((destinationWidth - 50) / 12.0)));
+      var passengersH = passengerLines * 31 + 10;
+      var destinationH = destinationLines.length * 28 + 20;
+      return { destination: destination, destinationLines: destinationLines, names: names, height: Math.max(62, passengersH, destinationH) };
+    });
+    return { groups: groups, height: Math.max(132, groups.reduce(function (n, g) { return n + g.height; }, 0) + Math.max(0, groups.length - 1) * 10 + 8) };
+  }
+  function layoutFor(data) {
+    var side = 1254, rows = [], pendingLines = [], pendingH = 0, rowStart = 486, margin = 20, footerH = 90;
+    for (var pass = 0; pass < 4; pass++) {
+      var contentX = 350, contentRight = side - 25, contentW = contentRight - contentX;
+      var dividerX = contentX + contentW * 0.64;
+      var passengerWidth = dividerX - contentX - 48;
+      var destinationX = dividerX + 32;
+      var destinationWidth = contentRight - destinationX - 8;
+      rows = (data.vehicles || []).map(function (v) { return { vehicle: v, layout: rowLayout(v, passengerWidth, destinationWidth) }; });
+      pendingLines = data.pendingPassengers && data.pendingPassengers.length ? wrapWords(data.pendingPassengers.join(' · '), Math.floor((side - 100) / 15)) : [];
+      pendingH = pendingLines.length ? 82 + (pendingLines.length - 1) * 28 : 0;
+      var bottom = rowStart + rows.reduce(function (sum, r, i) { return sum + r.layout.height + (i < rows.length - 1 ? 12 : 0); }, 0) + (pendingH ? 12 + pendingH : 0);
+      var needed = Math.max(1254, bottom + 25 + footerH + 24);
+      if (needed <= side) break;
+      side = Math.ceil(needed / 50) * 50;
+    }
+    var x = margin, width = side - margin * 2, contentX2 = 350, contentRight2 = side - 25;
+    var contentW2 = contentRight2 - contentX2, dividerX2 = contentX2 + contentW2 * 0.64;
+    return { side: side, x: x, width: width, contentX: contentX2, contentRight: contentRight2, dividerX: dividerX2, destinationX: dividerX2 + 32, passengerWidth: dividerX2 - contentX2 - 48, destinationWidth: contentRight2 - (dividerX2 + 32) - 8, rows: rows, pendingLines: pendingLines, pendingH: pendingH, rowStart: rowStart, footerH: footerH };
+  }
+  function createSVG(data) {
     var errors = validationErrors(data);
     if (errors.length) throw new Error(errors.join(' '));
-    var theme = resolveBranding(data);
-    var BASE = 1600, margin = 80, headerH = 242, flightH = 116, sectionH = 72, tableH = 54, footerH = 106;
-    var width = BASE, layout, side = BASE;
-    /* Recalcula a largura e quebras até a altura caber num canvas quadrado. */
-    for (var attempt = 0; attempt < 8; attempt++) {
-      var contentW = side - margin * 2;
-      var tile = 144, tileGap = 24, detailW = contentW - tile - tileGap;
-      var passengerW = Math.floor(detailW * .57), destinationW = detailW - passengerW - 28;
-      var temp = root.document.createElement('canvas').getContext('2d');
-      var rows = data.vehicles.map(function (v) {
-        var groups = measureGroups(temp, v, passengerW, destinationW - 14);
-        var innerH = groups.reduce(function (sum, g) { return sum + g.height; }, 0) + 16;
-        return { vehicle: v, groups: groups, height: Math.max(tile + 28, innerH + 18) };
-      });
-      var pendingLines = [];
-      if (data.pendingPassengers && data.pendingPassengers.length) {
-        temp.font = '600 20px Arial, sans-serif';
-        pendingLines = wrap(temp, data.pendingPassengers.join('  ·  '), contentW - 48);
-      }
-      var pendingH = pendingLines.length ? 96 + (pendingLines.length - 1) * 29 : 0;
-      var total = margin + headerH + 20 + flightH + 24 + sectionH + 8 + tableH + rows.reduce(function (sum, r) { return sum + r.height + 16; }, 0) + pendingH + footerH + margin;
-      layout = { rows: rows, contentW: contentW, passengerW: passengerW, destinationW: destinationW, tile: tile, total: total, pendingH: pendingH, pendingLines: pendingLines };
-      if (total <= side) break;
-      side = Math.ceil(total / 100) * 100;
-    }
-    side = Math.max(BASE, Math.ceil(layout.total / 100) * 100);
-    var canvas = root.document.createElement('canvas');
-    canvas.width = side; canvas.height = side;
-    var ctx = canvas.getContext('2d');
-    ctx.fillStyle = theme.background; ctx.fillRect(0, 0, side, side);
-    var x = margin, w = side - margin * 2, y = margin;
+    var theme = resolveBranding(data), L = layoutFor(data), side = L.side, out = [];
+    var navy = theme.primary, red = theme.accent, muted = theme.muted, textColor = theme.text;
+    out.push('<svg xmlns="http://www.w3.org/2000/svg" width="' + side + '" height="' + side + '" viewBox="0 0 ' + side + ' ' + side + '">');
+    out.push('<rect width="' + side + '" height="' + side + '" fill="' + theme.background + '"/>');
 
-    /* Cabeçalho institucional MODEC. Sem faixa/barra saindo do helicóptero. */
-    roundRect(ctx, x, y, w, headerH, 28, theme.primary);
-    ctx.fillStyle = theme.surface; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = '700 48px Arial, sans-serif'; ctx.fillText(theme.logoText, side / 2, y + 48);
-    ctx.font = '700 64px Arial, sans-serif'; ctx.fillText('DESEMBARQUE', side / 2, y + 132);
-    ctx.font = '600 25px Arial, sans-serif'; ctx.fillStyle = theme.lightText; ctx.fillText('RETORNO DE OPERAÇÃO', side / 2, y + 192);
-    ctx.fillStyle = theme.accent; ctx.fillRect(x + 36, y + headerH - 9, w - 72, 5);
-    y += headerH + 20;
+    /* Cabeçalho mestre: faixa superior MODEC com recorte central e linhas laterais. */
+    out.push('<path d="M0 0 H' + side + ' V53 H900 Q879 53 862 70 L836 94 Q821 107 799 107 H456 Q434 107 417 91 L389 63 Q373 48 352 48 H0 Z" fill="' + navy + '"/>');
+    out.push('<path d="M0 54 H352 L370 69 H0 Z M900 54 H' + side + ' V69 H882 Z" fill="' + red + '"/>');
+    out.push('<path d="M0 69 H370 L382 79 H0 Z M882 79 L894 69 H' + side + ' V79 Z" fill="#FFFFFF"/>');
+    out.push(logoMark(side / 2 - 145, 47));
+    out.push(svgText(side / 2 - 94, 63, theme.logoText, 55, 800, '#FFFFFF'));
 
-    /* Faixa da aeronave: uma única mensagem em toda a largura disponível. */
-    roundRect(ctx, x, y, w, flightH, 20, theme.surface, theme.border, 2);
-    drawHelicopter(ctx, x + 28, y + 32, theme.primary);
-    ctx.fillStyle = theme.primary; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.font = '700 25px Arial, sans-serif'; ctx.fillText('RETORNO DA AERONAVE', x + 150, y + 35);
-    ctx.font = '600 27px Arial, sans-serif';
-    var aircraftLines = wrap(ctx, data.aircraftLine, w - 190);
-    var textY = y + (aircraftLines.length > 1 ? 76 : 82) - ((aircraftLines.length - 1) * 15);
-    aircraftLines.slice(0, 2).forEach(function (line, i) { ctx.fillText(line, x + 150, textY + i * 32); });
-    y += flightH + 24;
+    /* Título e pictograma do helicóptero — nenhuma barra atravessa o helicóptero. */
+    var heroShift = Math.max(0, (side - 1254) / 2);
+    out.push('<g transform="translate(' + heroShift + ' 0)">');
+    out.push('<rect x="77" y="111" width="258" height="139" rx="22" fill="' + navy + '"/>');
+    out.push(helicopterIcon(115, 145, '#FFFFFF'));
+    out.push('<rect x="360" y="113" width="10" height="135" rx="5" fill="' + red + '"/>');
+    out.push(svgText(412, 193, 'DESEMBARQUE', 91, 800, navy));
+    out.push(svgText(414, 245, 'RETORNO DE OPERAÇÃO', 48, 700, '#5A5D62'));
+    out.push('</g>');
 
-    roundRect(ctx, x, y, w, sectionH, 16, theme.primary);
-    ctx.fillStyle = theme.surface; ctx.textAlign = 'left'; ctx.font = '700 30px Arial, sans-serif'; ctx.fillText('INFORMAÇÕES DE DESEMBARQUE', x + 30, y + 36);
-    ctx.textAlign = 'right'; ctx.font = '700 20px Arial, sans-serif'; ctx.fillStyle = theme.lightText; ctx.fillText(theme.companyName, x + w - 30, y + 36);
-    y += sectionH + 8;
+    /* Faixa de retorno da aeronave. */
+    out.push('<rect x="25" y="270" width="' + (side - 50) + '" height="105" rx="21" fill="#E4EDF5"/>');
+    var flightMessage = 'Aeronave ' + data.prefix + ' completou a missão e pousou no Aerojac aprox às ' + data.arrivalTime;
+    var flightLines = wrapWords(flightMessage, Math.max(42, Math.floor((side - 110) / 17)));
+    out.push(svgLines(side / 2, flightLines.length > 1 ? 321 : 336, flightLines, 29, 700, '#071F37', 36, 'middle'));
 
-    /* Cabeçalho fixo das duas colunas; todos os carros seguem a mesma grade. */
-    var detailX = x + layout.tile + 24;
-    ctx.fillStyle = theme.muted; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.font = '700 19px Arial, sans-serif';
-    ctx.fillText('PASSAGEIROS', detailX + 12, y + 25);
-    ctx.fillText('DESTINO', detailX + layout.passengerW + 28, y + 25);
-    y += tableH;
+    /* Tarja principal. */
+    out.push('<rect x="24" y="392" width="' + (side - 48) + '" height="72" rx="16" fill="' + navy + '"/>');
+    out.push('<path d="M' + (side - 90) + ' 392 H' + (side - 24) + ' V464 H' + (side - 72) + ' Z" fill="' + red + '"/>');
+    /* Ícone e título acompanham o centro do cabeçalho em pranchas maiores. */
+    out.push('<g transform="translate(' + heroShift + ' 0)">');
+    out.push('<g fill="#FFFFFF"><circle cx="108" cy="416" r="13"/><circle cx="143" cy="411" r="15"/><circle cx="178" cy="416" r="13"/><path d="M82 450 Q83 428 108 428 Q130 428 132 450 Z M111 454 Q113 429 143 429 Q173 429 175 454 Z M154 450 Q156 428 178 428 Q201 428 203 450 Z"/></g>');
+    out.push(svgText(238, 439, 'INFORMAÇÕES DE DESEMBARQUE', 31, 800, '#FFFFFF'));
+    out.push('</g>');
+    out.push(svgText(side - 112, 438, theme.companyName, 17, 800, '#E7EDF3', 'end'));
 
-    layout.rows.forEach(function (row) {
-      var cardY = y, cardH = row.height;
-      roundRect(ctx, x, cardY, w, cardH, 20, theme.surface, theme.border, 2);
-      /* Bloco de identificação: quadrado de tamanho invariável para todos os carros. */
-      var tileX = x + 14, tileY = cardY + 14;
-      roundRect(ctx, tileX, tileY, layout.tile, layout.tile, 17, theme.primary);
-      drawCar(ctx, tileX + 34, tileY + 12, layout.tile - 68, 62);
-      ctx.fillStyle = theme.surface; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.font = '700 17px Arial, sans-serif'; ctx.fillText('CARRO', tileX + layout.tile / 2, tileY + 91);
-      ctx.font = '700 31px Arial, sans-serif';
-      var number = row.vehicle.number === 'SEM NÚMERO' ? '—' : row.vehicle.number;
-      ctx.fillText(number, tileX + layout.tile / 2, tileY + 119);
+    /* Cabeçalho das colunas. */
+    out.push(svgText(353, 480, 'PASSAGEIROS', 16, 800, muted));
+    out.push(svgText(L.destinationX + 6, 480, 'DESTINO', 16, 800, muted));
 
-      var passengerX = detailX + 12, destX = detailX + layout.passengerW + 28;
-      var passengerColW = layout.passengerW - 18, destColW = layout.destinationW - 14;
-      var gy = cardY + 12;
-      row.groups.forEach(function (group, gi) {
-        if (gi) {
-          ctx.strokeStyle = theme.divider; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(passengerX, gy - 7); ctx.lineTo(x + w - 22, gy - 7); ctx.stroke();
-        }
-        var nameY = gy + 18;
-        group.nameLines.forEach(function (lines) {
-          lines.forEach(function (line, li) {
-            ctx.fillStyle = theme.text; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = li ? '500 21px Arial, sans-serif' : '600 24px Arial, sans-serif';
-            ctx.fillText(line, passengerX, nameY + li * 29, passengerColW);
-          });
-          nameY += lines.length * 34;
+    var y = L.rowStart;
+    L.rows.forEach(function (row, rowIndex) {
+      var h = row.layout.height, vehicle = row.vehicle;
+      out.push('<rect x="20" y="' + y + '" width="' + (side - 40) + '" height="' + h + '" rx="18" fill="#FFFFFF" stroke="' + theme.border + '" stroke-width="1.6"/>');
+      /* O bloco azul do carro tem 300 × 132 em todos os veículos, independentemente do conteúdo. */
+      out.push('<rect x="21" y="' + (y + 1) + '" width="300" height="130" rx="17" fill="' + navy + '"/>');
+      out.push(carIcon(137, y + 4, '#FFFFFF'));
+      out.push(svgText(171, y + 89, 'CARRO', 18, 800, '#FFFFFF', 'middle'));
+      out.push(svgText(171, y + 119, vehicle.number === 'SEM NÚMERO' ? '—' : vehicle.number, 34, 800, '#FFFFFF', 'middle'));
+
+      var groupY = y + 8;
+      row.layout.groups.forEach(function (group, gi) {
+        if (gi) out.push('<line x1="350" y1="' + (groupY - 5) + '" x2="' + (side - 28) + '" y2="' + (groupY - 5) + '" stroke="' + theme.divider + '" stroke-width="2"/>');
+        var totalPassengerLines = group.names.reduce(function (s, n) { return s + n.lines.length; }, 0);
+        var nameBlockH = totalPassengerLines * 35;
+        var py = groupY + Math.max(27, (group.height - nameBlockH) / 2 + 20);
+        group.names.forEach(function (p) {
+          out.push(personIcon(365, py - 23, navy));
+          out.push(svgLines(405, py, p.lines, 25, 650, textColor, 31));
+          py += p.lines.length * 31;
         });
-        var chipH = Math.max(46, group.height - 16), chipY = gy + Math.max(0, (group.height - chipH) / 2);
-        roundRect(ctx, destX, chipY, destColW, chipH, 12, theme.secondarySurface, theme.border, 1);
-        ctx.font = group.destination === 'DESTINO NÃO INFORMADO' ? '700 19px Arial, sans-serif' : '600 21px Arial, sans-serif';
-        ctx.fillStyle = group.destination === 'DESTINO NÃO INFORMADO' ? theme.missingDestination : theme.secondaryText;
-        var dl = group.destinationLines || wrap(ctx, group.destination, destColW - 28);
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        dl.forEach(function (line, i) { ctx.fillText(line, destX + destColW / 2, chipY + chipH / 2 + (i - (dl.length - 1) / 2) * 26, destColW - 24); });
-        gy += group.height;
+        var chipH = Math.max(62, group.destinationLines.length * 28 + 20);
+        var chipY = groupY + (group.height - chipH) / 2;
+        out.push('<line x1="' + (L.dividerX + 4) + '" y1="' + (groupY + 5) + '" x2="' + (L.dividerX + 4) + '" y2="' + (groupY + group.height - 5) + '" stroke="#78828D" stroke-width="3"/>');
+        out.push('<rect x="' + L.destinationX + '" y="' + chipY + '" width="' + L.destinationWidth + '" height="' + chipH + '" rx="13" fill="#E8EEF4" stroke="#D6DEE6" stroke-width="1"/>');
+        out.push(pinIcon(L.destinationX + 13, chipY + (chipH - 44) / 2, red));
+        var dSize = 21, dLine = 26, dStart = chipY + chipH / 2 - ((group.destinationLines.length - 1) * dLine) / 2 + 8;
+        out.push(svgLines(L.destinationX + 58 + (L.destinationWidth > 280 ? 0 : 0), dStart, group.destinationLines, dSize, 700, group.destination === 'DESTINO NÃO INFORMADO' ? theme.missingDestination : '#1D2B3B', dLine));
+        groupY += group.height + 10;
       });
-      y += cardH + 16;
+      y += h + (rowIndex < L.rows.length - 1 || L.pendingH ? 12 : 0);
     });
 
-    if (data.pendingPassengers && data.pendingPassengers.length) {
-      roundRect(ctx, x, y, w, layout.pendingH - 12, 16, theme.pendingBackground, theme.pendingBorder, 2);
-      ctx.fillStyle = theme.pendingText; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = '700 21px Arial, sans-serif';
-      ctx.fillText('PENDENTE DE IDENTIFICAÇÃO DE VEÍCULO', x + 24, y + 27);
-      ctx.font = '600 20px Arial, sans-serif';
-      (layout.pendingLines || wrap(ctx, data.pendingPassengers.join('  ·  '), w - 48)).forEach(function (part, i) { ctx.fillText(part, x + 24, y + 62 + i * 29); });
-      y += layout.pendingH;
+    if (L.pendingLines.length) {
+      y += 12;
+      out.push('<rect x="24" y="' + (y + 2) + '" width="' + (side - 48) + '" height="' + (L.pendingH - 10) + '" rx="16" fill="#FFF5E5" stroke="#E9C98D" stroke-width="2"/>');
+      out.push(svgText(48, y + 32, 'PENDENTE DE IDENTIFICAÇÃO DE VEÍCULO', 21, 800, '#80520C'));
+      out.push(svgLines(48, y + 62, L.pendingLines, 19, 600, '#80520C', 27));
+      y += L.pendingH;
     }
 
-    var footerY = side - margin - footerH;
-    roundRect(ctx, x, footerY, w, footerH, 20, theme.primary);
-    ctx.fillStyle = theme.surface; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '600 25px Arial, sans-serif';
-    var footerLines = wrap(ctx, data.footer, w - 100);
-    footerLines.slice(0, 2).forEach(function (line, i) { ctx.fillText(line, side / 2, footerY + footerH / 2 + (i - (footerLines.length - 1) / 2) * 31); });
-    return canvas;
+    /* Rodapé no mesmo eixo visual do cabeçalho. */
+    var footerY = side - L.footerH - 24;
+    out.push('<rect x="24" y="' + footerY + '" width="' + (side - 48) + '" height="' + L.footerH + '" rx="18" fill="' + navy + '"/>');
+    out.push('<path d="M24 ' + footerY + ' H78 L24 ' + (footerY + L.footerH) + ' Z M' + (side - 78) + ' ' + footerY + ' H' + (side - 24) + ' V' + (footerY + L.footerH) + ' Z" fill="' + red + '"/>');
+    out.push('<circle cx="' + (side / 2 - 340) + '" cy="' + (footerY + 45) + '" r="23" fill="none" stroke="#FFFFFF" stroke-width="4"/>');
+    out.push(svgText(side / 2 - 340, footerY + 54, 'i', 29, 800, '#FFFFFF', 'middle'));
+    out.push(svgText(side / 2 + 35, footerY + 55, data.footer, 25, 700, '#FFFFFF', 'middle'));
+    out.push('</svg>');
+    return { svg: out.join(''), width: side, height: side, layout: L };
   }
 
-  function renderBlob(data) {
-    var canvas = createCanvas(data);
+  function svgToCanvas(data) {
     return new Promise(function (resolve, reject) {
-      if (canvas.toBlob) canvas.toBlob(function (blob) { blob ? resolve(blob) : reject(new Error('O navegador não conseguiu exportar o PNG.')); }, 'image/png');
-      else {
+      var model;
+      try { model = createSVG(data); } catch (e) { reject(e); return; }
+      if (!root.document || !root.URL || !root.Blob) { reject(new Error('A exportação exige um navegador compatível.')); return; }
+      var blob = new Blob([model.svg], { type: 'image/svg+xml;charset=utf-8' });
+      var url = URL.createObjectURL(blob), img = new Image();
+      img.onload = function () {
         try {
-          var raw = atob(canvas.toDataURL('image/png').split(',')[1]), arr = new Uint8Array(raw.length);
-          for (var i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
-          resolve(new Blob([arr], { type: 'image/png' }));
-        } catch (e) { reject(e); }
-      }
+          var canvas = root.document.createElement('canvas'); canvas.width = model.width; canvas.height = model.height;
+          var ctx = canvas.getContext('2d'); ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.drawImage(img, 0, 0);
+          URL.revokeObjectURL(url); resolve(canvas);
+        } catch (e) { URL.revokeObjectURL(url); reject(e); }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('Não foi possível renderizar o modelo SVG.')); };
+      img.src = url;
+    });
+  }
+  function canvasBlob(canvas, mime, quality) {
+    return new Promise(function (resolve, reject) {
+      if (canvas.toBlob) canvas.toBlob(function (b) { b ? resolve(b) : reject(new Error('O navegador não conseguiu exportar o arquivo.')); }, mime, quality);
+      else reject(new Error('Este navegador não oferece exportação de imagem compatível.'));
+    });
+  }
+  function renderBlob(data) { return svgToCanvas(data).then(function (canvas) { return canvasBlob(canvas, 'image/png'); }); }
+
+  function concatBytes(parts) {
+    var total = parts.reduce(function (n, p) { return n + p.length; }, 0), out = new Uint8Array(total), at = 0;
+    parts.forEach(function (p) { out.set(p, at); at += p.length; }); return out;
+  }
+  function encode(s) { return new TextEncoder().encode(s); }
+  function makePdf(jpegBytes, width, height) {
+    var page = 595.28, content = 'q\n' + page + ' 0 0 ' + page + ' 0 0 cm\n/Im0 Do\nQ';
+    var objects = [];
+    objects[1] = [encode('<< /Type /Catalog /Pages 2 0 R >>')];
+    objects[2] = [encode('<< /Type /Pages /Kids [3 0 R] /Count 1 >>')];
+    objects[3] = [encode('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + page + ' ' + page + '] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>')];
+    objects[4] = [encode('<< /Length ' + encode(content).length + ' >>\nstream\n'), encode(content), encode('\nendstream')];
+    objects[5] = [encode('<< /Type /XObject /Subtype /Image /Width ' + width + ' /Height ' + height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpegBytes.length + ' >>\nstream\n'), jpegBytes, encode('\nendstream')];
+    var chunks = [encode('%PDF-1.4\n%VOPS\n')], offsets = [0], cursor = chunks[0].length;
+    for (var i = 1; i <= 5; i++) {
+      offsets[i] = cursor;
+      var head = encode(i + ' 0 obj\n'), tail = encode('\nendobj\n');
+      chunks.push(head); cursor += head.length;
+      objects[i].forEach(function (p) { chunks.push(p); cursor += p.length; });
+      chunks.push(tail); cursor += tail.length;
+    }
+    var xrefAt = cursor, xref = 'xref\n0 6\n0000000000 65535 f \n';
+    for (var j = 1; j <= 5; j++) xref += String(offsets[j]).padStart(10, '0') + ' 00000 n \n';
+    var trailer = 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xrefAt + '\n%%EOF';
+    chunks.push(encode(xref + trailer));
+    return new Blob([concatBytes(chunks)], { type: 'application/pdf' });
+  }
+  function renderPdfBlob(data) {
+    return svgToCanvas(data).then(function (canvas) {
+      return canvasBlob(canvas, 'image/jpeg', 0.96).then(function (jpg) { return jpg.arrayBuffer(); }).then(function (buffer) { return makePdf(new Uint8Array(buffer), canvas.width, canvas.height); });
     });
   }
 
   var api = {
-    version: '1.0',
-    formatTime: formatTime,
-    aircraftLine: aircraftLine,
-    destinationGroups: destinationGroups,
-    fromVehicles: fromVehicles,
-    parseManual: parseManual,
-    validationErrors: validationErrors,
-    resolveBranding: resolveBranding,
-    createCanvas: createCanvas,
-    renderBlob: renderBlob
+    version: '2.0',
+    formatTime: formatTime, aircraftLine: aircraftLine, destinationGroups: destinationGroups,
+    fromVehicles: fromVehicles, parseManual: parseManual, validationErrors: validationErrors,
+    resolveBranding: resolveBranding, createSVG: createSVG, layoutFor: layoutFor,
+    renderBlob: renderBlob, renderPdfBlob: renderPdfBlob, makePdf: makePdf
   };
   root.VOPSDesembarqueImagem = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
