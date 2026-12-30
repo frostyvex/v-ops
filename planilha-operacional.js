@@ -1,4 +1,4 @@
-/* V-OPS 4.35.0 · Geração determinística de linhas TSV para a planilha operacional.
+/* V-OPS 4.35.1 · Geração determinística de linhas TSV para a planilha operacional.
    Cada registro contém sempre 14 campos e 13 TABs. Campos internos não podem criar
    colunas/linhas extras. O módulo não acessa dados externos nem altera o voo. */
 (function (root) {
@@ -100,10 +100,38 @@
       noShow ? 'Sim' : 'Não',
       material ? 'Sim' : 'Não',
       firstExportValue(record.opPlanilhaPreposto, options.preposto),
-      exportCell(record.opPlanilhaObs || '')
+      (record.opPlanilhaObsOn === false ? '' : exportCell(record.opPlanilhaObs || ''))
     ];
 
     var warnings = [];
+    // Edições manuais exclusivas da exportação: não reescrevem os dados operacionais originais.
+    // Os índices seguem exatamente a ordem oficial das 14 colunas.
+    var overrides = record.opPlanilhaOverrides && typeof record.opPlanilhaOverrides === 'object'
+      ? record.opPlanilhaOverrides : {};
+    Object.keys(overrides).forEach(function (key) {
+      var index = /^\d+$/.test(key) ? Number(key) : -1;
+      if (index < 0 || index > 13) return;
+      var raw = exportCell(overrides[key]);
+      var value = raw;
+      if (index === 1 && raw) {
+        value = dateBR(raw);
+        if (!value) warnings.push('DATA editada fora do padrão DD/MM/AAAA; campo exportado vazio');
+      } else if (index === 6 && raw) {
+        value = trocaNNxNN(raw);
+        if (!value) warnings.push('TROCA editada fora do padrão NNxNN; campo exportado vazio');
+      } else if ((index === 7 || index === 8 || index === 9) && raw) {
+        value = time24(raw);
+        if (!value) warnings.push(COLUMNS[index] + ' editado fora do padrão HH:MM; campo exportado vazio');
+      } else if (index === 10 || index === 11) {
+        var choice = raw.toLocaleLowerCase('pt-BR');
+        value = choice === 'sim' ? 'Sim' : (choice === 'não' || choice === 'nao' ? 'Não' : '');
+        if (raw && !value) warnings.push(COLUMNS[index] + ' deve ser Sim ou Não; campo exportado vazio');
+      }
+      values[index] = value;
+    });
+    // A observação tem controle próprio Sim/Não; desligada, permanece vazia na 14ª coluna.
+    if (Object.prototype.hasOwnProperty.call(overrides, '13')) values[13] = exportCell(overrides['13']);
+    else if (record.opPlanilhaObsOn === false) values[13] = '';
     var required = [
       [0, 'ATENDIMENTO'], [1, 'DATA'], [2, 'UNIDADE'], [3, 'AERONAVE'],
       [4, 'MODELO'], [5, 'CIA. AÉREA'], [6, 'TROCA'], [7, 'HORÁRIO DO VOO'],
@@ -115,7 +143,7 @@
     if (trocaRaw && !values[6]) warnings.push('TROCA fora do padrão NNxNN; campo exportado vazio');
     if (!man.ns || typeof man.ns.on !== 'boolean') warnings.push('NO SHOW sem confirmação; foi utilizado Não');
     if (!man.rt || typeof man.rt.on !== 'boolean') warnings.push('MATERIAL sem confirmação; foi utilizado Não');
-    if (!record.opPlanilhaPreposto && options.preposto) warnings.push('PREPOSTO não estava salvo neste atendimento; foi utilizado o perfil atual');
+    if (!record.opPlanilhaPreposto && !Object.prototype.hasOwnProperty.call(overrides, '12') && options.preposto) warnings.push('PREPOSTO não estava salvo neste atendimento; foi utilizado o perfil atual');
 
     return { columns: COLUMNS.slice(), values: values, warnings: warnings, validFieldCount: values.length };
   }

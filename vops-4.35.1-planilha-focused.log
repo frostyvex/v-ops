@@ -1,0 +1,31 @@
+ok - ordem oficial das 14 colunas é fixa
+ok - gera os oito exemplos com os 14 valores nas colunas corretas
+ok - Bacalhau é exibido pelo nome da unidade; outras unidades preservam o código
+ok - companhia extensa segue o formato compacto do StatusDeVoo (primeira palavra)
+ok - Troca normaliza dígitos para NNxNN sem inventar conteúdo inválido
+ok - datas aceitam DD/MM/AAAA e ISO válido; rejeitam datas impossíveis
+ok - horários são normalizados para HH:MM de 24 horas e valores inválidos ficam vazios
+ok - cada registro exportado tem exatamente 13 TABs e 14 campos, inclusive OBSERVAÇÃO vazia
+ok - múltiplos registros ficam em linhas independentes, cada um com 13 TABs
+ok - observação opcional é exportada como 14ª coluna sem quebrar linha/coluna
+ok - dados ausentes não são inventados e geram avisos
+ok - marcadores de ausência '-' não são exportados como informação real
+ok - No Show e Material RT usam Sim/Não conforme seus campos reais
+ok - preposto salvo no atendimento prevalece sobre o perfil atual do aparelho
+ok - index adiciona a exportação no final da aba Status, após a área de status/desembarque e transferência
+ok - lista de voos oferece botão quadrado para copiar TSV antes de abrir o atendimento
+ok - relatório rápido também contém botão quadrado exclusivo de cópia TSV
+ok - função do botão quadrado copia um único registro válido diretamente como TSV
+ok - botão quadrado permanece 44px fixo na linha de ações do cartão do voo
+ok - interface informa 14 colunas, 13 TABs, preview, observação e seleção de vários atendimentos
+ok - módulo entra no HTML e no cache offline do service worker
+ok - lista inicial contém a ação para copiar todos os voos de hoje
+ok - prévia deixa campos editáveis e mantém observação com controle Sim/Não por voo
+ok - edições manuais não reescrevem os campos originais do voo
+ok - observação desligada fica vazia; ligada aparece na coluna 14
+ok - cópia diária seleciona somente voos operacionais da data local e gera TSV válido
+ok - edição manual da interface normaliza data, troca e horários antes de salvar
+ok - controle de observação salva Sim/Não e mantém o texto para reativação
+ok - versão avançada para 4.35.1
+
+29 testes de exportação tabulada passaram.

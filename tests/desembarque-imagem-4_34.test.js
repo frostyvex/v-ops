@@ -132,7 +132,7 @@ test('interface mantém o formulário editável e as duas opções de exportaç�
   assert(html.includes('VOPSPreposto.get()'));
 });
 test('versão e cache offline incluem o módulo SVG sem remover os outros recursos', () => {
-  assert(ver.includes("self.VOPS_VERSAO='4.35.0'"));
+  assert(ver.includes("self.VOPS_VERSAO='4.35.1'"));
   assert(sw.includes("'./desembarque-imagem.js'"));
   assert(sw.includes("'./vops-cloud.js'"));
   assert(sw.includes("'./preposto.js'"));
