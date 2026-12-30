@@ -3,7 +3,7 @@
 // @namespace    https://frostyvex.github.io/vops-assistant
 // @updateURL    https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js
 // @downloadURL  https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js
-// @version      0.3.4
+// @version      0.3.5
 // @description  V-OPS Assistant MV23: preenchimento assistido e anexo; nunca salva o formulário.
 // @match        https://frostyvex.github.io/v-ops/*
 // @match        https://modec.sharepoint.com/teams/TT-Jacarepagu-MV23/*
@@ -21,7 +21,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '0.3.4';
+  const VERSION = '0.3.5';
   const STORE_KEY = 'vops-assistant-demo-payload-v1';
   const LIVE_STORE_KEY = 'vops-assistant-live-payload-v1';
   const IMAGE_STORE_KEY = 'vops-assistant-live-image-v1';
@@ -417,7 +417,7 @@
       .diag{margin-top:10px;border:1px solid #514064;border-radius:9px;background:#191322;padding:8px}.diag-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:11px}.diag-count{color:#c0afd9;font-weight:500}.diag-log{margin:7px 0 0;max-height:135px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:10px/1.45 ui-monospace,Consolas,monospace;color:#ddd2eb}.diag-actions{display:flex;gap:6px;margin-top:7px}.diag-actions .btn{flex:1;font-size:10px;padding:7px 5px}
     </style>
     <div class="panel" role="status" aria-live="polite">
-      <div class="head"><span class="brand">V-OPS Assistant</span><span class="beta">V-OPS 0.3.4 · PRODUÇÃO</span></div>
+      <div class="head"><span class="brand">V-OPS Assistant</span><span class="beta">V-OPS 0.3.5 · PRODUÇÃO</span></div>
       <div class="body" id="content"><div class="empty">Verificando se há um pacote fictício aguardando…</div></div>
     </div>
     <div class="reopen-wrap hidden" id="reopen-wrap"><button class="reopen" id="reopen" type="button" aria-label="Reexibir V-OPS Assistant">Reexibir</button></div>`;
@@ -678,16 +678,16 @@
     const options = visibleOptions();
     const match = options.find(o => normalizeLabel(o.innerText || o.textContent).includes(wanted));
 
-    if (match) {
-      diagnostic('INFO', 'PREPOSTO', 'Sugestão correspondente localizada no diretório MODEC.');
-      match.click();
-      await wait(300);
-      control = getLabelledControl(labelText) || control;
-    } else {
-      diagnostic('WARN', 'PREPOSTO', 'Nenhuma sugestão correspondente foi detectada; executando confirmação por foco e saída do campo.', {
+    if (!match) {
+      diagnostic('WARN', 'PREPOSTO', 'Nenhuma sugestão correspondente foi detectada; preenchimento automático interrompido.', {
         suggestionCount: options.length
       });
+      return { ok: false, reason: 'nenhuma sugestão correspondente apareceu no diretório; selecione o preposto manualmente' };
     }
+    diagnostic('INFO', 'PREPOSTO', 'Sugestão correspondente localizada no diretório MODEC.');
+    match.click();
+    await wait(300);
+    control = getLabelledControl(labelText) || control;
 
     // Tanto com sugestão quanto sem sugestão, executa o ciclo de foco/saída.
     // É justamente a ação manual que estava removendo o alerta no formulário.
@@ -713,18 +713,14 @@
     }
 
     markControl(committed.control);
-    diagnostic('SUCCESS', 'PREPOSTO', match
-      ? 'Preposto selecionado e campo confirmado após saída de foco.'
-      : 'Texto do preposto mantido e validação de campo obrigatório limpa após saída de foco.', {
-        suggestionClicked: Boolean(match),
+    diagnostic('SUCCESS', 'PREPOSTO', 'Sugestão do diretório selecionada e campo confirmado após saída de foco.', {
+        suggestionClicked: true,
         valueRetained: true,
         validationErrorVisible: false
       });
     return {
       ok: true,
-      note: match
-        ? 'pessoa selecionada e campo confirmado após saída de foco'
-        : 'valor mantido e validação limpa após saída de foco'
+      note: 'sugestão do diretório selecionada e campo confirmado após saída de foco'
     };
   }
 
@@ -1510,10 +1506,18 @@
       vDropsImageButton.disabled = true; vDropsImageButton.textContent = 'Preparando anexo…';
       try {
         const image = await gmGet(IMAGE_STORE_KEY, null);
-        if (!image || image.schema !== 'vops-assistant-image/1' || image.expiresAt < Date.now()) throw new Error('Nenhuma imagem válida do V-Drops foi encontrada ou ela expirou. Gere e envie novamente pelo V-OPS.');
+        if (!image || image.schema !== 'vops-assistant-image/1') throw new Error('Nenhuma imagem válida do V-Drops foi encontrada. Gere e envie novamente pelo V-OPS.');
+        if (!Number.isFinite(Number(image.expiresAt)) || Number(image.expiresAt) <= Date.now()) {
+          await gmDelete(IMAGE_STORE_KEY);
+          throw new Error('A imagem do V-Drops expirou. Gere e envie novamente pelo V-OPS.');
+        }
         const imageAttendance = String(image.meta?.atendimentoId || '');
         const packageAttendance = String(payload.meta?.atendimentoId || '');
-        if (imageAttendance && packageAttendance && imageAttendance !== packageAttendance) throw new Error('A imagem pertence a outro atendimento. Volte ao V-OPS e envie novamente a imagem do atendimento atual.');
+        if (!imageAttendance || !packageAttendance || imageAttendance !== packageAttendance) throw new Error('Não foi possível confirmar que a imagem pertence a este atendimento. Volte ao V-OPS e envie a imagem do atendimento atual.');
+        const imageUnit = String(image.meta?.unit || '').trim().toUpperCase();
+        const targetUnit = String(payload.target?.unit || '').trim().toUpperCase();
+        const fieldUnit = String(payload.fields?.unidade || '').trim().toUpperCase();
+        if (!imageUnit || !targetUnit || !fieldUnit || imageUnit !== targetUnit || imageUnit !== fieldUnit) throw new Error('Não foi possível confirmar que a imagem pertence a esta unidade. Volte ao V-OPS e envie a imagem do atendimento atual.');
         const comma = image.dataUrl.indexOf(',');
         const binary = atob(image.dataUrl.slice(comma+1));
         const bytes = new Uint8Array(binary.length); for(let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
@@ -1587,3 +1591,5 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
   window.addEventListener('focus', render);
 })();
+
+
