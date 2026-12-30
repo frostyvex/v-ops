@@ -963,7 +963,6 @@
     setTimeout(function () { pushShared(); }, 2600);
     setTimeout(function () { maybeOfferMigration(); }, 900);
     paintAll();
-    setTimeout(function () { try { if (root.VOPSPreposto && root.VOPSPreposto.syncCloud) root.VOPSPreposto.syncCloud(); } catch (e) {} }, 700);
   }
 
   function onSignedOut() {
@@ -1748,17 +1747,6 @@
       }
     }).catch(function () { /* sem permissão ou sem internet: segue com a cópia local */ });
   }
-  /* Perfil sincronizado do preposto: documento separado, sem misturar com voos ou preferências existentes. */
-  function getPrepostoProfile() {
-    if (!st.uid || !st.adapter || !st.adapter.getMeta) return Promise.resolve(null);
-    return st.adapter.getMeta(st.uid, 'preposto').then(function (d) { return d && d.profile ? d.profile : null; });
-  }
-  function savePrepostoProfile(profile) {
-    if (!st.uid || !st.adapter || !st.adapter.setMeta) return Promise.resolve({ ok:false, localOnly:true });
-    var p = { schema:1, profile:{ name:String(profile && profile.name || '').trim(), updatedAt:Number(profile && profile.updatedAt) || Date.now() }, updatedAt:Date.now() };
-    return st.adapter.setMeta(st.uid, 'preposto', p).then(function () { return { ok:true, profile:p.profile }; });
-  }
-
   function saveListas(obj) {
     if (!isAdmin() || !st.adapter || !st.adapter.setListas) return Promise.reject(new Error('sem permissão'));
     var d = { schema: 1, upd: Date.now(), por: String(st.user.email || '') };
@@ -1769,7 +1757,6 @@
 
   var api = {
     versao: APP_VER,
-    getPrepostoProfile: getPrepostoProfile, savePrepostoProfile: savePrepostoProfile,
     isConfigured: isConfigured,
     isAdmin: isAdmin, listas: listasLocal, saveListas: saveListas, loadListas: loadListas, limpaAeronaves: limpaAeronaves,
     boot: boot,
