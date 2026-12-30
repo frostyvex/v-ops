@@ -46,7 +46,7 @@ test('não usa os fundos quadrados dos vetores de pessoa/grupo',()=>{
   assert(svg.includes('viewBox="9 25 38 28"'));
 });
 test('versão atualizada e editor de prévia preservado',()=>{
-  assert(ver.includes("self.VOPS_VERSAO='4.35.0'"));
+  assert(ver.includes("self.VOPS_VERSAO='4.35.1'"));
   assert(html.includes('Conferir e editar dados do modelo'));
   assert(html.includes('baixarImagemDesembarque()'));
   assert(html.includes('baixarPdfDesembarque()'));
