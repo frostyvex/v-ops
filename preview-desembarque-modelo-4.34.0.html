@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V-OPS 4.34.0 · Prévia do modelo mestre de desembarque</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf0f4;color:#1c2836;font:15px Arial,Helvetica,sans-serif}.wrap{max-width:1100px;margin:0 auto;padding:24px}.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}.bar strong{font-size:20px}.actions{display:flex;gap:8px;flex-wrap:wrap}button{border:1px solid #ccd4dd;background:#fff;border-radius:9px;padding:10px 14px;cursor:pointer;font-weight:700;color:#172b40}.primary{background:#06213d;color:#fff;border-color:#06213d}.preview{background:#fff;border:1px solid #d8dee6;border-radius:14px;padding:10px;box-shadow:0 5px 20px #1a2a3b18}.preview img{display:block;width:100%;height:auto}.caption{font-size:12px;color:#657384;margin-top:12px}@media(max-width:600px){.wrap{padding:10px}.bar strong{font-size:17px}}
+</style>
+<script src="desembarque-imagem.js"></script>
+</head>
+<body><main class="wrap"><div class="bar"><strong>V-OPS 4.34.0 · Modelo mestre MODEC</strong><div class="actions"><button class="primary" id="png">Baixar PNG</button><button id="pdf">Baixar PDF</button></div></div><div class="preview"><img id="image" alt="Prévia do modelo mestre MODEC"></div><div class="caption">Dados demonstrativos baseados no exemplo PR-JBQ. A arte é construída por um modelo SVG fixo; o texto não é desenhado por IA. Os cartões azuis dos veículos permanecem idênticos.</div></main>
+<script>
+const data=VOPSDesembarqueImagem.fromVehicles({
+ company:'MODEC',prefix:'PR-JBQ',arrivalTime:'12:45',preposto:'Geralt de Rívia',vehicles:[
+ {number:'115',passengers:[{name:'Luz Morena De Orion Da Silva',destination:'Aeroporto Galeão - GIG'},{name:'Baby Dinossauro Da Silva Sauro',destination:'Aeroporto Galeão - GIG'}]},
+ {number:'146',passengers:[{name:'Garen Demacia Franco',destination:'Rodoviária Novo Rio'},{name:'Johnny Silverhand Neto',destination:'Rodoviária Novo Rio'},{name:'Jaskier Dandelion Bardo',destination:'Rodoviária Novo Rio'},{name:'Evelyn De Runeterra Sadomaso',destination:'Shopping Estrada Campos'}]},
+ {number:'152',passengers:[{name:'Astarion Ancunin Vampiro',destination:'Aeroporto Galeão - GIG'},{name:'Ulfric Stormcloak De Skyrim',destination:'Aeroporto Galeão - GIG'}]},
+ {number:'144',passengers:[{name:'Jinx Psiquiatra De Zaun',destination:'SDU / Hotel Royal Regency Palace Fla'}]}
+ ]
+});
+let pngBlob;
+(async()=>{const b=await VOPSDesembarqueImagem.renderBlob(data);pngBlob=b;document.getElementById('image').src=URL.createObjectURL(b)})();
+document.getElementById('png').onclick=()=>{if(!pngBlob)return;const a=document.createElement('a');a.href=URL.createObjectURL(pngBlob);a.download='desembarque-PR-JBQ-modelo-mestre.png';a.click()};
+document.getElementById('pdf').onclick=async()=>{const b=await VOPSDesembarqueImagem.renderPdfBlob(data),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='desembarque-PR-JBQ-modelo-mestre.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)};
+</script></body></html>
