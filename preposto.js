@@ -5,7 +5,6 @@
   'use strict';
 
   var KEY = 'vops_preposto_nome';
-  var PROFILE_KEY = 'vops_preposto_profile_v1';
   var initialized = false;
   var gateWasLocked = false;
 
@@ -52,18 +51,11 @@
     }
     try {
       root.localStorage.setItem(KEY, name);
-      var profile = { name: name, updatedAt: Date.now() };
-      root.localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-      syncToCloud(profile);
       return { ok: true, name: name };
     } catch (e) {
       return { ok: false, error: 'Não foi possível salvar neste aparelho. Verifique o armazenamento do navegador e tente novamente.' };
     }
   }
-
-  function readProfile() { try { var p=JSON.parse(root.localStorage.getItem(PROFILE_KEY)||'null'); if(p&&isValid(p.name))return p; } catch(e) {} var n=get(); return n?{name:n,updatedAt:0}:null; }
-  function syncToCloud(profile) { try { var C=root.VOPSCloud; if(C&&typeof C.savePrepostoProfile==='function') C.savePrepostoProfile(profile).then(function(r){ if(r&&r.ok){ var f=readProfile(); if(f&&f.name===profile.name){f.syncedAt=Date.now();root.localStorage.setItem(PROFILE_KEY,JSON.stringify(f));} } }); } catch(e) {} }
-  function syncCloud() { var C=root.VOPSCloud; if(!C||typeof C.getPrepostoProfile!=='function')return Promise.resolve({ok:false}); return C.getPrepostoProfile().then(function(remote){ var local=readProfile(); if(remote&&isValid(remote.name)&&(!local||(Number(remote.updatedAt)||0)>(Number(local.updatedAt)||0))){ root.localStorage.setItem(KEY,remote.name);root.localStorage.setItem(PROFILE_KEY,JSON.stringify(remote));return {ok:true,source:'cloud'}; } if(local&&isValid(local.name)){syncToCloud(local);return {ok:true,source:'local'};}return {ok:false}; }).catch(function(){return {ok:false,localOnly:true};}); }
 
   function showGate() {
     var gate = root.document && root.document.getElementById('vops-preposto-gate');
@@ -101,7 +93,7 @@
     var name = get();
     return '<div class="cd" id="vops-preposto-profile">' +
       '<b>Perfil do Preposto</b>' +
-      '<p class="sm" style="margin-top:6px">Informe seu nome e sobrenome. Essa identificação será disponibilizada aos módulos do V-OPS que preencherem formulários do Teams ou gerarem planilhas com o responsável pelo desembarque. O nome é salvo neste aparelho e, quando você entra na conta V-OPS, sincronizado para os outros dispositivos. Pode ser alterado aqui.</p>' +
+      '<p class="sm" style="margin-top:6px">Informe seu nome e sobrenome. Essa identificação será disponibilizada aos módulos do V-OPS que preencherem formulários do Teams ou gerarem planilhas com o responsável pelo desembarque. O nome fica salvo neste navegador/aparelho e pode ser alterado aqui.</p>' +
       '<label class="sm" for="vops-preposto-settings-name">Nome do preposto</label>' +
       '<input id="vops-preposto-settings-name" type="text" maxlength="80" autocomplete="name" autocapitalize="words" spellcheck="true" placeholder="Ex.: Ana da Silva" value="' + escapeHTML(name) + '">' +
       '<p id="vops-preposto-settings-feedback" class="sm" role="status" aria-live="polite">' + (name ? 'Nome cadastrado: <b>' + escapeHTML(name) + '</b>.' : 'Cadastre pelo menos dois nomes.') + '</p>' +
@@ -146,7 +138,7 @@
     settingsCard: settingsCard,
     saveSettings: saveSettings,
     showGate: showGate,
-    init: init, syncCloud: syncCloud
+    init: init
   };
 
   root.VOPSPreposto = api;
