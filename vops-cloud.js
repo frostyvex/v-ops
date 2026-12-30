@@ -71,7 +71,8 @@
   var K_PV = 'loc6_pv';
   var K_CL = 'loc6_cl';
   var ADMIN_EMAILS = ['frostyvex@gmail.com'];
-  var LISTAS_KEYS = ['empresas', 'destinos'];   /* para criar outra lista no futuro: acrescente o nome aqui, no teste, nas regras e em ADM_BLOCOS (index.html) */
+  var LISTAS_KEYS = ['empresas', 'destinos'];   /* listas textuais; aeronaves usa estrutura própria abaixo */
+  var AERONAVES_INICIAIS = [{ prefix: 'PR-CGO', modelo: 'AW139', cia: 'Omni' }];
   var K_CM = 'loc6_cm';
   var K_PMD = 'loc6_pmd';   /* exclusões de memória por passageiro (para a exclusão chegar aos outros aparelhos) */
   var K_FLIGHT = 'loc6_';
@@ -1487,6 +1488,7 @@
     paintChip();
     paintConflicts();
     paintCfgCard();
+    try { if (root && root.refreshAdminCard) root.refreshAdminCard(); } catch (e) {}
   }
 
   function paintCfgCard() {
@@ -1713,25 +1715,50 @@
   /* ─────────────────────────── API pública ────────────────────────── */
   function isAdmin() { var e = st.user && String(st.user.email || '').toLowerCase(); return !!e && ADMIN_EMAILS.indexOf(e) >= 0; }
   function limpaLista(a) { var m = {}, out = []; (Array.isArray(a) ? a : []).forEach(function (x) { x = String(x == null ? '' : x).trim(); var k = x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); if (x.length >= 2 && x.length <= 60 && !m[k]) { m[k] = 1; out.push(x); } }); return out.slice(0, 500); }
-  function listasLocal() { var o = jget(K_CL, null) || {}; var r = { upd: o.upd || 0 }; LISTAS_KEYS.forEach(function (k) { r[k] = Array.isArray(o[k]) ? o[k] : []; }); return r; }
-  function applyListas() { try { if (root && root.listasShared) root.listasShared(); } catch (e) {} }
+  function limpaAeronaves(a) {
+    var seen = {}, out = [];
+    (Array.isArray(a) ? a : []).forEach(function (x) {
+      if (!x || typeof x !== 'object') return;
+      var prefix = String(x.prefix || x.prefixo || '').trim().toUpperCase();
+      var modelo = String(x.modelo || x.model || '').trim();
+      var cia = String(x.cia || x.companhia || '').trim();
+      var key = prefix.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      if (!/^[A-Z]{2}-[A-Z]{3}$/.test(prefix) || modelo.length < 2 || modelo.length > 40 || cia.length < 2 || cia.length > 60 || seen[key]) return;
+      seen[key] = 1; out.push({ prefix: prefix, modelo: modelo, cia: cia });
+    });
+    return out.slice(0, 500);
+  }
+  function listasLocal() {
+    var o = jget(K_CL, null) || {}, r = { upd: o.upd || 0 };
+    LISTAS_KEYS.forEach(function (k) { r[k] = Array.isArray(o[k]) ? o[k] : []; });
+    r.aeronaves = Object.prototype.hasOwnProperty.call(o, 'aeronaves') ? limpaAeronaves(o.aeronaves) : AERONAVES_INICIAIS.map(function (x) { return Object.assign({}, x); });
+    return r;
+  }
+  function applyListas() { try { if (root && root.listasShared) root.listasShared(); if (root && root.refreshAdminCard) root.refreshAdminCard(); } catch (e) {} }
   function loadListas() {
     if (!st.uid || !st.adapter || !st.adapter.getListas) return Promise.resolve();
     return st.adapter.getListas().then(function (d) {
-      if (d && d.schema === 1) { var o = { upd: d.upd || 0 }; LISTAS_KEYS.forEach(function (k) { o[k] = limpaLista(d[k]); }); jset(K_CL, o); applyListas(); }
+      if (d && d.schema === 1) {
+        var o = { upd: d.upd || 0 };
+        LISTAS_KEYS.forEach(function (k) { o[k] = limpaLista(d[k]); });
+        /* Migração compatível: documentos anteriores não tinham o campo aeronaves. */
+        o.aeronaves = Object.prototype.hasOwnProperty.call(d, 'aeronaves') ? limpaAeronaves(d.aeronaves) : listasLocal().aeronaves;
+        jset(K_CL, o); applyListas();
+      }
     }).catch(function () { /* sem permissão ou sem internet: segue com a cópia local */ });
   }
   function saveListas(obj) {
     if (!isAdmin() || !st.adapter || !st.adapter.setListas) return Promise.reject(new Error('sem permissão'));
     var d = { schema: 1, upd: Date.now(), por: String(st.user.email || '') };
     LISTAS_KEYS.forEach(function (k) { d[k] = limpaLista(obj && obj[k]); });
-    return st.adapter.setListas(d).then(function () { var o = { upd: d.upd }; LISTAS_KEYS.forEach(function (k) { o[k] = d[k]; }); jset(K_CL, o); applyListas(); return true; });
+    d.aeronaves = limpaAeronaves(obj && Array.isArray(obj.aeronaves) ? obj.aeronaves : listasLocal().aeronaves);
+    return st.adapter.setListas(d).then(function () { var o = { upd: d.upd }; LISTAS_KEYS.forEach(function (k) { o[k] = d[k]; }); o.aeronaves = d.aeronaves; jset(K_CL, o); applyListas(); return true; });
   }
 
   var api = {
     versao: APP_VER,
     isConfigured: isConfigured,
-    isAdmin: isAdmin, listas: listasLocal, saveListas: saveListas, loadListas: loadListas,
+    isAdmin: isAdmin, listas: listasLocal, saveListas: saveListas, loadListas: loadListas, limpaAeronaves: limpaAeronaves,
     boot: boot,
     signIn: signIn,
     signOutNow: signOutNow,

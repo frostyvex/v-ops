@@ -96,7 +96,7 @@ test('index carrega o renderer e mantém controles de imagem/download', () => {
   assert(html.includes('VOPSPreposto.get()'));
 });
 test('versão e cache offline incluem o módulo novo', () => {
-  assert(ver.includes("self.VOPS_VERSAO='4.32.0'"));
+  assert(ver.includes("self.VOPS_VERSAO='4.33.0'"));
   assert(sw.includes("'./desembarque-imagem.js'"));
 });
 test('bloco azul de veículo possui largura e altura fixas no renderer', () => {

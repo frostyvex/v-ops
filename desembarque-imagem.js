@@ -1,4 +1,4 @@
-/* V-OPS 4.32.0 · Gerador visual de desembarque MODEC.
+/* V-OPS 4.33.0 · Gerador visual de desembarque MODEC.
    Renderização determinística em Canvas; nenhum texto da imagem é gerado por IA. */
 (function (root) {
   'use strict';
