@@ -1,11 +1,11 @@
 // ==UserScript==
-// @name         V-OPS Assistant Beta
+// @name         V-OPS Assistant
 // @namespace    https://frostyvex.github.io/vops-assistant
-// @updateURL    https://frostyvex.github.io/v-ops.beta/assistant/vops-assistant.user.js
-// @downloadURL  https://frostyvex.github.io/v-ops.beta/assistant/vops-assistant.user.js
-// @version      0.3.3
-// @description  Assistente Beta V-OPS MV23: ponte de comunicação multiplataforma, preenchimento e anexo; nunca salva.
-// @match        https://frostyvex.github.io/v-ops.beta/*
+// @updateURL    https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js
+// @downloadURL  https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js
+// @version      0.3.4
+// @description  V-OPS Assistant MV23: preenchimento assistido e anexo; nunca salva o formulário.
+// @match        https://frostyvex.github.io/v-ops/*
 // @match        https://modec.sharepoint.com/teams/TT-Jacarepagu-MV23/*
 // @run-at       document-idle
 // @noframes
@@ -21,11 +21,11 @@
 (function () {
   'use strict';
 
-  const VERSION = '0.3.3';
+  const VERSION = '0.3.4';
   const STORE_KEY = 'vops-assistant-demo-payload-v1';
   const LIVE_STORE_KEY = 'vops-assistant-live-payload-v1';
   const IMAGE_STORE_KEY = 'vops-assistant-live-image-v1';
-  const BETA_PAGE = document.querySelector('meta[name="vops-assistant-beta"][content="true"]') !== null || (location.hostname === 'frostyvex.github.io' && /^\/v-ops\.beta(?:\/|$)/i.test(location.pathname));
+  const BETA_PAGE = false;
   const VOPS_PAGE = location.hostname === 'frostyvex.github.io' && (document.querySelector('script[src*=\"v-drops.js\"]') !== null || (document.title.includes('V-OPS') && document.querySelector('link[rel=\"manifest\"]') !== null) || /^\/v-ops(?:\/|$)/i.test(location.pathname));
   const SHAREPOINT_HOST = location.hostname === 'modec.sharepoint.com';
   const MV23_LIST_ID = '7DF668AF-10ED-41F0-B197-60DA80BCE846';
@@ -417,7 +417,7 @@
       .diag{margin-top:10px;border:1px solid #514064;border-radius:9px;background:#191322;padding:8px}.diag-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:11px}.diag-count{color:#c0afd9;font-weight:500}.diag-log{margin:7px 0 0;max-height:135px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:10px/1.45 ui-monospace,Consolas,monospace;color:#ddd2eb}.diag-actions{display:flex;gap:6px;margin-top:7px}.diag-actions .btn{flex:1;font-size:10px;padding:7px 5px}
     </style>
     <div class="panel" role="status" aria-live="polite">
-      <div class="head"><span class="brand">V-OPS Assistant</span><span class="beta">BETA 0.3.3 · INTEGRAÇÃO</span></div>
+      <div class="head"><span class="brand">V-OPS Assistant</span><span class="beta">V-OPS 0.3.4 · PRODUÇÃO</span></div>
       <div class="body" id="content"><div class="empty">Verificando se há um pacote fictício aguardando…</div></div>
     </div>
     <div class="reopen-wrap hidden" id="reopen-wrap"><button class="reopen" id="reopen" type="button" aria-label="Reexibir V-OPS Assistant">Reexibir</button></div>`;

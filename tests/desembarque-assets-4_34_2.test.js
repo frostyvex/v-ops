@@ -50,6 +50,6 @@ test('exportação permanece sem referências externas de rede', () => {
   assert(svg.includes('Desembarque realizado pelo preposto Badera Mohamed.'));
 });
 test('versão atualizada para 4.35.0', () => {
-  assert(version.includes("self.VOPS_VERSAO='4.35.4'"));
+  assert(version.includes("self.VOPS_VERSAO='4.35.5'"));
 });
 console.log('\n' + passed + ' testes de vetores e marca passaram.');

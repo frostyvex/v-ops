@@ -1,9 +1,9 @@
-# V-OPS Assistant Beta 0.3.3
+# V-OPS Assistant 0.3.4 — produção
 
-Instalado pelo laboratório `../assistant-lab.html`.
+Userscript de produção para a aplicação principal `https://frostyvex.github.io/v-ops/` e SharePoint MV23.
 
-Este userscript executa somente em:
-- `https://frostyvex.github.io/v-ops.beta/*`
-- formulário Novo item da lista Status de Voos em `modec.sharepoint.com/teams/TT-Jacarepagu-MV23/*`
+Instalação/atualização: abra `vops-assistant.user.js` no navegador com Tampermonkey/Userscripts instalado. O endereço de atualização é `https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js`.
 
-Não executa no site operacional `frostyvex.github.io/v-ops/`. Após homologação, uma cópia estável será preparada com metadados próprios para produção.
+Desative o userscript Beta 0.3.3 antes de usar esta versão no SharePoint, pois os dois perfis atendem à mesma página SharePoint MV23. Não execute as duas versões simultaneamente no mesmo navegador.
+
+O Assistant preenche campos e anexa a imagem, mas nunca clica em Salvar.

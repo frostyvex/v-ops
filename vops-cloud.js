@@ -1554,14 +1554,6 @@
   function boot() {
     if (st.booted || !DOC) return;
     st.booted = true;
-    if (root.VOPS_BETA_LOCAL === true) {
-      // Esta cópia está isolada do Firebase de produção: opera apenas no localStorage deste domínio.
-      st.localOnly = true;
-      hideGate();
-      setStatus('local', 'Ambiente Beta: dados locais, sem sincronização com produção.');
-      paintAll();
-      return;
-    }
     if (!isConfigured()) {
       showGate();
       setStatus('idle', 'Firebase não configurado');

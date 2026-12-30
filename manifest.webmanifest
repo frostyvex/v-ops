@@ -1,7 +1,7 @@
 {
-  "name": "V-OPS Beta · Ambiente de testes",
-  "short_name": "V-OPS Beta",
-  "description": "Ambiente de testes local do V-OPS; não usar em operação real.",
+  "name": "V-OPS · Flight & Ground Operations",
+  "short_name": "V-OPS",
+  "description": "Check-in, status do voo e desembarque",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
