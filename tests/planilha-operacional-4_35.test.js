@@ -221,6 +221,16 @@ test('cópia diária seleciona somente voos operacionais da data local e gera TS
   assert(valid.ok&&valid.perLine.every(x=>x.tabs===13&&x.fields===14));
   assert.strictEqual(copied.split('\n').length,2);
 });
+test('cópia diária inclui voo sem horário depois dos horários válidos, mantém ordem estável e elimina duplicados', () => {
+  const start=html.indexOf('function opPlanilhaTodayKey()'),end=html.indexOf('\n\n/* ══ ETAPA 2 · STATUS DO VOO',start);
+  const now=new Date(),iso=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0'),br=String(now.getDate()).padStart(2,'0')+'/'+String(now.getMonth()+1).padStart(2,'0')+'/'+now.getFullYear();
+  const a=record(cases[0]),b=record(cases[1]),c=record(cases[2]);a.m.date=b.m.date=c.m.date=br;a.m.etd='11:00';b.m.etd='';c.m.etd='';
+  const db={a,b,c};const context={Date,ID:'',S:{},isoOf:d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),ixFull:()=>[{id:'a',d:iso,f:0},{id:'b',d:iso,f:0},{id:'c',d:iso,f:0},{id:'a',d:iso,f:0}],opPlanilhaRecord:id=>db[id]||null,dkey:d=>{const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(d.m.date||'');return m?m[3]+'-'+m[2]+'-'+m[1]:''},window:{VOPSPlanilhaOperacional:API}};
+  vm.runInNewContext(html.slice(start,end),context);
+  assert.deepStrictEqual(Array.from(context.opPlanilhaTodayRecords(),x=>x.id),['a','b','c']);
+  context.ixFull=()=>[];assert.strictEqual(context.opPlanilhaTodayRecords().length,0);
+  context.ixFull=()=>[{id:'b',d:iso,f:0}];assert.deepStrictEqual(Array.from(context.opPlanilhaTodayRecords(),x=>x.id),['b']);
+});
 test('edição manual da interface normaliza data, troca e horários antes de salvar', () => {
   const start=html.indexOf('function opPlanilhaEditCell(id,index,value)');
   const end=html.indexOf('\nfunction opPlanilhaObservationToggle',start);
@@ -257,5 +267,6 @@ test('controle de observação salva Sim/Não e mantém o texto para reativaçã
 });
 test('versão avançada do build 4.35.3', () => assert(version.includes("self.VOPS_VERSAO='4.35.7'")));
 console.log('\n'+count+' testes de exportação tabulada passaram.');
+
 
 
