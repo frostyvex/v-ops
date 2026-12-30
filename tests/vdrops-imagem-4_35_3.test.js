@@ -1,0 +1,18 @@
+const fs=require('fs'),assert=require('assert');
+const root=__dirname+'/..';
+const src=fs.readFileSync(root+'/v-drops.js','utf8');
+const html=fs.readFileSync(root+'/index.html','utf8');
+assert(src.includes("version:'0.1.4'"));
+assert(src.includes('async function sendImage(blob,fileName,meta)'));
+assert(src.includes('async function clipboardReadImage()'));
+assert(src.includes('function assertAssistantReady(node)'));
+assert(src.includes('Atualize o userscript para 0.3.4 ou superior'));
+assert(src.includes('id=\"vd-paste-zone\"'));
+assert(src.includes("root.VDrops={version:'0.1.4'"));
+assert(src.includes("name:'vops-assistant-send-image'"));
+assert(src.includes('pasteImage:pasteImage'));
+assert(html.includes('carregarApiVDrops()'));
+assert(html.includes('colarImagemDesembarqueVDrops()'));
+assert(html.includes('Colar imagem da área de transferência'));
+assert(html.includes('Não foi possível carregar v-drops.js. O arquivo precisa estar na raiz'));
+console.log('ok - V-Drops expõe API cedo, transfere PNG e aceita clipboard/paste');
