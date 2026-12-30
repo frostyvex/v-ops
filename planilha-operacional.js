@@ -83,8 +83,8 @@
     var unitRaw = exportCell(m.unit);
     var unitInfo = un[unitRaw];
     var unit = unitRaw === 'BAC' && Array.isArray(unitInfo) ? cleanCell(unitInfo[1]) : unitRaw;
-    var noShow = !!(man.ns && man.ns.on);
-    var material = !!(man.rt && man.rt.on);
+    var noShow = man.ns && typeof man.ns.on === 'boolean' ? man.ns.on : null;
+    var material = man.rt && typeof man.rt.on === 'boolean' ? man.rt.on : null;
     var trocaRaw = cleanCell(man.troca);
     var values = [
       exportCell(m.atend),
@@ -97,8 +97,8 @@
       time24(m.etd),
       time24(man.ci),
       time24(record.op21 && record.op21.depReal),
-      noShow ? 'Sim' : 'Não',
-      material ? 'Sim' : 'Não',
+      noShow == null ? '' : (noShow ? 'Sim' : 'Não'),
+      material == null ? '' : (material ? 'Sim' : 'Não'),
       firstExportValue(record.opPlanilhaPreposto, options.preposto),
       (record.opPlanilhaObsOn === false ? '' : exportCell(record.opPlanilhaObs || ''))
     ];
@@ -141,8 +141,9 @@
       if (!values[pair[0]]) warnings.push(pair[1] + ' sem informação válida');
     });
     if (trocaRaw && !values[6]) warnings.push('TROCA fora do padrão NNxNN; campo exportado vazio');
-    if (!man.ns || typeof man.ns.on !== 'boolean') warnings.push('NO SHOW sem confirmação; foi utilizado Não');
-    if (!man.rt || typeof man.rt.on !== 'boolean') warnings.push('MATERIAL sem confirmação; foi utilizado Não');
+    if (!man.ns || typeof man.ns.on !== 'boolean') warnings.push('NO SHOW sem confirmação; campo exportado vazio');
+    if (!man.rt || typeof man.rt.on !== 'boolean') warnings.push('MATERIAL sem confirmação; campo exportado vazio');
+    if (record.opPlanilhaObsOn === true && !String(record.opPlanilhaObs || '').trim()) warnings.push('OBSERVAÇÃO marcada Sim sem texto; campo exportado vazio');
     if (!record.opPlanilhaPreposto && !Object.prototype.hasOwnProperty.call(overrides, '12') && options.preposto) warnings.push('PREPOSTO não estava salvo neste atendimento; foi utilizado o perfil atual');
 
     return { columns: COLUMNS.slice(), values: values, warnings: warnings, validFieldCount: values.length };
@@ -167,14 +168,33 @@
   function validateTSV(text, expectedRows) {
     var source = String(text == null ? '' : text);
     var lines = source === '' ? [] : source.split('\n');
-    var perLine = lines.map(function (line) {
-      return { tabs: (line.match(/\t/g) || []).length, fields: line.split('\t').length };
+    var errors = [];
+    var perLine = lines.map(function (line, rowIndex) {
+      var fields = line.split('\t');
+      var rowErrors = [];
+      if (!line) rowErrors.push('linha vazia');
+      if (fields.length !== 14) rowErrors.push('esperados 14 campos');
+      fields.forEach(function (value, index) {
+        var cell = String(value == null ? '' : value).trim();
+        if (/^(?:undefined|null|NaN|N\/A|- vazio -|— vazio —)$/i.test(cell)) rowErrors.push('placeholder na coluna ' + (index + 1));
+        if (index === 1 && cell && dateBR(cell) !== cell) rowErrors.push('DATA inválida');
+        if ((index === 7 || index === 8 || index === 9) && cell && time24(cell) !== cell) rowErrors.push('horário inválido na coluna ' + (index + 1));
+        if (index === 6 && cell && trocaNNxNN(cell) !== cell) rowErrors.push('TROCA inválida');
+        if ((index === 10 || index === 11) && cell && cell !== 'Sim' && cell !== 'Não') rowErrors.push('resposta inválida na coluna ' + (index + 1));
+      });
+      rowErrors.forEach(function (error) { errors.push('Linha ' + (rowIndex + 1) + ': ' + error); });
+      return { tabs: (line.match(/\t/g) || []).length, fields: fields.length, errors: rowErrors };
+    });
+    if (expectedRows != null && perLine.length !== expectedRows) errors.push('Esperadas ' + expectedRows + ' linhas; recebidas ' + perLine.length + '.');
+    perLine.forEach(function (line, index) {
+      if (line.tabs !== 13 && line.errors.indexOf('esperados 14 campos') < 0) errors.push('Linha ' + (index + 1) + ': esperados 13 TABs.');
     });
     return {
-      ok: perLine.length === (expectedRows == null ? perLine.length : expectedRows) &&
-        perLine.every(function (line) { return line.tabs === 13 && line.fields === 14; }),
+      ok: errors.length === 0 && perLine.every(function (line) { return line.tabs === 13 && line.fields === 14; }),
       rowCount: lines.length,
-      perLine: perLine
+      perLine: perLine,
+      errors: errors,
+      warnings: []
     };
   }
 
@@ -192,3 +212,5 @@
   root.VOPSPlanilhaOperacional = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this));
+
+
