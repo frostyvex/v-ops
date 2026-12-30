@@ -1,0 +1,55 @@
+{
+  "package": "V-OPS Assistant Beta 0.3.2",
+  "userscriptVersion": "0.3.2",
+  "checks": [
+    "VOPS page path detection via DOM marker",
+    "Assistant enabled on V-OPS and SharePoint",
+    "clipboard read + paste-event fallback",
+    "image/attendance association validation",
+    "inline JavaScript syntax",
+    "user.js and txt byte-identical"
+  ],
+  "files": [
+    {
+      "file": "PUBLICAR-NO-GITHUB.txt",
+      "bytes": 1481,
+      "sha256": "fdcdb25527a5ccddefc9ce2a2c636df605a544187a9770d347dbc01a36a0bf35"
+    },
+    {
+      "file": "README-INSTALACAO.txt",
+      "bytes": 2674,
+      "sha256": "77d7d56de9aa0d14d784b6ba9f506f5399447b253c1ec90e49736eeb73682df2"
+    },
+    {
+      "file": "assistant/vops-assistant.user.js",
+      "bytes": 83105,
+      "sha256": "a35dbedf9c3059772d5fe7a79bdcd8644ae8c09c0599a1c2d685582941317954"
+    },
+    {
+      "file": "assistant/vops-assistant.user.js.txt",
+      "bytes": 83105,
+      "sha256": "a35dbedf9c3059772d5fe7a79bdcd8644ae8c09c0599a1c2d685582941317954"
+    },
+    {
+      "file": "index.html",
+      "bytes": 29794,
+      "sha256": "4186e06f21891c2a34a3d3aadc12047fe0f136529420b136b3b1e073cf94e479"
+    },
+    {
+      "file": "vops-assistant.user.js",
+      "bytes": 83105,
+      "sha256": "a35dbedf9c3059772d5fe7a79bdcd8644ae8c09c0599a1c2d685582941317954"
+    },
+    {
+      "file": "vops-assistant.user.js.txt",
+      "bytes": 83105,
+      "sha256": "a35dbedf9c3059772d5fe7a79bdcd8644ae8c09c0599a1c2d685582941317954"
+    },
+    {
+      "file": "tests/vdrops-bridge-0_3_2.test.js",
+      "bytes": 762,
+      "sha256": "aa3cd5d0e2ebc0e2abea5393c7227ada05e836f5600d9a4084d5c237a40cd22c"
+    }
+  ],
+  "version": "0.3.2"
+}
