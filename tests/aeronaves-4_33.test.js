@@ -122,7 +122,7 @@ test('migração de documento antigo não sobrescreve lista inicial local', () =
   assert(cloud.includes("Object.prototype.hasOwnProperty.call(d, 'aeronaves') ? limpaAeronaves(d.aeronaves) : listasLocal().aeronaves"));
 });
 test('versão 4.35.0 e estrutura de cache offline preservada', () => {
-  assert(version.includes("self.VOPS_VERSAO='4.35.5'"));
+  assert(version.includes("self.VOPS_VERSAO='4.35.1'"));
   assert(read('sw.js').includes("'./vops-cloud.js'"));
   assert(read('sw.js').includes("'./index.html'"));
 });

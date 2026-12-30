@@ -34,7 +34,7 @@ t('key é separada dos registros operacionais loc6_', () => assert.strictEqual(P
 t('tela obrigatória está no HTML', () => assert(h.includes('id="vops-preposto-gate"') && h.includes('id="vops-preposto-gate-form"')));
 t('tela tem submissão sem opção de fechar/dispensar', () => { const s=h.slice(h.indexOf('id="vops-preposto-gate"'), h.indexOf('<script>',h.indexOf('id="vops-preposto-gate"'))); assert(s.includes('Salvar e continuar')); assert(!/Fechar|Pular|Agora não|Cancelar/.test(s)); });
 t('Configurações inclui Perfil do Preposto', () => assert(h.includes('VOPSPreposto.settingsCard()') && h.includes('Perfil do Preposto')));
-t('versão permanece definida pelo arquivo único versao.js', () => assert(/VOPS_VERSAO='4\.34\.3'/.test(ver)));
+t('versão permanece definida pelo arquivo único versao.js', () => assert(/VOPS_VERSAO='4\.35\.1'/.test(ver)));
 t('service worker inclui preposto.js no cache da versão', () => assert(sw.includes("'./preposto.js'")));
 t('API pública central expõe get/getName e set', () => { const s=fs.readFileSync(apiPath,'utf8'); assert(s.includes('getName: get') && s.includes('get: get') && s.includes('set: set')); });
 
