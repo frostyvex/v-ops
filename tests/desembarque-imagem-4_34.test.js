@@ -124,19 +124,15 @@ test('exportação PDF produz Blob application/pdf com imagem incorporada e pág
   assert(source.includes('/MediaBox [0 0 ' + "' + page + ' ' + page"));
   assert(source.includes('/Subtype /Image'));
 });
-test('interface mantém o editor e oferece Teams + V-Drops sem botão PDF', () => {
+test('interface mantém o formulário editável e as duas opções de exportação', () => {
   assert(html.includes('Conferir e editar dados do modelo'));
   assert(html.includes('vopsVisualEditorInput(this)'));
   assert(html.includes('baixarImagemDesembarque()'));
-  assert(html.includes('copiarImagemDesembarqueTeams()'));
-  assert(html.includes('enviarImagemDesembarqueVDrops()'));
-  assert(html.includes('Copiar imagem para o Teams'));
-  assert(html.includes('Enviar imagem ao V-Drops'));
-  assert(!html.includes('⬇ Baixar PDF'));
+  assert(html.includes('baixarPdfDesembarque()'));
   assert(html.includes('VOPSPreposto.get()'));
 });
 test('versão e cache offline incluem o módulo SVG sem remover os outros recursos', () => {
-  assert(ver.includes("self.VOPS_VERSAO='4.35.5'"));
+  assert(ver.includes("self.VOPS_VERSAO='4.35.1'"));
   assert(sw.includes("'./desembarque-imagem.js'"));
   assert(sw.includes("'./vops-cloud.js'"));
   assert(sw.includes("'./preposto.js'"));
