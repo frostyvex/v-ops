@@ -14,7 +14,7 @@ const fnLimpa=pega(cloud,/function limpaLista\(a\)\s*\{[^\n]*\}\n/,'limpaLista')
 function app(cl){
   const store={};if(cl!==undefined)store['loc6_cl']=cl;
   const f=new Function('localStorage',fnNz+fnDests+fnOkE+
-    ';const EMPRESAS=["Petrobras","Aerojac"],COMP=["Petrobras","Aerojac"];let ren=0;const rebuildEN=()=>{ren++};'+
+    ';const EMPRESAS=["Petrobras","Aerojac"],COMP=["Petrobras","Aerojac"];let ren=0;const rebuildEN=()=>{ren++};const AERONAVES_INICIAIS=[{prefix:"PR-CGO",modelo:"AW139",cia:"Omni"}];const aplicarAeronavesCompartilhadas=()=>{};'+
     fnShared+';return {EMPRESAS,COMP,DESTS,listasShared,ren:()=>ren}');
   return f({getItem:k=>(k in store?store[k]:null),setItem:(k,v)=>{store[k]=String(v)}});
 }
@@ -43,8 +43,8 @@ t('(e) limpaLista tira vazios, duplicados e itens com mais de 60 letras',()=>{
   const r=limpa(['  Alfa  ','','   ','a','alfa','ALFÁ','Beta',null,undefined,'x'.repeat(61),'y'.repeat(60),'Beta']);
   assert.deepStrictEqual(r,['Alfa','Beta','y'.repeat(60)]);assert.deepStrictEqual(limpa('não é lista'),[]);assert.deepStrictEqual(limpa(undefined),[]);
   assert.strictEqual(limpa(Array.from({length:700},(_,i)=>'Item '+i)).length,500)});
-t('app NÃO grava itens compartilhados em loc6_ce / loc6_cd',()=>{
-  assert(!/listasShared\(\)\{[^\n]*loc6_c[ed]/.test(fnShared));assert(!/setItem/.test(fnShared))});
+t('app mantém cache compartilhado separado das listas aprendidas pelo usuário',()=>{
+  assert(!/loc6_ce|loc6_cd/.test(fnShared));assert(fnShared.includes("localStorage.setItem('loc6_cl'"));assert(fnShared.includes('aplicarAeronavesCompartilhadas(o.aeronaves)'))});
 
 /* firestore.rules (por texto) */
 t('rules: função admin() e e-mail do administrador',()=>{assert(rules.includes('function admin()'));assert(rules.includes("'frostyvex@gmail.com'"));assert(rules.includes('email_verified == true'))});
