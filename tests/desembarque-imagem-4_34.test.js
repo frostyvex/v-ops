@@ -1,4 +1,4 @@
-/* V-OPS 4.34.0 · modelo mestre SVG e exportação PNG/PDF */
+/* V-OPS 4.34.3 · modelo mestre SVG e exportação PNG/PDF */
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
@@ -67,7 +67,8 @@ test('modelo mestre é SVG quadrado e inclui cabeçalho, faixa de voo e rodapé'
   assert(m.svg.startsWith('<svg'));
   assert(m.svg.includes('DESEMBARQUE'));
   assert(m.svg.includes('INFORMAÇÕES DE DESEMBARQUE'));
-  assert(m.svg.includes('Aeronave PR-JBQ completou a missão e pousou no Aerojac aprox às'));
+  assert(m.svg.includes('Aeronave PR-JBQ completou a missão e pousou no Aerojac'));
+  assert(m.svg.includes('aprox às 12:45'));
   assert(m.svg.includes('Desembarque realizado pelo preposto Geralt de Rívia.'));
 });
 test('cada veículo recebe bloco azul fixo de 300 por 130, inclusive o carro com mais passageiros', () => {
@@ -85,18 +86,16 @@ test('o carro 146 cresce na área branca sem aumentar o bloco azul', () => {
 test('destino compartilhado é impresso uma única vez por veículo', () => {
   const svg = API.createSVG(sample()).svg;
   const firstCar = svg.slice(svg.indexOf('115'), svg.indexOf('CARRO', svg.indexOf('115') + 4) > -1 ? svg.indexOf('CARRO', svg.indexOf('115') + 4) : svg.length);
-  assert(svg.includes('Aeroporto Galeão -'));
-  assert(svg.includes('GIG'));
-  assert((svg.match(/Aeroporto Galeão -/g) || []).length >= 2); // carros 115 e 152; uma ocorrência em cada cartão
+  assert((svg.match(/>Galeão - GIG<\/tspan>/g) || []).length === 2); // carros 115 e 152; uma ocorrência em cada cartão
 });
 test('modelo mantém nome longo e destino longo sem reduzir fonte', () => {
   const d = API.fromVehicles({ prefix: 'PR-JBQ', arrivalTime: '12:45', vehicles: [{ number: '150', passengers: [{ name: 'Colaborador Com Nome Composto Muito Extenso Para Testar A Quebra De Linha', destination: 'Aeroporto Internacional do Galeão Terminal de Desembarque' }] }] });
   const svg = API.createSVG(d).svg;
   assert(svg.includes('Colaborador Com Nome Composto'));
   assert(svg.includes('>Aeroporto</tspan>'));
-  assert(svg.includes('>Internacional do</tspan>'));
-  assert(svg.includes('font-size="25"'));
-  assert(svg.includes('font-size="21"'));
+  assert(svg.includes('>Internacional</tspan>'));
+  assert(svg.includes('font-size="30"'));
+  assert(svg.includes('font-size="24"'));
 });
 test('seis veículos e nomes longos continuam quadrados e ampliam a prancha sem comprimir cartões', () => {
   const vehicles = Array.from({ length: 6 }, (_, i) => ({ number: String(110 + i), passengers: [
@@ -133,7 +132,7 @@ test('interface mantém o formulário editável e as duas opções de exportaç�
   assert(html.includes('VOPSPreposto.get()'));
 });
 test('versão e cache offline incluem o módulo SVG sem remover os outros recursos', () => {
-  assert(ver.includes("self.VOPS_VERSAO='4.34.2'"));
+  assert(ver.includes("self.VOPS_VERSAO='4.34.3'"));
   assert(sw.includes("'./desembarque-imagem.js'"));
   assert(sw.includes("'./vops-cloud.js'"));
   assert(sw.includes("'./preposto.js'"));
