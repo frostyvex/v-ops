@@ -79,6 +79,13 @@ test('cada registro exportado tem exatamente 13 TABs e 14 campos, inclusive OBSE
   assert(v.ok); assert.strictEqual(v.perLine[0].tabs,13); assert.strictEqual(v.perLine[0].fields,14);
   assert(tsv.endsWith('\t'), 'a última célula vazia deve continuar representada pelo TAB final');
 });
+test('validador rejeita placeholder, horário inválido, campo ausente e linha vazia', () => {
+  const tsv=API.toTSV([built[0]]);
+  assert.strictEqual(API.validateTSV(tsv.replace('Badera Mohamed','undefined'),1).ok,false);
+  assert.strictEqual(API.validateTSV(tsv.replace('14:30','24:30'),1).ok,false);
+  assert.strictEqual(API.validateTSV(tsv.replace(/\t[^\t]*$/, ''),1).ok,false);
+  assert.strictEqual(API.validateTSV(tsv+'\n',1).ok,false);
+});
 test('múltiplos registros ficam em linhas independentes, cada um com 13 TABs', () => {
   const tsv=API.toTSV(built),v=API.validateTSV(tsv,8);
   assert(v.ok); assert.strictEqual(tsv.split('\n').length,8);
@@ -267,6 +274,7 @@ test('controle de observação salva Sim/Não e mantém o texto para reativaçã
 });
 test('versão avançada do build 4.35.3', () => assert(version.includes("self.VOPS_VERSAO='4.35.7'")));
 console.log('\n'+count+' testes de exportação tabulada passaram.');
+
 
 
 
