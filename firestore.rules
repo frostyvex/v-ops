@@ -2,7 +2,7 @@ rules_version = '2';
 
 /* ══════════════════════════════════════════════════════════════════════════
    V-OPS 1.4 · REGRAS DE SEGURANÇA DO CLOUD FIRESTORE
-   Projeto: v-ops (v-ops-8aa9f)
+   Arquivo de referência, não usado neste ambiente local Beta
 
    Princípio: cada pessoa só lê e grava dentro de /users/{seu próprio UID}.
    Não existe leitura aberta, não existe gravação aberta, e ninguém consegue

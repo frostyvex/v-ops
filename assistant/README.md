@@ -1,7 +1,9 @@
-# V-OPS Assistant userscript 0.1.1
+# V-OPS Assistant Beta 0.3.3
 
-Instale `vops-assistant.user.js` pelo link hospedado no GitHub Pages, usando Tampermonkey.
+Instalado pelo laboratório `../assistant-lab.html`.
 
-`vops-assistant.user.js.txt` é a cópia legível para recuperação manual.
+Este userscript executa somente em:
+- `https://frostyvex.github.io/v-ops.beta/*`
+- formulário Novo item da lista Status de Voos em `modec.sharepoint.com/teams/TT-Jacarepagu-MV23/*`
 
-O script é intencionalmente DEMO-only: reconhece somente a lista MV23, guarda um pacote fictício por até 15 minutos e mostra um painel informativo. Não altera os campos nem salva o formulário.
+Não executa no site operacional `frostyvex.github.io/v-ops/`. Após homologação, uma cópia estável será preparada com metadados próprios para produção.
