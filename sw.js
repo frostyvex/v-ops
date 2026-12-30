@@ -4,7 +4,7 @@
 importScripts('versao.js');
 const VERSAO = 'v-ops-' + self.VOPS_VERSAO;
 const CACHE = 'vops-' + VERSAO;
-const ARQUIVOS = ['./', './index.html', './versao.js', './vops-cloud.js', './firebase-config.js', './manifest.webmanifest', './splash-poster.jpg', './splash-bg.jpg', './apple-touch-icon-v2.png', './favicon-64-v2.png', './icon-192-v2.png', './icon-512-v2.png', './icon-maskable-192-v2.png', './icon-maskable-512-v2.png', './vendor/pdfjs/pdf.min.mjs', './vendor/pdfjs/pdf.worker.min.mjs'];
+const ARQUIVOS = ['./', './index.html', './versao.js', './preposto.js', './vops-cloud.js', './firebase-config.js', './manifest.webmanifest', './splash-poster.jpg', './splash-bg.jpg', './apple-touch-icon-v2.png', './favicon-64-v2.png', './icon-192-v2.png', './icon-512-v2.png', './icon-maskable-192-v2.png', './icon-maskable-512-v2.png', './vendor/pdfjs/pdf.min.mjs', './vendor/pdfjs/pdf.worker.min.mjs'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS)).then(() => self.skipWaiting()));
