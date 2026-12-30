@@ -133,13 +133,20 @@ span.w{display:inline-flex;align-items:center;padding:2px 10px;margin:0 4px;bord
 .dot{width:12px;height:12px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px rgba(101,220,192,.30);animation:vpulse 2.4s ease-in-out infinite}
 @keyframes vpulse{50%{box-shadow:0 0 0 7px rgba(101,220,192,.10)}}
 #vclk{color:var(--mu);font-variant-numeric:tabular-nums;white-space:nowrap}
-#fb{display:none;justify-content:center;align-items:center;flex-wrap:wrap;gap:5px 6px;margin:8px 12px 10px;padding:10px 12px;background:#0b0b0d;border:2px solid #5b5f66;border-radius:12px;box-shadow:inset 0 0 0 2px #000,inset 0 2px 12px rgba(0,0,0,.9),0 3px 10px rgba(0,0,0,.35);font:800 clamp(17px,4.8vw,28px)/1.1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;letter-spacing:.08em;text-transform:uppercase;color:#f5f5f0}
-#fb span{padding:3px 7px;border-radius:5px;background:linear-gradient(180deg,#1d1e22 0 49%,#08080a 50% 100%);text-shadow:0 0 7px rgba(255,255,255,.2)}
-#fb .p,#fb .c{color:#f6b800;text-shadow:0 0 9px rgba(246,184,0,.5)}
-#fb .s,#fb .b{color:#f5f5f0}
-#fb i{display:none}
-#fb u{flex:0 0 100%;height:0}
-@media (min-width:700px){#fb u{display:none}}
+/* 4.34.1 · faixa de identificação do voo: identidade V-OPS e uma única linha em qualquer largura. */
+#fb{display:none;justify-content:center;align-items:center;flex-wrap:nowrap;gap:5px;margin:8px 12px 10px;padding:7px 9px;min-width:0;max-width:calc(100% - 24px);overflow:hidden;white-space:nowrap;background:var(--sf);border:1px solid var(--bd);border-radius:12px;box-shadow:var(--sh2);font:800 clamp(12px,2.1vw,18px)/1.15 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;letter-spacing:.015em;text-transform:uppercase;color:var(--tx)}
+#fb span{display:inline-flex;align-items:center;justify-content:center;flex:0 1 auto;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 7px;border:1px solid var(--bd);border-radius:8px;background:var(--cd);color:var(--tx);text-shadow:none}
+#fb .p{flex:0 1 auto;max-width:30%;background:var(--lv);border-color:var(--bd);color:var(--dk)}
+#fb .c{flex:0 1 auto;max-width:38%;background:var(--cd);color:var(--lk)}
+#fb .s{flex:0 0 auto;background:linear-gradient(135deg,var(--pr),var(--p2));border-color:transparent;color:#fff}
+#fb .b{flex:0 0 auto;background:var(--cd);color:var(--lk)}
+#fb i,#fb u{display:none}
+@media (max-width:479px){
+ #fb{justify-content:space-between;gap:3px;margin:7px 8px 9px;padding:5px 6px;font-size:clamp(10px,3.35vw,13px);letter-spacing:0;border-radius:10px}
+ #fb span{padding:3px 4px;border-radius:6px}
+ #fb .p{max-width:24%}
+ #fb .c{max-width:35%}
+}
 
 /* ── Menu lateral (computador e tablet) ── */
 #vsn{display:none;position:fixed;z-index:25;top:0;left:0;bottom:0;width:var(--sw);padding:16px 14px;flex-direction:column;gap:6px;overflow-y:auto;background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);border-right:1px solid var(--glass-bd)}
@@ -2037,13 +2044,14 @@ function pdfBox(){const mt=$('#mt');if(!mt||$('#pdfbox'))return;const c=mt.close
 
 if(ID&&S.m){S.ok?app():rev()}else if(ID)home();else inicio();
 
-/* ══ PAINEL ROXO NO TOPO (fbar): mostra unidade · horário · prefixo do voo aberto e troca o título da aba do navegador. ══ */
+/* ══ FAIXA DE IDENTIFICAÇÃO DO VOO (fbar): unidade · local · horário · prefixo. Mantém uma única linha no celular. ══ */
 function fbar(){const f=$('#fb'),t=$('#hd');if(!f||!t)return;const m=S.m||{};let g=[];
  if(S.free)g=[['p','Desembarque livre'],['c',S.fu],['b',m.prefix],['s',S.pouso]];
  else if(S.fl)g=[['p','Locatrans livre'],['c',S.lo&&S.lo.un],['b',S.lo&&S.lo.pf]];
  else if(m.unit||m.prefix||m.etd)g=[['p',m.unit],['c',m.unit&&UN[m.unit]&&UN[m.unit][1]!==m.unit?UN[m.unit][1]:''],['s',m.etd],['b',m.prefix]];
  g=g.filter(x=>x[1]);const on=!!g.length;
- f.style.display=on?'flex':'none';f.innerHTML=g.map(x=>`<span class="${x[0]}">${E(x[1])}</span>`).join('<i>·</i>').replace('</span><i>·</i><span class="s">','</span><u></u><span class="s">');
+ f.style.display=on?'flex':'none';f.innerHTML=g.map(x=>`<span class="${x[0]}" title="${E(x[1])}">${E(x[1])}</span>`).join('');
+ f.setAttribute('aria-label',on?'Identificação do voo: '+g.map(x=>x[1]).join(', '):'');
  document.title=on?g.map(x=>x[1]).join(' · ')+' — V-OPS':'V-OPS';
  document.body.style.paddingTop=t.offsetHeight+'px'}
 try{new MutationObserver(lockFin).observe($('#app'),{childList:true,subtree:true});new MutationObserver(fbar).observe($('#app'),{childList:true});addEventListener('resize',fbar);fbar()}catch(e){}
