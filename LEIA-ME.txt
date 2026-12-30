@@ -1,18 +1,15 @@
-V-OPS Beta — correção da verificação do assistente
+V-OPS BETA — AMBIENTE ISOLADO DE TESTES
+Build do aplicativo: 4.35.4
+V-Drops: 0.1.3
+V-OPS Assistant Beta: 0.3.3
 
-Arquivo: index.html
-Destino: raiz do repositório frostyvex/v-ops.beta
+Este ZIP é EXCLUSIVAMENTE para o repositório frostyvex/v-ops.beta.
+Não publique este pacote no repositório frostyvex/v-ops.
 
-Como aplicar:
-1. Abra o repositório no GitHub.
-2. Abra o arquivo index.html que fica na raiz.
-3. Substitua todo o conteúdo pelo index.html deste pacote.
-4. Faça Commit changes.
-5. Abra https://frostyvex.github.io/v-ops.beta/ e atualize com Ctrl+F5.
-6. Clique em Verificar assistente.
+A cópia Beta é um ambiente local: não contém configuração Firebase de produção,
+não sincroniza voos com a nuvem operacional e usa armazenamento próprio do domínio.
+Use apenas dados fictícios. O formulário SharePoint MV23 continua sendo o destino
+real da homologação; nunca clique em Salvar durante os testes.
 
-Correção: cria o temporizador de segurança antes de enviar o sinal ao userscript.
-Assim, quando a resposta chegar, o evento vops-assistant-pong consegue cancelar
-o temporizador correto, evitando que a mensagem de sucesso seja sobrescrita.
-
-O pacote contém apenas a página Beta. Não altera o userscript nem o V-OPS de produção.
+Página principal Beta: https://frostyvex.github.io/v-ops.beta/
+Laboratório/instalação do Assistant: https://frostyvex.github.io/v-ops.beta/assistant-lab.html

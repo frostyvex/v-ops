@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#5426A8"><meta name="description" content="V-OPS · Flight &amp; Ground Operations"><link rel="apple-touch-icon" href="apple-touch-icon-v2.png"><link rel="icon" type="image/png" sizes="64x64" href="favicon-64-v2.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="V-OPS"><link rel="preload" as="image" href="splash-poster.jpg"><link rel="preload" as="video" href="splash.mp4" type="video/mp4">
-<title>V-OPS · Flight &amp; Ground Operations</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#5426A8"><meta name="vops-assistant-beta" content="true"><meta name="description" content="V-OPS · Flight &amp; Ground Operations"><link rel="apple-touch-icon" href="apple-touch-icon-v2.png"><link rel="icon" type="image/png" sizes="64x64" href="favicon-64-v2.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="V-OPS"><link rel="preload" as="image" href="splash-poster.jpg"><link rel="preload" as="video" href="splash.mp4" type="video/mp4">
+<title>V-OPS Beta · Ambiente de testes</title>
 <script>try{var _z=parseFloat(localStorage.getItem("vopsz"));if(_z>=.6&&_z<=1.6)document.documentElement.style.setProperty("--z",_z)}catch(e){}</script>
-<!-- V-OPS 1.4 · configuração pública do Firebase (projeto v-ops-8aa9f). Não há segredo aqui: a proteção está nas regras do Firestore. -->
+<!-- V-OPS Beta · Firebase desativado neste ambiente local e isolado. -->
 <script>/* Sem zoom por pinça/duplo toque (parece app). O tamanho da interface é ajustado pelos botões + e − do cabeçalho. */
 ["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(x){x.preventDefault()},{passive:false})});
 document.addEventListener("touchmove",function(x){if(x.touches&&x.touches.length>1)x.preventDefault()},{passive:false});
@@ -11,7 +11,8 @@ document.addEventListener("dblclick",function(x){x.preventDefault()},{passive:fa
 <script src="versao.js"></script>
 <script src="firebase-config.js"></script>
 <script src="preposto.js"></script>
-<script src="v-drops.js" defer></script>
+<script src="./vops-diagnostics.js" defer></script>
+<script src="./v-drops.js" defer></script>
 <script src="desembarque-imagem.js"></script>
 <script src="planilha-operacional.js"></script>
 <script>try{if(window.VOPS_FIREBASE&&VOPS_FIREBASE.apiKey)document.documentElement.dataset.vopsGate='1'}catch(e){}</script>
@@ -496,6 +497,7 @@ animation:vopsSplashOut .01s linear 9s forwards}
 .vops-disemb-editor-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .vops-disemb-editor-actions button{flex:1 1 150px}
 @media(max-width:520px){.vops-disemb-grid,.vops-disemb-group{grid-template-columns:1fr}}
+.vops-beta-pill{display:inline-flex;align-items:center;white-space:nowrap;margin:0 6px;padding:4px 8px;border:1px solid #e6b8a0;border-radius:999px;background:#fff3eb;color:#8f341c;font:800 10px system-ui;letter-spacing:.04em}@media(max-width:620px){.vops-beta-pill{font-size:9px;padding:3px 6px;margin:0 3px}}
 </style><noscript><style>#vops-splash{display:none}</style></noscript></head><body><div id="vops-splash" aria-hidden="true"><div class="vs-bg"></div><video id="vops-sv" muted autoplay loop playsinline preload="auto" poster="splash-poster.jpg" disablepictureinpicture disableremoteplayback tabindex="-1"><source src="splash.mp4" type="video/mp4"></video></div>
 <script>(function(){var s=document.getElementById("vops-splash");if(!s)return;var MIN=3000,TC="#1e1064",mt=document.querySelector('meta[name=theme-color]'),old=mt&&mt.getAttribute("content"),gone=0,dom=0,
 rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -540,7 +542,7 @@ setTimeout(hide,8000)})();</script>
 <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></symbol>
 <symbol id="i-car" viewBox="0 0 24 24"><path d="M4 17v-5l2-5h12l2 5v5"/><path d="M3 17h18v2H3z"/><path d="M7 13h.01M17 13h.01"/></symbol>
 </svg>
-<div id="hd"><div id="top"><button class="brand brand-h" onclick="nav('inicio')" aria-label="V-OPS, Flight and Ground Operations. Ir para o Início"><img class="logo" src="icon-192-v2.png" alt="" width="44" height="44"><span><b>V-OPS</b><small>Flight &amp; Ground Operations</small></span></button><div class="hstat"><span class="op"><i class="dot" aria-hidden="true"></i>Operacional<span id="vnet" hidden>&nbsp;· sem internet</span></span><time id="vclk"></time></div><div id="vops-sync" class="vsync" data-s="idle" hidden></div><div id="vops-user" hidden></div><button id="zm" class="icb zb" onclick="zoomBy(-1)" aria-label="Diminuir o tamanho da interface" title="Diminuir interface">A<small>−</small></button><button id="zp" class="icb zb" onclick="zoomBy(1)" aria-label="Aumentar o tamanho da interface" title="Aumentar interface">A<small>+</small></button><button id="vbell" class="icb" onclick="toast('Sem avisos no momento')" aria-label="Avisos: nenhum aviso no momento" title="Avisos"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg></button><button id="th" class="icb" onclick="theme()"></button></div><div id="fb"></div></div>
+<div id="hd"><div id="top"><button class="brand brand-h" onclick="nav('inicio')" aria-label="V-OPS, Flight and Ground Operations. Ir para o Início"><img class="logo" src="icon-192-v2.png" alt="" width="44" height="44"><span><b>V-OPS</b><small>Flight &amp; Ground Operations</small></span></button><div class="hstat"><span class="op"><i class="dot" aria-hidden="true"></i>Operacional<span id="vnet" hidden>&nbsp;· sem internet</span></span><time id="vclk"></time></div><span class="vops-beta-pill" title="Ambiente isolado de testes; não usar dados operacionais">BETA · TESTES</span><div id="vops-sync" class="vsync" data-s="idle" hidden></div><div id="vops-user" hidden></div><button id="zm" class="icb zb" onclick="zoomBy(-1)" aria-label="Diminuir o tamanho da interface" title="Diminuir interface">A<small>−</small></button><button id="zp" class="icb zb" onclick="zoomBy(1)" aria-label="Aumentar o tamanho da interface" title="Aumentar interface">A<small>+</small></button><button id="vbell" class="icb" onclick="toast('Sem avisos no momento')" aria-label="Avisos: nenhum aviso no momento" title="Avisos"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg></button><button id="vops-diag-open" class="icb vops-diag-open" type="button" aria-label="Abrir diagnóstico do V-OPS" title="Diagnóstico · logs e erros"><span aria-hidden="true">🐞</span><span id="vops-diag-count" hidden></span></button><button id="th" class="icb" onclick="theme()"></button></div><div id="fb"></div></div>
 <nav id="vsn" aria-label="Menu principal"></nav>
 <main id="app"></main>
 <div id="vops-conf" hidden style="max-width:900px;margin:10px auto 0;padding:0 16px"></div>
@@ -1522,30 +1524,33 @@ async function copiarImagemDesembarqueTeams(){
  try{
   if(!navigator.clipboard||typeof ClipboardItem==='undefined'||!navigator.clipboard.write)throw new Error('Este navegador não oferece cópia de imagem PNG. Use Salvar imagem (PNG).');
   await navigator.clipboard.write([new ClipboardItem({'image/png':p.blob})]);
+  window.VOPSDiagnostics?.log('SUCCESS','TEAMS','Imagem PNG copiada para a área de transferência.');
   toast('Imagem copiada. Abra o tópico do voo no Teams e cole a imagem.');
- }catch(e){console.error('V-OPS · Clipboard imagem:',e);toast(e&&e.message?e.message:'Não foi possível copiar a imagem. Use Salvar imagem (PNG).')}
+ }catch(e){window.VOPSDiagnostics?.log('ERROR','TEAMS','Falha ao copiar a imagem para o Teams.',{error:e&&e.message?e.message:String(e)});console.error('V-OPS · Clipboard imagem:',e);toast(e&&e.message?e.message:'Não foi possível copiar a imagem. Use Salvar imagem (PNG).')}
 }
 async function carregarApiVDrops(){
  if(window.VDrops&&typeof window.VDrops.sendImage==='function')return window.VDrops;
  if(window.__vopsVDropsLoading)return window.__vopsVDropsLoading;
  window.__vopsVDropsLoading=new Promise((resolve,reject)=>{
-  const existing=Array.from(document.scripts).find(x=>/\bv-drops\.js(?:[?#]|$)/i.test(x.src||''));
-  const src=existing?existing.src:new URL('v-drops.js',document.baseURI).href;
-  const script=document.createElement('script');script.src=src+(src.includes('?')?'&':'?')+'vops-retry='+Date.now();script.async=true;
-  script.onload=()=>{if(window.VDrops&&typeof window.VDrops.sendImage==='function')resolve(window.VDrops);else reject(new Error('O arquivo v-drops.js foi carregado, mas não registrou a API V-Drops. Atualize os arquivos do site e limpe o cache do aplicativo.'))};
-  script.onerror=()=>reject(new Error('Não foi possível carregar v-drops.js em '+src+'. Confirme se esse arquivo foi publicado na mesma pasta do index.html.'));
+  const base=new URL('./',location.href);
+  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.35.4');src.searchParams.set('retry',String(Date.now()));
+  const script=document.createElement('script');script.src=src.href;script.async=true;
+  window.VOPSDiagnostics?.log('INFO','V-DROPS','Tentando carregar o módulo de integração.',{file:src.pathname});
+  script.onload=()=>{if(window.VDrops&&typeof window.VDrops.sendImage==='function'){window.VOPSDiagnostics?.log('SUCCESS','V-DROPS','Módulo carregado sob demanda.',{version:window.VDrops.version||'unknown'});resolve(window.VDrops)}else{const error='O arquivo v-drops.js foi carregado, mas não registrou a API. Verifique se o arquivo corresponde à versão do index.html.';window.VOPSDiagnostics?.log('ERROR','V-DROPS',error,{file:src.pathname});reject(new Error(error))}};
+  script.onerror=()=>{const error='Não foi possível carregar v-drops.js. O arquivo precisa estar na raiz do repositório frostyvex/v-ops, junto do index.html. Endereço verificado: '+src.href;window.VOPSDiagnostics?.log('ERROR','V-DROPS','Falha ao carregar o arquivo do módulo.',{file:src.pathname,error});reject(new Error(error))};
   document.head.appendChild(script);
  });
  try{return await window.__vopsVDropsLoading}catch(e){window.__vopsVDropsLoading=null;throw e}
 }
+
 async function enviarImagemDesembarqueVDrops(){
  const p=window.VOPSDesembarquePreview;if(!p||!p.blob){toast('Gere a prévia antes de enviar.');return}
- try{const api=await carregarApiVDrops();toast('Transferindo imagem para o V-Drops…');const result=await api.sendImage(p.blob,p.fileName||'relatorio-desembarque.png');toast(result&&result.ok?'Imagem recebida pelo V-Drops. Abra o SharePoint MV23 e anexe pelo Assistant.':'Não foi possível confirmar a transferência.');}
- catch(e){console.error('V-OPS · V-Drops imagem:',e);toast(e&&e.message?e.message:'Falha ao transferir a imagem. Salve o PNG como alternativa.')}
+ try{const api=await carregarApiVDrops();toast('Transferindo imagem para o V-Drops…');const result=await api.sendImage(p.blob,p.fileName||'relatorio-desembarque.png');window.VOPSDiagnostics?.log('SUCCESS','V-DROPS','Imagem enviada ao Assistant.',{sizeKB:Math.round((p.blob.size||0)/1024)});toast(result&&result.ok?'Imagem recebida pelo V-Drops. Abra o SharePoint MV23 e anexe pelo Assistant.':'Não foi possível confirmar a transferência.');}
+ catch(e){window.VOPSDiagnostics?.log('ERROR','V-DROPS','Falha ao enviar imagem ao V-Drops.',{error:e&&e.message?e.message:String(e)});console.error('V-OPS · V-Drops imagem:',e);toast(e&&e.message?e.message:'Falha ao transferir a imagem. Salve o PNG como alternativa.')}
 }
 async function colarImagemDesembarqueVDrops(){
- try{const api=await carregarApiVDrops();api.pasteImage();}
- catch(e){console.error('V-OPS · Clipboard/V-Drops:',e);toast(e&&e.message?e.message:'Não foi possível abrir a área de colagem.')}
+ try{const api=await carregarApiVDrops();window.VOPSDiagnostics?.log('INFO','CLIPBOARD','Abertura da área de colagem do V-Drops.');api.pasteImage();}
+ catch(e){window.VOPSDiagnostics?.log('ERROR','CLIPBOARD','Falha ao abrir a área de colagem.',{error:e&&e.message?e.message:String(e)});console.error('V-OPS · Clipboard/V-Drops:',e);toast(e&&e.message?e.message:'Não foi possível abrir a área de colagem.')}
 }
 async function baixarPdfDesembarque(){
  const API=window.VOPSDesembarqueImagem,built=dadosImagemDesembarque();if(!built.ok){toast((built.errors||['Confira os dados.'])[0]);return}
@@ -1648,12 +1653,28 @@ const VIVO=()=>!!(ID&&S&&S.m&&S.ok);
 function clr(){ID='';S={};history.replaceState(null,'',location.pathname)}
 function scr(v,h,n){$('#app').innerHTML=`<div class="screen" data-view="${v}"${n?` data-n="${n}"`:''}>${h}</div>`;scrollTo(0,0)}
 const tile=(ic,t,d,oc,off)=>`<button class="tile"${off?' disabled':''} onclick="${oc}"><span class="ic">${IC(ic)}</span><span class="tx"><b>${t}</b><small>${d}</small></span>${IC('chev','go')}</button>`;
+function abrirVDrops(){
+ if(!window.VDrops||typeof window.VDrops.open!=='function'){
+  const msg='O módulo V-Drops não carregou. Abra o Diagnóstico (🐞) para ver qual arquivo está faltando.';
+  if(window.VOPSDiagnostics)window.VOPSDiagnostics.log('ERROR','V-Drops',msg,{file:'v-drops.js',expectedPath:new URL('./v-drops.js',location.href).pathname});
+  toast(msg);return;
+ }
+ let state=null;try{state=window.vopsBridge&&window.vopsBridge.snapshot?window.vopsBridge.snapshot():null}catch(e){}
+ if(!state||!state.m||!state.ok){
+  if(window.VOPSDiagnostics)window.VOPSDiagnostics.log('INFO','V-Drops','Usuário abriu o V-Drops sem um voo confirmado; encaminhando para a lista de voos.');
+  rst();toast('Selecione um voo salvo e confirme os dados para preparar o SharePoint.');return;
+ }
+ window.VOPSDiagnostics?.log('INFO','V-Drops','V-Drops aberto pela página inicial.');
+ window.VDrops.open();
+}
 function inicio(){const n=IX().length;
- scr('inicio',`<section class="hero"><img class="logo-l" src="icon-192-v2.png" alt="" width="96" height="96"><div><h1>V-OPS</h1><p>Flight &amp; Ground Operations</p><p class="hero-ver">Versão ${window.VOPS_VERSAO||''}. Desenvolvido por <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></p></div></section><h2 class="q">O que você quer fazer?</h2><div class="acts">`
+ scr('inicio',`<section class="hero"><img class="logo-l" src="icon-192-v2.png" alt="" width="96" height="96"><div><h1>V-OPS</h1><p>Flight &amp; Ground Operations</p><p class="hero-ver"><b style="color:#B3263E">AMBIENTE BETA · DADOS LOCAIS · NÃO USAR EM OPERAÇÃO REAL</b><br>Versão ${window.VOPS_VERSAO||''}. Desenvolvido por <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></p></div></section><h2 class="q">O que você quer fazer?</h2><div class="acts">`
  +tile('plus','Novo voo','Colar o manifesto e começar','clr();novo()')
  +tile('heli','Voos salvos',n?n+(n===1?' voo salvo':' voos salvos')+' neste aparelho':'Nenhum voo salvo ainda','rst()')
  +tile('clock','Próximos voos','Planejar os voos programados','prox()')
  +tile('bell','O que fazer agora?','Prioridades operacionais e lembretes','agora21()')
+ +tile('file','V-Drops · SharePoint','Preparar dados do voo e relatório para anexar','abrirVDrops()')
+ +tile('bug','Assistant Lab','Instalação e diagnóstico do userscript Beta','location.href=\"assistant-lab.html\"')
  +tile('down','Desembarque Modec','Sem manifesto (uso livre)','clr();freeMd()')
  +tile('car','Desembarque Locatrans','Sem manifesto (uso livre)','clr();freeLo()')
  +tile('file','Manual de Atendimento','Procedimentos passo a passo','manualAtend()')+`</div>`)}
