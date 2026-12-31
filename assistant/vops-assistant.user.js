@@ -3,10 +3,10 @@
 // @namespace    https://frostyvex.github.io/vops-assistant
 // @updateURL    https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js
 // @downloadURL  https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js
-// @version      0.3.5
-// @description  V-OPS Assistant MV23: preenchimento assistido e anexo; nunca salva o formulário.
+// @version      0.3.6
+// @description  V-OPS Assistant MODEC: preenchimento assistido e anexo; nunca salva o formulário.
 // @match        https://frostyvex.github.io/v-ops/*
-// @match        https://modec.sharepoint.com/teams/TT-Jacarepagu-MV23/*
+// @match        https://modec.sharepoint.com/teams/*
 // @run-at       document-idle
 // @noframes
 // @inject-into  content
@@ -21,7 +21,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '0.3.5';
+  const VERSION = '0.3.6';
   const STORE_KEY = 'vops-assistant-demo-payload-v1';
   const LIVE_STORE_KEY = 'vops-assistant-live-payload-v1';
   const IMAGE_STORE_KEY = 'vops-assistant-live-image-v1';
@@ -29,6 +29,23 @@
   const VOPS_PAGE = location.hostname === 'frostyvex.github.io' && (document.querySelector('script[src*=\"v-drops.js\"]') !== null || (document.title.includes('V-OPS') && document.querySelector('link[rel=\"manifest\"]') !== null) || /^\/v-ops(?:\/|$)/i.test(location.pathname));
   const SHAREPOINT_HOST = location.hostname === 'modec.sharepoint.com';
   const MV23_LIST_ID = '7DF668AF-10ED-41F0-B197-60DA80BCE846';
+  const MODEC_TARGETS = {
+    BAC: { listId:'B9786853-2C4A-402F-9BF6-A4EA74403B36', site:'/teams/TT-Jacarepagu-BACALHAU' },
+    MV15: { listId:'AE2DEB22-8D27-48EB-BD4C-E2D2177C31CE', site:'/teams/TT-FaroldeSoTom-MV15MV18MV33' },
+    MV18: { listId:'E544208F-4AFC-4089-99AD-A5F4E722122B', site:'/teams/TT-FaroldeSoTom-MV18' },
+    MV20: { listId:'6C09042E-7B86-4881-B97D-CAE2C26B7557', site:'/teams/TT-Jacarepagu-MV20' },
+    MV22: { listId:'', modernPath:'/teams/TT-Jacarepagu-MV22/Lists/Status de Voos/NewForm.aspx' },
+    MV23: { listId:MV23_LIST_ID, modernPath:'/teams/TT-Jacarepagu-MV23/Lists/Status de Voos/NewForm.aspx' },
+    MV24: { listId:'B916B26E-62EE-4110-92C5-01B30476DFE1', site:'/teams/TT-Jacarepagu-MV24' },
+    MV26: { listId:'8C866DEF-12FF-47F3-B4B2-46B587C1F789', site:'/teams/TT-Jacarepagu-MV26' },
+    MV27: { listId:'C597CD08-13CC-4C46-B4B7-C37E5F855EAE', site:'/teams/TT-Jacarepagu-MV27' },
+    MV29: { listId:'D427FB76-D8E3-4D96-B08C-633C95832749', site:'/teams/TT-Maca-MV29' },
+    MV30: { listId:'47B2A38D-3F3F-4400-86D5-3BCCF93A0D36', site:'/teams/TT-Jacarepagu-MV30' },
+    MV31: { listId:'FB3C4305-EADB-4333-8E62-54A49889D897', site:'/teams/TT-CaboFrio-MV31' },
+    MV32: { listId:'E11050F8-93F7-44D9-8E19-F07C827DF3F8', site:'/teams/TT-Maric-MV32' },
+    MV33: { listId:'B8ED4674-DBCD-4E56-8A72-4C99E63EE3E6', site:'/teams/TT-FaroldeSoTom-MV33' },
+    TEMIS: { listId:'DD36107B-3018-4374-805C-9372059B9D6D', site:'/teams/TT-Jacarepagu-TEMIS' }
+  };
   const MAX_AGE_MS = 15 * 60 * 1000;
   const diagnosticLog = [];
   let diagnosticRender = null;
@@ -229,29 +246,28 @@
     return result;
   }
 
-  // Reconhece o formulário clássico e o formulário moderno da lista MV23.
-  // O caminho exato da lista limita a execução; outros formulários do site não são afetados.
-  function isTargetSharePointForm() {
+  // Retorna uma unidade apenas quando site/rota e identificador da lista coincidem.
+  function detectModecTarget() {
     if (!SHAREPOINT_HOST) return false;
-
     const path = safeDecode(location.pathname).replace(/\\/g, '/');
-    const isLegacyForm = /^\/teams\/TT-Jacarepagu-MV23\/_layouts\/15\/listform\.aspx$/i.test(path);
-    const isModernNewForm = /^\/teams\/TT-Jacarepagu-MV23\/Lists\/Status de Voos\/NewForm\.aspx$/i.test(path);
-    if (!isLegacyForm && !isModernNewForm) return false;
-
+    const isLegacyForm = /\/_layouts\/15\/listform\.aspx$/i.test(path);
     const params = new URL(location.href).searchParams;
-    const listId = params.get('ListId');
-    if (listId && normalizeListId(listId) !== MV23_LIST_ID) return false;
-
-    // No formulário moderno, o SharePoint pode identificar a lista pelo parâmetro "id"
-    // em vez de disponibilizar ListId. Quando presente, conferimos também esse caminho.
-    const listPath = params.get('id');
-    if (isModernNewForm && listPath) {
-      const normalizedPath = safeDecode(listPath).toLowerCase().replace(/\\/g, '/');
-      if (!normalizedPath.includes('/teams/tt-jacarepagu-mv23/lists/status de voos')) return false;
+    const queryListId = normalizeListId(params.get('ListId'));
+    if (isLegacyForm && queryListId) {
+      for (const [unit, target] of Object.entries(MODEC_TARGETS)) {
+        if (!target.listId || normalizeListId(target.listId) !== queryListId) continue;
+        if (path.toLowerCase().startsWith(target.site.toLowerCase() + '/')) return { unit, listId: normalizeListId(target.listId) };
+      }
     }
-
-    return true;
+    for (const [unit, target] of Object.entries(MODEC_TARGETS)) {
+      if (!target.modernPath || path.toLowerCase() !== target.modernPath.toLowerCase()) continue;
+      const listPath = params.get('id');
+      const expectedListPath = target.modernPath.toLowerCase().replace(/\/newform\.aspx$/i, '');
+      if (listPath && !safeDecode(listPath).toLowerCase().replace(/\\/g, '/').includes(expectedListPath)) continue;
+      if (queryListId && queryListId !== normalizeListId(target.listId)) continue;
+      return { unit, listId: normalizeListId(target.listId) };
+    }
+    return null;
   }
 
   if (BETA_PAGE || VOPS_PAGE) {
@@ -323,7 +339,8 @@
     listen('vops-assistant-send-live', async event => {
       const payload = parseDetail(event);
       diagnostic('INFO', 'V-DROPS', 'Pacote real recebido do V-OPS; validando estrutura.');
-      if (payload.schema !== 'vops-assistant-live/1' || payload.mode !== 'LIVE' || payload.target?.company !== 'MODEC' || !payload.target?.unit || normalizeListId(payload.target?.listId) !== MV23_LIST_ID) {
+      const expectedTarget = MODEC_TARGETS[String(payload.target?.unit || '').trim().toUpperCase()];
+      if (payload.schema !== 'vops-assistant-live/1' || payload.mode !== 'LIVE' || payload.target?.company !== 'MODEC' || !expectedTarget || String(payload.fields?.unidade || '').trim().toUpperCase() !== String(payload.target?.unit || '').trim().toUpperCase() || normalizeListId(payload.target?.listId) !== normalizeListId(expectedTarget.listId)) {
         diagnostic('ERROR', 'V-DROPS', 'Pacote rejeitado: esquema, modo ou destino inválido.');
         emit('vops-assistant-live-saved', { ok: false, error: 'Pacote LIVE inválido ou destino não suportado.' });
         return;
@@ -335,7 +352,7 @@
         diagnostic('WARN', 'V-DROPS', 'Pacote LIVE incompleto.', { missing });
         return;
       }
-      const safe = { schema:'vops-assistant-live/1', mode:'LIVE', createdAt:Date.now(), expiresAt:Math.min(Number(payload.expiresAt)||Date.now()+MAX_AGE_MS,Date.now()+MAX_AGE_MS), target:{company:'MODEC',unit:String(payload.target.unit),listId:MV23_LIST_ID}, fields:payload.fields, meta:payload.meta||{} };
+      const safe = { schema:'vops-assistant-live/1', mode:'LIVE', createdAt:Date.now(), expiresAt:Math.min(Number(payload.expiresAt)||Date.now()+MAX_AGE_MS,Date.now()+MAX_AGE_MS), target:{company:'MODEC',unit:String(payload.target.unit).trim().toUpperCase(),listId:normalizeListId(expectedTarget.listId)}, fields:payload.fields, meta:payload.meta||{} };
       try { await gmSet(LIVE_STORE_KEY, safe); await gmDelete(STORE_KEY); diagnostic('SUCCESS','V-DROPS','Pacote real armazenado no gerenciador.',{unit:safe.target.unit,fieldCount:Object.keys(safe.fields).length,ttlMinutes:15}); emit('vops-assistant-live-saved',{ok:true,expiresAt:safe.expiresAt}); }
       catch(error){diagnostic('ERROR','V-DROPS','Falha ao armazenar pacote real.',{error:errorText(error)});emit('vops-assistant-live-saved',{ok:false,error:errorText(error)});}
     });
@@ -367,15 +384,17 @@
     return;
   }
 
-  if (!isTargetSharePointForm()) {
-    if (SHAREPOINT_HOST && safeDecode(location.pathname).toLowerCase().includes('tt-jacarepagu-mv23')) {
-      diagnostic('WARN', 'PÁGINA SHAREPOINT', 'O domínio MODEC foi reconhecido, mas esta rota não corresponde ao formulário Novo item MV23.', {
+  const activeModecTarget = detectModecTarget();
+  if (!activeModecTarget) {
+    if (SHAREPOINT_HOST && safeDecode(location.pathname).toLowerCase().includes('/teams/')) {
+      diagnostic('INFO', 'PÁGINA SHAREPOINT', 'Página MODEC reconhecida; esta rota não é um formulário Novo item habilitado.', {
         path: safeDecode(location.pathname).slice(0, 180)
       });
     }
     return;
   }
-  diagnostic('SUCCESS', 'PÁGINA SHAREPOINT', 'Formulário Novo item da lista MV23 reconhecido.', {
+  diagnostic('SUCCESS', 'PÁGINA SHAREPOINT', 'Formulário Novo item da unidade MODEC reconhecido.', {
+    unit: activeModecTarget.unit,
     browser: runtimeBrowser(), path: safeDecode(location.pathname).slice(0, 180)
   });
 
@@ -417,7 +436,7 @@
       .diag{margin-top:10px;border:1px solid #514064;border-radius:9px;background:#191322;padding:8px}.diag-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:11px}.diag-count{color:#c0afd9;font-weight:500}.diag-log{margin:7px 0 0;max-height:135px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:10px/1.45 ui-monospace,Consolas,monospace;color:#ddd2eb}.diag-actions{display:flex;gap:6px;margin-top:7px}.diag-actions .btn{flex:1;font-size:10px;padding:7px 5px}
     </style>
     <div class="panel" role="status" aria-live="polite">
-      <div class="head"><span class="brand">V-OPS Assistant</span><span class="beta">V-OPS 0.3.5 · PRODUÇÃO</span></div>
+      <div class="head"><span class="brand">V-OPS Assistant</span><span class="beta">V-OPS 0.3.6 · PRODUÇÃO</span></div>
       <div class="body" id="content"><div class="empty">Verificando se há um pacote fictício aguardando…</div></div>
     </div>
     <div class="reopen-wrap hidden" id="reopen-wrap"><button class="reopen" id="reopen" type="button" aria-label="Reexibir V-OPS Assistant">Reexibir</button></div>`;
@@ -1399,9 +1418,9 @@
       return;
     }
 
-    const match = isTargetSharePointForm() && normalizeListId(payload.target?.listId) === MV23_LIST_ID;
-    diagnostic(match ? 'SUCCESS' : 'WARN', 'DESTINO', match ? 'Destino MV23 confirmado.' : 'Destino do pacote não corresponde ao formulário atual.', {
-      unit: payload.target?.unit || 'indefinida', listMatch: match
+    const match = !!activeModecTarget && String(payload.target?.unit || '').trim().toUpperCase() === activeModecTarget.unit && normalizeListId(payload.target?.listId) === activeModecTarget.listId;
+    diagnostic(match ? 'SUCCESS' : 'WARN', 'DESTINO', match ? 'Destino MODEC confirmado.' : 'Destino do pacote não corresponde ao formulário atual.', {
+      unit: payload.target?.unit || 'indefinida', activeUnit: activeModecTarget?.unit, listMatch: match
     });
     const labels = {
       atendimento: 'Atendimento', dataVoo: 'Data/hora do voo', tipoVoo: 'Tipo do voo', unidade: 'Unidade',
@@ -1426,9 +1445,9 @@
 
     box.innerHTML = `
       <div class="warning">DADOS FICTÍCIOS · PREENCHIMENTO SOB COMANDO · NÃO ENVIAR</div>
-      <div class="muted">${match ? 'Lista MV23 reconhecida. Pacote de teste completo recebido.' : 'A lista aberta não corresponde ao destino do pacote de teste MV23.'}</div>
+      <div class="muted">${match ? 'Lista '+esc(activeModecTarget.unit)+' reconhecida. Pacote completo recebido.' : 'A lista aberta não corresponde ao destino do pacote recebido.'}</div>
       <div class="rows">${rows}</div>
-      <div class="result">${match ? '✓ Comunicação V-OPS → assistente → SharePoint confirmada.' : '⚠ Confira se abriu a lista MV23 correta.'}<br>O preenchimento e o anexo só acontecem quando você clicar nos botões. O assistente nunca clica em Salvar.</div>
+      <div class="result">${match ? '✓ Comunicação V-OPS → assistente → SharePoint confirmada para '+esc(activeModecTarget.unit)+'.' : '⚠ Confira se abriu a lista correta para '+esc(payload.target?.unit || 'a unidade')+'.'}<br>O preenchimento e o anexo só acontecem quando você clicar nos botões. O assistente nunca clica em Salvar.</div>
       <div class="actions"><button class="btn fill" id="fill" ${match ? '' : 'disabled'}>Preencher campos obrigatórios</button></div>
       <div class="fill-result" id="fill-result">Pronto para preencher os 19 campos mapeados. Depois execute a conferência final.</div>
       <div class="actions"><button class="btn secondary" id="preflight" ${match ? '' : 'disabled'}>Conferir formulário antes de salvar</button></div>
