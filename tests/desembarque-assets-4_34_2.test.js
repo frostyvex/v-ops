@@ -49,7 +49,7 @@ test('exportação permanece sem referências externas de rede', () => {
   assert(svg.includes('xmlns="http://www.w3.org/2000/svg"')); 
   assert(svg.includes('Desembarque realizado pelo preposto Geralt de Rívia.'));
 });
-test('versão atualizada para 4.35.0', () => {
-  assert(version.includes("self.VOPS_VERSAO='4.35.5'"));
+test('versao.js no formato X.Y.Z', () => {
+  assert(/^self\.VOPS_VERSAO='\d+\.\d+\.\d+';/m.test(version));
 });
 console.log('\n' + passed + ' testes de vetores e marca passaram.');

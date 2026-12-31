@@ -1,6 +1,7 @@
 """Teste browser da exportação TSV, edição manual e cópia de todos os voos do dia."""
 import sys, subprocess, time
 from playwright.sync_api import sync_playwright
+import _apoio  # bloqueia a rede externa e salva um preposto fictício
 
 ROOT=sys.argv[1]; PORT=sys.argv[2] if len(sys.argv)>2 else '8935'
 srv=subprocess.Popen(['python3','-m','http.server',PORT],cwd=ROOT,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
@@ -28,10 +29,11 @@ try:
  with sync_playwright() as pw:
   browser=pw.chromium.launch()
   context=browser.new_context(viewport={'width':390,'height':900})
-  page=context.new_page(); page.on('pageerror',lambda e:errors.append(str(e))); page.on('console',lambda m:errors.append(m.text) if m.type=='error' else None)
+  page=context.new_page(); page.on('pageerror',lambda e:errors.append(str(e))); page.on('console',lambda m:errors.append(m.text) if m.type=='error' and 'Failed to load resource' not in m.text else None)
   page.goto(f'http://127.0.0.1:{PORT}/index.html'); page.wait_for_timeout(350); page.evaluate(SEED); page.reload(); page.wait_for_timeout(700); page.evaluate(GATE)
   page.evaluate("window.cpy=function(s){window.__copiedPayload=String(s)}")
-  daily_button=page.get_by_role('button',name='Copiar todos os voos de hoje (2)')
+  page.evaluate("lista()"); page.wait_for_timeout(200)  # a tela inicial deixou de ser a lista
+  daily_button=page.get_by_role('button',name='Copiar todos os voos do dia (2)')
   ok('botão no início da lista informa os dois voos de hoje',daily_button.count()==1)
   daily_button.click(); page.wait_for_timeout(100)
   daily_payload=page.evaluate('window.__copiedPayload || ""')

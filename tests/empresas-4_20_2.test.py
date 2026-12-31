@@ -2,6 +2,7 @@
 Uso: python3 tests/empresas-4_20_2.test.py <pasta-do-app> [porta]   (Chromium/Playwright; remove a tela de login só para o teste)"""
 import sys,subprocess,time,re,os,unicodedata
 from playwright.sync_api import sync_playwright
+import _apoio  # bloqueia a rede externa e salva um preposto fictício
 ROOT=os.path.abspath(sys.argv[1]); PORT=sys.argv[2] if len(sys.argv)>2 else '8922'
 NOVAS=['Gran Ihc','Lkl','Instituto Brasileiro De Petróleo E Gás']
 nz=lambda x:''.join(c for c in unicodedata.normalize('NFD',x.lower()) if unicodedata.category(c)!='Mn')

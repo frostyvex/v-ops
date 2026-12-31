@@ -2,6 +2,7 @@
 Uso: python3 tests/painel-petrobras-4_44_0.test.py <pasta-do-app> [porta] [pasta-das-fotos]"""
 import sys,subprocess,time,datetime
 from playwright.sync_api import sync_playwright
+import _apoio  # bloqueia a rede externa e salva um preposto fictício
 ROOT=sys.argv[1]; PORT=sys.argv[2] if len(sys.argv)>2 else '8945'; FOTOS=sys.argv[3] if len(sys.argv)>3 else ''
 D=datetime.date.today().strftime('%d/%m/%Y')
 def of(h,n,p,mo,cia,c,nome,s): return '\n'.join([h,'#'+n+'\t',p,mo,cia,'✈ 1º/1 desta aeronave hoje\t','Jacarepaguá → ',c,'· '+nome,s])

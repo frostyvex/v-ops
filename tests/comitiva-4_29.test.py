@@ -2,6 +2,7 @@
 Uso: python3 tests/comitiva-4_29.test.py <pasta-do-app> [porta]   (Chromium/Playwright; precisa do arquivo tests/comitiva-amostra.txt)"""
 import sys,subprocess,time,os
 from playwright.sync_api import sync_playwright
+import _apoio  # bloqueia a rede externa e salva um preposto fictício
 ROOT=sys.argv[1]; PORT=sys.argv[2] if len(sys.argv)>2 else '8931'
 AMOSTRA=open(os.path.join(ROOT,'tests','comitiva-amostra.txt'),encoding='utf-8').read()
 ANOTADA=AMOSTRA.replace("PRINER\n\n8\n\nRENGAR","PRINER\n\nsão 09x09\ntodos q vão são priner\ntodos q voltam são modec\n\n8\n\nRENGAR",1)
