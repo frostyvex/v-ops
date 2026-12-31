@@ -79,6 +79,13 @@ test('cada registro exportado tem exatamente 13 TABs e 14 campos, inclusive OBSE
   assert(v.ok); assert.strictEqual(v.perLine[0].tabs,13); assert.strictEqual(v.perLine[0].fields,14);
   assert(tsv.endsWith('\t'), 'a última célula vazia deve continuar representada pelo TAB final');
 });
+test('validador rejeita placeholder, horário inválido, campo ausente e linha vazia', () => {
+  const tsv=API.toTSV([built[0]]);
+  assert.strictEqual(API.validateTSV(tsv.replace('Badera Mohamed','undefined'),1).ok,false);
+  assert.strictEqual(API.validateTSV(tsv.replace('14:30','24:30'),1).ok,false);
+  assert.strictEqual(API.validateTSV(tsv.replace(/\t[^\t]*$/, ''),1).ok,false);
+  assert.strictEqual(API.validateTSV(tsv+'\n',1).ok,false);
+});
 test('múltiplos registros ficam em linhas independentes, cada um com 13 TABs', () => {
   const tsv=API.toTSV(built),v=API.validateTSV(tsv,8);
   assert(v.ok); assert.strictEqual(tsv.split('\n').length,8);
@@ -105,6 +112,13 @@ test("marcadores de ausência '-' não são exportados como informação real", 
 test('No Show e Material RT usam Sim/Não conforme seus campos reais', () => {
   const d=record(cases[5]);const row=API.buildRecord(d,{aircraftCatalog:AC,unitCatalog:UN,preposto:'Badera Mohamed'});
   assert.strictEqual(row.values[10],'Não');assert.strictEqual(row.values[11],'Sim');
+});
+test('No Show e Material sem confirmação ficam vazios; não são inferidos como Não', () => {
+  const d=record(cases[0]);d.man.ns.on=null;d.man.rt.on=undefined;
+  const row=API.buildRecord(d,{aircraftCatalog:AC,unitCatalog:UN,preposto:'Badera Mohamed'});
+  assert.strictEqual(row.values[10],'');assert.strictEqual(row.values[11],'');
+  assert(row.warnings.some(x=>x.includes('NO SHOW sem confirmação')));
+  assert(row.warnings.some(x=>x.includes('MATERIAL sem confirmação')));
 });
 test('preposto salvo no atendimento prevalece sobre o perfil atual do aparelho', () => {
   const d=record(cases[0]);d.opPlanilhaPreposto='Ana da Silva';
@@ -155,6 +169,9 @@ test('interface informa 14 colunas, 13 TABs, preview, observação e seleção d
   for (const text of ['14 colunas por registro','13 TABs por linha','Conferência dos dados','op-planilha-observations','Incluir outros atendimentos salvos','Copiar linha deste atendimento','registros em sequência','opPlanilhaEditCell','opPlanilhaObservationToggle']) assert(html.includes(text));
   assert(!html.includes('— vazio —'));
   assert(html.includes('aria-label=\"Prévia editável das 14 colunas'));
+  assert(html.includes('data-label=\"${E(api.columns[i])}\"'));
+  assert(html.includes('function opPlanilhaReportCard(id)'));
+  assert(html.includes('Sem confirmação'));
 });
 test('módulo entra no HTML e no cache offline do service worker', () => {
   assert(html.includes('<script src="planilha-operacional.js"></script>'));
@@ -163,7 +180,7 @@ test('módulo entra no HTML e no cache offline do service worker', () => {
 test('lista inicial contém a ação para copiar todos os voos de hoje', () => {
   assert(html.includes('function opPlanilhaTodayRecords()'));
   assert(html.includes('function opPlanilhaCopyToday()'));
-  assert(html.includes('Copiar todos os voos de hoje'));
+  assert(html.includes('Copiar todos os voos do dia'));
   assert(html.includes('opPlanilhaCopyToday()'));
 });
 test('prévia deixa campos editáveis e mantém observação com controle Sim/Não por voo', () => {
@@ -188,7 +205,7 @@ test('observação desligada fica vazia; ligada aparece na coluna 14', () => {
 
 test('cópia diária seleciona somente voos operacionais da data local e gera TSV válido', () => {
   const start=html.indexOf('function opPlanilhaTodayKey()');
-  const end=html.indexOf('\n\n/* ══ ETAPA 2 · STATUS DO VOO',start);
+  const end=html.indexOf('\n/* ══ ETAPA 2 · STATUS DO VOO',start);
   assert(start>=0&&end>start,'funções de cópia diária não encontradas');
   const now=new Date(),iso=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0'),br=String(now.getDate()).padStart(2,'0')+'/'+String(now.getMonth()+1).padStart(2,'0')+'/'+now.getFullYear();
   const a=record(cases[0]),b=record(cases[1]),old=record(cases[2]);a.m.date=br;b.m.date=br;old.m.date='01/01/2020';
@@ -210,6 +227,16 @@ test('cópia diária seleciona somente voos operacionais da data local e gera TS
   const valid=API.validateTSV(copied,2);
   assert(valid.ok&&valid.perLine.every(x=>x.tabs===13&&x.fields===14));
   assert.strictEqual(copied.split('\n').length,2);
+});
+test('cópia diária inclui voo sem horário depois dos horários válidos, mantém ordem estável e elimina duplicados', () => {
+  const start=html.indexOf('function opPlanilhaTodayKey()'),end=html.indexOf('\n/* ══ ETAPA 2 · STATUS DO VOO',start);
+  const now=new Date(),iso=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0'),br=String(now.getDate()).padStart(2,'0')+'/'+String(now.getMonth()+1).padStart(2,'0')+'/'+now.getFullYear();
+  const a=record(cases[0]),b=record(cases[1]),c=record(cases[2]);a.m.date=b.m.date=c.m.date=br;a.m.etd='11:00';b.m.etd='';c.m.etd='';
+  const db={a,b,c};const context={Date,ID:'',S:{},isoOf:d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),ixFull:()=>[{id:'a',d:iso,f:0},{id:'b',d:iso,f:0},{id:'c',d:iso,f:0},{id:'a',d:iso,f:0}],opPlanilhaRecord:id=>db[id]||null,dkey:d=>{const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(d.m.date||'');return m?m[3]+'-'+m[2]+'-'+m[1]:''},window:{VOPSPlanilhaOperacional:API}};
+  vm.runInNewContext(html.slice(start,end),context);
+  assert.deepStrictEqual(Array.from(context.opPlanilhaTodayRecords(),x=>x.id),['a','b','c']);
+  context.ixFull=()=>[];assert.strictEqual(context.opPlanilhaTodayRecords().length,0);
+  context.ixFull=()=>[{id:'b',d:iso,f:0}];assert.deepStrictEqual(Array.from(context.opPlanilhaTodayRecords(),x=>x.id),['b']);
 });
 test('edição manual da interface normaliza data, troca e horários antes de salvar', () => {
   const start=html.indexOf('function opPlanilhaEditCell(id,index,value)');
@@ -245,5 +272,9 @@ test('controle de observação salva Sim/Não e mantém o texto para reativaçã
   const on=API.buildRecord(d,{aircraftCatalog:AC,unitCatalog:UN,preposto:'Badera Mohamed'});
   assert.strictEqual(on.values[13],'Conferido no Aerojac');
 });
-test('versão avançada do build 4.35.3', () => assert(version.includes("self.VOPS_VERSAO='4.35.5'")));
+test('versão avançada do build 4.35.3', () => assert(version.includes("self.VOPS_VERSAO='4.35.7'")));
 console.log('\n'+count+' testes de exportação tabulada passaram.');
+
+
+
+
