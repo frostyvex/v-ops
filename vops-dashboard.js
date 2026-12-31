@@ -420,5 +420,10 @@ body:has(#vod) #v-drops-launch{display:none!important}
     setTimeout(function () { if (P && A) puxar(); }, 4000);
   }
   function open() { st.dia = hoje(); render(); if (P && A) { clima(); puxar(); } }
-  root.VOPSDashboard = { open: open, render: render, refresh: render, openFlight: openFlight, newFlight: newFlight, copy: copy, assumir: assumir, colar: lerProg, cartaoAuto: cartaoAuto, salvarLink: salvarLink, puxar: puxar, recebe: recebe, pintaEquipe: pintaEquipe, ligarEquipe: ligarEquipe, avisos: avisos, selecionar: function (k) { st.sel = k; render(); }, dados: function () { return dados(); }, estado: st };
+  /* Resumo dos voos assumidos de hoje para o administrador: nenhum nome, telefone ou documento. */
+  function usoHoje() {
+    var d = st.dia; st.dia = hoje();
+    try { return dados().mine.map(function (r) { var m = r.own.m, f = r.own.f; return { id: r.own.id, num: String(r.v.num || (/^[\w\-]{1,20}$/.test(m.atend || '') ? m.atend : '')).slice(0, 20), un: nomeDest(r.v).slice(0, 40), ac: String(r.v.prefix || '').slice(0, 20), cia: String(r.v.cia || '').slice(0, 40), etd: String(r.etd || '').slice(0, 5), sit: r.txt, ida: (f.ida || []).length, ret: (f.ret || []).length }; }); } finally { st.dia = d; }
+  }
+  root.VOPSDashboard = { usoHoje: usoHoje, open: open, render: render, refresh: render, openFlight: openFlight, newFlight: newFlight, copy: copy, assumir: assumir, colar: lerProg, cartaoAuto: cartaoAuto, salvarLink: salvarLink, puxar: puxar, recebe: recebe, pintaEquipe: pintaEquipe, ligarEquipe: ligarEquipe, avisos: avisos, selecionar: function (k) { st.sel = k; render(); }, dados: function () { return dados(); }, estado: st };
 })(typeof window !== 'undefined' ? window : null, typeof document !== 'undefined' ? document : null);

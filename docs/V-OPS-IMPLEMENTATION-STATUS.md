@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.42.0)
+# V-OPS · Estado da implementação (4.43.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -66,3 +66,12 @@ Validado só no Chromium. Edge, Firefox, Safari e celulares reais não foram tes
 - `/config/acesso.aprovar`: ligado, conta nova espera liberação. Desligado de início.
 - `/mensalidade/{uid}`: `pago` (até o dia 9), `isento` ou `aberto`. A pessoa não vê e nada é bloqueado sozinho.
 - Limites: o site é público e o que já está salvo no aparelho não some do disco. A chave da equipe (Apps Script) não passa pelo Firebase: se a pessoa a conhece, é preciso trocar a chave.
+
+## Empresa, uso e erros (4.43.0)
+
+- Tela Contas com três partes: Contas, Uso e Erros. Só administradores. Exige publicar `firestore.rules`.
+- `/etiquetas/{uid}`: empresa da pessoa e quem paga (`pessoa` ou `empresa`). A mensalidade da empresa fica em `/mensalidade/emp-{código}`. Nada é bloqueado sozinho.
+- `/uso/{uid}_{aparelho}_{dia}`: resumo gravado pela própria conta (`vops-uso.js`), no máximo a cada 2 minutos e só quando muda: telas abertas, voos assumidos, aparelho, navegador, versões e até 40 erros agrupados.
+- Não vai para `/uso`: nome, telefone ou documento de passageiro, texto entre aspas, links completos e chaves. `limpa()` faz a limpeza por padrões; ao mexer nela, rode `tests/uso-4_43_0.test.js`.
+- A pessoa é avisada antes do primeiro envio e vê o próprio resumo em Configurações.
+- O que passa de 30 dias é apagado quando um administrador abre Uso ou Erros.

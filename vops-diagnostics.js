@@ -1,5 +1,5 @@
 /* V-OPS Diagnostics 1.0 · painel de diagnóstico global.
-   Persistência local por dispositivo; não registra manifesto, nomes, documentos, contatos ou valores de campos.
+   Persistência local por dispositivo; os erros também passam por vops-uso.js, que limpa e envia ao administrador; não registra manifesto, nomes, documentos, contatos ou valores de campos.
    O app pode registrar eventos explícitos por window.VOPSDiagnostics.log(...).
 */
 (function (root, doc) {
@@ -66,6 +66,7 @@
     };
     entries.push(item);
     save();
+    try { if (root.VOPSUso) root.VOPSUso.registra(item); } catch (_) {}
     if (panel && !panel.hidden) render();
     return item;
   }
@@ -157,7 +158,7 @@
     if (panel) return;
     panel = doc.createElement('div');
     panel.id = 'vops-diag-panel'; panel.hidden = true; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); panel.setAttribute('aria-label', 'Diagnóstico do V-OPS');
-    panel.innerHTML = `<section class="vdg-card"><header class="vdg-head"><h2>🐞 Diagnóstico do V-OPS</h2><button type="button" data-vdg-close>Fechar</button></header><div class="vdg-meta" id="vops-diag-meta"></div><div class="vdg-actions"><button type="button" class="vdg-primary" data-vdg-copy>Copiar relatório</button><button type="button" data-vdg-filter>Mostrar apenas erros</button><button type="button" data-vdg-clear>Limpar log</button></div><div class="vdg-list" id="vops-diag-list" aria-live="polite"></div><footer class="vdg-foot">O log registra eventos técnicos e falhas. Não registra o conteúdo do manifesto nem valores dos campos operacionais. Os registros ficam neste dispositivo por até 7 dias.</footer></section>`;
+    panel.innerHTML = `<section class="vdg-card"><header class="vdg-head"><h2>🐞 Diagnóstico do V-OPS</h2><button type="button" data-vdg-close>Fechar</button></header><div class="vdg-meta" id="vops-diag-meta"></div><div class="vdg-actions"><button type="button" class="vdg-primary" data-vdg-copy>Copiar relatório</button><button type="button" data-vdg-filter>Mostrar apenas erros</button><button type="button" data-vdg-clear>Limpar log</button></div><div class="vdg-list" id="vops-diag-list" aria-live="polite"></div><footer class="vdg-foot">O log registra eventos técnicos e falhas. Não registra o conteúdo do manifesto nem valores dos campos operacionais. Os registros ficam neste dispositivo por até 7 dias. Com a conta conectada, os erros também vão para o administrador, sem nomes nem documentos de passageiros.</footer></section>`;
     doc.body.appendChild(panel);
     list = panel.querySelector('#vops-diag-list');
     panel.addEventListener('click', e => { if (e.target === panel) close(); });
