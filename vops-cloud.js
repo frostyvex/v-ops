@@ -345,6 +345,14 @@
         }, onErr);
       },
       watchLista: lista,
+      /* Empresas do primeiro acesso. Vazio só vale quando vem do servidor; cb(lista, veioDoServidor). */
+      watchEmpresas: function (cb, onErr) {
+        return onSnapshot(query(collection(db, 'empresas')), { includeMetadataChanges: true }, function (qs) {
+          var o = {}, cache = !!(qs.metadata && qs.metadata.fromCache);
+          qs.forEach(function (d) { var v = d.data(); o[d.id] = { nome: v.nome, planilha: v.planilha, equipes: v.equipes }; });
+          if (!cache || Object.keys(o).length) cb(o, !cache);
+        }, onErr);
+      },
       apagaAntes: function (col, campo, v) { return getDocs(query(collection(db, col), where(campo, '<', v))).then(function (qs) { var p = []; qs.forEach(function (d) { p.push(fns.deleteDoc(d.ref)); }); return Promise.all(p); }); },
       apagaDoc: function (col, id) { return fns.deleteDoc(doc(db, col, id)); },
       setDocHora: function (col, id, d) { return setDoc(doc(db, col, id), Object.assign({ schema: SCHEMA, upd: agora() }, d)); },
@@ -366,10 +374,10 @@
           cb(s.exists() ? s.data() : null, !!(s.metadata && s.metadata.hasPendingWrites));
         }, onErr);
       },
-      /* Cadastro de passageiros compartilhado entre os colegas da equipe (coleção /pax). */
-      pushPax: function (id, e) {
+      /* Cadastro de passageiros compartilhado entre os colegas da equipe (coleção /pax; das outras empresas, /empresas/{empresa}/pax). */
+      pushPax: function (id, e, emp) {
         return runTransaction(db, function (tx) {
-          var ref = doc(db, 'pax', id);
+          var ref = emp ? doc(db, 'empresas', emp, 'pax', id) : doc(db, 'pax', id);
           return tx.get(ref).then(function (s) {
             if (s.exists() && ((s.data().u || 0) >= e.u)) return false;
             tx.set(ref, e);
@@ -377,8 +385,8 @@
           });
         });
       },
-      watchPax: function (since, cb, onErr) {
-        return onSnapshot(query(collection(db, 'pax'), where('u', '>', since)), function (qs) {
+      watchPax: function (since, cb, onErr, emp) {
+        return onSnapshot(query(emp ? collection(db, 'empresas', emp, 'pax') : collection(db, 'pax'), where('u', '>', since)), function (qs) {
           var ch = [];
           qs.docChanges().forEach(function (c) { ch.push({ id: c.doc.id, data: c.doc.data(), pending: !!(c.doc.metadata && c.doc.metadata.hasPendingWrites) }); });
           cb(ch);
@@ -892,13 +900,14 @@
   }
 
   /* ── passageiros compartilhados com a equipe ── */
-  function spKey(uid) { return 'loc6u_' + uid + '_sp'; }
-  function spullKey(uid) { return 'loc6u_' + uid + '_spull'; }
+  /* st.paxEmp: undefined = ainda não sei; null = fora da equipe; '' = Locatrans (/pax, como sempre foi); outro = cadastro daquela empresa. */
+  function spKey(uid) { return 'loc6u_' + uid + '_sp' + (st.paxEmp ? '_' + st.paxEmp : ''); }
+  function spullKey(uid) { return 'loc6u_' + uid + '_spull' + (st.paxEmp ? '_' + st.paxEmp : ''); }
   function paxId(k) { return 'p' + hash(k); }
 
   function pushShared() {
-    if (!st.uid || !st.adapter || !st.adapter.pushPax || st.sharedOff || st.spBusy) return Promise.resolve();
-    var uid = st.uid, sp = jget(spKey(uid), {}), pm = jget(K_PM, {}), pmd = jget(K_PMD, {}), todo = [];
+    if (!st.uid || !st.adapter || !st.adapter.pushPax || st.sharedOff || st.spBusy || st.paxEmp == null) return Promise.resolve();
+    var uid = st.uid, emp = st.paxEmp, chave = spKey(uid), sp = jget(chave, {}), pm = jget(K_PM, {}), pmd = jget(K_PMD, {}), todo = [];
     Object.keys(pm).forEach(function (k) {
       var v = pm[k];
       if (v && (v.u || 0) > (sp[k] || 0)) todo.push({ schema: SCHEMA, k: k, u: v.u || 0, n: String(v.n || k), e: String(v.e || ''), c: String(v.c || ''), t: String(v.t || ''), d: docFim(v.d), del: false });
@@ -912,10 +921,11 @@
     var chain = Promise.resolve();
     todo.forEach(function (e) {
       chain = chain.then(function () {
-        return st.adapter.pushPax(paxId(e.k), e).then(function () { sp[e.k] = e.u; });
+        if (st.uid !== uid || st.paxEmp !== emp) return;   /* trocou de conta ou de empresa no meio */
+        return st.adapter.pushPax(paxId(e.k), e, emp).then(function () { sp[e.k] = e.u; });
       });
     });
-    return chain.catch(silentErr).then(function () { st.spBusy = false; jset(spKey(uid), sp); });
+    return chain.catch(silentErr).then(function () { st.spBusy = false; jset(chave, sp); });
   }
 
   function applyShared(changes) {
@@ -939,7 +949,23 @@
 
   function startShared() {
     if (!st.adapter || !st.adapter.watchPax || !st.uid) return;
-    st.unsub.push(st.adapter.watchPax(jget(spullKey(st.uid), 0), applyShared, silentErr));
+    var fim = null, uid = st.uid;
+    function solta() { if (fim) { try { fim(); } catch (e) {} } fim = null; }
+    function liga(emp) {
+      if (st.uid !== uid || st.paxEmp === emp) return;
+      solta(); st.paxEmp = emp; st.sharedOff = false;
+      if (emp == null) return;
+      /* Primeira vez no cadastro de outra empresa: o que já estava no aparelho não é enviado para lá. */
+      if (emp && !jget(spKey(uid), null)) { var sp = {}, pm = jget(K_PM, {}), pd = jget(K_PMD, {}); Object.keys(pm).forEach(function (k) { sp[k] = (pm[k] && pm[k].u) || 0; }); Object.keys(pd).forEach(function (k) { sp[k] = Math.max(sp[k] || 0, pd[k] || 0); }); jset(spKey(uid), sp); }
+      fim = st.adapter.watchPax(jget(spullKey(uid), 0), function (c) { if (st.uid === uid && st.paxEmp === emp) applyShared(c); }, silentErr, emp);
+      setTimeout(pushShared, 1500);
+    }
+    st.paxEmp = undefined;
+    st.unsub.push(function () { solta(); st.paxEmp = undefined; });
+    var mail = st.user && st.user.email;
+    if (!st.adapter.watchUm || !mail) { liga(''); return; }
+    /* A empresa vem de /equipe/{e-mail}, que só o administrador grava. */
+    st.unsub.push(st.adapter.watchUm('equipe', mail, function (d) { liga(!d ? null : d.emp && d.emp !== 'locatrans' ? String(d.emp) : ''); }, silentErr));
   }
 
   /* ─────────────────────────── sessão ──────────────────────────────── */
@@ -979,7 +1005,7 @@
   }
 
   /* Dados do aparelho que também são de cada conta. Ao entrar outra conta, os da anterior ficam guardados e voltam com ela. */
-  var K_CONTA = ['loc6_key', 'loc6_since', 'vops_avisos_v1', 'vops_preposto_nome', 'vops_preposto_profile_v1'];
+  var K_CONTA = ['loc6_key', 'loc6_since', 'vops_avisos_v1', 'vops_preposto_nome', 'vops_preposto_profile_v1', 'vops_vinculo_v1', 'vops_chave_emp', 'vops_sem_senha'];
   function contaKey(uid) { return 'loc6u_' + uid + '_ap'; }
   function dadosConta() { var o = {}; K_CONTA.forEach(function (k) { var v = store.get(k); if (v != null) o[k] = v; }); return o; }
   function trocaConta(uid) {
@@ -1125,10 +1151,11 @@
     principal: function (e) { return ADMIN_EMAILS.indexOf(String(e || '').toLowerCase()) >= 0; },
     observar: function (cb, onErr) {
       if (!isAdmin() || !st.adapter || !st.adapter.watchLista) return function () {};
-      var o = { contas: null, acesso: {}, mensalidade: {}, admins: {}, equipe: {}, etiquetas: {}, aprovar: false }, uns = ['contas', 'acesso', 'mensalidade', 'admins', 'equipe'].map(function (n) {
+      var o = { contas: null, acesso: {}, mensalidade: {}, admins: {}, equipe: {}, etiquetas: {}, vinculos: {}, aprovar: false }, uns = ['contas', 'acesso', 'mensalidade', 'admins', 'equipe'].map(function (n) {
         return st.adapter.watchLista(n, function (v) { o[n] = v; cb(o); }, onErr);
       });
       uns.push(st.adapter.watchLista('etiquetas', function (v) { o.etiquetas = v; o.semEtiquetas = false; cb(o); }, function () { o.semEtiquetas = true; cb(o); }));   /* regra da 4.43.0: sem ela, o resto da tela continua */
+      uns.push(st.adapter.watchLista('vinculos', function (v) { o.vinculos = v || {}; cb(o); }, function () { /* regra da 4.45.0 ainda não publicada */ }));
       uns.push(st.adapter.watchUm('config', 'acesso', function (d) { o.aprovar = !!(d && d.aprovar === true); cb(o); }, onErr));
       return function () { uns.forEach(function (u) { try { u && u(); } catch (e) {} }); };
     },
@@ -1139,9 +1166,22 @@
     empresa: function (uid, nome, paga) { return admGrava('etiquetas', uid, { empresa: nome, paga: paga }); },
     observarUso: function (dia, cb, onErr) { return isAdmin() && st.adapter && st.adapter.watchLista ? st.adapter.watchLista('uso', cb, onErr, { campo: 'dia', v: dia }) : function () {}; },
     limparUso: function (antes) { return isAdmin() && st.adapter && st.adapter.apagaAntes ? st.adapter.apagaAntes('uso', 'dia', antes) : Promise.resolve(); },
-    equipe: function (email, entra) { return entra ? admGrava('equipe', email, {}) : isAdmin() ? st.adapter.apagaDoc('equipe', email) : Promise.reject(new Error('sem permissão')); },
+    equipe: function (email, entra, emp) { return entra ? admGrava('equipe', email, emp && emp !== 'locatrans' ? { emp: emp } : {}) : isAdmin() ? st.adapter.apagaDoc('equipe', email) : Promise.reject(new Error('sem permissão')); },
     aprovar: function (sim) { return admGrava('config', 'acesso', { aprovar: !!sim }); }
   };
+
+  /* ── empresas do primeiro acesso e o vínculo de cada pessoa (telas em vops-empresas.js) ── */
+  var empresas = {
+    observar: function (cb, onErr) { if (!st.uid || !st.adapter || !st.adapter.watchEmpresas) { onErr(); return; } st.unsub.push(st.adapter.watchEmpresas(cb, onErr)); },
+    salvar: function (id, d) { return admGrava('empresas', id, d); },
+    apagar: function (id) { return isAdmin() ? st.adapter.apagaDoc('empresas', id) : Promise.reject(new Error('sem permissão')); }
+  };
+  var vinculo = {
+    observar: function (cb, onErr) { if (!st.uid || !st.adapter || !st.adapter.watchUm) { onErr(); return; } st.unsub.push(st.adapter.watchUm('vinculos', st.uid, cb, onErr)); },
+    gravar: function (v) { return st.uid && st.adapter && st.adapter.setDocHora ? st.adapter.setDocHora('vinculos', st.uid, v) : Promise.reject(new Error('sem conta')); },
+    gravarDe: function (uid, v) { return admGrava('vinculos', uid, v); }
+  };
+  function telaEmpresas(f) { try { if (root && root.VOPSEmpresas) root.VOPSEmpresas[f](); } catch (e) {} }
 
   function onSignedIn(user) {
     var b = jget(K_BLOQ, null), last = store.get('loc6u_last');
@@ -1171,6 +1211,7 @@
     hideGate();
     paintChip();
     startWatch();
+    telaEmpresas('entrou');
     setStatus('sync');
     flush();
     setTimeout(function () { reconcile(); }, 1200);
@@ -1462,6 +1503,7 @@
       g.setAttribute('aria-label', 'Entrar no V-OPS');
       DOC.body.appendChild(g);
     }
+    telaEmpresas('saiu');
     g.innerHTML = gateHTML();
     g.hidden = false;
     DOC.documentElement.dataset.vopsGate = '1';
@@ -1479,6 +1521,7 @@
   function continueLocal() {
     st.localOnly = true;
     hideGate();
+    telaEmpresas('avaliar');
     setStatus('local');
     paintChip();
     toast('Modo somente neste aparelho. Ative a nuvem quando a configuração estiver pronta.');
@@ -2059,7 +2102,7 @@
     isAdmin: isAdmin, listas: listasLocal, saveListas: saveListas, loadListas: loadListas, limpaAeronaves: limpaAeronaves,
     boot: boot,
     signIn: signIn,
-    contas: contas,
+    contas: contas, empresas: empresas, vinculo: vinculo,
     /* Resumo de uso e erros da própria conta (vops-uso.js). Conta bloqueada não tem st.uid e não envia. */
     uso: { eu: function () { return st.uid || ''; }, dev: deviceId, enviar: function (r) { return st.uid && r.uid === st.uid && st.adapter && st.adapter.setDocHora ? st.adapter.setDocHora('uso', r.uid + '_' + r.dev + '_' + r.dia, r) : Promise.reject(new Error('sem conta')); } },
     offvoos: { estado: function () { return { ligado: ofv.ligado, semRegra: ofv.semRegra }; }, ligar: ofvLigar, enviar: ofvEnviar, observar: ofvObservar },

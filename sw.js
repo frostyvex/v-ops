@@ -1,11 +1,11 @@
-/* V-OPS 4.44.3 · Service worker de produção.
+/* V-OPS 4.45.0 · Service worker de produção.
    Service worker: deixa o painel funcionar sem internet.
    Estratégia: tenta a internet primeiro (pega a versão nova); se estiver offline, usa a cópia guardada.
    Para forçar atualização em todos os aparelhos, troque o número SÓ em versao.js (único lugar da versão). */
-importScripts('versao.js?v=4.44.3');
+importScripts('versao.js?v=4.45.0');
 const VERSAO = 'v-ops-' + self.VOPS_VERSAO;
 const CACHE = 'vops-prod-' + VERSAO; // Cache da aplicação operacional (isolado do Beta)
-const ARQUIVOS = ['./', './index.html', './versao.js', './preposto.js', './vops-diagnostics.js', './v-drops.js', './desembarque-imagem.js', './planilha-operacional.js', './vops-programacao.js', './vops-aero.js', './vops-cadastro.js', './vops-dashboard.js', './vops-uso.js', './vops-contas.js', './vops-cloud.js', './firebase-config.js', './manifest.webmanifest', './assistant/vops-assistant.user.js', './splash-poster.jpg', './splash-bg.jpg', './apple-touch-icon-v2.png', './favicon-64-v2.png', './icon-192-v2.png', './icon-512-v2.png', './icon-maskable-192-v2.png', './icon-maskable-512-v2.png', './vendor/pdfjs/pdf.min.mjs', './vendor/pdfjs/pdf.worker.min.mjs'];
+const ARQUIVOS = ['./', './index.html', './versao.js', './preposto.js', './vops-empresas.js', './vops-diagnostics.js', './v-drops.js', './desembarque-imagem.js', './planilha-operacional.js', './vops-programacao.js', './vops-aero.js', './vops-cadastro.js', './vops-dashboard.js', './vops-uso.js', './vops-contas.js', './vops-cloud.js', './firebase-config.js', './manifest.webmanifest', './assistant/vops-assistant.user.js', './splash-poster.jpg', './splash-bg.jpg', './apple-touch-icon-v2.png', './favicon-64-v2.png', './icon-192-v2.png', './icon-512-v2.png', './icon-maskable-192-v2.png', './icon-maskable-512-v2.png', './vendor/pdfjs/pdf.min.mjs', './vendor/pdfjs/pdf.worker.min.mjs'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS)).then(() => self.skipWaiting()));

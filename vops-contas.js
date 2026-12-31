@@ -49,8 +49,8 @@
     return Object.keys(c).map(function (uid) {
       var x = c[uid] || {}, a = (o.acesso || {})[uid], email = String(x.email || ''), adm = !!ctx.principal(email) || Object.prototype.hasOwnProperty.call(o.admins || {}, email.toLowerCase());
       var bl = adm ? '' : a && a.estado === 'banido' ? 'banido' : a && a.estado === 'castigo' && a.ate > agora ? 'castigo' : !a && o.aprovar ? 'espera' : '';
-      var q = (o.etiquetas || {})[uid] || {}, emp = String(q.empresa || ''), porEmp = !adm && q.paga === 'empresa' && !!slug(emp), mens = (o.mensalidade || {})[porEmp ? 'emp-' + slug(emp) : uid] || null;
-      return { uid: uid, empresa: slug(emp) ? emp : '', porEmp: porEmp, email: email, equipe: Object.prototype.hasOwnProperty.call(o.equipe || {}, email), nome: String(x.nome || '') || email.split('@')[0], adm: adm, eu: uid === ctx.eu, bloqueio: bl, ate: bl === 'castigo' ? a.ate : 0,
+      var q = (o.etiquetas || {})[uid] || {}, vi = (o.vinculos || {})[uid] || null, emp = String(q.empresa || (vi && vi.nome) || ''), eqd = (o.equipe || {})[email], porEmp = !adm && q.paga === 'empresa' && !!slug(emp), mens = (o.mensalidade || {})[porEmp ? 'emp-' + slug(emp) : uid] || null;
+      return { uid: uid, vinc: vi, escolheu: vi && q.empresa && slug(vi.nome) !== slug(q.empresa) ? String(vi.nome || '') : '', equipeEmp: eqd ? String(eqd.emp || 'locatrans') : '', empresa: slug(emp) ? emp : '', porEmp: porEmp, email: email, equipe: Object.prototype.hasOwnProperty.call(o.equipe || {}, email), nome: String(x.nome || '') || email.split('@')[0], adm: adm, eu: uid === ctx.eu, bloqueio: bl, ate: bl === 'castigo' ? a.ate : 0,
         online: !bl && x.on !== false && agora - (x.visto || 0) < ONLINE_MS, visto: x.visto || 0, criado: x.criado || 0, mens: mens, et: adm ? null : etiqueta(mens, new Date(agora)) };
     }).sort(function (a, b) { return (b.online - a.online) || (b.visto - a.visto); });
   }
@@ -108,12 +108,19 @@
     if (DOC.getElementById('ct-tela')) put('ct-tela', ok ? tela(L, r) : '<div class="cd">Só o administrador vê esta tela.</div>');
   }
   function cartao() { return admin() ? '<div class="cd"><b>Contas</b><p class="sm" style="margin-top:6px">Quem já entrou, quem está online, bloqueio, mensalidade, empresa, uso e erros. Agora: ' + esc(resumo(lista()).t) + '.</p><button class="p" onclick="nav(\'contas\')">Abrir contas</button></div>' : ''; }
+  /* Código da empresa na lista do primeiro acesso; fora da lista, o do próprio nome. */
+  function naLista(n) { return root.VOPSEmpresas ? root.VOPSEmpresas.lista().filter(function (e) { return slug(e.nome) === slug(n) || e.id === slug(n); })[0] : null; }
+  function idEmp(n) { var e = naLista(n); return e ? e.id : slug(n); }
+  function nomeEmp(id) { var e = root.VOPSEmpresas && root.VOPSEmpresas.acha(id); return e ? e.nome : id; }
   function linha(x) {
     var tags = [], b = '';
     if (x.eu) tags.push(['', 'Você']);
     if (x.adm) tags.push(['', 'Administrador']);
     if (x.empresa) tags.push(['emp', x.empresa]);
-    if (x.equipe) tags.push(['', 'Equipe']);
+    var EM = root.VOPSEmpresas, idE = idEmp(x.empresa);
+    if (EM && x.vinc && !x.escolheu) EM.nomes(x.vinc).forEach(function (n) { tags.push(['', 'Atende ' + n]); });
+    if (x.escolheu) tags.push(['perto', 'Escolheu: ' + x.escolheu]);
+    if (x.equipe) tags.push(x.empresa && idE !== x.equipeEmp ? ['ruim', 'Vê o cadastro da ' + nomeEmp(x.equipeEmp)] : ['', 'Equipe']);
     if (x.bloqueio === 'banido') tags.push(['ruim', 'Banida']);
     if (x.bloqueio === 'castigo') tags.push(['ruim', 'Castigo até ' + hora(x.ate)]);
     if (x.bloqueio === 'espera') tags.push(['perto', 'Esperando você liberar']);
@@ -130,7 +137,8 @@
   function tela(L, r) {
     if (semRegra) return '<div class="cd w">Falta publicar as regras novas no console do Firebase. Até lá, esta lista fica vazia e nada é bloqueado.</div>';
     if (!d0 || !d0.contas) return '<div class="cd">Carregando contas…</div>';
-    var ab = '<div class="ct-abas" role="group" aria-label="Partes da tela">' + [['contas', 'Contas'], ['uso', 'Uso'], ['erros', 'Erros']].map(function (a) { return '<button' + (aba === a[0] ? ' class="p" aria-pressed="true"' : ' aria-pressed="false"') + ' onclick="VOPSContas.aba(\'' + a[0] + '\')">' + a[1] + '</button>'; }).join('') + '</div>';
+    var ab = '<div class="ct-abas" role="group" aria-label="Partes da tela">' + [['contas', 'Contas'], ['empresas', 'Empresas'], ['uso', 'Uso'], ['erros', 'Erros']].map(function (a) { return '<button' + (aba === a[0] ? ' class="p" aria-pressed="true"' : ' aria-pressed="false"') + ' onclick="VOPSContas.aba(\'' + a[0] + '\')">' + a[1] + '</button>'; }).join('') + '</div>';
+    if (aba === 'empresas') return ab + (root.VOPSEmpresas ? root.VOPSEmpresas.telaAdmin() : '');
     if (aba === 'uso') return ab + telaUso(L);
     if (aba === 'erros') return ab + telaErros(L);
     var E = emps(L); if (filtro && !E.some(function (e) { return e.slug === filtro; })) filtro = '';
@@ -197,10 +205,10 @@
     a.href = url; a.download = 'v-ops-erros-' + diaMenos(periodo === 'ontem' ? 1 : 0) + (periodo === 'semana' ? '-7-dias' : '') + '.txt'; DOC.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 5000); toast('TXT baixado.');
   }
   function copiarErros() { if (uso) return root.navigator.clipboard.writeText(textoErros()).then(function () { toast('Copiado.'); }, function () { toast('O navegador não deixou copiar. Use Baixar TXT.'); }); }
-  function mudaAba(a) { aba = a; pessoa = ''; if (a !== 'contas') ligaUso(); pinta(); }
+  function mudaAba(a) { aba = a; pessoa = ''; if (a === 'uso' || a === 'erros') ligaUso(); pinta(); }
   function verUso(uid) { aba = 'uso'; pessoa = uid || ''; ligaUso(); pinta(); root.scrollTo(0, 0); }
 
-  function abrir() { if (aba !== 'contas') ligaUso(); root.scr('contas', '<h2>Contas</h2><div id="ct-tela"></div>'); pinta(); }
+  function abrir() { if (aba === 'uso' || aba === 'erros') ligaUso(); root.scr('contas', '<h2>Contas</h2><div id="ct-tela"></div>'); pinta(); }
 
   /* ───────── ações ───────── */
   function toast(t) { if (root.toast) root.toast(t); }
@@ -225,18 +233,30 @@
   }
   function empresa(uid) {
     var x = acha(uid); if (!x) return;
-    var nomes = {}, decl = ''; SUGESTOES.concat(emps(lista()).map(function (e) { return e.nome; })).forEach(function (n) { if (!nomes[slug(n)]) nomes[slug(n)] = n; });
-    Object.keys(uso || {}).forEach(function (k) { if (uso[k].uid === uid && uso[k].emp) decl = String(uso[k].emp); });
-    modal('Empresa de ' + x.nome, '<p class="sm">' + esc(x.email) + (decl ? '. No perfil, a pessoa escreveu: <b>' + esc(decl) + '</b>' : '') + '</p><label class="sm" for="ct-emp">Empresa</label><input id="ct-emp" maxlength="60" value="' + esc(x.empresa) + '" placeholder="Escreva ou escolha abaixo"><div class="row" style="margin-top:8px;flex-wrap:wrap">' +
-      Object.keys(nomes).map(function (k) { return '<button onclick="document.getElementById(\'ct-emp\').value=this.textContent">' + esc(nomes[k]) + '</button>'; }).join('') + '</div>' +
+    var nomes = {}, decl = x.escolheu; SUGESTOES.concat((root.VOPSEmpresas ? root.VOPSEmpresas.lista() : []).map(function (e) { return e.nome; }), emps(lista()).map(function (e) { return e.nome; })).forEach(function (n) { if (!nomes[slug(n)]) nomes[slug(n)] = n; });
+    Object.keys(uso || {}).forEach(function (k) { if (!x.vinc && uso[k].uid === uid && uso[k].emp) decl = String(uso[k].emp); });
+    modal('Empresa de ' + x.nome, '<p class="sm">' + esc(x.email) + (decl ? '. No perfil, a pessoa escreveu: <b>' + esc(decl) + '</b>' : '') + '</p><label class="sm" for="ct-emp">Empresa</label><input id="ct-emp" maxlength="60" value="' + esc(x.empresa) + '" placeholder="Escreva ou escolha abaixo" oninput="VOPSContas.eqEmpresa()"><div class="row" style="margin-top:8px;flex-wrap:wrap">' +
+      Object.keys(nomes).map(function (k) { return '<button onclick="document.getElementById(\'ct-emp\').value=this.textContent;VOPSContas.eqEmpresa()">' + esc(nomes[k]) + '</button>'; }).join('') + '</div><div id="ct-eq"></div>' +
       (x.adm ? '' : '<label class="sm" for="ct-paga" style="display:block;margin-top:12px">Quem paga a mensalidade</label><select id="ct-paga"><option value="pessoa">A própria pessoa</option><option value="empresa"' + (x.porEmp ? ' selected' : '') + '>A empresa</option></select>') +
       '<button class="p" style="width:100%;margin-top:14px" onclick="VOPSContas.salvarEmpresa(\'' + esc(uid) + '\')">Salvar</button><p class="sm">Só administradores veem esta etiqueta. Para tirar, apague o nome e salve.</p>');
+    eqDe = x; eqEmpresa();
+  }
+  /* Empresa que está na lista: o administrador também marca as equipes que a pessoa atende. Vale no aparelho dela na hora. */
+  var eqDe = null;
+  function eqEmpresa() {
+    var e = naLista(DOC.getElementById('ct-emp').value), h = DOC.getElementById('ct-eq'), v = eqDe && eqDe.vinc;
+    if ((h.dataset.e || '') === (e ? e.id : '')) return;
+    h.dataset.e = e ? e.id : '';
+    h.innerHTML = !e || !e.equipes.length ? '' : '<fieldset class="emp-eq"><legend class="sm">Equipes que a pessoa atende. Sem marcar, ela mesma escolhe.</legend>' + e.equipes.map(function (q) { return '<label><input type="checkbox" value="' + q.id + '"' + (v && v.emp === e.id && (v.equipes || []).indexOf(q.id) >= 0 ? ' checked' : '') + '><span>' + esc(q.nome) + '</span></label>'; }).join('') + '</fieldset>';
   }
   function salvarEmpresa(uid) {
     var n = DOC.getElementById('ct-emp').value.replace(/\s+/g, ' ').trim().slice(0, 60), s = DOC.getElementById('ct-paga'), p = s ? s.value : 'pessoa', ja = emps(lista()).filter(function (e) { return e.slug === slug(n); })[0];
     if (n && !slug(n)) { toast('Escreva o nome com letras ou números.'); return; }
     if (!n && p === 'empresa') { toast('Escreva a empresa que vai pagar.'); return; }
-    return faz(C().empresa(uid, ja ? ja.nome : n, p), n ? 'Empresa salva.' : 'Etiqueta de empresa retirada.');
+    var x = acha(uid), L = naLista(n), eq = [].map.call(DOC.querySelectorAll('#ct-eq input:checked'), function (i) { return i.value; }), v = x && x.vinc;
+    var mudou = L && root.VOPSCloud.vinculo && (eq.length || !L.equipes.length) && !(v && v.emp === L.id && (v.equipes || []).slice().sort().join() === eq.slice().sort().join());
+    return faz(C().empresa(uid, ja ? ja.nome : n, p).then(function () { return mudou ? root.VOPSCloud.vinculo.gravarDe(uid, { emp: L.id, nome: L.nome, equipes: eq, em: Math.max(Date.now(), (Number(v && v.em) || 0) + 1) }) : null; })
+      .then(function () { return n && x && x.equipe && x.equipeEmp !== idEmp(n) ? C().equipe(x.email, true, idEmp(n)) : null; }), n ? 'Empresa salva.' : 'Etiqueta de empresa retirada.');
   }
   function mensEmpresa(s) {
     var e = emps(lista()).filter(function (x) { return x.slug === s; })[0]; if (!e || !e.et) return;
@@ -256,14 +276,15 @@
   }
   function equipe(uid) {
     var x = acha(uid); if (!x) return;
-    modal((x.equipe ? 'Tirar da equipe: ' : 'Pôr na equipe: ') + x.nome, '<p class="sm">' + esc(x.email) + '</p><p class="sm">' + (x.equipe ? 'A pessoa continua entrando no V-OPS, mas deixa de receber o que é compartilhado. O que já está salvo no aparelho dela não some.' : 'Quem é da equipe vê e edita o <b>cadastro compartilhado de passageiros</b> (nome, empresa, cargo, telefone e final do documento) e recebe as listas e a programação do Offvoos, se estiver ligada.') + '</p><button class="' + (x.equipe ? 'ct-perigo' : 'p') + '" style="width:100%" onclick="VOPSContas.poeEquipe(\'' + esc(uid) + '\',' + !x.equipe + ')">' + (x.equipe ? 'Tirar da equipe' : 'Pôr na equipe') + '</button>');
+    if (!x.equipe && !x.empresa) { toast('Diga primeiro a empresa desta pessoa, no botão Empresa.'); return; }
+    modal((x.equipe ? 'Tirar da equipe: ' : 'Pôr na equipe: ') + x.nome, '<p class="sm">' + esc(x.email) + '</p><p class="sm">' + (x.equipe ? 'A pessoa continua entrando no V-OPS, mas deixa de receber o que é compartilhado. O que já está salvo no aparelho dela não some.' : 'Quem é da equipe vê e edita o <b>cadastro compartilhado de passageiros</b> da ' + esc(x.empresa) + ' (nome, empresa, cargo, telefone e final do documento) e recebe as listas e a programação do Offvoos, se estiver ligada.') + '</p><button class="' + (x.equipe ? 'ct-perigo' : 'p') + '" style="width:100%" onclick="VOPSContas.poeEquipe(\'' + esc(uid) + '\',' + !x.equipe + ')">' + (x.equipe ? 'Tirar da equipe' : 'Pôr na equipe') + '</button>');
   }
-  function poeEquipe(uid, sim) { var x = acha(uid); if (x) return faz(C().equipe(x.email, sim), sim ? 'Agora é da equipe.' : 'Saiu da equipe.'); }
+  function poeEquipe(uid, sim) { var x = acha(uid); if (x) return faz(C().equipe(x.email, sim, idEmp(x.empresa)), sim ? 'Agora é da equipe.' : 'Saiu da equipe.'); }
   function aprovar(sim) {
     var falta = sim ? Object.keys(d0.contas).filter(function (u) { return !d0.acesso[u]; }) : [];   /* quem já está na lista continua entrando */
     return faz(Promise.all(falta.map(function (u) { return C().liberar(u); })).then(function () { return C().aprovar(sim); }), sim ? 'Ligado. Quem já estava na lista continua entrando.' : 'Desligado. Contas novas entram direto.');
   }
-  return { slug: slug, empresas: empresas, aba: mudaAba, verUso: verUso, filtrar: function (s) { filtro = s; pinta(); }, periodo: function (p) { periodo = p; pinta(); }, empresa: empresa, salvarEmpresa: salvarEmpresa, mensEmpresa: mensEmpresa, baixarErros: baixarErros, copiarErros: copiarErros, textoErros: textoErros,
+  return { slug: slug, empresas: empresas, aba: mudaAba, verUso: verUso, filtrar: function (s) { filtro = s; pinta(); }, periodo: function (p) { periodo = p; pinta(); }, modal: modal, faz: faz, eqEmpresa: eqEmpresa, empresa: empresa, salvarEmpresa: salvarEmpresa, mensEmpresa: mensEmpresa, baixarErros: baixarErros, copiarErros: copiarErros, textoErros: textoErros,
     proximo: proximo, etiqueta: etiqueta, montar: montar, visto: visto, liga: liga, pinta: pinta, abrir: abrir, cartao: cartao, fecha: fecha, bloquear: bloquear, castigar: castigar, mensalidade: mensalidade, aprovar: aprovar, equipe: equipe, poeEquipe: poeEquipe,
     banir: function (u) { return faz(C().banir(u), 'Conta banida.'); }, liberar: function (u) { return faz(C().liberar(u), 'Conta liberada.'); },
     marcar: function (u, t, ate) { return faz(C().mensalidade(u, t, ate), t === 'pago' ? 'Paga até ' + curta(ate, 1) + '.' : 'Etiqueta salva.'); } };

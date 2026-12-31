@@ -1,0 +1,20 @@
+/* V-OPS 4.45.0 · regras do primeiro acesso por empresa: node tests/empresas-4_45_0.test.js */
+const assert = require('assert'), fs = require('fs'), path = require('path');
+const E = require('../vops-empresas.js'), le = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+let n = 0; const t = (nome, f) => { f(); n++; console.log('ok -', nome); };
+const URL1 = 'https://script.google.com/macros/s/' + 'a'.repeat(30) + '/exec', L = E.juntaLista({ hextech: { nome: 'Hextech', planilha: URL1, equipes: [{ id: 'jayce', nome: 'Jayce', vdrops: false }] }, zaun: { nome: 'Zaun', planilha: '', equipes: [] } });
+const base = { nome: 'Vi de Zaun', lista: L, confirmada: true, url: '', chave: '', chaveEmp: '', semSenha: '' };
+const f = (v, x) => E.falta(Object.assign({}, base, x, { vinc: v })).join();
+t('a Locatrans existe mesmo sem lista na nuvem, com MODEC no V-Drops e SBM não', () => { const l = E.juntaLista(null); assert.equal(l.length, 1); assert.deepEqual(l[0].equipes.map(q => [q.nome, q.vdrops]), [['MODEC', true], ['SBM', false]]); });
+t('primeira vez pede nome e empresa', () => { assert.equal(f(null, { nome: '' }), 'nome,empresa'); });
+t('empresa com equipes pede equipe; com planilha pede senha', () => { assert.equal(f({ emp: 'hextech', equipes: [] }, { url: URL1 }), 'equipe,senha'); assert.equal(f({ emp: 'hextech', equipes: ['jayce'] }, { url: URL1, chave: 'x', chaveEmp: 'hextech' }), ''); });
+t('senha de outra empresa não serve', () => assert.equal(f({ emp: 'hextech', equipes: ['jayce'] }, { url: URL1, chave: 'x', chaveEmp: 'locatrans' }), 'senha'));
+t('empresa sem planilha e sem equipes entra direto', () => assert.equal(f({ emp: 'zaun', equipes: [] }), ''));
+t('empresa fora da lista entra só com o nome', () => assert.equal(f({ emp: '-', equipes: [] }), ''));
+t('empresa apagada só volta a perguntar quando a lista veio da nuvem', () => { assert.equal(f({ emp: 'sumiu', equipes: [] }), 'empresa'); assert.equal(f({ emp: 'sumiu', equipes: [] }, { confirmada: false }), ''); });
+t('V-Drops só para equipe que usa; quem ainda não escolheu vê tudo', () => { const u = (e, q) => E.usaVDropsCom({ emp: e, equipes: q }, L); assert(E.usaVDropsCom(null, L)); assert(u('locatrans', ['modec'])); assert(u('locatrans', ['modec', 'sbm'])); assert(!u('locatrans', ['sbm'])); assert(!u('hextech', ['jayce'])); });
+t('link de planilha só do Apps Script', () => { assert(E.urlOk(URL1)); ['http://script.google.com/macros/s/' + 'a'.repeat(30) + '/exec', 'https://evil.test/exec', URL1 + '?x=1', 'javascript:alert(1)'].forEach(u => assert(!E.urlOk(u), u)); });
+t('vínculo e empresa inválidos são recusados', () => { assert.equal(E.limpaVinculo({ emp: '<b>' }), null); assert.equal(E.limpaEmpresa('../x', { nome: 'X' }), null); });
+t('módulo carregado e guardado para uso sem internet', () => { assert(le('index.html').includes('vops-empresas.js?v=')); assert(le('sw.js').includes("'./vops-empresas.js'")); });
+t('versão das regras na primeira linha', () => assert(/^\/\/ .*REGRAS \d+\.\d+\.\d+/.test(le('firestore.rules'))));
+console.log(n + ' testes');

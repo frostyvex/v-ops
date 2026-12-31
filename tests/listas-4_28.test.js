@@ -53,7 +53,7 @@ t('rules: match /config/{docId} só admin grava, equipe lê',()=>{const b=pega(r
 t('rules: admin() vem depois de equipe() e antes do comentário "Nada fora"',()=>{const i=rules.indexOf('function equipe()'),j=rules.indexOf('function admin()'),k=rules.indexOf('/* Nada fora da árvore /users');assert(i>0&&i<j&&j<k)});
 t('rules: /equipe só administrador altera; demais intactas ( /pax, /users, bloqueio geral)',()=>{
   [ "match /{document=**} {\n      allow read, write: if false;","match /equipe/{email} {\n      allow get: if autenticado() && (request.auth.token.email == email || admin());\n      allow list, delete: if admin();\n      allow create, update: if admin()",
-    'match /pax/{paxId} {\n      allow read: if equipe();','allow create, update: if equipe()','allow delete: if false;','match /users/{uid} {','match /voos/{vooId} {','match /meta/{docId} {',
+    'match /pax/{paxId} {\n      allow read: if equipeDe(\'locatrans\');','allow create, update: if equipeDe(\'locatrans\')','allow delete: if false;','match /users/{uid} {','match /voos/{vooId} {','match /meta/{docId} {',
     'allow delete: if dono(uid);','function dono(uid)','function equipe()','function autenticado()'].forEach(x=>assert(rules.includes(x),'falta: '+x))});
 
 /* vops-cloud.js (por texto) */

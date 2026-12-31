@@ -1,3 +1,4 @@
+// V-OPS · REGRAS 4.45.0 (se a primeira linha publicada for diferente desta, troque tudo)
 rules_version = '2';
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -54,6 +55,12 @@ service cloud.firestore {
         && liberado();
     }
 
+    /* Empresa do cadastro que a pessoa vê. Sem o campo emp, é a Locatrans, como sempre foi. */
+    function equipeDe(emp) {
+      return equipe()
+        && get(/databases/$(database)/documents/equipe/$(request.auth.token.email)).data.get('emp', 'locatrans') == emp;
+    }
+
     /* Administrador: pode editar as listas compartilhadas (empresas, destinos...). Os extras ficam em /admins. */
     function admin() {
       return autenticado()
@@ -73,8 +80,10 @@ service cloud.firestore {
       allow get: if autenticado() && (request.auth.token.email == email || admin());
       allow list, delete: if admin();
       allow create, update: if admin()
-        && request.resource.data.keys().hasOnly(['schema', 'upd'])
-        && request.resource.data.schema == 1;
+        && request.resource.data.keys().hasOnly(['schema', 'upd', 'emp'])
+        && request.resource.data.schema == 1
+        && request.resource.data.get('emp', 'locatrans') is string
+        && request.resource.data.get('emp', 'locatrans').matches('^[a-z0-9][a-z0-9-]{0,39}$');
     }
 
     /* Administradores extras: cada pessoa vê o próprio documento; administradores veem a lista. Só você cria/apaga pelo console. */
@@ -219,12 +228,53 @@ service cloud.firestore {
     /* Cadastro compartilhado de passageiros (nome, empresa, cargo, telefone). Um documento por passageiro.
        Ninguém apaga: a exclusão é um registro com del = true. */
     match /pax/{paxId} {
-      allow read: if equipe();
-      allow create, update: if equipe()
+      allow read: if equipeDe('locatrans');
+      allow create, update: if equipeDe('locatrans')
         && request.resource.data.schema == 1
         && request.resource.data.k is string
         && request.resource.data.u is number
         && request.resource.data.size() <= 10;
+      allow delete: if false;
+    }
+
+    /* Empresas do primeiro acesso: nome, equipes e link do script da planilha. Quem entra lê, só administrador grava.
+       A senha NÃO fica aqui: quem confere é o script da planilha. Cada empresa tem o seu cadastro de passageiros em /pax. */
+    match /empresas/{emp} {
+      allow read: if liberado();
+      allow create, update: if admin()
+        && emp.matches('^[a-z0-9][a-z0-9-]{0,39}$')
+        && request.resource.data.keys().hasOnly(['schema', 'nome', 'planilha', 'equipes', 'upd'])
+        && request.resource.data.schema == 1
+        && request.resource.data.upd == request.time
+        && request.resource.data.nome is string && request.resource.data.nome.size() >= 1 && request.resource.data.nome.size() <= 60
+        && request.resource.data.planilha is string
+        && (request.resource.data.planilha == '' || request.resource.data.planilha.matches('^https://script[.]google[.]com/macros/s/[A-Za-z0-9_-]{20,200}/exec$'))
+        && request.resource.data.equipes is list && request.resource.data.equipes.size() <= 20;
+      allow delete: if admin();
+
+      match /pax/{paxId} {
+        allow read: if emp != 'locatrans' && equipeDe(emp);
+        allow create, update: if emp != 'locatrans' && equipeDe(emp)
+          && request.resource.data.schema == 1
+          && request.resource.data.k is string
+          && request.resource.data.u is number
+          && request.resource.data.size() <= 10;
+        allow delete: if false;
+      }
+    }
+
+    /* Empresa e equipes que cada pessoa escolheu. Ela e o administrador leem e mudam. Só organiza a tela: não dá acesso a cadastro nenhum. */
+    match /vinculos/{uid} {
+      allow get: if dono(uid) || admin();
+      allow list: if admin();
+      allow create, update: if (dono(uid) || admin())
+        && request.resource.data.keys().hasOnly(['schema', 'emp', 'nome', 'equipes', 'em', 'upd'])
+        && request.resource.data.schema == 1
+        && request.resource.data.upd == request.time
+        && request.resource.data.emp is string && request.resource.data.emp.matches('^([a-z0-9][a-z0-9-]{0,39}|-)$')
+        && request.resource.data.nome is string && request.resource.data.nome.size() <= 60
+        && request.resource.data.equipes is list && request.resource.data.equipes.size() <= 20
+        && request.resource.data.em is number;
       allow delete: if false;
     }
 
