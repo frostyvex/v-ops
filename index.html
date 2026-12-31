@@ -8,19 +8,19 @@
 ["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(x){x.preventDefault()},{passive:false})});
 document.addEventListener("touchmove",function(x){if(x.touches&&x.touches.length>1)x.preventDefault()},{passive:false});
 document.addEventListener("dblclick",function(x){x.preventDefault()},{passive:false});</script>
-<script src="versao.js?v=4.43.0"></script>
+<script src="versao.js?v=4.43.4"></script>
 <script src="firebase-config.js"></script>
 <script src="preposto.js"></script>
-<script src="./vops-diagnostics.js?v=4.43.0" defer></script>
-<script src="./v-drops.js?v=4.43.0" defer></script>
+<script src="./vops-diagnostics.js?v=4.43.4" defer></script>
+<script src="./v-drops.js?v=4.43.4" defer></script>
 <script src="desembarque-imagem.js"></script>
 <script src="planilha-operacional.js"></script>
-<script src="vops-programacao.js?v=4.43.0"></script>
-<script src="vops-aero.js?v=4.43.0"></script>
-<script src="vops-cadastro.js?v=4.43.0"></script>
-<script src="vops-dashboard.js?v=4.43.0"></script>
-<script src="vops-uso.js?v=4.43.0"></script>
-<script src="vops-contas.js?v=4.43.0"></script>
+<script src="vops-programacao.js?v=4.43.4"></script>
+<script src="vops-aero.js?v=4.43.4"></script>
+<script src="vops-cadastro.js?v=4.43.4"></script>
+<script src="vops-dashboard.js?v=4.43.4"></script>
+<script src="vops-uso.js?v=4.43.4"></script>
+<script src="vops-contas.js?v=4.43.4"></script>
 <script>try{if(window.VOPS_FIREBASE&&VOPS_FIREBASE.apiKey)document.documentElement.dataset.vopsGate='1'}catch(e){}</script>
 <style>
 /* ═══ V-OPS 1.1 · IDENTIDADE VISUAL (glassmorphism com moderação) ═══
@@ -496,7 +496,7 @@ animation:vopsSplashOut .01s linear 9s forwards}
 .cm22-act button{flex:1 1 0;min-width:0;min-height:42px;padding:6px 6px;font-size:clamp(12px,3.4vw,14px);gap:5px;white-space:nowrap}
 .cm22-act svg{width:16px;height:16px;flex:none}
 
-/* V-OPS 4.43.0 · editor do modelo mestre de desembarque */
+/* V-OPS 4.43.4 · editor do modelo mestre de desembarque */
 .vops-disemb-image-preview{display:block;width:100%;max-width:620px;height:auto;margin:14px auto 8px;border:1px solid var(--bd);border-radius:14px;background:#F2F4F7;box-shadow:var(--sh2)}
 .vops-disemb-image-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .vops-disemb-image-actions button{flex:1 1 180px}
@@ -628,18 +628,28 @@ const cn=x=>x.replace(/\b(m&i|dr1|ikm|s\.s\.)/gi,u=>u.toUpperCase());
    splitM = junta nomes quebrados em duas linhas · eqto = leitor dos manifestos Equinor/TotalEnergies
    (separa trechos "A > B", ida/retorno, nome × empresa × cargo, ignora Cargo e pouso de outra unidade). ══ */
 function splitM(w,t){const nt=nz(t);for(let k=2;k<=w.length-2;k++){const b=nz(w.slice(k).join(' ')),a=nz(w.slice(0,k).join(' '));if(nt.split(b).length>2||nt.split(a).length>2)return [w.slice(0,k).join(' '),w.slice(k).join(' ')]}const h=Math.floor(w.length/2);return [w.slice(0,h).join(' '),w.slice(h).join(' ')]}
-function eqto(t,al){const HD=/^[ \t]*([^>\n]+?)\s*>\s*([^>\n]+?)(?=\s+Passengers|[ \t]*$)/gim,hs=[...t.matchAll(HD)],US=/bacalhau|mv27|caraguatatuba/i,BS=/^(?:SBJR|JPA|JACAREPAGU)/i,out=[[],[]];let sec=[t,''],ign=0;
-if(hs.length>=2){sec=['',''];hs.forEach((h,i)=>{const b=t.slice(h.index+h[0].length,i+1<hs.length?hs[i+1].index:t.length),a=h[1].trim(),z=h[2].trim();if(BS.test(a)&&!sec[0]){sec[0]=b;if(!/Total \(Pax/i.test(b))al.push('Manifesto parece cortado na Ida: pode faltar passageiro. Confira.')}else if(BS.test(z)&&!BS.test(a)&&!sec[1]){sec[1]=b;if(!/Total \(Pax/i.test(b))al.push('Manifesto parece cortado no Retorno: pode faltar passageiro Modec. Confira antes de enviar.')}else ign++});if(!sec[1])al.push('Trecho de retorno não encontrado: o manifesto pode estar cortado.')}
+/* eqRows = uma linha por passageiro, separada pela numeração. O documento pode ser CPF, CPF mascarado, passaporte ou vazio:
+   sem isso, um passaporte juntava a pessoa com a seguinte e uma das duas sumia da lista. */
+function eqRows(s,al,rot){const DOC=/\s(\*{3}\.\*{3}\.\d{3}-\d{2}|\*{3,}[0-9A-Za-z]{3,}|\d{3}\.\d{3}\.\d{3}-\d{2}|(?=(?:[A-Z]*\d){4})[A-Z0-9]{6,15}|-(?=\s+(?:SB[A-Z]{2}|JPA|FPSO|MV\d\d|NO\d{3}|West)\b))(?=\s|$)/,DE=/\s(?=(?:SB[A-Z]{2}|FPSO|MV\d\d|NO\d{3}|West Saturn)\b)/;
+ const st=[];[...s.matchAll(/(?:^|\n)(\d{1,2})\s+(?=[A-Za-zÀ-ú])/g)].forEach(h=>{const u=st[st.length-1],n=+h[1];if(!u||n===u.n+1||DOC.test(s.slice(u.b,h.index)))st.push({n,a:h.index,b:h.index+h[0].length})});
+ let doc=0;const rows=[],falta=[],sem=[];
+ st.forEach((x,i)=>{const b=s.slice(x.b,st[i+1]?st[i+1].a:s.length),d=b.match(DOC),f=d||b.match(DE);if(i&&x.n>st[i-1].n+1)for(let q=st[i-1].n+1;q<x.n;q++)falta.push(q);if(d&&d[1]!=='-')doc++;if(!f){falta.push(x.n);return}if(!d)sem.push(x.n);rows.push({z:b.slice(0,f.index),d:d?docKey(d[1]):'',tl:b.slice(f.index+f[0].length)})});
+ if(!doc)return [];
+ if(falta.length)al.push(rot+': não consegui ler o passageiro nº '+falta.join(', ')+' do manifesto. Confira.');
+ if(sem.length)al.push(rot+': passageiro nº '+sem.join(', ')+' sem documento reconhecido. Confira o nome e o cargo.');
+ return rows}
+function eqto(t,al){const HD=/^[ \t]*([^>\n]+?)\s*>\s*([^>\n]+?)(?=\s+Passengers|[ \t]*$)/gim,hs=[...t.matchAll(HD)],US=/bacalhau|mv27|caraguatatuba/i,BS=/^(?:SBJR|JPA|JACAREPAGU)/i,out=[[],[]],fora=[new Set(),new Set()];let sec=[t,''];
+if(hs.length>=2){sec=['',''];hs.forEach((h,i)=>{const b=t.slice(h.index+h[0].length,i+1<hs.length?hs[i+1].index:t.length),a=h[1].trim(),z=h[2].trim();if(BS.test(a)&&!sec[0]){sec[0]=b;if(!/Total \(Pax/i.test(b))al.push('Manifesto parece cortado na Ida: pode faltar passageiro. Confira.')}else if(BS.test(z)&&!BS.test(a)&&!sec[1]){sec[1]=b;if(!/Total \(Pax/i.test(b))al.push('Manifesto parece cortado no Retorno: pode faltar passageiro Modec. Confira antes de enviar.')}});if(!sec[1])al.push('Trecho de retorno não encontrado: o manifesto pode estar cortado.')}
  sec.forEach((s,k)=>{if(!s)return;s=s.split(/\n\s*(?:Cargo|Carga)\b/i)[0].replace(/N[ºo] (?:Name|Nome) [\s\S]*?(?:Luggage|Bagagem)\s*\(Kg\)/gi,' ');
-  const rows=[...s.matchAll(/(?:^|\n)(\d{1,2})\s+(?=[A-Za-zÀ-ú])([\s\S]*?)\s+(\*{3}\.\*{3}\.\d{3}-\d{2}|\*{6}[0-9A-Za-z]{5}|\d{11})\b/g)];
-  if(rows.length){rows.forEach((y,yi)=>{const tl=s.slice(y.index+y[0].length,rows[yi+1]?rows[yi+1].index:s.length);if(hs.length>=2&&!US.test(tl)){ign++;return}const z=y[2].replace(/\s*\n\s*/g,' ').trim(),m=findCo(z);let nome=z,emp='',cg='';if(m){nome=z.slice(0,m.i).trim();emp=m.name;cg=z.slice(m.i+m.len).trim()}else al.push('Empresa não reconhecida (adicione na lista EMPRESAS do código): '+z.slice(0,70));out[k].push(Object.assign({n:T(nome),e:emp||'Empresa não informada',c:cg},docKey(y[3])?{d:docKey(y[3])}:{}))});return}
+  const rows=eqRows(s,al,k?'Retorno':'Ida');
+  if(rows.length){rows.forEach(y=>{if(hs.length>=2&&!US.test(y.tl)){fora[k].add(y.d||nz(y.z));return}const z=y.z.replace(/\s*\n\s*/g,' ').trim(),m=findCo(z);let nome=z,emp='',cg='';if(m){nome=z.slice(0,m.i).trim();emp=m.name;cg=z.slice(m.i+m.len).trim()}else al.push('Empresa não reconhecida (adicione na lista EMPRESAS do código): '+z.slice(0,70));out[k].push(Object.assign({n:T(nome),e:emp||'Empresa não informada',c:cg},y.d?{d:y.d}:{}))});return}
   const nn=[...s.matchAll(/(?:Name|Nome)[^\n]*?((?:\d+ )+\d+)/g)];if(!nn.length)return;const N=+nn[0][1].trim().split(' ').pop();
   const all=s.slice(s.indexOf(nn[0][0])+nn[0][0].length).split(/\b(?:Document[o]?)\b/)[0],pi=all.search(/\b(?:Position|Fun[çc][ãa]o)\b/),reg=pi<0?all:all.slice(0,pi),rest=pi<0?'':all.slice(pi),cs=[],ns=[];
   (reg+'|'+rest).split('\n').forEach((l,li,arr)=>{const inR=reg.includes(l)&&li<reg.split('\n').length;l=l.replace(/\b(?:Empresa|Company)\b/g,' ');const sp=coAll(l);sp.forEach(x=>cs.push(x.name));if(!inR)return;let r=l;sp.slice().reverse().forEach(x=>{r=r.slice(0,x.i)+' '+r.slice(x.i+x.len)});r=r.replace(/\s+/g,' ').trim();if(r.split(' ').length>=2)ns.push(r)});
   while(ns.length<N){let b=-1;ns.forEach((x,i)=>{if(x.split(' ').length>=5&&(b<0||x.split(' ').length>ns[b].split(' ').length))b=i});if(b<0)break;const p=splitM(ns[b].split(' '),t);ns.splice(b,1,p[0],p[1])}
   if(ns.length!==N||cs.length!==ns.length)al.push('Manifesto veio em colunas: confira nomes e empresas ('+ns.length+' nomes, '+cs.length+' empresas, esperado '+N+')');
   ns.forEach((x,i)=>out[k].push({n:T(x),e:cs[i]||'Empresa não informada',c:''}))});
- if(ign)al.push('Passageiro/trecho de outra unidade ignorado (não é voo nosso): '+ign);
+ if(fora[0].size||fora[1].size)al.push('Passageiros de outra unidade que ficaram fora da lista: '+fora[0].size+' na ida e '+fora[1].size+' no retorno.');
  return out}
 /* ══ SEÇÃO 5 · ARMAZENAMENTO NO NAVEGADOR (localStorage, sempre em try/catch)
    ID = voo aberto (vem do # da URL) · IX = índice de voos · save()/load() gravam o andamento do voo.
@@ -879,6 +889,7 @@ Apex
 Arkema
 Atlas Copco Brasil Ltda | Atlas Copco
 Baker Hughes Energy Technology | Baker Hughes | Bakerhughes
+Blade Energy Partners
 Brunel Energy Services | Brunel Energy | Brunel
 CMI Brasil Servicos De Manutencao D Equi | Cmi Brasil
 CSE Mecanica E Instrumentacao
@@ -904,6 +915,7 @@ Innomotics Motores E Grandes Conversores Ltda. | Innomotics
 Instituto Brasileiro De Petróleo E Gás
 Intertek
 KS Servicos Ltda - Me
+Lhr
 Lkl
 Lubrin Lubrificação Industrial | Lubrin
 M&I
@@ -935,6 +947,8 @@ Sauer Compressores
 Seachiller
 SBM Do Brasil Ltda | Sbm
 Schlumberger Onesubsea
+Seadrill
+Sodexo Energia E Recursos | Sodexo
 SISTAC Sistemas De Acesso S.A.
 Sm Continental
 Smartcoat - Serviços Em Revestimentos | Smartcoat
@@ -942,6 +956,7 @@ Speedtorc
 Sse Sirio Sistemas Eletronicos Ltda | Sse Sirio Sistemas | Sse Sirio | Sse
 Subsea 7
 Supply Marine Serviços | Supply Marine
+Techocean
 Tech Insp Oleo E Gas Eireli | Tech Insp
 Technipfmc | Technip
 Telespazio Brasil Sa | Telespazio Brasil | Telespazio
@@ -981,7 +996,7 @@ function parse(txt,chg){
  const t=txt.replace(/\r/g,'');
  let a=((t.match(/(?:FLIGHT NUMBER|N[ÚU]MERO DO VOO)\s*\n?\s*([^\n]+)/i)||[])[1]||'').trim();
  if(!a){a=(t.match(/ATENDIMENTO:\s*(\d+)/i)||[])[1];if(a)a=a.replace(/^0+/,'')}
- if(!a&&/\bSPOT\b/.test(t))a='SPOT';m.atend=(a||'').trim();
+ if(!a&&/\bSPOT\b/.test(t))a='SPOT';m.atend=(a||'').replace(CPFX,'').trim();
  const pf=t.match(/\bP[RS]-[A-Z]{3}\b/);m.prefix=pf?pf[0]:'';
  const dm=t.match(/(\d{2}\/\d{2}\/\d{4})\s+(?:-\s*\w+\s+)?[\s\S]{0,40}?/);const dd=t.match(/(\d{2}\/\d{2}\/\d{4})\s+(\d{2}:\d{2}):\d{2}/);
  const ee=t.match(/ETD\s*\/\s*ETA\s*\n?\s*(\d{2}:\d{2})\s*\/\s*(\d{2}:\d{2})/);
@@ -995,11 +1010,18 @@ function parse(txt,chg){
  if(!m.cia&&m.unit==='MV27'){m.cia='Omni';m.ciaSrc='regra MV27'}
  if(!m.cia&&m.tipo==='PE'){const e=t.match(/EMPRESA[\s\S]{0,40}?\b(LIDER|OMNI|CHC|BRISTOW)\b/i);if(e){m.cia=CIAS.find(c=>new RegExp('^'+c[0]+'$','i').test(e[1]))[1];m.ciaSrc='manifesto'}}
  /* passageiros */
- const R=/^(\d+) (?:TT|NV|CND) \d+ \d+\/\d+ (.+?) (\d{11}|-) [MC] ?(.*?)(?: ____|\s\d+[,.]?\d*)?\s*$/gm;let x,rows=[];
- while((x=R.exec(t)))rows.push([+x[1],T(x[2].trim()),(x[4]||'').replace(/^-$/,'').replace(/\s*(____.*|\d+([,.]\d+)?(\s+.*)?)$/,'').trim(),docKey(x[3])]);
+ const R=/^(\d+) (?:TT|NV|CND) \d+ \d+\/\d+ (.+?) (\d{11}|-|(?=(?:[A-Z]*\d){4})[A-Z0-9]{6,15}) [MC] ?(.*?)(?: ____|\s\d+[,.]?\d*)?\s*$/gm;let x,rows=[];
+ while((x=R.exec(t)))rows.push([+x[1],T(x[2].trim()),(x[4]||'').replace(/^-$/,'').replace(/\s*(____.*|\d+([,.]\d+)?(\s+.*)?)$/,'').trim(),docKey(x[3]),x.index]);
  if(!rows.length&&/^[ \t]*(?:(?:EMBARK|DIS?EMBARK|DESEMBARK)\b|(?:DES)?EMBARQUE\b[^\n]{0,40}[-–—])|[.\d](?:DIS?EMBARK|EMBARK)\b[^\n]*$/im.test(t)){const o=planilha(t,al,m);ida=o[0];ret=o[1]}
  else if(rows.length){const n1=+((t.match(/EMBARQUE[\s\S]{0,60}?(\d+)/)||[])[1]||0);
-  rows.forEach((r,i)=>{const p={n:r[1],e:r[2]||'Empresa não informada',c:''};if(r[3])p.d=r[3];(i<(n1||rows.length/2)?ida:ret).push(p)})}
+  /* ida ou retorno pelo trecho em que a linha está (origem SB.. = saiu do aeroporto); a quantidade da programação só vale sem os trechos */
+  const LN=/^\d+ (?:TT|NV|CND) \d+ \d+\/\d+ /,tr=[];let o=0;t.split(/TOTAL DO TRECHO/).forEach(g=>{const L=g.split('\n'),i=L.findIndex(l=>LN.test(l)),h=i<0?'':L.slice(0,i).reverse().find(l=>/^(?:SB|FP)[A-Z]{2}\b.*\b(?:SB|FP)[A-Z]{2}\b/.test(l)&&!/->/.test(l))||'',c=h.match(/\b(?:SB|FP)[A-Z]{2}\b/g)||[];
+   if(i>=0)tr.push({a:o,k:!c.length?-1:/^SB/.test(c[0])?0:1});o+=g.length+15});
+  const usa=tr.length>1||tr.some(x=>x.k>=0),sent=(r,i)=>{if(!usa)return i<(n1||rows.length/2)?0:1;let j=0;tr.forEach((x,q)=>{if(r[4]>=x.a)j=q});return tr[j].k<0?(j?1:0):tr[j].k};
+  if(tr.length>2)al.push('Este voo tem '+tr.length+' trechos: confira quem é da Ida e quem é do Retorno.');
+  rows.forEach((r,i)=>{const p={n:r[1],e:r[2]||'Empresa não informada',c:''};if(r[3])p.d=r[3];(sent(r,i)?ret:ida).push(p)});
+  const lid=new Set(rows.map(r=>r[0])),falta=t.split('\n').filter(l=>LN.test(l)).map(l=>parseInt(l,10)).filter(n=>!lid.has(n));
+  if(falta.length)al.push('Não consegui ler o passageiro nº '+falta.join(', ')+' do manifesto. Confira.')}
  else if(m.tipo==='PE'){/* colunas */
   const ls=t.split('\n').map(s=>s.trim()),rd=[],rt=ls.map(l=>{const q=l.match(/^\d{12}\s+\d+\/\d+\s+(.+?)(?:\s+([\d-]+))?$/);if(q){rd.push(/^\d{11}$/.test(q[2]||'')?docKey(q[2]):'');return q[1]}}).filter(Boolean),nm=rt.length>=4?rt:ls.filter(l=>/^[A-ZÀ-Ú]{2,}( [A-ZÀ-Ú.]{1,}){1,7}$/.test(l)&&!/^FP[A-Z]{2}|^TT$|SEQ|CLAS|ITEM|GEDAE|SSERVICE|MANIFESTO|TRANSPORTE|COORDENA|PILOTO|SBJR|SUBPOOL|TOTAL|PESO|ROTEIRO|DOCUMENTO|DESTINO|ORIGEM|PASSAGEIRO|PETROBRAS|BASE|HORA|DATA|EQUIPAMENTO|EMPRESA|PAX|SUM|OBSERVA|ASSINATURA|CENTRO/.test(l));
   const n1=+((t.match(/EMBARQUE\s+Quantidade\s+(\d+)/)||[])[1]||nm.length/2);
@@ -1571,7 +1593,7 @@ async function carregarApiVDrops(){
  if(window.__vopsVDropsLoading)return window.__vopsVDropsLoading;
  window.__vopsVDropsLoading=new Promise((resolve,reject)=>{
   const base=new URL('./',location.href);
-  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.43.0');src.searchParams.set('retry',String(Date.now()));
+  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.43.4');src.searchParams.set('retry',String(Date.now()));
   const script=document.createElement('script');script.src=src.href;script.async=true;
   window.VOPSDiagnostics?.log('INFO','V-DROPS','Tentando carregar o módulo de integração.',{file:src.pathname});
   script.onload=()=>{if(window.VDrops&&typeof window.VDrops.sendImage==='function'){window.VOPSDiagnostics?.log('SUCCESS','V-DROPS','Módulo carregado sob demanda.',{version:window.VDrops.version||'unknown'});resolve(window.VDrops)}else{const error='O arquivo v-drops.js foi carregado, mas não registrou a API. Verifique se o arquivo corresponde à versão do index.html.';window.VOPSDiagnostics?.log('ERROR','V-DROPS',error,{file:src.pathname});reject(new Error(error))}};
@@ -1681,7 +1703,7 @@ if(SYNC_URL){setTimeout(syncNow,1200);setInterval(()=>{if(document.visibilitySta
 /* ══ COMPARTILHAR: abre a folha de compartilhamento do aparelho com o texto pronto ══ */
 async function wa(t){t=String(t||'');try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}cpy(t);toast('Compartilhar indisponível aqui. Texto copiado.')}
 /* ══ APP INSTALÁVEL / OFFLINE (PWA): só funciona quando a página está num endereço https (GitHub Pages). ══ */
-try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js?v=4.43.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js?v=4.43.4',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
 /* ══ SEÇÃO 22 · V-OPS 1.1 · CAMADA VISUAL (menu, cabeçalho, ícones e telas de apoio)
    SÓ apresentação e navegação. Chama funções que já existiam (lista, rst, tab, novo, freeMd, freeLo, rev, theme,
    syncCard, learnedCard). NÃO toca em leitura de manifesto, check-in, status, desembarque, regras, cálculos,
