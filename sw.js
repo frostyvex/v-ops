@@ -35,6 +35,8 @@ self.addEventListener('fetch', e => {
   }
 
   if (u.origin !== location.origin) return; // não mexe no Google/WhatsApp
+  /* Link do Assistant: se o service worker responder, o Tampermonkey não vê a abertura e a pessoa cai na tela de código. */
+  if (r.mode === 'navigate' && /\.user\.js$/i.test(u.pathname)) return;
   if (/\.mp4$/i.test(u.pathname)) return; // vídeo de abertura: o navegador cuida (pedidos Range); sem rede, aparece a imagem do 1º quadro
   e.respondWith(
     fetch(r)
