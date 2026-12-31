@@ -1,4 +1,4 @@
-/* V-OPS 4.35.11 · Service worker de produção.
+/* V-OPS 4.36.0 · Service worker de produção.
    Service worker: deixa o painel funcionar sem internet.
    Estratégia: tenta a internet primeiro (pega a versão nova); se estiver offline, usa a cópia guardada.
    Para forçar atualização em todos os aparelhos, troque o número SÓ em versao.js (único lugar da versão). */
