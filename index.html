@@ -8,17 +8,17 @@
 ["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(x){x.preventDefault()},{passive:false})});
 document.addEventListener("touchmove",function(x){if(x.touches&&x.touches.length>1)x.preventDefault()},{passive:false});
 document.addEventListener("dblclick",function(x){x.preventDefault()},{passive:false});</script>
-<script src="versao.js?v=4.39.0"></script>
+<script src="versao.js?v=4.39.1"></script>
 <script src="firebase-config.js"></script>
 <script src="preposto.js"></script>
-<script src="./vops-diagnostics.js?v=4.39.0" defer></script>
-<script src="./v-drops.js?v=4.39.0" defer></script>
+<script src="./vops-diagnostics.js?v=4.39.1" defer></script>
+<script src="./v-drops.js?v=4.39.1" defer></script>
 <script src="desembarque-imagem.js"></script>
 <script src="planilha-operacional.js"></script>
-<script src="vops-programacao.js?v=4.39.0"></script>
-<script src="vops-aero.js?v=4.39.0"></script>
-<script src="vops-cadastro.js?v=4.39.0"></script>
-<script src="vops-dashboard.js?v=4.39.0"></script>
+<script src="vops-programacao.js?v=4.39.1"></script>
+<script src="vops-aero.js?v=4.39.1"></script>
+<script src="vops-cadastro.js?v=4.39.1"></script>
+<script src="vops-dashboard.js?v=4.39.1"></script>
 <script>try{if(window.VOPS_FIREBASE&&VOPS_FIREBASE.apiKey)document.documentElement.dataset.vopsGate='1'}catch(e){}</script>
 <style>
 /* ═══ V-OPS 1.1 · IDENTIDADE VISUAL (glassmorphism com moderação) ═══
@@ -493,7 +493,7 @@ animation:vopsSplashOut .01s linear 9s forwards}
 .cm22-act button{flex:1 1 0;min-width:0;min-height:42px;padding:6px 6px;font-size:clamp(12px,3.4vw,14px);gap:5px;white-space:nowrap}
 .cm22-act svg{width:16px;height:16px;flex:none}
 
-/* V-OPS 4.39.0 · editor do modelo mestre de desembarque */
+/* V-OPS 4.39.1 · editor do modelo mestre de desembarque */
 .vops-disemb-image-preview{display:block;width:100%;max-width:620px;height:auto;margin:14px auto 8px;border:1px solid var(--bd);border-radius:14px;background:#F2F4F7;box-shadow:var(--sh2)}
 .vops-disemb-image-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .vops-disemb-image-actions button{flex:1 1 180px}
@@ -1564,7 +1564,7 @@ async function carregarApiVDrops(){
  if(window.__vopsVDropsLoading)return window.__vopsVDropsLoading;
  window.__vopsVDropsLoading=new Promise((resolve,reject)=>{
   const base=new URL('./',location.href);
-  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.39.0');src.searchParams.set('retry',String(Date.now()));
+  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.39.1');src.searchParams.set('retry',String(Date.now()));
   const script=document.createElement('script');script.src=src.href;script.async=true;
   window.VOPSDiagnostics?.log('INFO','V-DROPS','Tentando carregar o módulo de integração.',{file:src.pathname});
   script.onload=()=>{if(window.VDrops&&typeof window.VDrops.sendImage==='function'){window.VOPSDiagnostics?.log('SUCCESS','V-DROPS','Módulo carregado sob demanda.',{version:window.VDrops.version||'unknown'});resolve(window.VDrops)}else{const error='O arquivo v-drops.js foi carregado, mas não registrou a API. Verifique se o arquivo corresponde à versão do index.html.';window.VOPSDiagnostics?.log('ERROR','V-DROPS',error,{file:src.pathname});reject(new Error(error))}};
@@ -1654,15 +1654,18 @@ let syncTxt='';
 function qPush(it){try{const q=LS('loc6_q');q.push(it);localStorage.setItem('loc6_q',JSON.stringify(q.slice(-500)))}catch(e){}clearTimeout(qPush.t);qPush.t=setTimeout(()=>syncNow(),1500)}
 async function syncNow(){if(!SYNC_URL)return;let key='';try{key=localStorage.getItem('loc6_key')||''}catch(e){}if(!key)return;const q=LS('loc6_q');
  try{const r=await fetch(SYNC_URL,{method:'POST',body:JSON.stringify({key,op:'sync',since:+localStorage.getItem('loc6_since')||0,push:q})}),j=await r.json();
-  if(!j.ok){syncTxt=j.err==='chave'?'⚠️ Chave incorreta':'⚠️ Erro no servidor';return syncUI()}
+  if(!j.ok){syncTxt=j.err==='chave'?'⚠️ Chave da equipe incorreta. Toque em Trocar chave. O link do Offvoos não vai aqui: ele tem um cartão próprio, Offvoos automático.':'⚠️ Erro no servidor';return syncUI()}
   const pm=LS('loc6_pm');(j.pm||[]).forEach(x=>{const c=pm[x.k];if(c&&(c.u||0)>(x.u||0))return;if(x.e||x.c||x.t)pm[x.k]={e:x.e||undefined,c:x.c||undefined,t:x.t||undefined,n:x.n,d:x.d||undefined,u:x.u};else delete pm[x.k]});
   localStorage.setItem('loc6_pm',JSON.stringify(pm));
   (j.ce||[]).forEach(n=>{if(okE(n)&&!EMPRESAS.some(x=>nz(x)===nz(n))){EMPRESAS.push(n);COMP.push(n);const L=LS('loc6_ce');L.push(n);localStorage.setItem('loc6_ce',JSON.stringify(L))}});rebuildEN();
   localStorage.setItem('loc6_since',String(j.now));localStorage.setItem('loc6_q',JSON.stringify(LS('loc6_q').slice(q.length)));syncTxt='✅ Sincronizado às '+nowHM();syncUI()}
  catch(e){syncTxt='Sem conexão: o que você editar fica salvo aqui e é enviado depois';syncUI()}}
+const ehLink=v=>/^\s*https?:|script\.google|\?k=/i.test(v||'');
+try{if(ehLink(localStorage.getItem('loc6_key')))localStorage.removeItem('loc6_key')}catch(e){}
+function syncChave(){const v=$('#sk').value.trim(),m=t=>{const e=document.getElementById('sk-st');if(e)e.textContent=t};if(!v)return m('Digite a chave da equipe.');if(ehLink(v))return m('Isso é um link, não a chave da equipe. O link do Offvoos vai no cartão "Offvoos automático", mais acima nesta tela.');try{localStorage.setItem('loc6_key',v)}catch(e){}syncTxt='';syncNow();syncUI()}
 function syncInner(){let k='';try{k=localStorage.getItem('loc6_key')||''}catch(e){}
  return k?`<div class="sm">${E(syncTxt||'Chave salva. Toque em sincronizar.')}</div><div class="row" style="margin-top:6px"><button onclick="syncNow()">Sincronizar agora</button><button onclick="try{localStorage.removeItem('loc6_key')}catch(e){}syncUI()">Trocar chave</button></div>`
-  :`<div class="sm">Digite a chave da equipe (você recebe do responsável). Só precisa uma vez.</div><input id="sk" type="password" placeholder="Chave da equipe"><button class="p" style="width:100%;margin-top:6px" onclick="try{localStorage.setItem('loc6_key',$('#sk').value.trim())}catch(e){}syncNow();syncUI()">Salvar chave</button>`}
+  :`<div class="sm">Digite a chave da equipe (você recebe do responsável). Só precisa uma vez. Não é o link do Offvoos.</div><input id="sk" type="password" placeholder="Chave da equipe"><button class="p" style="width:100%;margin-top:6px" onclick="syncChave()">Salvar chave</button><div id="sk-st" class="sm" role="status" style="margin-top:6px"></div>`}
 function syncUI(){const e=document.getElementById('sy');if(e)e.innerHTML=syncInner()}
 const syncCard=()=>SYNC_URL?`<div class="cd" style="margin-top:14px"><b>Equipe compartilhada</b><div id="sy">${syncInner()}</div></div>`:'';
 /* Link com a chave: https://frostyvex.github.io/v-ops/?k=SUACHAVE  → na 1ª abertura a chave é salva neste aparelho e some do endereço. */
@@ -1671,7 +1674,7 @@ if(SYNC_URL){setTimeout(syncNow,1200);setInterval(()=>{if(document.visibilitySta
 /* ══ COMPARTILHAR: abre a folha de compartilhamento do aparelho com o texto pronto ══ */
 async function wa(t){t=String(t||'');try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}cpy(t);toast('Compartilhar indisponível aqui. Texto copiado.')}
 /* ══ APP INSTALÁVEL / OFFLINE (PWA): só funciona quando a página está num endereço https (GitHub Pages). ══ */
-try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js?v=4.39.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js?v=4.39.1',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
 /* ══ SEÇÃO 22 · V-OPS 1.1 · CAMADA VISUAL (menu, cabeçalho, ícones e telas de apoio)
    SÓ apresentação e navegação. Chama funções que já existiam (lista, rst, tab, novo, freeMd, freeLo, rev, theme,
    syncCard, learnedCard). NÃO toca em leitura de manifesto, check-in, status, desembarque, regras, cálculos,
