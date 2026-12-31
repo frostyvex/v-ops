@@ -17,7 +17,7 @@ rules_version = '2';
    Um administrador que não está em /equipe não lê nem grava o cadastro compartilhado de passageiros.
 
    Contas: /contas (quem entrou e quando foi visto), /acesso (liberado, castigo com hora para acabar, banido)
-   e /mensalidade (paga até, isento) são vistas e geridas só por administradores.
+   /mensalidade (paga até, isento) e /etiquetas (empresa) são vistas e geridas só por administradores.
    ══════════════════════════════════════════════════════════════════════════ */
 
 service cloud.firestore {
@@ -132,6 +132,44 @@ service cloud.firestore {
         && (request.resource.data.tipo in ['isento', 'aberto']
           || (request.resource.data.tipo == 'pago' && request.resource.data.ate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')));
       allow delete: if false;
+    }
+
+    /* Empresa em que a pessoa trabalha e quem paga a mensalidade. Só administradores veem. A mensalidade paga pela empresa
+       fica em /mensalidade/emp-{nome}, com as mesmas regras das pessoas. */
+    match /etiquetas/{uid} {
+      allow read: if admin();
+      allow create, update: if admin()
+        && request.resource.data.keys().hasOnly(['schema', 'empresa', 'paga', 'upd'])
+        && request.resource.data.schema == 1
+        && request.resource.data.upd == request.time
+        && request.resource.data.empresa is string && request.resource.data.empresa.size() <= 60
+        && request.resource.data.paga in ['pessoa', 'empresa'];
+      allow delete: if false;
+    }
+
+    /* Uso e erros: um resumo por conta, aparelho e dia, sem dados de passageiros. Cada conta grava só o próprio;
+       só administradores leem, e apagam o que passou de 30 dias. */
+    match /uso/{id} {
+      allow read, delete: if admin();
+      allow create, update: if liberado()
+        && request.resource.data.keys().hasOnly(['schema', 'uid', 'dev', 'dia', 'versao', 'nav', 'so', 'apar', 'ast', 'base', 'emp', 'telas', 'voos', 'erros', 'ult', 'upd'])
+        && request.resource.data.schema == 1
+        && request.resource.data.upd == request.time
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.dev is string && request.resource.data.dev.matches('^[A-Za-z0-9]{1,40}$')
+        && request.resource.data.dia is string && request.resource.data.dia.matches('^20[0-9]{2}-[0-9]{2}-[0-9]{2}$')
+        && id == request.auth.uid + '_' + request.resource.data.dev + '_' + request.resource.data.dia
+        && request.resource.data.versao is string && request.resource.data.versao.size() <= 20
+        && request.resource.data.nav is string && request.resource.data.nav.size() <= 60
+        && request.resource.data.so is string && request.resource.data.so.size() <= 60
+        && request.resource.data.apar is string && request.resource.data.apar.size() <= 100
+        && request.resource.data.ast is string && request.resource.data.ast.size() <= 20
+        && request.resource.data.base is string && request.resource.data.base.size() <= 4
+        && request.resource.data.emp is string && request.resource.data.emp.size() <= 60
+        && request.resource.data.telas is map && request.resource.data.telas.size() <= 30
+        && request.resource.data.voos is list && request.resource.data.voos.size() <= 30
+        && request.resource.data.erros is list && request.resource.data.erros.size() <= 40
+        && request.resource.data.ult is number;
     }
 
     /* Liga e desliga "conta nova espera aprovação". */

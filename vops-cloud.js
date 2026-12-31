@@ -276,8 +276,8 @@
         onSnapshot = fns.onSnapshot, query = fns.query, getDocs = fns.getDocs, runTransaction = fns.runTransaction,
         where = fns.where, agora = fns.serverTimestamp;
     function ms(t) { return t && t.toMillis ? t.toMillis() : 0; }
-    function lista(nome, cb, onErr) {
-      return onSnapshot(query(collection(db, nome)), function (qs) {
+    function lista(nome, cb, onErr, desde) {   /* desde = { campo, v }: só documentos a partir desse valor */
+      return onSnapshot(desde ? query(collection(db, nome), where(desde.campo, '>=', desde.v)) : query(collection(db, nome)), function (qs) {
         var o = {};
         qs.forEach(function (d) { var v = Object.assign({}, d.data({ serverTimestamps: 'estimate' })); ['criado', 'visto', 'upd'].forEach(function (k) { if (k in v) v[k] = ms(v[k]); }); if (v.ate && v.ate.toMillis) v.ate = ms(v.ate); o[d.id] = v; });
         cb(o);
@@ -345,6 +345,7 @@
         }, onErr);
       },
       watchLista: lista,
+      apagaAntes: function (col, campo, v) { return getDocs(query(collection(db, col), where(campo, '<', v))).then(function (qs) { var p = []; qs.forEach(function (d) { p.push(fns.deleteDoc(d.ref)); }); return Promise.all(p); }); },
       apagaDoc: function (col, id) { return fns.deleteDoc(doc(db, col, id)); },
       setDocHora: function (col, id, d) { return setDoc(doc(db, col, id), Object.assign({ schema: SCHEMA, upd: agora() }, d)); },
       getAdmin: function (email) { return getDoc(doc(db, 'admins', email)).then(function (s) { return s.exists(); }); },
@@ -1124,9 +1125,10 @@
     principal: function (e) { return ADMIN_EMAILS.indexOf(String(e || '').toLowerCase()) >= 0; },
     observar: function (cb, onErr) {
       if (!isAdmin() || !st.adapter || !st.adapter.watchLista) return function () {};
-      var o = { contas: null, acesso: {}, mensalidade: {}, admins: {}, equipe: {}, aprovar: false }, uns = ['contas', 'acesso', 'mensalidade', 'admins', 'equipe'].map(function (n) {
+      var o = { contas: null, acesso: {}, mensalidade: {}, admins: {}, equipe: {}, etiquetas: {}, aprovar: false }, uns = ['contas', 'acesso', 'mensalidade', 'admins', 'equipe'].map(function (n) {
         return st.adapter.watchLista(n, function (v) { o[n] = v; cb(o); }, onErr);
       });
+      uns.push(st.adapter.watchLista('etiquetas', function (v) { o.etiquetas = v; o.semEtiquetas = false; cb(o); }, function () { o.semEtiquetas = true; cb(o); }));   /* regra da 4.43.0: sem ela, o resto da tela continua */
       uns.push(st.adapter.watchUm('config', 'acesso', function (d) { o.aprovar = !!(d && d.aprovar === true); cb(o); }, onErr));
       return function () { uns.forEach(function (u) { try { u && u(); } catch (e) {} }); };
     },
@@ -1134,6 +1136,9 @@
     banir: function (uid) { return admGrava('acesso', uid, { estado: 'banido' }); },
     liberar: function (uid) { return admGrava('acesso', uid, { estado: 'liberado' }); },
     mensalidade: function (uid, tipo, ate) { return admGrava('mensalidade', uid, tipo === 'pago' ? { tipo: tipo, ate: ate } : { tipo: tipo }); },
+    empresa: function (uid, nome, paga) { return admGrava('etiquetas', uid, { empresa: nome, paga: paga }); },
+    observarUso: function (dia, cb, onErr) { return isAdmin() && st.adapter && st.adapter.watchLista ? st.adapter.watchLista('uso', cb, onErr, { campo: 'dia', v: dia }) : function () {}; },
+    limparUso: function (antes) { return isAdmin() && st.adapter && st.adapter.apagaAntes ? st.adapter.apagaAntes('uso', 'dia', antes) : Promise.resolve(); },
     equipe: function (email, entra) { return entra ? admGrava('equipe', email, {}) : isAdmin() ? st.adapter.apagaDoc('equipe', email) : Promise.reject(new Error('sem permissão')); },
     aprovar: function (sim) { return admGrava('config', 'acesso', { aprovar: !!sim }); }
   };
@@ -1174,6 +1179,7 @@
     setTimeout(function () { pushShared(); }, 2600);
     setTimeout(function () { maybeOfferMigration(); }, 900);
     paintAll();
+    setTimeout(function () { try { if (root.VOPSUso) root.VOPSUso.inicia(); } catch (e) {} }, 1500);
     setTimeout(function () { try { if (root.VOPSPreposto && root.VOPSPreposto.syncCloud) root.VOPSPreposto.syncCloud(); } catch (e) {} }, 700);
   }
 
@@ -1429,7 +1435,7 @@
       '<div class="gate-card">' +
       (st.bloq ? bloqueioHTML(st.bloq) + '</div></div>' :
       '<h2>Entrar na sua conta</h2>' +
-      '<p class="sm">O acesso serve para guardar seus voos na nuvem e abrir os mesmos registros em outros aparelhos. Cada conta Google tem o seu próprio espaço — ninguém vê os dados de outra pessoa.</p>' +
+      '<p class="sm">O acesso serve para guardar seus voos na nuvem e abrir os mesmos registros em outros aparelhos. Cada conta Google tem o seu próprio espaço, e as outras pessoas não veem os seus voos. O administrador vê um resumo do uso: quando você está online, telas abertas, voos assumidos (sem dados de passageiros), aparelho e erros.</p>' +
       (pend
         ? '<div class="w" style="margin-top:12px">A configuração do Firebase ainda não foi preenchida neste site. Enquanto isso, o V-OPS funciona somente neste aparelho.</div>' +
           '<button class="p" style="width:100%;margin-top:12px" disabled>Entrar com Google</button>' +
@@ -2054,6 +2060,8 @@
     boot: boot,
     signIn: signIn,
     contas: contas,
+    /* Resumo de uso e erros da própria conta (vops-uso.js). Conta bloqueada não tem st.uid e não envia. */
+    uso: { eu: function () { return st.uid || ''; }, dev: deviceId, enviar: function (r) { return st.uid && r.uid === st.uid && st.adapter && st.adapter.setDocHora ? st.adapter.setDocHora('uso', r.uid + '_' + r.dev + '_' + r.dia, r) : Promise.reject(new Error('sem conta')); } },
     offvoos: { estado: function () { return { ligado: ofv.ligado, semRegra: ofv.semRegra }; }, ligar: ofvLigar, enviar: ofvEnviar, observar: ofvObservar },
     signOutNow: signOutNow, askSignOut: askSignOut,
     continueLocal: continueLocal,
