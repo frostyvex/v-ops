@@ -1,5 +1,7 @@
 # V-OPS — Instruções para agentes de desenvolvimento
 
+> **Leia primeiro o guia do projeto:** https://github.com/frostyvex/v-ops-guia (`GUIA-PARA-IAS.md`). O repositório é privado: se não tiver acesso, peça ao dono do projeto. Não copie o conteúdo dele para cá.
+
 ## Objetivo e escopo
 Este repositório contém o V-OPS, aplicação de operações de voo e solo, incluindo módulos de check-in, status de voo, desembarque, geração de imagem, planilha operacional, V-Drops e V-OPS Assistant (userscript Tampermonkey para SharePoint MODEC).
 
