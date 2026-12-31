@@ -89,3 +89,13 @@ Validado só no Chromium. Edge, Firefox, Safari e celulares reais não foram tes
 - Voo é o mesmo pelo número de atendimento. São comparados horário, situação fora da programação, companhia, modelo e destino. O texto copiado não traz prefixo nem motivo de transferência.
 - Voo que só existe no painel entra na lista com a marca "Petrobras" e pode ser assumido; quando aparece no Offvoos, vale o do Offvoos.
 - A aba Chegadas tem o mesmo desenho e é recusada quando os horários não batem com o que já está salvo. Sem nada salvo antes, não dá para perceber.
+
+## Primeiro acesso por empresa e equipe (4.45.0)
+
+- `vops-empresas.js`. Depois da conta Google, a pessoa informa nome, empresa, uma ou mais equipes e a senha da planilha da empresa. Só aparece de novo se faltar algo (aparelho novo pede só a senha). Exige publicar `firestore.rules`.
+- `/empresas/{código}`: nome, equipes (com "usa V-Drops") e link do script. Qualquer conta que entra lê; só administrador grava, na aba Empresas da tela Contas. A Locatrans existe no código e usa `SYNC_URL` enquanto não tiver link próprio.
+- A senha é a `CHAVE` do `apps-script.gs` da planilha de cada empresa. Fica em `loc6_key`, só no aparelho; `vops_chave_emp` diz de qual empresa ela é. Ao trocar de empresa, a fila vai para a planilha antiga e a senha é solta.
+- Empresa nova: planilha nova, `apps-script.gs` colado sem mudança, `CHAVE` própria, implantar e colar o link na aba Empresas.
+- `/vinculos/{uid}`: empresa e equipes de cada pessoa. Vale a mudança mais nova, dela ou do administrador. Só organiza a tela; não dá acesso a dados.
+- V-Drops, Assistant e o passo do Tampermonkey só aparecem para equipe marcada com V-Drops.
+- Cadastro de passageiros na nuvem: `/pax` é da Locatrans; o das outras fica em `/empresas/{código}/pax`. Quem decide é o campo `emp` de `/equipe/{e-mail}`, gravado só pelo administrador; sem o campo, é Locatrans.

@@ -87,6 +87,7 @@
 
   function gateSubmit(event) {
     if (event) event.preventDefault();
+    if (root.VOPSEmpresas) { root.VOPSEmpresas.enviar(); return false; }   /* nome, empresa, equipe e senha na mesma tela */
     var input = root.document.getElementById('vops-preposto-gate-name');
     var feedback = root.document.getElementById('vops-preposto-gate-feedback');
     var result = set(input ? input.value : '');
@@ -110,7 +111,7 @@
       '<label class="sm" for="vops-preposto-settings-name">Nome e sobrenome (obrigatório)</label>' +
       '<input id="vops-preposto-settings-name" type="text" maxlength="80" autocomplete="name" autocapitalize="words" spellcheck="true" placeholder="Ex.: Ana da Silva" value="' + escapeHTML(name) + '">' +
       '<label class="sm" for="vops-perfil-funcao">Função</label><input id="vops-perfil-funcao" maxlength="40" placeholder="Ex.: Preposto" value="' + escapeHTML(p.funcao) + '">' +
-      '<label class="sm" for="vops-perfil-empresa">Empresa em que você trabalha</label><input id="vops-perfil-empresa" maxlength="60" autocomplete="organization" placeholder="Ex.: Locatrans" value="' + escapeHTML(p.empresa) + '">' +
+      (root.VOPSEmpresas ? root.VOPSEmpresas.perfilHTML() : '<label class="sm" for="vops-perfil-empresa">Empresa em que você trabalha</label><input id="vops-perfil-empresa" maxlength="60" autocomplete="organization" placeholder="Ex.: Locatrans" value="' + escapeHTML(p.empresa) + '">') +
       (bases.length ? '<label class="sm" for="vops-perfil-base">Seu aeroporto</label><select id="vops-perfil-base"><option value="">Escolher</option>' + bases.map(function (x) { return '<option value="' + x.icao + '"' + (x.icao === p.base ? ' selected' : '') + '>' + escapeHTML(x.nome + ' · ' + x.icao) + '</option>'; }).join('') + '</select>' : '') +
       '<p id="vops-preposto-settings-feedback" class="sm" role="status" aria-live="polite">' + (name ? 'Nome cadastrado: <b>' + escapeHTML(name) + '</b>.' : 'Cadastre pelo menos dois nomes.') + '</p>' +
       '<button class="p" type="button" onclick="VOPSPreposto.saveSettings()">Salvar perfil</button>' +
@@ -144,7 +145,7 @@
       var gate = root.document.getElementById('vops-preposto-gate');
       if (gate && !gate.hidden && event.key === 'Escape') event.preventDefault();
     });
-    if (!get()) showGate();
+    if (!get() && !root.VOPSEmpresas) showGate();   /* com vops-empresas.js, a tela aparece depois da conta Google */
   }
 
   var api = {
