@@ -1,4 +1,4 @@
-/* V-OPS 4.35.6 · Dashboard operacional aditivo.
+/* V-OPS 4.36.0 · Dashboard operacional aditivo.
    Lê somente os dados locais já hidratados pelo VOPSCloud; não grava nem sincroniza voos.
    Preferências "Meus Voos" ficam separadas por conta neste aparelho. */
 (function (root, doc) {
