@@ -8,14 +8,14 @@
 ["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(x){x.preventDefault()},{passive:false})});
 document.addEventListener("touchmove",function(x){if(x.touches&&x.touches.length>1)x.preventDefault()},{passive:false});
 document.addEventListener("dblclick",function(x){x.preventDefault()},{passive:false});</script>
-<script src="versao.js?v=4.35.10"></script>
+<script src="versao.js?v=4.35.11"></script>
 <script src="firebase-config.js"></script>
 <script src="preposto.js"></script>
-<script src="./vops-diagnostics.js?v=4.35.10" defer></script>
-<script src="./v-drops.js?v=4.35.10" defer></script>
+<script src="./vops-diagnostics.js?v=4.35.11" defer></script>
+<script src="./v-drops.js?v=4.35.11" defer></script>
 <script src="desembarque-imagem.js"></script>
 <script src="planilha-operacional.js"></script>
-<script src="vops-dashboard.js?v=4.35.10"></script>
+<script src="vops-dashboard.js?v=4.35.11"></script>
 <script>try{if(window.VOPS_FIREBASE&&VOPS_FIREBASE.apiKey)document.documentElement.dataset.vopsGate='1'}catch(e){}</script>
 <style>
 /* ═══ V-OPS 1.1 · IDENTIDADE VISUAL (glassmorphism com moderação) ═══
@@ -490,7 +490,7 @@ animation:vopsSplashOut .01s linear 9s forwards}
 .cm22-act button{flex:1 1 0;min-width:0;min-height:42px;padding:6px 6px;font-size:clamp(12px,3.4vw,14px);gap:5px;white-space:nowrap}
 .cm22-act svg{width:16px;height:16px;flex:none}
 
-/* V-OPS 4.35.10 · editor do modelo mestre de desembarque */
+/* V-OPS 4.35.11 · editor do modelo mestre de desembarque */
 .vops-disemb-image-preview{display:block;width:100%;max-width:620px;height:auto;margin:14px auto 8px;border:1px solid var(--bd);border-radius:14px;background:#F2F4F7;box-shadow:var(--sh2)}
 .vops-disemb-image-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .vops-disemb-image-actions button{flex:1 1 180px}
@@ -819,7 +819,7 @@ function prox(soLista){const q=PVCore.norm(PV_STATE.q||''),all=PVCore.sort(pvGet
   return `<div class="dh"><span>${PVCore.br(d)||'Sem data'} · ${PVCore.dname(d)||'sem dia'}</span>${extra}</div>`+G[d].map(v=>`<div class="cd"><div class="pv-head"><b>${E(v.voo||'—')}</b>${pvTag(v.sit)}</div><div class="sm">${E(v.cia||'—')} · ${E(v.dest||'—')}</div><div class="sm">ETD ${E(v.etd||'—')} · Aeronave ${E(v.ac||'—')}</div>${v.obs?`<div class="sm" style="margin-top:6px">Obs: ${E(v.obs)}</div>`:''}<div class="row" style="margin-top:8px"><button class="p" onclick="pvOpenOp('${v.id}')">Abrir operação</button><button onclick="pvOpen('${v.id}')">Editar</button><button onclick="pvDelete('${v.id}')">Excluir</button></div></div>`).join('')
  }).join('')||`<div class="cd"><b>Nenhum voo programado</b><div class="sm" style="margin-top:6px">Cadastre os próximos voos para planejar com antecedência. Eles ficam separados dos voos operacionais.</div></div>`;
  if(soLista===1&&document.getElementById('pvlist')){document.getElementById('pvlist').innerHTML=body;return}
- scr('prox',`<h2>Próximos Voos</h2><div class="row"><button class="p" onclick="pvOpen()">+ Novo voo programado</button><button onclick="rst()">Ver voos operacionais</button></div>${DIA.cardProx()}<input style="margin-top:10px" placeholder="Buscar por identificação, empresa, destino ou aeronave" value="${E(PV_STATE.q||'')}" oninput="PV_STATE.q=this.value;prox(1)"><div id="pvlist">${body}</div>`,'prox')}
+ scr('prox',`<h2>Próximos Voos</h2><div class="row"><button class="p" onclick="pvOpen()">+ Novo voo programado</button><button onclick="rst()">Ver voos operacionais</button></div>${tile('clock','Prioridade operacional','Lembretes e prioridades do atendimento','agora21()')}${DIA.cardProx()}<input style="margin-top:10px" placeholder="Buscar por identificação, empresa, destino ou aeronave" value="${E(PV_STATE.q||'')}" oninput="PV_STATE.q=this.value;prox(1)"><div id="pvlist">${body}</div>`,'prox')}
 addEventListener('hashchange',()=>{ID=location.hash.slice(1);S=load()||{};if(!ID)lista();else if(!S.m)home();else S.ok?app():rev()});
 /* Tamanho da interface: escala TUDO (letras, botões, cartões, ícones). 100% = como o navegador/aparelho já mostra. Salvo neste aparelho. */
 const ZMIN=.6,ZMAX=1.6;
@@ -1545,7 +1545,7 @@ async function carregarApiVDrops(){
  if(window.__vopsVDropsLoading)return window.__vopsVDropsLoading;
  window.__vopsVDropsLoading=new Promise((resolve,reject)=>{
   const base=new URL('./',location.href);
-  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.35.10');src.searchParams.set('retry',String(Date.now()));
+  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.35.11');src.searchParams.set('retry',String(Date.now()));
   const script=document.createElement('script');script.src=src.href;script.async=true;
   window.VOPSDiagnostics?.log('INFO','V-DROPS','Tentando carregar o módulo de integração.',{file:src.pathname});
   script.onload=()=>{if(window.VDrops&&typeof window.VDrops.sendImage==='function'){window.VOPSDiagnostics?.log('SUCCESS','V-DROPS','Módulo carregado sob demanda.',{version:window.VDrops.version||'unknown'});resolve(window.VDrops)}else{const error='O arquivo v-drops.js foi carregado, mas não registrou a API. Verifique se o arquivo corresponde à versão do index.html.';window.VOPSDiagnostics?.log('ERROR','V-DROPS',error,{file:src.pathname});reject(new Error(error))}};
@@ -1652,7 +1652,7 @@ if(SYNC_URL){setTimeout(syncNow,1200);setInterval(()=>{if(document.visibilitySta
 /* ══ COMPARTILHAR: abre a folha de compartilhamento do aparelho com o texto pronto ══ */
 async function wa(t){t=String(t||'');try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}cpy(t);toast('Compartilhar indisponível aqui. Texto copiado.')}
 /* ══ APP INSTALÁVEL / OFFLINE (PWA): só funciona quando a página está num endereço https (GitHub Pages). ══ */
-try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js?v=4.35.10',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js?v=4.35.11',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
 /* ══ SEÇÃO 22 · V-OPS 1.1 · CAMADA VISUAL (menu, cabeçalho, ícones e telas de apoio)
    SÓ apresentação e navegação. Chama funções que já existiam (lista, rst, tab, novo, freeMd, freeLo, rev, theme,
    syncCard, learnedCard). NÃO toca em leitura de manifesto, check-in, status, desembarque, regras, cálculos,
@@ -1684,11 +1684,12 @@ function inicio(){const n=IX().length;
  +tile('pulse','Dashboard operacional','Meus Voos, programação e comunicação rápida','VOPSDashboard.open()')+tile('plus','Novo voo','Colar o manifesto e começar','clr();novo()')
  +tile('heli','Voos salvos',n?n+(n===1?' voo salvo':' voos salvos')+' neste aparelho':'Nenhum voo salvo ainda','rst()')
  +tile('clock','Próximos voos','Planejar os voos programados','prox()')
- +tile('bell','O que fazer agora?','Prioridades operacionais e lembretes','agora21()')
+ 
  +tile('file','V-Drops · SharePoint','Preparar dados do voo e relatório para anexar','abrirVDrops()')
  +tile('down','Desembarque Modec','Sem manifesto (uso livre)','clr();freeMd()')
  +tile('car','Desembarque Locatrans','Sem manifesto (uso livre)','clr();freeLo()')
- +tile('file','Manual de Atendimento','Procedimentos passo a passo','manualAtend()')+`</div>`)}
+ +tile('file','Manual de Atendimento','Procedimentos passo a passo','manualAtend()')
+ +tile('sliders','Configurações','Perfil, aparência e preferências','cfg()')+`</div>`)}
 function need(n){const L={checkin:'o Check-in',status:'o Status do voo',desemb:'o Desembarque'};
  scr('need',`<h2>Escolha um voo primeiro</h2><div class="cd"><p>Para usar ${L[n]||'esta área'}, abra um voo salvo ou comece um novo.</p><div class="row"><button class="p" onclick="rst()">Ver voos</button><button onclick="clr();novo()">Novo voo</button></div></div>`,n)}
 /* ===== V-OPS 4.0 · Manual de Atendimento =====
@@ -1801,7 +1802,7 @@ function buildNav(){
  const it=([k,t,i],c)=>`<button class="${c}" data-n="${k}" onclick="nav('${k}')">${IC(i)}<span>${t}</span></button>`,by={};NAV.forEach(x=>by[x[0]]=x);
  $('#vsn').innerHTML=`<button class="brand" onclick="nav('inicio')" aria-label="V-OPS, Flight and Ground Operations. Ir para o Início"><img class="logo" src="icon-192-v2.png" alt="" width="44" height="44"><span><b>V-OPS</b><small>Flight &amp; Ground Operations</small></span></button><div class="ns">${NAV.map(x=>it(x,'ni')).join('')}</div><div class="sfoot">V-OPS ${window.VOPS_VERSAO||''}<br>Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></div>`;
  $('#vbn').innerHTML=['inicio','voos','prox','checkin','status'].map(k=>it(by[k],'bi')).join('')+`<button class="bi" data-n="mais" onclick="openSheet()" aria-haspopup="dialog">${IC('more')}<span>Mais</span></button>`;
- $('#vsheet').innerHTML=`<div class="sh-bg" onclick="closeSheet()"></div><div class="sh-p"><div class="sh-h"><b>Mais opções</b><button onclick="closeSheet()">${IC('x')}<span>Fechar</span></button></div>${['inicio','prox','desemb','comm','manual','cfg'].map(k=>it(by[k],'ni')).join('')}</div>`}
+ $('#vsheet').innerHTML=`<div class="sh-bg" onclick="closeSheet()"></div><div class="sh-p"><div class="sh-h"><b>Mais opções</b><button onclick="closeSheet()">${IC('x')}<span>Fechar</span></button></div>${['cfg','inicio','prox','desemb','comm','manual'].map(k=>it(by[k],'ni')).join('')}</div>`}
 function navSync(){const a=$('#app');if(!a)return;const sc=a.querySelector(':scope>.screen'),live=VIVO();let c='voos';
  if(sc)c=sc.dataset.view==='need'?sc.dataset.n:sc.dataset.view;else if(live)c={ck:'checkin',st:'status',cm:'comm',md:'desemb',lo:'desemb'}[S.tab]||'checkin';
  const mais=['desemb','comm','manual','cfg'].includes(c),fr=!!(live&&S.free);
