@@ -39,6 +39,8 @@ assert.strictEqual(A.estado(N('AD FECHADO'), 'SBJR', ref).k, 'fech'); assert.str
 assert.strictEqual(A.estado([], 'SBJR', ref).k, 'indet', 'sem NOTAM não vira aberto'); assert.strictEqual(A.estado(N('AD FECHADO'), 'SBJR', ref + 9 * 864e5).k, 'indet');
 // cadastro
 const L = C.limpar(C.INICIAIS); assert.strictEqual(C.vigente(L, 'north ocean', '2026-12-31').certeza, 'pendente');
+assert.strictEqual(C.vigente(L, 'MV27', '2026-12-31').logistica, '3Marc'); assert.strictEqual(C.vigente(L, 'FPIB', '2026-12-31').logistica, 'Oliveira Transportes');
+assert(/não tem preposto da unidade/.test(C.painel('', '2026-12-31', ['P-68']))); assert.strictEqual(C.painel('', '2026-12-31', ['PR-ABC']), '');
 const t = C.trocar(L, { ativo: 'BAC', prepostos: 'Empresa Nova', certeza: 'confirmado', de: '2027-02-01' }); assert(t.ok);
 assert.strictEqual(C.vigente(t.lista, 'BAC', '2027-01-31').prepostos, 'Locatrans'); assert.strictEqual(C.vigente(t.lista, 'BAC', '2027-02-01').prepostos, 'Empresa Nova'); assert(!C.trocar(t.lista, { ativo: 'BAC', prepostos: 'X', de: '2027-01-01' }).ok);
 console.log('ok - programação, aeronave, junção de manifesto, METAR/TAF/NOTAM e cadastro');

@@ -10,13 +10,17 @@
   var CERTEZA = { confirmado: 'Confirmado', informado: 'Informado, a confirmar', pendente: 'Não confirmado' };
   var CAMPOS = [['contratante', 'Dono do poço (contratante)'], ['operadora', 'Operadora da unidade'], ['prepostos', 'Empresa de prepostos'], ['logistica', 'Transporte terrestre']];
   /* Informado pelo Caio em 31/12/2026: a Locatrans atende todas as unidades MODEC e SBM; o poço dos voos regulares é da Petrobras. */
-  function fixa(ativo, dono, oper, prep, certeza, obs) { return { ativo: ativo, contratante: dono, operadora: oper, prepostos: prep, logistica: '', certeza: certeza, de: '', ate: '', obs: obs || '' }; }
+  /* Desembarque: a 3Marc é da MODEC; na SBM o carro é da Oliveira Transportes. Plataformas próprias da Petrobras (P-68, P-71...) não têm preposto de unidade. */
+  var CARRO = { MODEC: '3Marc', SBM: 'Oliveira Transportes' };
+  /* Unidades temporárias que já foram embora. Voos antigos continuam reconhecidos. */
+  var SAIRAM = ['TEMIS'];
+  function fixa(ativo, dono, oper, prep, certeza, obs) { return { ativo: ativo, contratante: dono, operadora: oper, prepostos: prep, logistica: CARRO[oper] || '', certeza: certeza, de: '', ate: '', obs: obs || '' }; }
   var INICIAIS = [fixa('BAC', 'Equinor', 'MODEC', 'Locatrans', 'confirmado'), fixa('MV27', 'TotalEnergies', 'MODEC', 'Locatrans', 'confirmado')]
     .concat(['MV15', 'MV18', 'MV20', 'MV22', 'MV23', 'MV24', 'MV26', 'MV29', 'MV30', 'MV31', 'MV32', 'MV33'].map(function (u) { return fixa(u, 'Petrobras', 'MODEC', 'Locatrans', 'confirmado'); }))
     .concat(['FPIB', 'FPMR', 'FPPA', 'FPSA'].map(function (u) { return fixa(u, 'Petrobras', 'SBM', 'Locatrans', 'confirmado'); }))
-    .concat([fixa('TEMIS', '', 'MODEC', 'Locatrans', 'informado', 'Dono do poço a confirmar.'),
+    .concat([fixa('TEMIS', 'Equinor', '', 'Locatrans', 'informado', 'Flotel temporário que trabalhou junto com o Bacalhau. Já foi embora.'),
       fixa('WEST SATURN', 'Equinor', '', 'ASA Brasil', 'informado', 'Dono da sonda a confirmar.'),
-      fixa('NORTH OCEAN', 'TotalEnergies', '', 'MMS', 'pendente', 'Não é atendida pela Locatrans. MMS é suposição.')]);
+      fixa('NORTH OCEAN', 'TotalEnergies', '', '', 'pendente', 'Não é atendida pela Locatrans. Ainda não se sabe quem atende.')]);
   function chave(s) { return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim(); }
   function dia(s) { return /^\d{4}-\d{2}-\d{2}$/.test(s || '') ? s : ''; }
   function limpar(a) {
@@ -50,17 +54,19 @@
   /* Cartão do Dashboard. nomes = códigos e nomes do destino, para ativos que não têm unidade no V-OPS. */
   function painel(un, d, nomes) {
     var l = lista(), r = null; [un].concat(nomes || []).forEach(function (n) { if (!r && n) r = vigente(l, n, d); });
-    return r ? '<section class="card pad"><h3>Quem atende</h3>' + linhas(r) + '</section>' : '';
+    var petro = !r && (nomes || []).some(function (n) { return /^P-?\d{2}\b/.test(chave(n)); });
+    return r || petro ? '<section class="card pad"><h3>Quem atende</h3>' + (r ? linhas(r) : '<div class="sm">Plataforma da Petrobras: não tem preposto da unidade. Algumas empresas terceirizadas têm preposto só para os colaboradores delas.</div>') + '</section>' : '';
   }
   function abrir() {
     var l = lista(), hoje = root.VOPSProgramacao.iso(new Date()), adm = admin(), un = {}, ac = {}; try { un = UN; ac = AC; } catch (e) {} /* eslint-disable-line no-undef */
     var at = Object.keys(un).concat(l.map(function (r) { return r.ativo; })).filter(function (x, i, a) { return a.indexOf(x) === i; });
     var h = '<h2>Unidades e empresas</h2><p class="sm">Dono do poço, operadora da unidade e empresa de prepostos são papéis diferentes. O que ainda não foi confirmado aparece assim.</p>' + (adm ? '<div class="row"><button class="p" onclick="VOPSCadastro.editar()">Registrar empresa em uma unidade</button></div>' : '<p class="sm">Só a conta administrativa edita este cadastro.</p>');
-    h += at.map(function (k) {
+    var cartao = function (k) {
       var r = vigente(l, k, hoje), ant = l.filter(function (x) { return x.ativo === k && x !== r; }), u = un[k];
       return '<div class="cd"><b>' + esc(k) + (u && u[1] && u[1] !== k ? ' · ' + esc(u[1]) : '') + '</b> <span class="sm">' + (u ? root.VOPSProgramacao.grupo(k) + (u[2] ? ' · voo de ' + esc(u[2]) : '') : '') + '</span>' + (r ? linhas(r) : '<div class="sm">Empresas ainda não cadastradas.</div>')
         + (ant.length ? '<details><summary class="sm">Histórico (' + ant.length + ')</summary>' + ant.map(linhas).join('<hr>') + '</details>' : '') + (adm ? '<div class="row" style="margin-top:8px"><button onclick="VOPSCadastro.editar(\'' + esc(k).replace(/&#39;/g, '') + '\')">Editar</button></div>' : '') + '</div>';
-    }).join('');
+    }, foi = at.filter(function (k) { return SAIRAM.indexOf(k) >= 0; });
+    h += at.filter(function (k) { return SAIRAM.indexOf(k) < 0; }).map(cartao).join('') + (foi.length ? '<details><summary>Já foram embora (' + foi.length + ')</summary>' + foi.map(cartao).join('') + '</details>' : '');
     h += '<h2 style="margin-top:22px">Aeronaves</h2><div class="cd">' + Object.keys(ac).sort().map(function (p) { return '<div class="sm"><b>' + esc(p) + '</b> · ' + esc(ac[p][0]) + ' · ' + esc(ac[p][1]) + '</div>'; }).join('') + (adm ? '<div class="row" style="margin-top:8px"><button onclick="nav(\'cfg\')">Editar em Configurações</button></div>' : '') + '</div>';
     root.scr('unid', h);
   }
