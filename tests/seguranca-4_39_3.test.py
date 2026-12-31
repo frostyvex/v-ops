@@ -40,6 +40,14 @@ try:
     ok('copiar analista funciona com apóstrofo no nome',pg.evaluate("window.__c[0]===\"Vi D'Zaun\""),str(pg.evaluate("window.__c")))
     ok('final do documento continua aparecendo',pg.evaluate("docMask('08809')")=='***.***.088-09')
     pg.goto(f"http://localhost:{PORT}/index.html#a'b"); pg.reload(); pg.wait_for_timeout(500); ok('endereço adulterado é ignorado',pg.evaluate("ID")=='')
+    def link(antes,k,aceita):
+        q=[]; pg.evaluate("a=>a?localStorage.setItem('loc6_key',a):localStorage.removeItem('loc6_key')",antes)
+        h=lambda d:(q.append(d.message),d.accept() if aceita else d.dismiss()); pg.on('dialog',h)
+        pg.goto(f"http://localhost:{PORT}/index.html?k={k}"); pg.wait_for_timeout(400); pg.remove_listener('dialog',h)
+        return pg.evaluate("localStorage.getItem('loc6_key')"),len(q),'?k' in pg.url
+    ok('link com chave: primeira vez salva sem perguntar',link('','CHAVE-A',False)==('CHAVE-A',0,False))
+    ok('link com chave: outra chave só troca se a pessoa aceitar',link('CHAVE-A','CHAVE-B',False)==('CHAVE-A',1,False) and link('CHAVE-A','CHAVE-B',True)==('CHAVE-B',1,False))
+    ok('link com chave: mesma chave não pergunta',link('CHAVE-A','CHAVE-A',False)==('CHAVE-A',0,False))
     # CPF completo: põe um número falso em cada formato de manifesto e procura no que o app guardaria
     F='11122208809'; M='111.222.088-09'; vaz=[]
     fs=[open(f,encoding='utf8').read() for f in sorted(glob.glob(os.path.join(ROOT,'tests/manifestos/*.txt')))]

@@ -1696,8 +1696,9 @@ function syncInner(){let k='';try{k=localStorage.getItem('loc6_key')||''}catch(e
   :`<div class="sm">Digite a chave da equipe (você recebe do responsável). Só precisa uma vez. Não é o link do Offvoos.</div><input id="sk" type="password" placeholder="Chave da equipe"><button class="p" style="width:100%;margin-top:6px" onclick="syncChave()">Salvar chave</button><div id="sk-st" class="sm" role="status" style="margin-top:6px"></div>`}
 function syncUI(){const e=document.getElementById('sy');if(e)e.innerHTML=syncInner()}
 const syncCard=()=>SYNC_URL?`<div class="cd" style="margin-top:14px"><b>Equipe compartilhada</b><div id="sy">${syncInner()}</div></div>`:'';
-/* Link com a chave: https://frostyvex.github.io/v-ops/?k=SUACHAVE  → na 1ª abertura a chave é salva neste aparelho e some do endereço. */
-try{const kk=new URLSearchParams(location.search).get('k');if(kk){localStorage.setItem('loc6_key',kk.trim());history.replaceState(null,'',location.pathname+location.hash)}}catch(e){}
+/* Link com a chave: https://frostyvex.github.io/v-ops/?k=SUACHAVE  → na 1ª abertura a chave é salva neste aparelho e some do endereço. Se já houver outra chave, pergunta antes. */
+try{const kk=(new URLSearchParams(location.search).get('k')||'').trim();if(kk){history.replaceState(null,'',location.pathname+location.hash);const at=localStorage.getItem('loc6_key')||'';/* link de terceiros não troca a chave já salva sem a pessoa confirmar */
+ if(!ehLink(kk)&&kk!==at&&(!at||confirm('Este link quer trocar a chave da equipe salva neste aparelho. Só aceite se você pediu essa troca.\n\nTrocar a chave?')))localStorage.setItem('loc6_key',kk)}}catch(e){}
 if(SYNC_URL){setTimeout(syncNow,1200);setInterval(()=>{if(document.visibilityState==='visible')syncNow()},120000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow()})}
 /* ══ COMPARTILHAR: abre a folha de compartilhamento do aparelho com o texto pronto ══ */
 async function wa(t){t=String(t||'');try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}cpy(t);toast('Compartilhar indisponível aqui. Texto copiado.')}
