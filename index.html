@@ -8,17 +8,17 @@
 ["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(x){x.preventDefault()},{passive:false})});
 document.addEventListener("touchmove",function(x){if(x.touches&&x.touches.length>1)x.preventDefault()},{passive:false});
 document.addEventListener("dblclick",function(x){x.preventDefault()},{passive:false});</script>
-<script src="versao.js?v=4.37.0"></script>
+<script src="versao.js?v=4.38.0"></script>
 <script src="firebase-config.js"></script>
 <script src="preposto.js"></script>
-<script src="./vops-diagnostics.js?v=4.37.0" defer></script>
-<script src="./v-drops.js?v=4.37.0" defer></script>
+<script src="./vops-diagnostics.js?v=4.38.0" defer></script>
+<script src="./v-drops.js?v=4.38.0" defer></script>
 <script src="desembarque-imagem.js"></script>
 <script src="planilha-operacional.js"></script>
-<script src="vops-programacao.js?v=4.37.0"></script>
-<script src="vops-aero.js?v=4.37.0"></script>
-<script src="vops-cadastro.js?v=4.37.0"></script>
-<script src="vops-dashboard.js?v=4.37.0"></script>
+<script src="vops-programacao.js?v=4.38.0"></script>
+<script src="vops-aero.js?v=4.38.0"></script>
+<script src="vops-cadastro.js?v=4.38.0"></script>
+<script src="vops-dashboard.js?v=4.38.0"></script>
 <script>try{if(window.VOPS_FIREBASE&&VOPS_FIREBASE.apiKey)document.documentElement.dataset.vopsGate='1'}catch(e){}</script>
 <style>
 /* ═══ V-OPS 1.1 · IDENTIDADE VISUAL (glassmorphism com moderação) ═══
@@ -493,7 +493,7 @@ animation:vopsSplashOut .01s linear 9s forwards}
 .cm22-act button{flex:1 1 0;min-width:0;min-height:42px;padding:6px 6px;font-size:clamp(12px,3.4vw,14px);gap:5px;white-space:nowrap}
 .cm22-act svg{width:16px;height:16px;flex:none}
 
-/* V-OPS 4.37.0 · editor do modelo mestre de desembarque */
+/* V-OPS 4.38.0 · editor do modelo mestre de desembarque */
 .vops-disemb-image-preview{display:block;width:100%;max-width:620px;height:auto;margin:14px auto 8px;border:1px solid var(--bd);border-radius:14px;background:#F2F4F7;box-shadow:var(--sh2)}
 .vops-disemb-image-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .vops-disemb-image-actions button{flex:1 1 180px}
@@ -1532,7 +1532,7 @@ function rpImageBox(){
  const signature=data?JSON.stringify(data):'',cache=window.VOPSDesembarquePreview;
  const ready=!!(built.ok&&cache&&cache.signature===signature&&cache.url);
  const issue=errors.length?`<div class="w" role="status">${errors.map(E).join('<br>')}</div>`:'';
- return `<div class="cd" id="vops-disemb-image-card"><b>Modelo mestre de desembarque</b><p class="sm" style="margin-top:6px">Modelo SVG fixo · formato quadrado · Design B. Tipografia, posições e cartões são controlados pelo modelo; os dados preenchem os espaços previstos sem redesenhar a página.</p>${issue}${vopsVisualEditorHTML(S.vopsVisualEdit&&S.vopsVisualEdit.data?S.vopsVisualEdit.data:(data||{}))}<div id="vops-disemb-stale" class="sm" style="margin-top:10px">${ready?'Prévia atualizada.':'Confira os dados e gere a prévia do modelo.'}</div>${ready?`<img id="vops-disemb-image-preview" class="vops-disemb-image-preview" src="${cache.url}" alt="Prévia do modelo mestre de desembarque MODEC">`:''}<div class="vops-disemb-image-actions">${built.ok?`<button class="p" onclick="gerarImagemDesembarque()">${ready?'Gerar novamente':'Gerar prévia do modelo'}</button>`:''}<span id="vops-disemb-download-actions" class="vops-disemb-image-actions" ${ready?'':'hidden'}>${ready?'<button onclick="baixarImagemDesembarque()">⬇ Salvar imagem (PNG)</button><button class="p" onclick="copiarImagemDesembarqueTeams()">▣ Copiar imagem para o Teams</button><button class="p" onclick="enviarImagemDesembarqueVDrops()">↗ Enviar imagem ao V-Drops</button><button class="p" onclick="colarImagemDesembarqueVDrops()">▣ Colar imagem da área de transferência</button>':''}</span></div><div class="vops-disemb-image-note">Use “Copiar imagem para o Teams” para publicar no tópico do voo. “Enviar imagem ao V-Drops” transfere diretamente para o anexo do SharePoint; “Colar imagem da área de transferência” é a alternativa sem salvar na galeria. Salvar PNG permanece como alternativa manual. Para conteúdo maior, o modelo aumenta de tamanho sem reduzir a tipografia.</div></div>`;
+ return `<div class="cd" id="vops-disemb-image-card"><b>Modelo mestre de desembarque</b><p class="sm" style="margin-top:6px">Modelo SVG fixo · formato quadrado · Design B. Tipografia, posições e cartões são controlados pelo modelo; os dados preenchem os espaços previstos sem redesenhar a página.</p>${issue}${vopsVisualEditorHTML(S.vopsVisualEdit&&S.vopsVisualEdit.data?S.vopsVisualEdit.data:(data||{}))}<div id="vops-disemb-stale" class="sm" style="margin-top:10px">${ready?'Prévia atualizada.':'Confira os dados e gere a prévia do modelo.'}</div>${ready?`<img id="vops-disemb-image-preview" class="vops-disemb-image-preview" src="${cache.url}" alt="Prévia do modelo mestre de desembarque MODEC">`:''}<div class="vops-disemb-image-actions">${built.ok?`<button class="p" onclick="gerarImagemDesembarque()">${ready?'Gerar novamente':'Gerar prévia do modelo'}</button>`:''}<span id="vops-disemb-download-actions" class="vops-disemb-image-actions" ${ready?'':'hidden'}>${ready?'<button onclick="baixarImagemDesembarque()">⬇ Salvar imagem (PNG)</button><button class="p" onclick="copiarImagemDesembarqueTeams()">▣ Copiar imagem para o Teams</button><button class="p" onclick="enviarImagemDesembarqueVDrops()">↗ Enviar imagem ao V-Drops</button><button class="p" onclick="colarImagemDesembarqueVDrops()">▣ Colar imagem da área de transferência</button>':''}</span></div><div class="vops-disemb-image-note">Use “Copiar imagem para o Teams” para publicar no tópico do voo. “Enviar imagem ao V-Drops” transfere diretamente para o anexo do formulário do Teams; “Colar imagem da área de transferência” é a alternativa sem salvar na galeria. Salvar PNG permanece como alternativa manual. Para conteúdo maior, o modelo aumenta de tamanho sem reduzir a tipografia.</div></div>`;
 }
 async function gerarImagemDesembarque(){
  const API=window.VOPSDesembarqueImagem,built=dadosImagemDesembarque();
@@ -1564,7 +1564,7 @@ async function carregarApiVDrops(){
  if(window.__vopsVDropsLoading)return window.__vopsVDropsLoading;
  window.__vopsVDropsLoading=new Promise((resolve,reject)=>{
   const base=new URL('./',location.href);
-  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.37.0');src.searchParams.set('retry',String(Date.now()));
+  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.38.0');src.searchParams.set('retry',String(Date.now()));
   const script=document.createElement('script');script.src=src.href;script.async=true;
   window.VOPSDiagnostics?.log('INFO','V-DROPS','Tentando carregar o módulo de integração.',{file:src.pathname});
   script.onload=()=>{if(window.VDrops&&typeof window.VDrops.sendImage==='function'){window.VOPSDiagnostics?.log('SUCCESS','V-DROPS','Módulo carregado sob demanda.',{version:window.VDrops.version||'unknown'});resolve(window.VDrops)}else{const error='O arquivo v-drops.js foi carregado, mas não registrou a API. Verifique se o arquivo corresponde à versão do index.html.';window.VOPSDiagnostics?.log('ERROR','V-DROPS',error,{file:src.pathname});reject(new Error(error))}};
@@ -1576,7 +1576,7 @@ async function carregarApiVDrops(){
 
 async function enviarImagemDesembarqueVDrops(){
  const p=window.VOPSDesembarquePreview;if(!p||!p.blob){toast('Gere a prévia antes de enviar.');return}
- try{const api=await carregarApiVDrops();toast('Transferindo imagem para o V-Drops…');const result=await api.sendImage(p.blob,p.fileName||'relatorio-desembarque.png');window.VOPSDiagnostics?.log('SUCCESS','V-DROPS','Imagem enviada ao Assistant.',{sizeKB:Math.round((p.blob.size||0)/1024)});toast(result&&result.ok?'Imagem recebida pelo V-Drops. Abra a lista SharePoint da unidade do atendimento e anexe pelo Assistant.':'Não foi possível confirmar a transferência.');}
+ try{const api=await carregarApiVDrops();toast('Transferindo imagem para o V-Drops…');const result=await api.sendImage(p.blob,p.fileName||'relatorio-desembarque.png');window.VOPSDiagnostics?.log('SUCCESS','V-DROPS','Imagem enviada ao Assistant.',{sizeKB:Math.round((p.blob.size||0)/1024)});toast(result&&result.ok?'Imagem recebida pelo V-Drops. Abra o formulário do Teams da unidade do atendimento e anexe pelo Assistant.':'Não foi possível confirmar a transferência.');}
  catch(e){window.VOPSDiagnostics?.log('ERROR','V-DROPS','Falha ao enviar imagem ao V-Drops.',{error:e&&e.message?e.message:String(e)});console.error('V-OPS · V-Drops imagem:',e);toast(e&&e.message?e.message:'Falha ao transferir a imagem. Salve o PNG como alternativa.')}
 }
 async function colarImagemDesembarqueVDrops(){
@@ -1671,7 +1671,7 @@ if(SYNC_URL){setTimeout(syncNow,1200);setInterval(()=>{if(document.visibilitySta
 /* ══ COMPARTILHAR: abre a folha de compartilhamento do aparelho com o texto pronto ══ */
 async function wa(t){t=String(t||'');try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}cpy(t);toast('Compartilhar indisponível aqui. Texto copiado.')}
 /* ══ APP INSTALÁVEL / OFFLINE (PWA): só funciona quando a página está num endereço https (GitHub Pages). ══ */
-try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js?v=4.37.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js?v=4.38.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
 /* ══ SEÇÃO 22 · V-OPS 1.1 · CAMADA VISUAL (menu, cabeçalho, ícones e telas de apoio)
    SÓ apresentação e navegação. Chama funções que já existiam (lista, rst, tab, novo, freeMd, freeLo, rev, theme,
    syncCard, learnedCard). NÃO toca em leitura de manifesto, check-in, status, desembarque, regras, cálculos,
@@ -1693,7 +1693,7 @@ function abrirVDrops(){
  let state=null;try{state=window.vopsBridge&&window.vopsBridge.snapshot?window.vopsBridge.snapshot():null}catch(e){}
  if(!state||!state.m||!state.ok){
   if(window.VOPSDiagnostics)window.VOPSDiagnostics.log('INFO','V-Drops','Usuário abriu o V-Drops sem um voo confirmado; encaminhando para a lista de voos.');
-  rst();toast('Selecione um voo salvo e confirme os dados para preparar o SharePoint.');return;
+  rst();toast('Selecione um voo salvo e confirme os dados para preparar o formulário do Teams.');return;
  }
  window.VOPSDiagnostics?.log('INFO','V-Drops','V-Drops aberto pela página inicial.');
  window.VDrops.open();
@@ -1704,7 +1704,7 @@ function inicio(){const n=IX().length;
  +tile('heli','Voos salvos',n?n+(n===1?' voo salvo':' voos salvos')+' neste aparelho':'Nenhum voo salvo ainda','rst()')
  +tile('clock','Próximos voos','Planejar os voos programados','prox()')
  
- +tile('file','V-Drops · SharePoint','Preparar dados do voo e relatório para anexar','abrirVDrops()')
+ +tile('file','V-Drops · Formulário do Teams','Preparar dados do voo e relatório para anexar','abrirVDrops()')
  +tile('down','Desembarque Modec','Sem manifesto (uso livre)','clr();freeMd()')
  +tile('car','Desembarque Locatrans','Sem manifesto (uso livre)','clr();freeLo()')
  +tile('file','Manual de Atendimento','Procedimentos passo a passo','manualAtend()')
@@ -1805,7 +1805,7 @@ function comm(){const v=VIVO(),f=v&&S.free;
  +(v?'':`<div class="row" style="margin-top:14px"><button class="p" onclick="rst()">Ver voos</button></div>`));
 }
 function cfg(){
- scr('cfg',`<h2>Configurações</h2>${window.VOPSPreposto?VOPSPreposto.settingsCard():''}<div class="cd"><b>V-OPS Assistant no Tampermonkey</b><p class="sm" style="margin-top:6px">Instale ou atualize o script usado para preencher os formulários do SharePoint. O Tampermonkey abrirá a confirmação da instalação ou atualização.</p><a class="p" style="display:inline-flex;margin-top:8px;text-decoration:none" href="https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js" target="_blank" rel="noopener noreferrer">Instalar / atualizar V-OPS Assistant</a><div id="ast-st" class="sm" style="margin-top:10px" role="status"></div></div>${aeroCard()}<div class="cd"><b>Aparência</b><p class="sm" style="margin-top:6px">Escolha o modo que fica mais confortável para os seus olhos.</p><button class="p" data-theme onclick="theme()"></button></div><div class="cd"><b>Tamanho da interface</b><p class="sm" style="margin-top:6px">Aumenta ou diminui tudo na tela: letras, botões e cartões. 100% é o tamanho que o seu aparelho já usa.</p><div class="zc"><button data-zm onclick="zoomBy(-1)" aria-label="Diminuir a interface">A−</button><output data-zv aria-live="polite"></output><button data-zp onclick="zoomBy(1)" aria-label="Aumentar a interface">A+</button><button onclick="zoomSet(1,1)">Voltar ao padrão</button></div></div>`
+ scr('cfg',`<h2>Configurações</h2>${window.VOPSPreposto?VOPSPreposto.settingsCard():''}<div class="cd"><b>V-OPS Assistant no Tampermonkey</b><p class="sm" style="margin-top:6px">Instale ou atualize o script usado para preencher os formulários do Teams. O Tampermonkey abrirá a confirmação da instalação ou atualização.</p><a class="p" style="display:inline-flex;margin-top:8px;text-decoration:none" href="https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js" target="_blank" rel="noopener noreferrer">Instalar / atualizar V-OPS Assistant</a><div id="ast-st" class="sm" style="margin-top:10px" role="status"></div></div>${window.VOPSDashboard?VOPSDashboard.cartaoAuto():''}${aeroCard()}<div class="cd"><b>Aparência</b><p class="sm" style="margin-top:6px">Escolha o modo que fica mais confortável para os seus olhos.</p><button class="p" data-theme onclick="theme()"></button></div><div class="cd"><b>Tamanho da interface</b><p class="sm" style="margin-top:6px">Aumenta ou diminui tudo na tela: letras, botões e cartões. 100% é o tamanho que o seu aparelho já usa.</p><div class="zc"><button data-zm onclick="zoomBy(-1)" aria-label="Diminuir a interface">A−</button><output data-zv aria-live="polite"></output><button data-zp onclick="zoomBy(1)" aria-label="Aumentar a interface">A+</button><button onclick="zoomSet(1,1)">Voltar ao padrão</button></div></div>`
  +`<div id="vops-cfg"></div>`+syncCard()+learnedCard()+ag21CfgCard()+`<div id="vops-admin-lists">${adminCard()}</div>`
  +`<div class="cd"><b>Sobre</b><p class="sm" style="margin-top:6px"><b>V-OPS · Flight &amp; Ground Operations</b><br>Versão ${window.VOPS_VERSAO||''}. Seus voos ficam salvos neste aparelho e, com a conta Google conectada, também na sua conta na nuvem.</p><p class="sm">Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></p></div>`);themeUI();zoomUI();astCheck()}
 /* Assistant: mostra se o script está ativo nesta página e compara com a versão publicada. */

@@ -115,14 +115,14 @@ body:has(#vod) #v-drops-launch{display:none!important}
     var r = { v: v, own: o || null, key: key, grupo: P.grupo(v.unit) }, eh = st.dia === hoje(), n = agoraMin(), t = P.min(v.etd), k = o && o.fase ? o.fase.k : '';
     if (o && P.min(o.m.etd) != null && v.sit === 'previsto') t = P.min(o.m.etd);
     r.aer = P.aeronave(v, vs, eh ? n : null);
-    var s = v.sit, off = s === 'transferido' || s === 'cancelado';
+    var s = v.sit, off = P.FORA.indexOf(s) >= 0;
     if (o && o.f.tr) { s = 'transferido'; off = true; }
     if (!off && s !== 'pousou') { if (k === 'desemb' || k === 'fim' && s === 'voando') s = 'voando'; if (k === 'fim' && s !== 'voando') s = 'fim'; }
     if (s === 'previsto' && k === 'ci-and') s = 'checkin';
     if (s === 'previsto' && k === 'aguarda') s = 'aguarda';
     r.s = s; r.off = off;
     r.txt = s === 'fim' ? 'Concluído' : s === 'aguarda' ? 'Aguardando decolagem' : P.SITTXT[s] || 'Previsto';
-    r.cor = s === 'checkin' ? 'g' : off || s === 'interrompido' ? 'r' : s === 'atrasado' || s === 'aguarda' ? 'y' : '';
+    r.cor = s === 'checkin' || s === 'embarque' || s === 'acionamento' ? 'g' : off || s === 'interrompido' ? 'r' : s === 'atrasado' || s === 'aguarda' ? 'y' : '';
     r.ico = s === 'checkin' ? 'user' : s === 'voando' ? 'heli' : s === 'pousou' || s === 'fim' ? 'check' : off ? 'x' : 'clock';
     var dep = v.dep || (o && o.f.op21 && o.f.op21.depReal) || '';
     r.dep = dep; r.tempo = '—'; r.tc = '';
@@ -147,10 +147,11 @@ body:has(#vod) #v-drops-launch{display:none!important}
       + '<div class="vbox"><button type="button" data-vod="dia" data-arg="-1" aria-label="Dia anterior">' + ic('back') + '</button><span><b>' + (eh ? 'Hoje, ' : '') + P.br(st.dia) + '</b><small>' + sem.charAt(0).toUpperCase() + sem.slice(1) + '</small></span><button type="button" data-vod="dia" data-arg="1" aria-label="Próximo dia">' + ic('chev') + '</button>' + (eh ? '' : btn('dia', 'Hoje', '', '', false, '0')) + '</div>' + w + '</div>';
   }
   function cab(d) {
-    var h = new Date().getHours(), n = ''; try { n = root.VOPSPreposto.get().split(' ')[0]; } catch (e) {}
+    var h = new Date().getHours(), n = '', pf = {}; try { n = root.VOPSPreposto.get().split(' ')[0]; pf = root.VOPSPreposto.perfil(); } catch (e) {}
     var g = d.g, idade = g ? (Date.now() - g.ts) / 60000 : 0, velho = g && st.dia === hoje() && idade > 30;
-    var pill = g ? '<span class="pill ' + (velho ? 'old' : 'ok') + '">' + ic(velho ? 'clock' : 'check') + '<span><b>Offvoos · colado</b><small>' + (P.iso(new Date(g.ts)) === hoje() ? 'às ' + hm(g.ts) : 'em ' + P.br(P.iso(new Date(g.ts)))) + (velho ? ' · há ' + dur(idade) : '') + '</small></span></span>' : '<span class="pill">' + ic('alert') + '<span><b>Programação não carregada</b><small>Cole a página do Offvoos</small></span></span>';
-    return '<div class="vhead"><div><h2>' + (h < 5 ? 'Boa noite' : h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite') + (n ? ', ' + esc(n) : '') + '</h2><p>Visão operacional de ' + esc(d.base.nome) + '</p></div><div class="vsrc">' + pill + btn('colar', g ? 'Atualizar' : 'Colar programação', 'refresh', g ? '' : 'p') + '</div></div>';
+    var pill = g ? '<span class="pill ' + (velho ? 'old' : 'ok') + '">' + ic(velho ? 'clock' : 'check') + '<span><b>Offvoos · ' + (g.src === 'offvoos-servidor' ? 'automático' : 'colado') + '</b><small>' + (P.iso(new Date(g.ts)) === hoje() ? 'às ' + hm(g.ts) : 'em ' + P.br(P.iso(new Date(g.ts)))) + (velho ? ' · há ' + dur(idade) : '') + '</small></span></span>' : '<span class="pill">' + ic('alert') + '<span><b>Programação não carregada</b><small>Cole a página do Offvoos</small></span></span>';
+    if (auto.erro && link()) pill += '<span class="pill old">' + ic('alert') + '<span><b>Leitura automática parada</b><small>' + esc(auto.erro) + '</small></span></span>';
+    return '<div class="vhead"><div><h2>' + (h < 5 ? 'Boa noite' : h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite') + (n ? ', ' + esc(n) : '') + '</h2><p>' + esc([pf.funcao, pf.empresa].filter(Boolean).join(' · ')) + (pf.funcao || pf.empresa ? ' · ' : '') + 'Visão operacional de ' + esc(d.base.nome) + '</p></div><div class="vsrc">' + pill + btn('colar', g ? 'Atualizar' : 'Colar programação', 'refresh', g ? '' : 'p') + '</div></div>';
   }
   function stats(d) {
     var a = d.prog, c = function (f) { return a.filter(f).length; };
@@ -183,12 +184,12 @@ body:has(#vod) #v-drops-launch{display:none!important}
     var f = [['all', 'Todos'], ['MODEC', 'MODEC'], ['SBM', 'SBM'], ['Outros', 'Outros']].map(function (x) { return btn('filtro', x[1], '', 'f' + (st.filtro === x[0] ? ' on' : ''), false, x[0]); }).join('');
     return '<section class="card"><div class="tabs">' + btn('aba', 'Programação — ' + esc(d.base.nome) + ' (' + d.base.icao + ')', '', st.aba === 'prog' ? 'on' : '', false, 'prog') + btn('aba', 'Meus voos (' + d.mine.length + ')', '', st.aba === 'meus' ? 'on' : '', false, 'meus') + f + '<label>' + ic('search') + '<input id="vod-search" type="search" placeholder="Buscar voo, aeronave, unidade..." aria-label="Buscar voo" value="' + esc(st.busca) + '"></label></div>'
       + (l.length ? '<div class="ln hd"><span></span><span>Hora</span><span>Unidade / Destino</span><span>Aeronave</span><span>Empresa</span><span>Status</span><span>Tempo</span></div>' : '') + h
-      + (d.g && st.aba === 'prog' ? '<div class="foot mut">' + (d.g.ignorados ? '<b>' + d.g.ignorados + ' voo(s) não puderam ser lidos.</b> ' : '') + 'Fonte: Offvoos, colado por você. É informativo: confirme com a companhia antes de agir.</div>' : '') + '</section>';
+      + (d.g && st.aba === 'prog' ? '<div class="foot mut">' + (d.g.ignorados ? '<b>' + d.g.ignorados + ' voo(s) não puderam ser lidos.</b> ' : '') + 'Fonte: Offvoos' + (d.g.src === 'offvoos-servidor' ? ', leitura automática da sua conta' : ', colado por você') + '. É informativo: confirme com a companhia antes de agir.</div>' : '') + '</section>';
   }
   function painel(r) {
     if (!r) return '<section class="card pad"><h3>Voo selecionado</h3><div class="mut">Toque em um voo da lista para ver os detalhes e assumir.</div></section>';
     var v = r.v, o = r.own, m = o ? o.m : { unit: v.unit, cia: v.cia, atend: v.num, tipo: v.num ? 'PE' : '' }, etd = P.min(r.etd), ld = lead(m), ci = o && o.f.man && o.f.man.ci || '';
-    var k = o && o.fase ? o.fase.k : '', dec = !!r.dep || r.s === 'voando' || r.s === 'pousou', pou = r.s === 'pousou', fim = dec || (o && o.f.gen), abre = fim || r.s === 'checkin' || !!ci || k === 'ci-and';
+    var k = o && o.fase ? o.fase.k : '', dec = !!r.dep || r.s === 'voando' || r.s === 'pousou', pou = r.s === 'pousou', fim = dec || ['ckfim', 'embarque', 'acionamento'].indexOf(r.s) >= 0 || (o && o.f.gen), abre = fim || r.s === 'checkin' || !!ci || k === 'ci-and';
     var h = '<section class="card pad sel"><div class="tt"><h3 style="margin:0">Voo selecionado</h3><span><span class="tag ' + (r.grupo === 'SBM' ? 'sbm' : '') + '">' + r.grupo + '</span>' + (o ? ' <span class="tag me">Seu</span>' : '') + '</span></div><div class="un">' + esc([nomeDest(v), subDest(v)].filter(Boolean).join(' · ')) + '</div>'
       + '<div class="rw mut">' + ic('clock') + '<span>' + P.br(st.dia) + ' · Saída <b>' + esc(r.etd || '—') + '</b>' + (ci ? ' · Check-in <b>' + esc(ci) + '</b>' : etd != null && ld ? ' · Check-in previsto <b>' + P.hm(etd - ld) + ' às ' + P.hm(etd - 40) + '</b>' : '') + '</span></div>' + (v.num ? '<div class="rw mut">' + ic('file') + '<span>Atendimento ' + esc(v.num) + '</span></div>' : '')
       + (o && v.etd && !v.soMeu && o.m.etd !== v.etd ? '<div class="rw" style="color:var(--vy)">' + ic('alert') + '<span>No Offvoos a saída está às ' + esc(v.etd) + '; no seu voo, ' + esc(o.m.etd || 'sem horário') + '.</span></div>' : '')
@@ -205,9 +206,9 @@ body:has(#vod) #v-drops-launch{display:none!important}
     var no = !o, lim = o && !o.f.fin && o.f.orig && o.f.orig.src === 'programacao' && !(o.f.ida || []).length && !(o.f.ret || []).length && !(o.f.man && o.f.man.ci) && !(o.f.cars || []).length;
     h += '<section class="card pad"><h3>Ações do voo</h3><div class="act">' + (no ? btn('assumir', 'Assumir este voo', 'plus', 'p', r.off) : btn('ir', 'Abrir este voo', 'arrow', 'p', false, 'checkin') + btn('ir', 'Status do Voo', 'pulse', '', false, 'status'))
       + btn('ir', 'Importar manifesto (PDF/Texto)', 'file', '', no, 'manifesto') + btn('ir', 'Adicionar passageiros manualmente', 'user', '', no, 'manual') + btn('ir', 'Gerar desembarque', 'down', '', no, 'desemb')
-      + (r.grupo === 'MODEC' ? btn('ir', 'Abrir V-Drops (SharePoint)', 'share', '', no, 'vdrops') : '') + (lim ? btn('largar', 'Deixar este voo', 'undo') : '') + '</div>'
+      + (r.grupo === 'MODEC' ? btn('ir', 'Abrir V-Drops (formulário do Teams)', 'share', '', no, 'vdrops') : '') + (lim ? btn('largar', 'Deixar este voo', 'undo') : '') + '</div>'
       + (no ? '<div class="mut" style="margin-top:10px">' + (r.off ? 'Este voo foi ' + r.txt.toLowerCase() + ' na programação.' : 'Assuma o voo para liberar as outras ações.') + '</div>' : '') + '</section>';
-    return h + (o ? mensagens(o) : '');
+    return h;
   }
   function cadastro(v) { try { return root.VOPSCadastro ? root.VOPSCadastro.painel(v.unit, st.dia, v.dests.map(function (d) { return d.n; }).concat(v.dests.map(function (d) { return d.c; }))) : ''; } catch (e) { return ''; } }
   function msgText(k, f) {
@@ -218,14 +219,16 @@ body:has(#vod) #v-drops-launch{display:none!important}
   }
   function mensagens(o) { return '<section class="card pad"><h3>Comunicação rápida</h3>' + [['confirm', 'Confirmação de equipe'], ['update', 'Atualização de programação'], ['transport', 'Confirmação de transporte']].map(function (x) { return '<div class="avs"><div class="rw" style="justify-content:space-between;margin:0"><b>' + x[1] + '</b>' + btn('copiar', 'Copiar', 'copy', '', false, x[0]) + '</div><div class="mut" style="margin-top:6px">' + esc(msgText(x[0], o)) + '</div></div>'; }).join('') + '</section>'; }
   function alertas(d) {
-    var a = [], eh = st.dia === hoje();
+    var a = [], eh = st.dia === hoje(), nv = [];
+    if (eh) d.mine.forEach(function (r) { avisos(r.own.id).forEach(function (x) { nv.push([hm(x.ts) + ' · ' + [r.own.m.unit, r.v.prefix].filter(Boolean).join(' · '), x.t, 'sel', r.key, x.n, x.ts]); }); });
+    nv.sort(function (x, y) { return y[5] - x[5]; });
     if (eh) { try { AG21.lista().slice(0, 4).forEach(function (t) { a.push([t.voo, t.texto, 'tarefa', t.id, t.severidade === 'agora' || t.severidade === 'urgente' ? 'y' : '']); }); } catch (e) {} } /* eslint-disable-line no-undef */
     d.mine.forEach(function (r) {
       var n = [r.v.prefix, nomeDest(r.v)].filter(Boolean).join(' · ');
       if (r.off && !r.own.f.tr && !r.own.f.fin) a.unshift([n, 'O Offvoos mostra este voo como ' + r.txt.toLowerCase() + '. Confirme com a companhia.', 'sel', r.key, 'r']);
-      else if (r.risco) a.unshift([n, 'Aeronave: ' + r.aer.txt.charAt(0).toLowerCase() + r.aer.txt.slice(1) + ' ' + (r.aer.k === 'apertado' ? 'Tempo apertado.' : 'Risco de atraso.'), 'sel', r.key, 'y']);
+      else if (r.risco && r.s !== 'fim') a.unshift([n, 'Aeronave: ' + r.aer.txt.charAt(0).toLowerCase() + r.aer.txt.slice(1) + ' ' + (r.aer.k === 'apertado' ? 'Tempo apertado.' : 'Risco de atraso.'), 'sel', r.key, 'y']);
     });
-    return '<section class="card pad"><h3>Alertas</h3>' + (a.length ? a.slice(0, 6).map(function (x) { return '<div class="avs"><div class="rw" style="margin:0;align-items:flex-start"><span style="color:var(--v' + (x[4] || 'g') + ')">' + ic('alert') + '</span><span style="flex:1"><b>' + esc(x[0]) + '</b><br><span class="mut">' + esc(x[1]) + '</span></span>' + btn(x[2], 'Ver', '', '', false, x[3]) + '</div></div>'; }).join('') : '<div class="mut">Nada pendente nos seus voos agora.</div>') + '</section>';
+    return '<section class="card pad"><h3>Alertas dos seus voos</h3>' + (a.concat(nv).length ? a.slice(0, 5).concat(nv.slice(0, 6)).map(function (x) { return '<div class="avs"><div class="rw" style="margin:0;align-items:flex-start"><span style="color:var(--v' + (x[4] || 'g') + ')">' + ic(x[4] === 'y' || x[4] === 'r' ? 'alert' : 'bell') + '</span><span style="flex:1"><b>' + esc(x[0]) + '</b><br><span class="mut">' + esc(x[1]) + '</span></span>' + btn(x[2], 'Ver', '', '', false, x[3]) + '</div></div>'; }).join('') : '<div class="mut">Nada pendente nos seus voos agora.</div>') + '</section>';
   }
   function aeroporto(d) {
     var i = d.base.icao, a = A.dados(i), k = A.chaves(), m = a.metar ? A.metar(a.metar) : null, t = a.taf ? A.taf(a.taf) : null, ns = a.notams, e = A.estado(ns || [], i), vig = (ns || []).filter(function (n) { return n.loc === i && A.vigente(n, Date.now()); });
@@ -241,7 +244,7 @@ body:has(#vod) #v-drops-launch{display:none!important}
     if (!P || !A) { host.innerHTML = '<section id="vod"><div class="card pad">O Dashboard não carregou por completo. Atualize a página.</div></section>'; return; }
     if (!st.dia) st.dia = hoje();
     var d = dados(), r = achar(d); if (!r) st.sel = '';
-    host.innerHTML = '<section id="vod">' + topo(d) + cab(d) + stats(d) + '<div class="lay"><div style="min-width:0">' + lista(d) + '</div><aside class="' + (r ? 'has' : '') + '">' + painel(r) + alertas(d) + aeroporto(d) + '</aside></div></section>';
+    host.innerHTML = '<section id="vod">' + topo(d) + cab(d) + stats(d) + '<div class="lay"><div style="min-width:0">' + lista(d) + '</div><aside class="' + (r ? 'has' : '') + '">' + painel(r) + alertas(d) + (r && r.own ? mensagens(r.own) : '') + aeroporto(d) + '</aside></div></section>';
   }
 
   /* ---------- janelas ---------- */
@@ -258,8 +261,56 @@ body:has(#vod) #v-drops-launch{display:none!important}
     var b = r.base ? A.base(r.base) : null, dia = r.date || st.dia;
     if (r.base && !b) { A.incluir(r.base); b = A.base(r.base); }
     b = b || A.atual(); A.escolher(b.icao); st.dia = dia; st.aba = 'prog';
-    if (!P.gravar(b.icao, dia, { src: 'offvoos-colado', ts: Date.now(), ignorados: r.ignorados, flights: r.flights })) return aviso('Não foi possível salvar neste aparelho.');
+    if (!guardar(b.icao, dia, { src: 'offvoos-colado', ts: Date.now(), ignorados: r.ignorados, flights: r.flights })) return aviso('Não foi possível salvar neste aparelho.');
     fechar(); render(); say(r.flights.length + ' voos de ' + b.nome + ' em ' + P.br(dia) + (r.ignorados ? ' · ' + r.ignorados + ' não lidos' : ''));
+  }
+
+  /* ---------- leitura automática e avisos ---------- */
+  var K_LINK = 'vops_offvoos_link', K_AV = 'vops_avisos_v1', auto = { ts: 0, erro: '', on: false };
+  function link() { try { var u = root.localStorage.getItem(K_LINK) || ''; return linkOk(u) ? u : ''; } catch (e) { return ''; } }
+  function linkOk(u) { return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec\?k=\w{16,}$/.test(u || ''); }
+  function avisos(id) { var a = readJson(K_AV, {})[id]; return Array.isArray(a) ? a : []; }
+  /* Grava a programação e compara com a leitura anterior. Só os voos que são da pessoa geram aviso. */
+  function guardar(icao, dia, novo) {
+    var velho = P.ler(icao, dia); if (!P.gravar(icao, dia, novo)) return false;
+    if (!velho || dia !== hoje()) return true;
+    var A0 = readJson(K_AV, {}), lim = Date.now() - 2 * 864e5, chegou = [];
+    Object.keys(A0).forEach(function (k) { A0[k] = (Array.isArray(A0[k]) ? A0[k] : []).filter(function (x) { return x.ts > lim; }); if (!A0[k].length) delete A0[k]; });
+    meus(dia).forEach(function (o) {
+      if (o.f.fin) return;
+      var b = novo.flights.filter(function (v) { return P.mesmo(v, dia, o.m, o.f.orig); })[0], a = b && velho.flights.filter(function (v) { return v.num === b.num; })[0];
+      P.mudancas(a, b, velho.flights, novo.flights).forEach(function (x) { x.ts = novo.ts; (A0[o.id] = A0[o.id] || []).push(x); chegou.push([[o.m.unit, o.m.prefix].filter(Boolean).join(' · '), x.t]); });
+    });
+    try { root.localStorage.setItem(K_AV, JSON.stringify(A0)); } catch (e) {}
+    chegou.forEach(function (x) { avisar(x[0], x[1]); });
+    return true;
+  }
+  function avisar(t, c) {
+    say(t + ': ' + c);
+    try { if (root.Notification && root.Notification.permission === 'granted') root.navigator.serviceWorker.getRegistration().then(function (r) { if (r) r.showNotification('V-OPS · ' + t, { body: c, icon: 'icon-192-v2.png', tag: 'offvoos-' + t + c }); }).catch(function () {}); } catch (e) {}
+  }
+  function puxar(forcar) {
+    var u = link(), b = A.atual(), t = Date.now();
+    if (!u || auto.on || !b.off || (!forcar && t - auto.ts < 3 * 60000) || root.navigator.onLine === false) return Promise.resolve(false);
+    auto.on = true; auto.ts = t;
+    return root.fetch(u + '&b=' + b.off, { credentials: 'omit', referrerPolicy: 'no-referrer' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
+      if (!j.ok) { auto.erro = j.err === 'link' ? 'O link não foi aceito. Confira em Configurações.' : 'Este aeroporto não está ligado no script.'; return; }
+      auto.erro = j.erro || ''; if (!j.dados) { auto.erro = auto.erro || 'O script ainda não leu nenhuma página hoje.'; return; }
+      var ds = P.doServidor(j.dados.voos); Object.keys(ds).forEach(function (d) { var g = P.ler(b.icao, d); if (!g || g.ts < j.dados.ts) guardar(b.icao, d, { src: 'offvoos-servidor', ts: j.dados.ts, ignorados: 0, flights: ds[d] }); });
+    }).catch(function () { auto.erro = 'Sem resposta do script da sua conta Google.'; }).then(function () { auto.on = false; if (livre()) render(); return !auto.erro; });
+  }
+  function livre() { var v = doc.getElementById('vod'); return v && !st.dlg && !v.contains(doc.activeElement) && !v.querySelector('details[open]'); }
+  /* Cartão de Configurações: só para o administrador, porque o Offvoos ainda não autorizou o uso pela equipe. */
+  function cartaoAuto() {
+    var adm = false; try { adm = !!root.VOPSCloud.isAdmin(); } catch (e) {} if (!adm && !link()) return '';
+    return '<div class="cd"><b>Offvoos automático (uso pessoal)</b><p class="sm" style="margin-top:6px">Um script na sua conta Google lê a página do Offvoos a cada 5 minutos e o V-OPS recebe sozinho. Este link é só seu: para a equipe usar, o Offvoos precisa autorizar.</p><label class="sm" for="ofv-link">Link do seu script</label><input id="ofv-link" type="password" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec?k=…" value="' + esc(link()) + '"><div class="row" style="margin-top:8px"><button class="p" onclick="VOPSDashboard.salvarLink()">Salvar e testar</button><a href="https://github.com/frostyvex/v-ops/blob/site/apps-script-offvoos.gs" target="_blank" rel="noopener noreferrer">Ver o script e o passo a passo</a></div><div id="ofv-st" class="sm" role="status"></div></div>';
+  }
+  function salvarLink() {
+    var u = doc.getElementById('ofv-link').value.trim(), e = doc.getElementById('ofv-st');
+    if (u && !linkOk(u)) { e.textContent = 'Esse não é o link completo. Ele termina em /exec?k= e uma chave.'; return Promise.resolve(false); }
+    try { if (u) root.localStorage.setItem(K_LINK, u); else root.localStorage.removeItem(K_LINK); } catch (x) { e.textContent = 'Não foi possível salvar neste aparelho.'; return Promise.resolve(false); }
+    auto.erro = ''; if (!u) { e.textContent = 'Leitura automática desligada neste aparelho.'; return Promise.resolve(true); }
+    e.textContent = 'Testando…'; return puxar(true).then(function (ok) { var g = P.ler(A.atual().icao, hoje()); e.textContent = ok ? 'Funcionando.' + (g ? ' ' + g.flights.length + ' voos de hoje, lidos às ' + hm(g.ts) + '.' : '') : auto.erro || 'Não deu para testar agora.'; return ok; });
   }
 
   /* ---------- ações ---------- */
@@ -319,10 +370,12 @@ body:has(#vod) #v-drops-launch{display:none!important}
     doc.addEventListener('change', function (e) {
       if (e.target.id !== 'vod-base') return;
       if (e.target.value === '+') { e.target.value = A.atual().icao; janela('base', '<h3>Outro aeroporto</h3><label class="sm">Código ICAO</label><input id="vod-icao" maxlength="4" placeholder="SBSV"><label class="sm">Nome</label><input id="vod-nome" maxlength="40" placeholder="Salvador"><div id="vod-er" role="alert"></div><div class="row" style="margin-top:12px">' + btn('novabase', 'Adicionar', 'check', 'p') + btn('fechar', 'Cancelar', 'x') + '</div>'); return; }
-      A.escolher(e.target.value); st.sel = ''; render(); clima();
+      A.escolher(e.target.value); st.sel = ''; auto.erro = ''; render(); clima(); puxar(true);
     });
-    setInterval(function () { var v = doc.getElementById('vod'); if (!v || st.dlg || doc.hidden || v.contains(doc.activeElement) || v.querySelector('details[open]')) return; render(); clima(); }, 60000);
+    setInterval(function () { var v = doc.getElementById('vod'); if (doc.hidden || !P || !A) return; puxar(); if (!v || !livre()) return; render(); clima(); }, 60000);
+    doc.addEventListener('visibilitychange', function () { if (!doc.hidden && P && A) puxar(); });
+    setTimeout(function () { if (P && A) puxar(); }, 4000);
   }
-  function open() { st.dia = hoje(); render(); if (P && A) clima(); }
-  root.VOPSDashboard = { open: open, render: render, refresh: render, openFlight: openFlight, newFlight: newFlight, copy: copy, assumir: assumir, colar: lerProg, selecionar: function (k) { st.sel = k; render(); }, dados: function () { return dados(); }, estado: st };
+  function open() { st.dia = hoje(); render(); if (P && A) { clima(); puxar(); } }
+  root.VOPSDashboard = { open: open, render: render, refresh: render, openFlight: openFlight, newFlight: newFlight, copy: copy, assumir: assumir, colar: lerProg, cartaoAuto: cartaoAuto, salvarLink: salvarLink, puxar: puxar, avisos: avisos, selecionar: function (k) { st.sel = k; render(); }, dados: function () { return dados(); }, estado: st };
 })(typeof window !== 'undefined' ? window : null, typeof document !== 'undefined' ? document : null);

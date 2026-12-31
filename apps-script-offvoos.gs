@@ -1,0 +1,76 @@
+/**
+ * V-OPS · LEITURA AUTOMÁTICA DO OFFVOOS (Google Apps Script) — USO PESSOAL
+ * Roda sozinho na SUA conta Google: a cada 5 minutos, das 5h às 20h, abre a página pública do aeroporto no Offvoos,
+ * guarda só a lista de voos e entrega ao seu V-OPS. Não há passageiros nem dados pessoais nesses dados.
+ *
+ * Termos do Offvoos (https://offvoos.com.br/termos): "Uso programático moderado para fins pessoais ou de pesquisa é tolerado.
+ * Para integrações em produção, entre em contato." Por isso o link é só seu: não passe para a equipe antes do ok deles.
+ * Se o site recusar a leitura, o script para por 1 hora e avisa no V-OPS. Ele não tenta contornar bloqueio.
+ *
+ * COMO LIGAR (uma vez só):
+ *   1) Abra https://script.google.com → Novo projeto → apague o que estiver lá → cole este arquivo inteiro → Salvar.
+ *   2) Escolha a função "instalar" no alto → Executar → autorize com a sua conta.
+ *   3) Implantar → Nova implantação → tipo "App da Web" → Executar como: Eu · Quem pode acessar: Qualquer pessoa → Implantar.
+ *   4) Escolha a função "meuLink" → Executar → copie o link que aparece no registro e cole em V-OPS → Configurações → Offvoos automático.
+ * Para desligar: execute a função "desligar".
+ */
+const PAGINAS = ['jacarepagua'];   // outras: marica, cabo-frio, macae, sao-tome, vitoria
+const MINUTOS = 5, HORA_INI = 5, HORA_FIM = 20, FUSO = 'America/Sao_Paulo';
+
+function instalar() {
+  const p = PropertiesService.getScriptProperties();
+  if (!p.getProperty('CHAVE')) p.setProperty('CHAVE', Utilities.getUuid().replace(/-/g, ''));
+  p.deleteProperty('PAUSA');
+  desligar();
+  ScriptApp.newTrigger('ler').timeBased().everyMinutes(MINUTOS).create();
+  lerAgora_();
+  Logger.log('Ligado. Agora faça a implantação (passo 3) e depois execute "meuLink".');
+}
+function desligar() { ScriptApp.getProjectTriggers().forEach(t => { if (t.getHandlerFunction() === 'ler') ScriptApp.deleteTrigger(t); }); }
+function meuLink() {
+  const u = ScriptApp.getService().getUrl();
+  Logger.log(u ? u.replace(/\/dev$/, '/exec') + '?k=' + PropertiesService.getScriptProperties().getProperty('CHAVE') : 'Falta implantar como App da Web (passo 3).');
+}
+function ler() {
+  const h = Number(Utilities.formatDate(new Date(), FUSO, 'H'));
+  if (h < HORA_INI || h >= HORA_FIM) return;
+  if (Number(PropertiesService.getScriptProperties().getProperty('PAUSA')) > Date.now()) return;
+  lerAgora_();
+}
+function lerAgora_() {
+  const c = CacheService.getScriptCache();
+  PAGINAS.forEach(pg => {
+    let erro = '';
+    try {
+      const r = UrlFetchApp.fetch('https://offvoos.com.br/' + pg, { muteHttpExceptions: true }), st = r.getResponseCode();
+      if (st === 200) {
+        const voos = extrair(r.getContentText('UTF-8'));
+        if (voos.length) c.put('v_' + pg, JSON.stringify({ ts: Date.now(), voos: voos }), 21600);
+        else erro = 'A página abriu, mas não achei voos.';
+      } else {
+        erro = 'O Offvoos respondeu ' + st + '.';
+        if (st === 403 || st === 429) PropertiesService.getScriptProperties().setProperty('PAUSA', String(Date.now() + 3600000));
+      }
+    } catch (e) { erro = 'Não consegui abrir o Offvoos.'; }
+    c.put('e_' + pg, erro || '-', 21600);
+  });
+}
+function limpo_(s) { return String(s || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim(); }
+/* Uma linha da tabela por voo. Só o que o V-OPS usa. */
+function extrair(html) {
+  return (String(html).match(/<tr class="flight-row"[\s\S]*?<\/tr>/g) || []).map(tr => {
+    const um = rx => limpo_((rx.exec(tr) || [])[1]);
+    const dests = tr.split(/<span class="unit-pill"/).slice(1).map(d => [limpo_((/class="code">([\s\S]*?)<\/span>/.exec(d) || [])[1]), limpo_((/class="alias">([\s\S]*?)<\/span>/.exec(d) || [])[1]).replace(/^·\s*/, '')]);
+    return { n: um(/class="col-flight">([\s\S]*?)<\/td>/).replace(/\D/g, ''), dia: (/data-scheduled-iso="(\d{4}-\d{2}-\d{2})/.exec(tr) || [])[1] || '', h: um(/class="time-main">([\s\S]*?)<\/div>/), dep: um(/class="time-actual">([\s\S]*?)<\/div>/).replace(/[^\d:]/g, ''), ac: um(/class="reg">([\s\S]*?)<\/div>/), mod: um(/class="model">([\s\S]*?)<\/div>/), cia: um(/class="company">([\s\S]*?)<\/div>/), d: dests, st: um(/class="status-pill[^"]*">([\s\S]*?)<\/span>/), t: um(/class="status-time[^>]*>([\s\S]*?)<\/div>/) };
+  }).filter(v => v.n && v.h);
+}
+/* O V-OPS chama aqui. Sem a chave do link, não entrega nada. */
+function doGet(e) {
+  const saida = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+  const q = (e && e.parameter) || {}, k = PropertiesService.getScriptProperties().getProperty('CHAVE');
+  if (!k || q.k !== k) return saida({ ok: false, err: 'link' });
+  if (PAGINAS.indexOf(q.b) < 0) return saida({ ok: false, err: 'base' });
+  const c = CacheService.getScriptCache(), v = c.get('v_' + q.b), er = c.get('e_' + q.b);
+  return saida({ ok: true, base: q.b, dados: v ? JSON.parse(v) : null, erro: er && er !== '-' ? er : '' });
+}
+if (typeof module !== 'undefined') module.exports = { extrair: extrair };

@@ -1759,7 +1759,8 @@
   }
   function savePrepostoProfile(profile) {
     if (!st.uid || !st.adapter || !st.adapter.setMeta) return Promise.resolve({ ok:false, localOnly:true });
-    var p = { schema:1, profile:{ name:String(profile && profile.name || '').trim(), updatedAt:Number(profile && profile.updatedAt) || Date.now() }, updatedAt:Date.now() };
+    var x = root && root.VOPSPreposto && root.VOPSPreposto.extras ? root.VOPSPreposto.extras(profile) : {};
+    var p = { schema:1, profile:{ name:String(profile && profile.name || '').trim(), funcao:x.funcao || '', empresa:x.empresa || '', base:x.base || '', updatedAt:Number(profile && profile.updatedAt) || Date.now() }, updatedAt:Date.now() };
     return st.adapter.setMeta(st.uid, 'preposto', p).then(function () { return { ok:true, profile:p.profile }; });
   }
 

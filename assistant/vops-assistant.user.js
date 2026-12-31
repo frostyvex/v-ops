@@ -3,7 +3,7 @@
 // @namespace    https://frostyvex.github.io/vops-assistant
 // @updateURL    https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js
 // @downloadURL  https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js
-// @version      0.3.7
+// @version      0.3.8
 // @description  V-OPS Assistant MODEC: preenchimento assistido e anexo; nunca salva o formulário.
 // @match        https://frostyvex.github.io/v-ops/*
 // @match        https://modec.sharepoint.com/teams/*
@@ -21,7 +21,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '0.3.7';
+  const VERSION = '0.3.8';
   const STORE_KEY = 'vops-assistant-demo-payload-v1';
   const LIVE_STORE_KEY = 'vops-assistant-live-payload-v1';
   const IMAGE_STORE_KEY = 'vops-assistant-live-image-v1';
@@ -387,13 +387,13 @@
   const activeModecTarget = detectModecTarget();
   if (!activeModecTarget) {
     if (SHAREPOINT_HOST && safeDecode(location.pathname).toLowerCase().includes('/teams/')) {
-      diagnostic('INFO', 'PÁGINA SHAREPOINT', 'Página MODEC reconhecida; esta rota não é um formulário Novo item habilitado.', {
+      diagnostic('INFO', 'PÁGINA DO TEAMS', 'Página MODEC reconhecida; esta rota não é um formulário Novo item habilitado.', {
         path: safeDecode(location.pathname).slice(0, 180)
       });
     }
     return;
   }
-  diagnostic('SUCCESS', 'PÁGINA SHAREPOINT', 'Formulário Novo item da unidade MODEC reconhecido.', {
+  diagnostic('SUCCESS', 'PÁGINA DO TEAMS', 'Formulário Novo item da unidade MODEC reconhecido.', {
     unit: activeModecTarget.unit,
     browser: runtimeBrowser(), path: safeDecode(location.pathname).slice(0, 180)
   });
@@ -436,7 +436,7 @@
       .diag{margin-top:10px;border:1px solid #514064;border-radius:9px;background:#191322;padding:8px}.diag-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:11px}.diag-count{color:#c0afd9;font-weight:500}.diag-log{margin:7px 0 0;max-height:135px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:10px/1.45 ui-monospace,Consolas,monospace;color:#ddd2eb}.diag-actions{display:flex;gap:6px;margin-top:7px}.diag-actions .btn{flex:1;font-size:10px;padding:7px 5px}
     </style>
     <div class="panel" role="status" aria-live="polite">
-      <div class="head"><span class="brand">V-OPS Assistant</span><span class="beta">V-OPS 0.3.7 · PRODUÇÃO</span></div>
+      <div class="head"><span class="brand">V-OPS Assistant</span><span class="beta">V-OPS 0.3.8 · PRODUÇÃO</span></div>
       <div class="body" id="content"><div class="empty">Verificando se há um pacote aguardando…</div></div>
     </div>
     <div class="reopen-wrap hidden" id="reopen-wrap"><button class="reopen" id="reopen" type="button" aria-label="Reexibir V-OPS Assistant">Reexibir</button></div>`;
@@ -747,13 +747,13 @@
     // É justamente a ação manual que estava removendo o alerta no formulário.
     const committed = await commitPeoplePicker(control, labelText, String(value));
     if (!committed.retained) {
-      diagnostic('ERROR', 'PREPOSTO', 'O SharePoint não manteve o texto do preposto após a saída do campo.', {
+      diagnostic('ERROR', 'PREPOSTO', 'O formulário do Teams não manteve o texto do preposto após a saída do campo.', {
         suggestionClicked: Boolean(match),
         ariaInvalid: committed.state.ariaInvalid,
         valueMissing: committed.state.valueMissing,
         validationErrorVisible: committed.state.errorVisible
       });
-      return { ok: false, reason: 'o SharePoint não reteve o valor do preposto após a confirmação do campo' };
+      return { ok: false, reason: 'o formulário do Teams não reteve o valor do preposto após a confirmação do campo' };
     }
 
     if (committed.state.errorVisible) {
@@ -948,9 +948,9 @@
 
     const input = findAttachmentInput();
     if (!input) {
-      diagnostic('ERROR', 'ANEXO', 'Controle input[type=file] não localizado no formulário SharePoint.');
+      diagnostic('ERROR', 'ANEXO', 'Controle input[type=file] não localizado no formulário do Teams.');
       if (downloadIfUnavailable) downloadImageFallback(file);
-      const fallback = downloadIfUnavailable ? ` O print foi baixado como ${file.name}; clique em “Add attachments” e selecione esse arquivo na pasta Downloads.` : ' O print recortado continua preparado no painel. Abra “Add attachments” no SharePoint, feche o seletor se ele abrir e depois toque em “Tentar anexar print preparado”.';
+      const fallback = downloadIfUnavailable ? ` O print foi baixado como ${file.name}; clique em “Add attachments” e selecione esse arquivo na pasta Downloads.` : ' O print recortado continua preparado no painel. Abra “Add attachments” no formulário do Teams, feche o seletor se ele abrir e depois toque em “Tentar anexar print preparado”.';
       throw new Error('O controle de anexos ainda não está disponível no formulário.' + fallback);
     }
 
@@ -962,7 +962,7 @@
     await wait(1200);
 
     if (!input.files || !Array.from(input.files).some(f => f.name === file.name)) {
-      diagnostic('ERROR', 'ANEXO', 'SharePoint/navegador não confirmou o arquivo no controle de anexos.', { type: file.type || 'desconhecido', sizeKB: Math.round(file.size / 1024) });
+      diagnostic('ERROR', 'ANEXO', 'Teams/navegador não confirmou o arquivo no controle de anexos.', { type: file.type || 'desconhecido', sizeKB: Math.round(file.size / 1024) });
       throw new Error('O navegador não confirmou a seleção do arquivo no controle de anexos.');
     }
     diagnostic('SUCCESS', 'ANEXO', 'Arquivo confirmado no controle Attachments.', {
@@ -1154,13 +1154,13 @@
       retryButton.textContent = 'Anexando…';
       try {
         const result = await attachImageFile(pendingFile, false);
-        output.textContent = `Print preparado e selecionado no controle Attachments: ${result.name} (${Math.max(1, Math.round(result.size / 1024))} KB). ${result.visibleOnForm ? 'O nome do arquivo aparece no formulário.' : 'Confira visualmente se o SharePoint listou o arquivo.'} O item ainda não foi salvo.`;
+        output.textContent = `Print preparado e selecionado no controle Attachments: ${result.name} (${Math.max(1, Math.round(result.size / 1024))} KB). ${result.visibleOnForm ? 'O nome do arquivo aparece no formulário.' : 'Confira visualmente se o formulário do Teams listou o arquivo.'} O item ainda não foi salvo.`;
         pendingFile = null;
         retryButton.classList.add('hidden');
         downloadButton.classList.add('hidden');
       } catch (error) {
         diagnostic('ERROR', 'ANEXO', 'Falha ao colocar o PNG no controle Attachments.', { error: errorText(error) });
-        output.textContent = `O print foi recortado e continua preparado. O navegador/SharePoint não confirmou o anexo direto: ${String(error?.message || error)}. Você pode tentar novamente ou baixar o PNG e anexá-lo pelo botão Add attachments do próprio SharePoint.`;
+        output.textContent = `O print foi recortado e continua preparado. O navegador/Teams não confirmou o anexo direto: ${String(error?.message || error)}. Você pode tentar novamente ou baixar o PNG e anexá-lo pelo botão Add attachments do próprio formulário.`;
         retryButton.classList.remove('hidden');
         downloadButton.classList.remove('hidden');
       } finally {
@@ -1177,8 +1177,8 @@
     downloadButton.addEventListener('click', () => {
       if (!pendingFile) return;
       downloadImageFallback(pendingFile);
-      diagnostic('WARN', 'ANEXO', 'Arquivo baixado para anexação manual pelo SharePoint.', { sizeKB: Math.round(pendingFile.size / 1024) });
-      output.textContent = `PNG ${pendingFile.name} baixado. No SharePoint, toque em Add attachments e selecione o arquivo na pasta Downloads/Arquivos. Depois confira se o nome aparece no formulário. O item não foi salvo.`;
+      diagnostic('WARN', 'ANEXO', 'Arquivo baixado para anexação manual pelo formulário do Teams.', { sizeKB: Math.round(pendingFile.size / 1024) });
+      output.textContent = `PNG ${pendingFile.name} baixado. No formulário do Teams, toque em Add attachments e selecione o arquivo na pasta Downloads/Arquivos. Depois confira se o nome aparece no formulário. O item não foi salvo.`;
     });
     picker.addEventListener('change', async () => {
       const file = picker.files && picker.files[0];
@@ -1319,7 +1319,7 @@
       if (empty || validation.errorVisible) {
         const reason = empty
           ? 'Campo vazio ou ainda na opção padrão.'
-          : 'SharePoint ainda indica erro de validação.';
+          : 'O formulário do Teams ainda indica erro de validação.';
         const item = { label, status: 'pending', message: reason };
         checks.push(item);
         blockers.push(item);
@@ -1465,7 +1465,7 @@
 
   async function render() {
     const box = root.getElementById('content');
-    diagnostic('INFO', 'TELA SHAREPOINT', 'Painel do assistente carregando.');
+    diagnostic('INFO', 'TELA DO TEAMS', 'Painel do assistente carregando.');
     const payload = await readPayload();
 
     // Voltar à aba com o mesmo pacote não redesenha o painel: preserva resultados e print em andamento.
@@ -1515,7 +1515,7 @@
       <div class="warning">${isLive ? 'DADOS REAIS DO V-OPS · CONFIRA TUDO ANTES DE SALVAR' : 'DADOS FICTÍCIOS · PREENCHIMENTO SOB COMANDO · NÃO ENVIAR'}</div>
       <div class="muted">${match ? 'Lista '+esc(activeModecTarget.unit)+' reconhecida. Pacote completo recebido.' : 'A lista aberta não corresponde ao destino do pacote recebido.'}</div>
       <div class="rows">${rows}</div>
-      <div class="result">${match ? '✓ Comunicação V-OPS → assistente → SharePoint confirmada para '+esc(activeModecTarget.unit)+'.' : '⚠ Confira se abriu a lista correta para '+esc(payload.target?.unit || 'a unidade')+'.'}<br>O preenchimento e o anexo só acontecem quando você clicar nos botões. O assistente nunca clica em Salvar.</div>
+      <div class="result">${match ? '✓ Comunicação V-OPS → assistente → formulário do Teams confirmada para '+esc(activeModecTarget.unit)+'.' : '⚠ Confira se abriu a lista correta para '+esc(payload.target?.unit || 'a unidade')+'.'}<br>O preenchimento e o anexo só acontecem quando você clicar nos botões. O assistente nunca clica em Salvar.</div>
       <div class="actions"><button class="btn fill" id="fill" ${match ? '' : 'disabled'}>Preencher campos obrigatórios</button></div>
       <div class="fill-result" id="fill-result">Pronto para preencher os 19 campos mapeados. Depois execute a conferência final.</div>
       <div class="actions"><button class="btn secondary hidden" id="replace-existing" ${match ? '' : 'disabled'}>Substituir os campos mantidos pelos dados do V-OPS</button></div>
@@ -1574,7 +1574,7 @@
       preflightButton.addEventListener('click', async () => {
         preflightButton.disabled = true;
         preflightButton.textContent = 'Conferindo formulário…';
-        preflightOutput.textContent = 'Verificando campos obrigatórios, alertas do SharePoint e anexos…';
+        preflightOutput.textContent = 'Verificando campos obrigatórios, alertas do formulário do Teams e anexos…';
         try {
           const result = await validateFormBeforeSave();
           renderPreflightResult(preflightOutput, result);
@@ -1619,8 +1619,8 @@
         const file = new File([bytes], image.fileName || downloadFileName(payload.fields?.atendimento), {type:'image/png',lastModified:Date.now()});
         const result = await attachImageFile(file, false);
         await gmDelete(IMAGE_STORE_KEY);
-        attachOutput.textContent = `Imagem do V-Drops encaminhada ao SharePoint: ${result.name} (${Math.max(1,Math.round(result.size/1024))} KB). Confira se o arquivo aparece em Attachments. O item ainda não foi salvo.`;
-        diagnostic('SUCCESS','ANEXO V-DROPS','Imagem transferida do V-OPS e anexada ao controle SharePoint.',{fileName:result.name,sizeKB:Math.round(result.size/1024)});
+        attachOutput.textContent = `Imagem do V-Drops encaminhada ao formulário do Teams: ${result.name} (${Math.max(1,Math.round(result.size/1024))} KB). Confira se o arquivo aparece em Attachments. O item ainda não foi salvo.`;
+        diagnostic('SUCCESS','ANEXO V-DROPS','Imagem transferida do V-OPS e anexada ao controle do formulário do Teams.',{fileName:result.name,sizeKB:Math.round(result.size/1024)});
       } catch(error) {
         attachOutput.textContent = `Não foi possível anexar a imagem do V-Drops: ${errorText(error)}. A imagem temporária será mantida até expirar; você pode tentar novamente.`;
         diagnostic('ERROR','ANEXO V-DROPS','Falha ao anexar imagem recebida.',{error:errorText(error)});
@@ -1640,7 +1640,7 @@
             diagnostic('WARN', 'CAPTURA', 'Captura cancelada pelo usuário.');
           } else {
             diagnostic('SUCCESS', 'CAPTURA', 'Captura preparada e encaminhada ao anexo.', { sizeKB: Math.round(result.size / 1024) });
-            attachOutput.textContent = `Print encaminhado ao controle Attachments: ${result.name} (${Math.max(1, Math.round(result.size / 1024))} KB). ${result.visibleOnForm ? 'O nome do arquivo aparece no formulário.' : 'Confira visualmente se o SharePoint listou o arquivo.'} O item ainda não foi salvo.`;
+            attachOutput.textContent = `Print encaminhado ao controle Attachments: ${result.name} (${Math.max(1, Math.round(result.size / 1024))} KB). ${result.visibleOnForm ? 'O nome do arquivo aparece no formulário.' : 'Confira visualmente se o formulário do Teams listou o arquivo.'} O item ainda não foi salvo.`;
           }
         } catch (error) {
           diagnostic('ERROR', 'CAPTURA/ANEXO', 'Falha na captura ou anexação.', { error: errorText(error) });
@@ -1662,16 +1662,16 @@
     root.getElementById('hide').addEventListener('click', () => {
       root.querySelector('.panel').classList.add('hidden');
       root.getElementById('reopen-wrap').classList.remove('hidden');
-      diagnostic('INFO', 'TELA SHAREPOINT', 'Painel recolhido pelo usuário; botão Reexibir disponível.');
+      diagnostic('INFO', 'TELA DO TEAMS', 'Painel recolhido pelo usuário; botão Reexibir disponível.');
     });
     root.getElementById('reopen').addEventListener('click', () => {
       root.querySelector('.panel').classList.remove('hidden');
       root.getElementById('reopen-wrap').classList.add('hidden');
-      diagnostic('INFO', 'TELA SHAREPOINT', 'Painel reexibido pelo usuário.');
+      diagnostic('INFO', 'TELA DO TEAMS', 'Painel reexibido pelo usuário.');
     });
   }
 
-  diagnostic('INFO', 'INICIALIZAÇÃO', 'V-OPS Assistant iniciado no formulário SharePoint.', {
+  diagnostic('INFO', 'INICIALIZAÇÃO', 'V-OPS Assistant iniciado no formulário do Teams.', {
     version: VERSION, manager: handlerName(), browser: runtimeBrowser()
   });
   window.addEventListener('error', event => {

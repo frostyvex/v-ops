@@ -8,13 +8,15 @@
 })(typeof window !== 'undefined' ? window : null, function (root) {
   'use strict';
   var CERTEZA = { confirmado: 'Confirmado', informado: 'Informado, a confirmar', pendente: 'Não confirmado' };
-  var CAMPOS = [['contratante', 'Contratante / cliente'], ['operadora', 'Operadora da unidade'], ['prepostos', 'Empresa de prepostos'], ['logistica', 'Transporte terrestre']];
-  var INICIAIS = [
-    { ativo: 'BAC', contratante: 'Equinor', operadora: 'MODEC', prepostos: 'Locatrans', logistica: '', certeza: 'informado', de: '', ate: '', obs: '' },
-    { ativo: 'MV27', contratante: 'TotalEnergies', operadora: 'MODEC', prepostos: '', logistica: '', certeza: 'informado', de: '', ate: '', obs: '' },
-    { ativo: 'WEST SATURN', contratante: '', operadora: '', prepostos: 'ASA Brasil', logistica: '', certeza: 'informado', de: '', ate: '', obs: 'Contratante e operadora a confirmar.' },
-    { ativo: 'NORTH OCEAN', contratante: '', operadora: '', prepostos: 'MMS', logistica: '', certeza: 'pendente', de: '', ate: '', obs: 'Possível atendimento, ainda sem confirmação.' }
-  ];
+  var CAMPOS = [['contratante', 'Dono do poço (contratante)'], ['operadora', 'Operadora da unidade'], ['prepostos', 'Empresa de prepostos'], ['logistica', 'Transporte terrestre']];
+  /* Informado pelo Caio em 31/12/2026: a Locatrans atende todas as unidades MODEC e SBM; o poço dos voos regulares é da Petrobras. */
+  function fixa(ativo, dono, oper, prep, certeza, obs) { return { ativo: ativo, contratante: dono, operadora: oper, prepostos: prep, logistica: '', certeza: certeza, de: '', ate: '', obs: obs || '' }; }
+  var INICIAIS = [fixa('BAC', 'Equinor', 'MODEC', 'Locatrans', 'confirmado'), fixa('MV27', 'TotalEnergies', 'MODEC', 'Locatrans', 'confirmado')]
+    .concat(['MV15', 'MV18', 'MV20', 'MV22', 'MV23', 'MV24', 'MV26', 'MV29', 'MV30', 'MV31', 'MV32', 'MV33'].map(function (u) { return fixa(u, 'Petrobras', 'MODEC', 'Locatrans', 'confirmado'); }))
+    .concat(['FPIB', 'FPMR', 'FPPA', 'FPSA'].map(function (u) { return fixa(u, 'Petrobras', 'SBM', 'Locatrans', 'confirmado'); }))
+    .concat([fixa('TEMIS', '', 'MODEC', 'Locatrans', 'informado', 'Dono do poço a confirmar.'),
+      fixa('WEST SATURN', 'Equinor', '', 'ASA Brasil', 'informado', 'Dono da sonda a confirmar.'),
+      fixa('NORTH OCEAN', 'TotalEnergies', '', 'MMS', 'pendente', 'Não é atendida pela Locatrans. MMS é suposição.')]);
   function chave(s) { return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim(); }
   function dia(s) { return /^\d{4}-\d{2}-\d{2}$/.test(s || '') ? s : ''; }
   function limpar(a) {
@@ -53,7 +55,7 @@
   function abrir() {
     var l = lista(), hoje = root.VOPSProgramacao.iso(new Date()), adm = admin(), un = {}, ac = {}; try { un = UN; ac = AC; } catch (e) {} /* eslint-disable-line no-undef */
     var at = Object.keys(un).concat(l.map(function (r) { return r.ativo; })).filter(function (x, i, a) { return a.indexOf(x) === i; });
-    var h = '<h2>Unidades e empresas</h2><p class="sm">Contratante, operadora e empresa de prepostos são papéis diferentes. O que ainda não foi confirmado aparece assim.</p>' + (adm ? '<div class="row"><button class="p" onclick="VOPSCadastro.editar()">Registrar empresa em uma unidade</button></div>' : '<p class="sm">Só a conta administrativa edita este cadastro.</p>');
+    var h = '<h2>Unidades e empresas</h2><p class="sm">Dono do poço, operadora da unidade e empresa de prepostos são papéis diferentes. O que ainda não foi confirmado aparece assim.</p>' + (adm ? '<div class="row"><button class="p" onclick="VOPSCadastro.editar()">Registrar empresa em uma unidade</button></div>' : '<p class="sm">Só a conta administrativa edita este cadastro.</p>');
     h += at.map(function (k) {
       var r = vigente(l, k, hoje), ant = l.filter(function (x) { return x.ativo === k && x !== r; }), u = un[k];
       return '<div class="cd"><b>' + esc(k) + (u && u[1] && u[1] !== k ? ' · ' + esc(u[1]) : '') + '</b> <span class="sm">' + (u ? root.VOPSProgramacao.grupo(k) + (u[2] ? ' · voo de ' + esc(u[2]) : '') : '') + '</span>' + (r ? linhas(r) : '<div class="sm">Empresas ainda não cadastradas.</div>')

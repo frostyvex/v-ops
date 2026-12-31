@@ -13,11 +13,15 @@
   var ATIVO = { FSME: 'MV15', FPNT: 'MV18', FPCS: 'MV20', FPAR: 'MV22', FPSP: 'MV23', FPMA: 'MV24', FPIT: 'MV26', FPCA: 'MV27', FPCG: 'MV29', FPCR: 'MV30', FPGU: 'MV31', FPAB: 'MV32', FPAG: 'MV33', FPIB: 'FPIB', FPMR: 'FPMR', FPPA: 'FPPA', FPSA: 'FPSA' };
   var MODEC = ['BAC', 'MV15', 'MV18', 'MV20', 'MV22', 'MV23', 'MV24', 'MV26', 'MV27', 'MV29', 'MV30', 'MV31', 'MV32', 'MV33', 'TEMIS'];
   var SBM = ['FPIB', 'FPMR', 'FPPA', 'FPSA'];
+  /* Nomes usados pelo Offvoos (guia "Status do voo offshore"). As etapas de briefing e embarque viram uma só. */
   var SIT = {
-    PREVISTO: 'previsto', PROGRAMADO: 'previsto', CONFIRMADO: 'previsto', AGENDADO: 'previsto', PENDENTE: 'previsto', 'CHECK-IN': 'checkin', 'CHECK-IN ABERTO': 'checkin', EMBARQUE: 'checkin',
-    ACIONAMENTO: 'acionamento', DECOLAGEM: 'voando', 'EM VOO': 'voando', POUSO: 'pousou', TRANSFERIDO: 'transferido', CANCELADO: 'cancelado', INTERROMPIDO: 'interrompido', ATRASADO: 'atrasado'
+    PREVISTO: 'previsto', PROGRAMADO: 'previsto', CONFIRMADO: 'previsto', AGENDADO: 'previsto', PENDENTE: 'previsto',
+    'CHECK-IN': 'checkin', 'CHECK-IN ABERTO': 'checkin', 'CHECK-IN CONCLUIDO': 'ckfim', 'CHECK-IN ENCERRADO': 'ckfim',
+    'ESPERANDO EMBARQUE': 'embarque', 'ESPERANDO BRIEFING': 'embarque', 'EM BRIEFING': 'embarque', EMBARCANDO: 'embarque', EMBARQUE: 'embarque',
+    ACIONAMENTO: 'acionamento', DECOLAGEM: 'voando', 'EM VOO': 'voando', POUSO: 'pousou', TRANSFERIDO: 'transferido', CANCELADO: 'cancelado', ANEXADO: 'anexado', INTERROMPIDO: 'interrompido', ATRASADO: 'atrasado'
   };
-  var SITTXT = { previsto: 'Previsto', checkin: 'Check-in aberto', acionamento: 'Acionamento', voando: 'Em voo', pousou: 'Pousou', transferido: 'Transferido', cancelado: 'Cancelado', interrompido: 'Interrompido', atrasado: 'Atrasado' };
+  var SITTXT = { previsto: 'Previsto', checkin: 'Check-in aberto', ckfim: 'Check-in concluído', embarque: 'Embarque', acionamento: 'Acionamento', voando: 'Em voo', pousou: 'Pousou', transferido: 'Transferido', cancelado: 'Cancelado', anexado: 'Anexado', interrompido: 'Interrompido', atrasado: 'Atrasado' };
+  var FORA = ['transferido', 'cancelado', 'anexado'];
 
   function semAcento(s) { return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim(); }
   function p2(n) { return String(n).padStart(2, '0'); }
@@ -97,6 +101,41 @@
   }
   function hora(s) { var m = min(s); return m == null ? '' : p2(Math.floor(m / 60)) + ':' + p2(m % 60); }
 
+  /* Lista já separada em campos, vinda do script da conta Google (apps-script-offvoos.gs). Agrupa por dia. */
+  function doServidor(voos) {
+    var dias = {};
+    (Array.isArray(voos) ? voos : []).slice(0, 400).forEach(function (x) {
+      if (!x || !/^\d{4,}$/.test(x.n || '') || !/^\d{4}-\d{2}-\d{2}$/.test(x.dia || '') || !hora(x.h)) return;
+      var t = function (v, n) { return String(v == null ? '' : v).trim().slice(0, n); }, h = /^(~?)(\d{1,2}:\d{2})$/.exec(t(x.t, 9)), sit = SIT[semAcento(x.st)];
+      var v = { num: x.n, etd: hora(x.h), dep: hora(x.dep), prefix: /^P[A-Z]-[A-Z]{3}$/.test(x.ac || '') ? x.ac : '', model: t(x.mod, 20), cia: t(x.cia, 40), dests: (Array.isArray(x.d) ? x.d : []).slice(0, 6).filter(function (d) { return Array.isArray(d) && d[0]; }).map(function (d) { return { c: t(d[0], 16), n: t(d[1], 60) }; }), sit: sit || (x.dep ? 'voando' : 'previsto'), pouso: '', pousoPrev: '' };
+      if (!v.dests.length) return;
+      if (h && v.sit === 'pousou') v[h[1] ? 'pousoPrev' : 'pouso'] = hora(h[2]);
+      if (v.sit === 'previsto' && v.dep) v.sit = 'voando';
+      v.unit = unidadeDoVoo(v.dests); (dias[x.dia] = dias[x.dia] || []).push(v);
+    });
+    return dias;
+  }
+
+  /* O que mudou em UM voo entre duas leituras. n = nível: r (grave), y (atenção), g (andamento). */
+  function mudancas(a, b, la, lb) {
+    var o = [], add = function (n, t) { o.push({ n: n, t: t }); };
+    if (!a || !b) return o;
+    if (a.etd !== b.etd) add('y', 'Horário de saída mudou: ' + a.etd + ' → ' + b.etd + '.');
+    if (a.prefix !== b.prefix && b.prefix) add('y', 'Aeronave mudou: ' + (a.prefix || 'sem prefixo') + ' → ' + b.prefix + '.');
+    if (a.sit !== b.sit) {
+      var T = { checkin: ['g', 'Check-in aberto.'], ckfim: ['g', 'Check-in concluído.'], embarque: ['g', 'Passageiros em embarque.'], acionamento: ['g', 'Aeronave acionada.'], voando: ['g', 'Decolou' + (b.dep ? ' às ' + b.dep : '') + '.'], pousou: ['g', 'Pousou de volta' + (b.pouso || b.pousoPrev ? ' às ' + (b.pouso ? '' : '~') + (b.pouso || b.pousoPrev) : '') + '.'], atrasado: ['y', 'Voo atrasado.'], transferido: ['r', 'Voo transferido. Ele volta com outro número.'], cancelado: ['r', 'Voo cancelado.'], anexado: ['r', 'Voo anexado: passageiros remanejados para outros voos do dia.'], interrompido: ['r', 'Voo interrompido: a aeronave voltou antes de completar.'], previsto: ['y', 'Voltou para Previsto.'] }[b.sit];
+      if (T) add(T[0], T[1]);
+    }
+    if (FORA.indexOf(b.sit) < 0 && ['voando', 'pousou', 'interrompido'].indexOf(b.sit) < 0) {
+      var x = anterior(a, la), y = anterior(b, lb);
+      if (x && y && x.voo.num === y.voo.num && x.voo.sit !== y.voo.sit) {
+        if (y.voo.sit === 'pousou') { var s = aeronave(b, lb, null); add(s.k === 'risco' || s.k === 'apertado' ? 'y' : 'g', 'A aeronave ' + b.prefix + ' voltou do voo anterior' + (y.hora ? ' às ' + (y.estimado ? '~' : '') + y.hora : '') + '.' + (s.pronta ? ' Pronta entre ' + s.pronta.replace(' a ', ' e ') + '.' : '')); }
+        else if (y.voo.sit === 'voando') add('g', 'A aeronave ' + b.prefix + ' decolou para o voo anterior ao seu.');
+      }
+    }
+    return o;
+  }
+
   function store() { return root && root.localStorage; }
   function tudo() { try { var o = JSON.parse(store().getItem(KEY) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
   function ler(base, dia) { var o = tudo()[base + '|' + dia]; return o && Array.isArray(o.flights) ? o : null; }
@@ -121,7 +160,7 @@
   function anterior(v, lista) {
     if (!v || !v.prefix) return null;
     var t = min(v.etd);
-    var a = (lista || []).filter(function (x) { return x !== v && x.prefix === v.prefix && min(x.etd) < t && ['transferido', 'cancelado'].indexOf(x.sit) < 0; })
+    var a = (lista || []).filter(function (x) { return x !== v && x.prefix === v.prefix && min(x.etd) < t && FORA.indexOf(x.sit) < 0; })
       .sort(function (x, y) { return min(y.etd) - min(x.etd); })[0];
     if (!a) return null;
     return { voo: a, voltou: a.sit === 'pousou', hora: a.pouso || a.pousoPrev, estimado: !a.pouso && !!a.pousoPrev };
@@ -137,7 +176,7 @@
     var r = { voo: a.voo, hora: a.hora, estimado: a.estimado }, etd = min(v.etd), d = a.voo.dests[0] ? a.voo.dests[0].c : '';
     r.ant = a.voo.etd + ' para ' + d;
     if (['voando', 'pousou'].indexOf(v.sit) >= 0) { r.k = 'ok'; r.txt = 'Este voo já decolou.'; return r; }
-    if (['transferido', 'cancelado'].indexOf(v.sit) >= 0) { r.k = 'sem'; r.txt = 'Este voo não sai hoje: ' + SITTXT[v.sit].toLowerCase() + '.'; return r; }
+    if (FORA.indexOf(v.sit) >= 0) { r.k = 'sem'; r.txt = 'Este voo não sai hoje: ' + SITTXT[v.sit].toLowerCase() + '.'; return r; }
     if (a.voltou) {
       if (!a.hora) { r.k = 'voltou'; r.txt = 'Já pousou de volta. A fonte não informou o horário.'; return r; }
       var p = min(a.hora), t0 = p + SOLO[0], t1 = p + SOLO[1];
@@ -199,5 +238,5 @@
     return r;
   }
 
-  return { SOLO: SOLO, aeronave: aeronave, juntar: juntar, hm: hm, ATIVO: ATIVO, MODEC: MODEC, SBM: SBM, SITTXT: SITTXT, unidade: unidade, unidadeDoVoo: unidadeDoVoo, grupo: grupo, parseOffvoos: parseOffvoos, ler: ler, gravar: gravar, apagar: apagar, mesmo: mesmo, anterior: anterior, min: min, iso: iso, br: br, brIso: brIso, KEY: KEY };
+  return { FORA: FORA, doServidor: doServidor, mudancas: mudancas, SOLO: SOLO, aeronave: aeronave, juntar: juntar, hm: hm, ATIVO: ATIVO, MODEC: MODEC, SBM: SBM, SITTXT: SITTXT, unidade: unidade, unidadeDoVoo: unidadeDoVoo, grupo: grupo, parseOffvoos: parseOffvoos, ler: ler, gravar: gravar, apagar: apagar, mesmo: mesmo, anterior: anterior, min: min, iso: iso, br: br, brIso: brIso, KEY: KEY };
 });

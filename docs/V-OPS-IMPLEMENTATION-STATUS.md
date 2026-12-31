@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.37.0)
+# V-OPS · Estado da implementação (4.38.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -6,7 +6,9 @@ Documento central do que o prompt unificado pediu. Atualize a cada versão.
 |---|---|---|
 | Dashboard com programação do aeroporto | PRONTO | `vops-dashboard.js`. Sem dados de exemplo. |
 | Assumir voo e completar o mesmo voo | PRONTO | `progAssumir`, `mgJunta` no `index.html`; regra em `VOPSProgramacao.juntar`. |
-| Offvoos | PARCIAL | Só colando a página. Leitura automática depende de resposta do site (termos: "Para integrações em produção, entre em contato"). |
+| Offvoos | PARCIAL | Colar a página (todos) ou leitura automática por `apps-script-offvoos.gs` na conta Google do dono (uso pessoal). Para a equipe, depende do Offvoos (termos: "Para integrações em produção, entre em contato"). |
+| Avisos do Offvoos nos voos assumidos | PRONTO | `VOPSProgramacao.mudancas`. Só com o app aberto; compara cada leitura com a anterior. |
+| Perfil da pessoa | PRONTO | `preposto.js`: nome (obrigatório), função, empresa e aeroporto. |
 | Painel Petrobras | BLOQUEADO | Falta o endereço e conferir as condições de uso. |
 | METAR/TAF (REDEMET) | PARCIAL | Código pronto pela documentação; **não testado com chave real**. Dá para colar a mensagem. |
 | NOTAM (AISWEB) | PARCIAL | Idem: falta chave e senha. |
@@ -19,6 +21,8 @@ Documento central do que o prompt unificado pediu. Atualize a cada versão.
 | Relatórios como módulo próprio | NÃO EXISTE | O relatório é por voo, na lista de voos. |
 
 ## Regras que o código segue
+- Na tela, sempre "formulário do Teams". "SharePoint" só no código: os usuários não conhecem esse nome.
+- O link da leitura automática fica em `vops_offvoos_link`, só no aparelho, e nunca vai para o repositório. Se o Offvoos recusar (403/429), o script para por 1 hora; não contornar.
 - METAR/TAF não dizem se o aeroporto está aberto. Só NOTAM em vigor, do próprio aeródromo, muda o estado; sem isso é "Indeterminado".
 - METAR com mais de 90 minutos aparece como vencido. METAR de outro aeródromo é recusado.
 - Chaves ficam em `vops_aero_keys`, só no aparelho. Nunca no repositório nem na nuvem.

@@ -24,7 +24,7 @@
 
   function bases() { var x = jget(K_EXTRA, []); return BASES.concat((Array.isArray(x) ? x : []).filter(function (b) { return b && /^S[A-Z]{3}$/.test(b.icao); }).map(function (b) { return { icao: b.icao, nome: String(b.nome || b.icao), full: String(b.nome || b.icao), cid: '', off: '', extra: true }; })); }
   function base(icao) { return bases().filter(function (b) { return b.icao === icao || (b.alias || []).indexOf(icao) >= 0; })[0] || null; }
-  function atual() { var s = ''; try { s = ls().getItem(K_SEL) || ''; } catch (e) {} return base(s) || BASES[0]; }
+  function atual() { var s = ''; try { s = ls().getItem(K_SEL) || ''; } catch (e) {} if (base(s)) return base(s); try { s = root.VOPSPreposto.perfil().base || ''; } catch (e) { s = ''; } return base(s) || BASES[0]; }
   function escolher(icao) { if (!base(icao)) return false; try { ls().setItem(K_SEL, icao); } catch (e) { return false; } return true; }
   function incluir(icao, nome) {
     icao = String(icao || '').trim().toUpperCase();

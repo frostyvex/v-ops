@@ -41,7 +41,11 @@
     }
   }
 
-  function set(value) {
+  /* Campos opcionais do perfil: função, empresa e aeroporto em que a pessoa trabalha. */
+  function extras(p) { p = p || {}; return { funcao: normalize(p.funcao).slice(0, 40), empresa: normalize(p.empresa).slice(0, 60), base: /^S[A-Z]{3}$/.test(p.base || '') ? p.base : '' }; }
+  function perfil() { var p = readProfile() || {}, e = extras(p); e.name = get(); return e; }
+
+  function set(value, dados) {
     var name = normalize(value);
     if (!isValid(name)) {
       return { ok: false, error: name.length > 80
@@ -52,7 +56,7 @@
     }
     try {
       root.localStorage.setItem(KEY, name);
-      var profile = { name: name, updatedAt: Date.now() };
+      var profile = Object.assign(extras(dados || readProfile()), { name: name, updatedAt: Date.now() });
       root.localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
       syncToCloud(profile);
       return { ok: true, name: name };
@@ -62,7 +66,7 @@
   }
 
   function readProfile() { try { var p=JSON.parse(root.localStorage.getItem(PROFILE_KEY)||'null'); if(p&&isValid(p.name))return p; } catch(e) {} var n=get(); return n?{name:n,updatedAt:0}:null; }
-  function syncToCloud(profile) { try { var C=root.VOPSCloud; if(C&&typeof C.savePrepostoProfile==='function') C.savePrepostoProfile(profile).then(function(r){ if(r&&r.ok){ var f=readProfile(); if(f&&f.name===profile.name){f.syncedAt=Date.now();root.localStorage.setItem(PROFILE_KEY,JSON.stringify(f));} } }); } catch(e) {} }
+  function syncToCloud(profile) { try { var C=root.VOPSCloud; if(C&&typeof C.savePrepostoProfile==='function') C.savePrepostoProfile(profile).then(function(r){ if(r&&r.ok){ var f=readProfile(); if(f&&f.name===profile.name&&f.updatedAt===profile.updatedAt){f.syncedAt=Date.now();root.localStorage.setItem(PROFILE_KEY,JSON.stringify(f));} } }); } catch(e) {} }
   function syncCloud() { var C=root.VOPSCloud; if(!C||typeof C.getPrepostoProfile!=='function')return Promise.resolve({ok:false}); return C.getPrepostoProfile().then(function(remote){ var local=readProfile(); if(remote&&isValid(remote.name)&&(!local||(Number(remote.updatedAt)||0)>(Number(local.updatedAt)||0))){ root.localStorage.setItem(KEY,remote.name);root.localStorage.setItem(PROFILE_KEY,JSON.stringify(remote));return {ok:true,source:'cloud'}; } if(local&&isValid(local.name)){syncToCloud(local);return {ok:true,source:'local'};}return {ok:false}; }).catch(function(){return {ok:false,localOnly:true};}); }
 
   function showGate() {
@@ -99,28 +103,35 @@
 
   function settingsCard() {
     var name = get();
+    var p = perfil(), bases = []; try { bases = root.VOPSAero.bases(); } catch (e) {}
     return '<div class="cd" id="vops-preposto-profile">' +
-      '<b>Perfil do Preposto</b>' +
-      '<p class="sm" style="margin-top:6px">Informe seu nome e sobrenome. Essa identificação será disponibilizada aos módulos do V-OPS que preencherem formulários do Teams ou gerarem planilhas com o responsável pelo desembarque. O nome é salvo neste aparelho e, quando você entra na conta V-OPS, sincronizado para os outros dispositivos. Pode ser alterado aqui.</p>' +
-      '<label class="sm" for="vops-preposto-settings-name">Nome do preposto</label>' +
+      '<b>Meu perfil</b><!-- Perfil do Preposto -->' +
+      '<p class="sm" style="margin-top:6px">Seu nome vai para os formulários do Teams, planilhas e relatórios. O perfil fica neste aparelho e, com a conta V-OPS conectada, acompanha você nos outros.</p>' +
+      '<label class="sm" for="vops-preposto-settings-name">Nome e sobrenome (obrigatório)</label>' +
       '<input id="vops-preposto-settings-name" type="text" maxlength="80" autocomplete="name" autocapitalize="words" spellcheck="true" placeholder="Ex.: Ana da Silva" value="' + escapeHTML(name) + '">' +
+      '<label class="sm" for="vops-perfil-funcao">Função</label><input id="vops-perfil-funcao" maxlength="40" placeholder="Ex.: Preposto" value="' + escapeHTML(p.funcao) + '">' +
+      '<label class="sm" for="vops-perfil-empresa">Empresa em que você trabalha</label><input id="vops-perfil-empresa" maxlength="60" autocomplete="organization" placeholder="Ex.: Locatrans" value="' + escapeHTML(p.empresa) + '">' +
+      (bases.length ? '<label class="sm" for="vops-perfil-base">Seu aeroporto</label><select id="vops-perfil-base"><option value="">Escolher</option>' + bases.map(function (x) { return '<option value="' + x.icao + '"' + (x.icao === p.base ? ' selected' : '') + '>' + escapeHTML(x.nome + ' · ' + x.icao) + '</option>'; }).join('') + '</select>' : '') +
       '<p id="vops-preposto-settings-feedback" class="sm" role="status" aria-live="polite">' + (name ? 'Nome cadastrado: <b>' + escapeHTML(name) + '</b>.' : 'Cadastre pelo menos dois nomes.') + '</p>' +
-      '<button class="p" type="button" onclick="VOPSPreposto.saveSettings()">Salvar nome do preposto</button>' +
+      '<button class="p" type="button" onclick="VOPSPreposto.saveSettings()">Salvar perfil</button>' +
       '</div>';
   }
 
   function saveSettings() {
     var input = root.document && root.document.getElementById('vops-preposto-settings-name');
     var feedback = root.document && root.document.getElementById('vops-preposto-settings-feedback');
-    var result = set(input ? input.value : '');
+    var v = function (id, k) { var e = root.document.getElementById('vops-perfil-' + id); return e ? e.value : perfil()[k]; };
+    var novo = { funcao: v('funcao', 'funcao'), empresa: v('empresa', 'empresa'), base: v('base', 'base') }, mudou = novo.base && novo.base !== perfil().base;
+    var result = set(input ? input.value : '', novo);
     if (!result.ok) {
       if (feedback) feedback.textContent = result.error;
       if (input) input.focus();
       return false;
     }
+    if (mudou) { try { root.VOPSAero.escolher(novo.base); } catch (e) {} }
     if (input) input.value = result.name;
     if (feedback) feedback.textContent = 'Nome cadastrado: ' + result.name + '. As próximas operações utilizarão essa identificação.';
-    if (typeof root.toast === 'function') root.toast('Nome do preposto atualizado.');
+    if (typeof root.toast === 'function') root.toast('Perfil salvo.');
     return true;
   }
 
@@ -140,6 +151,7 @@
     key: KEY,
     get: get,
     getName: get,
+    perfil: perfil, extras: extras,
     set: set,
     isValid: isValid,
     normalize: normalize,
