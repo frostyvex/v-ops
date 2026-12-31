@@ -35,6 +35,10 @@ assert.deepStrictEqual(Object.keys(V.targets).sort(), Object.keys(expected).sort
 assert.strictEqual(new Set(Object.values(expected)).size, 15, 'two units must never share a form');
 assert.strictEqual(V.formUrl('FPIB'), '');
 
+// Tipo sugerido: só BAC, MV27 e TEMIS são Fretado; o resto começa Regular e a pessoa troca se precisar.
+for (const unit of [...Object.keys(expected), 'FPIB', 'FPMR', 'FPPA', 'FPSA', ''])
+  assert.strictEqual(V.inferType({ unit }), ['BAC', 'MV27', 'TEMIS'].includes(unit) ? 'Fretado' : 'Regular', `${unit} default type`);
+
 // Roda a detecção real do Assistant sobre cada endereço que o V-Drops abre.
 const slice = (from, to) => { const a = assistant.indexOf(from), b = assistant.indexOf(to, a); assert(a >= 0 && b > a, from); return assistant.slice(a, b); };
 const detectSource = slice('const MV23_LIST_ID', 'const MAX_AGE_MS') + slice('function normalizeListId', '\n  }\n') + '\n}\n' + slice('function safeDecode', '  if (BETA_PAGE || VOPS_PAGE) {');

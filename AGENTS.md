@@ -26,7 +26,7 @@ O Codex pode trabalhar no projeto completo. O escopo inicial de execução deve 
 ## Regras operacionais
 - Horários devem usar formato de 24 horas `HH:MM`; nunca usar `12H45`.
 - Não inferir dados operacionais ausentes. Diferencie campo vazio/desconhecido de uma resposta explícita "Não".
-- Tipos de voo SharePoint: Regular, Fretado, VIP, Humanitário e Aproveitamento. BAC/BACALHAU e MV27 são Fretado. Petrobras é Regular por padrão. Outras unidades podem ter fretados. Sugestões devem permanecer editáveis; não automatize classificações incertas.
+- Tipos de voo SharePoint: Regular, Fretado, VIP, Humanitário e Aproveitamento. BAC/BACALHAU, MV27 e TEMIS são Fretado. As demais, inclusive MV32 e MV33, são Regular por padrão (mais de 90% dos voos). Qualquer unidade MODEC ou SBM pode ter voo fretado, VIP ou comitiva. Sugestões devem permanecer editáveis; não automatize classificações incertas.
 - Humanitário corresponde a problemas pessoais ou de saúde que não configuram urgência de retorno. Aproveitamento corresponde ao uso de assentos disponíveis para passageiros adicionais. VIP é seleção manual.
 - A configuração de unidade MV27 é 2h30; não reintroduzir 2h36.
 - FPIB, FPMR, FPPA e FPSA são rotas SBM, não unidades MODEC.
