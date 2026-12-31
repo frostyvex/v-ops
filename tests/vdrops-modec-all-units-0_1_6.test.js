@@ -19,7 +19,7 @@ for (const unit of expected) {
   assert(assistant.includes(target.listId || "modernPath:'/teams/TT-Jacarepagu-MV22/Lists/Status de Voos/NewForm.aspx'"), `Assistant does not share V-Drops destination for ${unit}`);
   if (unit !== 'MV22') assert(/^[0-9A-F-]{36}$/.test(target.listId), `${unit} must have an explicit configured list ID`);
 }
-assert(assistant.includes("const VERSION = '0.3.6'"));
+assert(assistant.includes("const VERSION = '0.3.7'"));
 assert(assistant.includes('function detectModecTarget()'));
 assert(assistant.includes("String(payload.target?.unit || '').trim().toUpperCase() === activeModecTarget.unit"));
 assert(assistant.includes("String(payload.fields?.unidade || '').trim().toUpperCase() !== String(payload.target?.unit || '').trim().toUpperCase()"), 'package unit must agree with the actual flight field');

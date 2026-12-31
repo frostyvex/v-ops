@@ -1,4 +1,4 @@
-/* V-OPS 4.36.0 · Dashboard operacional aditivo.
+/* V-OPS 4.36.1 · Dashboard operacional aditivo.
    Lê somente os dados locais já hidratados pelo VOPSCloud; não grava nem sincroniza voos.
    Preferências "Meus Voos" ficam separadas por conta neste aparelho. */
 (function (root, doc) {
@@ -155,16 +155,30 @@
     var stats='<div class="vod-stat"><span class="vod-stat-icon">◷</span><span><small>Voos programados</small><strong>'+ps.length+'</strong></span></div><div class="vod-stat"><span class="vod-stat-icon">✓</span><span><small>Meus voos</small><strong>'+selectedCount+'</strong></span></div><div class="vod-stat"><span class="vod-stat-icon">▣</span><span><small>Voos salvos</small><strong>'+all.length+'</strong></span></div><div class="vod-stat"><span class="vod-stat-icon">◷</span><span><small>Próximo ETD</small><strong>'+esc(next&&next.etd||'—')+'</strong></span></div>';
     var filterButtons=['all','MODEC','SBM','other'].map(function(k){return '<button class="'+(scheduleFilter===k?'on':'')+'" onclick="VOPSDashboard.group(\''+k+'\')">'+filterNames[k]+'</button>';}).join('');
     var airport='<section class="vod-card vod-airport"><div class="vod-cardhead"><div><h3>Condição do aeroporto</h3><span class="sm">Aerojac · SBJR</span></div><span class="vod-tag">SEM FONTE AO VIVO</span></div><b>Dados meteorológicos e NOTAM não conectados</b><div class="vod-detail">Status operacional não confirmado. Consulte os canais oficiais antes da operação.</div></section>';
-    var actions=f?'<button class="p" onclick="VOPSDashboard.openFlight(\''+esc(f.id)+'\',\'checkin\')">Abrir este voo no V-OPS</button><button onclick="VOPSDashboard.openFlight(\''+esc(f.id)+'\',\'vdrops\')">Abrir V-Drops</button><button onclick="VOPSDashboard.openFlight(\''+esc(f.id)+'\',\'desemb\')">Gerar desembarque</button>':'<button class="p" onclick="rst()">Escolher voo salvo</button><button onclick="rootNovoVoo()">Importar manifesto (PDF/Texto)</button>';
+    var actions=f?'<button class="p" onclick="VOPSDashboard.openFlight(\''+esc(f.id)+'\',\'checkin\')">Abrir este voo no V-OPS</button><button onclick="VOPSDashboard.openFlight(\''+esc(f.id)+'\',\'vdrops\')">Abrir V-Drops</button><button onclick="VOPSDashboard.openFlight(\''+esc(f.id)+'\',\'desemb\')">Gerar desembarque</button>':'<button class="p" onclick="rst()">Escolher voo salvo</button><button onclick="VOPSDashboard.newFlight()">Importar manifesto (PDF/Texto)</button>';
     host.innerHTML='<section id="vod"><div class="vod-top"><div class="vod-location"><span class="vod-location-icon">⌖</span><span><strong>Aerojac · SBJR</strong><small>V-OPS · Flight &amp; Ground Operations</small></span></div><span class="vod-date">'+esc(dateLabel)+'</span></div><div class="vod-greeting"><div><h2>Central de Operações</h2><p>Programação do V-OPS e voos assumidos neste aparelho.</p></div><span class="vod-source"><i class="vod-source-dot"></i>'+esc(cloudLabel())+'</span></div><div class="vod-stats">'+stats+'</div><div class="vod-layout"><div class="vod-col"><section class="vod-card"><div class="vod-cardhead"><div><h3>Programação — Aerojac (SBJR)</h3><span class="sm">Voos programados cadastrados no V-OPS</span></div><div class="vod-segment">'+filterButtons+'</div></div><input id="vod-search" type="search" placeholder="Buscar voo, aeronave, unidade..." value="'+esc(scheduleSearch)+'" oninput="VOPSDashboard.search(this.value)" aria-label="Buscar programação"><div class="vod-sched-head"><span>Hora</span><span>Unidade / destino</span><span>Aeronave</span><span>Empresa / situação</span><span>Grupo</span></div><div>'+schedule+'</div><div class="vod-foot">A programação vem dos dados cadastrados no V-OPS. Confira os horários e alterações antes de agir.</div></section><section class="vod-card"><div class="vod-cardhead"><div><h3>Meus Voos</h3><span class="sm">Selecione os voos que quer acompanhar.</span></div><div class="vod-segment"><button class="'+(view==='all'?'on':'')+'" onclick="VOPSDashboard.tab(\'all\')">Todos</button><button class="'+(view==='mine'?'on':'')+'" onclick="VOPSDashboard.tab(\'mine\')">Meus Voos</button></div></div><div class="vod-list">'+cards+'</div><button style="margin-top:10px" onclick="rst()">Abrir lista completa de voos</button></section></div><aside class="vod-col vod-aside">'+airport+'<section class="vod-card"><div class="vod-cardhead"><div><h3>Voo selecionado</h3><span class="sm">'+esc(selectedLabel)+'</span></div>'+(f?'<span class="vod-tag '+(operator(f)==='MODEC'?'vod-modec':operator(f)==='SBM'?'vod-sbm':'')+'">'+esc(operator(f))+'</span>':'')+'</div>'+(f?'<div class="vod-detail">'+esc([f.m.unit,f.m.date&&prettyDate(f.m.date),f.m.etd&&'ETD '+f.m.etd].filter(Boolean).join(' · '))+'</div>':'<div class="vod-empty">Nenhum voo assumido ainda.</div>')+'<div class="vod-cardhead" style="margin-top:14px"><h3>Ações do voo</h3></div><div class="vod-action-grid">'+actions+'</div></section><section class="vod-card"><div class="vod-cardhead"><div><h3>Alertas operacionais</h3><span class="sm">Exemplos demonstrativos</span></div><span class="vod-tag">DEMO</span></div><div class="vod-alert"><div><b>Confirmar equipe de embarque</b><small>Exemplo · confira os dados antes de compartilhar.</small></div></div><div class="vod-alert"><div><b>Revisar programação</b><small>Exemplo · confirme a última atualização.</small></div></div></section><section class="vod-card"><div class="vod-cardhead"><div><h3>Comunicação rápida</h3><span class="sm">Revise antes de copiar</span></div></div>'+messages+'</section></aside></div><div class="vod-foot">Seleções “Meus Voos” ficam neste aparelho/conta. Alertas e condição externa não são dados ao vivo.</div></section>';
     var input=doc.getElementById('vod-search'); if(input){input.value=scheduleSearch;}
   }
+  function activeId() { try { return String(root.vopsBridge.id()||''); } catch(e) { return ''; } }
+  /* abrirVoo só troca o # da URL; o voo muda no evento hashchange. A área só abre depois de confirmar o voo pedido. */
   function openFlight(id,area) {
-    try { if(typeof root.abrirVoo==='function') root.abrirVoo(id); else { if(root.toast)root.toast('Não foi possível abrir esse voo.'); return; } } catch(e) { if(root.toast)root.toast('Não foi possível abrir esse voo.'); return; }
+    id=String(id);
+    function fail() { if(root.toast)root.toast('Não foi possível abrir esse voo.'); }
+    if(typeof root.abrirVoo!=='function') { fail(); return; }
+    if(activeId()===id) { openArea(area); return; }
+    var timer=0;
+    function done() {
+      root.removeEventListener('hashchange',done); clearTimeout(timer);
+      if(activeId()===id) openArea(area); else fail();
+    }
+    root.addEventListener('hashchange',done); timer=setTimeout(done,2000);
+    try { root.abrirVoo(id); } catch(e) { root.removeEventListener('hashchange',done); clearTimeout(timer); fail(); }
+  }
+  function openArea(area) {
     if(area==='vdrops'){if(typeof root.abrirVDrops==='function')root.abrirVDrops();else if(root.toast)root.toast('V-Drops não está disponível.');return;}
     if(typeof root.nav==='function')root.nav(area||'voos');
   }
-  function rootNovoVoo() { try { if(typeof root.clr==='function')root.clr(); if(typeof root.novo==='function')root.novo(); } catch(e) { if(root.toast)root.toast('Não foi possível abrir um novo voo.'); } }
+  function newFlight() { try { if(typeof root.clr==='function')root.clr(); if(typeof root.novo==='function')root.novo(); } catch(e) { if(root.toast)root.toast('Não foi possível abrir um novo voo.'); } }
 function open() { loadSelected(); view='all'; render(); }
   function pick(id,on) { if(on)selected[id]=true; else delete selected[id]; saveSelected(); render(); }
   function tab(v) { view=v==='mine'?'mine':'all'; render(); }
@@ -183,6 +197,6 @@ function open() { loadSelected(); view='all'; render(); }
     if(c&&c.flushNow) Promise.resolve(c.flushNow()).then(function(){render();},function(){render();});
     else render();
   }
-  var api={open:open,pick:pick,tab:tab,group:group,search:search,openFlight:openFlight,copy:copy,refresh:refresh,render:render};
+  var api={open:open,pick:pick,tab:tab,group:group,search:search,openFlight:openFlight,newFlight:newFlight,copy:copy,refresh:refresh,render:render};
   root.VOPSDashboard=api;
 })(typeof window!=='undefined'?window:null,typeof document!=='undefined'?document:null);

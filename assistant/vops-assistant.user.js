@@ -3,7 +3,7 @@
 // @namespace    https://frostyvex.github.io/vops-assistant
 // @updateURL    https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js
 // @downloadURL  https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js
-// @version      0.3.6
+// @version      0.3.7
 // @description  V-OPS Assistant MODEC: preenchimento assistido e anexo; nunca salva o formulário.
 // @match        https://frostyvex.github.io/v-ops/*
 // @match        https://modec.sharepoint.com/teams/*
@@ -21,7 +21,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '0.3.6';
+  const VERSION = '0.3.7';
   const STORE_KEY = 'vops-assistant-demo-payload-v1';
   const LIVE_STORE_KEY = 'vops-assistant-live-payload-v1';
   const IMAGE_STORE_KEY = 'vops-assistant-live-image-v1';
@@ -436,8 +436,8 @@
       .diag{margin-top:10px;border:1px solid #514064;border-radius:9px;background:#191322;padding:8px}.diag-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:11px}.diag-count{color:#c0afd9;font-weight:500}.diag-log{margin:7px 0 0;max-height:135px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:10px/1.45 ui-monospace,Consolas,monospace;color:#ddd2eb}.diag-actions{display:flex;gap:6px;margin-top:7px}.diag-actions .btn{flex:1;font-size:10px;padding:7px 5px}
     </style>
     <div class="panel" role="status" aria-live="polite">
-      <div class="head"><span class="brand">V-OPS Assistant</span><span class="beta">V-OPS 0.3.6 · PRODUÇÃO</span></div>
-      <div class="body" id="content"><div class="empty">Verificando se há um pacote fictício aguardando…</div></div>
+      <div class="head"><span class="brand">V-OPS Assistant</span><span class="beta">V-OPS 0.3.7 · PRODUÇÃO</span></div>
+      <div class="body" id="content"><div class="empty">Verificando se há um pacote aguardando…</div></div>
     </div>
     <div class="reopen-wrap hidden" id="reopen-wrap"><button class="reopen" id="reopen" type="button" aria-label="Reexibir V-OPS Assistant">Reexibir</button></div>`;
 
@@ -533,6 +533,16 @@
     markControl(control);
   }
 
+  // Pacotes de versões antigas do V-Drops podem trazer DD/MM/AAAATHH:MM.
+  function toIsoDateTime(value) {
+    return String(value == null ? '' : value).replace(/^(\d{2})\/(\d{2})\/(\d{4})(?=T\d{2}:\d{2})/, '$3-$2-$1');
+  }
+
+  function displayValue(value) {
+    const m = toIsoDateTime(value).match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})/);
+    return m ? `${m[3]}/${m[2]}/${m[1]} ${m[4]}` : value;
+  }
+
   function isoToUsDateTime(value) {
     const m = String(value || '').match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
     if (!m) return String(value || '');
@@ -542,16 +552,39 @@
     return `${m[2]}/${m[3]}/${m[1]} ${String(hour12).padStart(2, '0')}:${m[5]} ${suffix}`;
   }
 
+  function textForControl(control, value) {
+    const iso = toIsoDateTime(value);
+    if (control.tagName === 'INPUT' && control.type === 'date') return iso.slice(0, 10);
+    if (control.tagName === 'INPUT' && control.type === 'datetime-local') return iso.slice(0, 16);
+    if (control.tagName === 'INPUT' && control.type === 'time') return iso.slice(11, 16);
+    return isoToUsDateTime(iso);
+  }
+
+  // Último valor escrito pelo Assistant em cada controle: distingue o que é dele do que já estava no formulário.
+  const writtenValues = new WeakMap();
+
   function setTextControlValue(control, value) {
-    if (control.tagName === 'INPUT' && control.type === 'date') {
-      nativeSetValue(control, String(value).slice(0, 10));
-    } else if (control.tagName === 'INPUT' && control.type === 'datetime-local') {
-      nativeSetValue(control, String(value).slice(0, 16));
-    } else if (control.tagName === 'INPUT' && control.type === 'time') {
-      nativeSetValue(control, String(value).slice(11, 16));
-    } else {
-      nativeSetValue(control, isoToUsDateTime(value));
+    nativeSetValue(control, textForControl(control, value));
+    writtenValues.set(control, readFieldValue(control));
+  }
+
+  // Devolve o valor que já está no campo e não veio do Assistant; '' quando o campo pode ser preenchido.
+  function existingValue(control, wanted) {
+    const current = readFieldValue(control);
+    if (isPlaceholderFieldValue(current)) return '';
+    if (normalizeLabel(current) === normalizeLabel(wanted)) return '';
+    if (writtenValues.has(control) && writtenValues.get(control) === current) return '';
+    return current;
+  }
+
+  function selectedPersonText(control) {
+    let parent = control.parentElement;
+    for (let depth = 0; parent && depth < 5; depth++, parent = parent.parentElement) {
+      if (Array.from(parent.querySelectorAll(FIELD_CONTROL_SELECTOR)).filter(isVisibleElement).length > 1) break;
+      const token = parent.querySelector('[class*="ms-PickerPersona"], [class*="ms-Persona"], [class*="pickerItem"]');
+      if (token) return String(token.innerText || token.textContent || '').trim();
     }
+    return '';
   }
 
   function getLabelledControl(labelText) {
@@ -581,6 +614,7 @@
       const option = Array.from(control.options).find(o => normalizeLabel(o.textContent) === wanted || normalizeLabel(o.value) === wanted);
       if (!option) return { ok: false, reason: `opção "${value}" não encontrada` };
       nativeSetValue(control, option.value);
+      writtenValues.set(control, readFieldValue(control));
       return { ok: true };
     }
 
@@ -597,6 +631,7 @@
       option.click();
       await wait(250);
       markControl(control);
+      writtenValues.set(control, readFieldValue(control));
       return { ok: true };
     }
 
@@ -743,7 +778,17 @@
     };
   }
 
-  async function fillAllRequiredFields(fields) {
+  // Sem replaceExisting, um campo que já tem outro valor fica como está e entra em "preserved".
+  async function fillAllRequiredFields(fields, replaceExisting = false) {
+    const preserved = [];
+    const keepExisting = (label, control, wanted) => {
+      if (replaceExisting) return false;
+      const current = existingValue(control, wanted);
+      if (!current) return false;
+      preserved.push(`${label}: no formulário "${current}", no V-OPS "${wanted}"`);
+      diagnostic('WARN', 'CAMPO', `Campo já preenchido, mantido sem alteração: ${label}.`);
+      return true;
+    };
     diagnostic('INFO', 'PREENCHIMENTO', 'Iniciando preenchimento dos campos mapeados.');
     const textMappings = [
       { label: 'Aeronave', key: 'aeronave' },
@@ -759,8 +804,19 @@
     ];
     const filled = [], missing = [], manual = [];
 
-    const person = await fillPeoplePicker('Preposto Responsável 1', fields.preposto);
-    if (person.ok) {
+    const personControl = getLabelledControl('Preposto Responsável 1');
+    const personToken = personControl ? selectedPersonText(personControl) : '';
+    let person = { ok: false, kept: true };
+    if (personToken) {
+      // Pessoa já selecionada: nunca digita por cima; troca só manual.
+      if (normalizeLabel(personToken).includes(normalizeLabel(fields.preposto))) person = { ok: true };
+      else manual.push(`Preposto Responsável 1: já há uma pessoa selecionada ("${personToken}"); confira e troque manualmente se precisar`);
+    } else if (!(personControl && keepExisting('Preposto Responsável 1', personControl, String(fields.preposto || '')))) {
+      person = await fillPeoplePicker('Preposto Responsável 1', fields.preposto);
+    }
+    if (person.kept) {
+      diagnostic('WARN', 'CAMPO', 'Preposto já informado no formulário; mantido sem alteração.');
+    } else if (person.ok) {
       filled.push('Preposto Responsável 1');
       diagnostic('SUCCESS', 'CAMPO', 'Preposto selecionado e ciclo de foco concluído: Preposto Responsável 1.');
     } else {
@@ -791,6 +847,7 @@
         diagnostic('WARN', 'CAMPO', `Tipo de controle não reconhecido: ${mapping.label}.`);
         continue;
       }
+      if (keepExisting(mapping.label, control, textForControl(control, String(value)))) continue;
       setTextControlValue(control, String(value));
       filled.push(mapping.label);
       diagnostic('SUCCESS', 'CAMPO', `Campo preenchido: ${mapping.label}.`);
@@ -814,6 +871,7 @@
         diagnostic('WARN', 'CAMPO', `Controle não editável: ${mapping.label}.`);
         continue;
       }
+      if (keepExisting(mapping.label, control, textForControl(control, String(value)))) continue;
       setTextControlValue(control, String(value));
       filled.push(mapping.label);
       diagnostic('SUCCESS', 'CAMPO', `Campo preenchido: ${mapping.label}.`);
@@ -833,6 +891,8 @@
         diagnostic('WARN', 'LISTA', `Sem valor para selecionar: ${mapping.label}.`);
         continue;
       }
+      const dropdown = getLabelledControl(mapping.label);
+      if (dropdown && keepExisting(mapping.label, dropdown, String(value))) continue;
       const result = await chooseDropdown(mapping.label, String(value));
       if (result.ok) {
         filled.push(mapping.label);
@@ -844,9 +904,9 @@
     }
 
     diagnostic(filled.length === 19 ? 'SUCCESS' : 'WARN', 'PREENCHIMENTO', `Preenchimento concluído: ${filled.length}/19 campos reconhecidos.`, {
-      filled: filled.length, missing: missing.length, manual: manual.length
+      filled: filled.length, missing: missing.length, manual: manual.length, preserved: preserved.length
     });
-    return { total: 19, filled, missing, manual };
+    return { total: 19, filled, missing, manual, preserved };
   }
 
   function findAttachmentInput() {
@@ -1401,10 +1461,18 @@
     renderDiagnosticPanel();
   }
 
+  let renderedPackage = null;
+
   async function render() {
     const box = root.getElementById('content');
     diagnostic('INFO', 'TELA SHAREPOINT', 'Painel do assistente carregando.');
     const payload = await readPayload();
+
+    // Voltar à aba com o mesmo pacote não redesenha o painel: preserva resultados e print em andamento.
+    const packageKey = payload ? [payload.mode, payload.createdAt, payload.meta?.atendimentoId || ''].join('|') : 'none';
+    if (packageKey === renderedPackage) return;
+    renderedPackage = packageKey;
+    const isLive = !!payload && payload.mode === 'LIVE';
 
     if (!payload) {
       box.innerHTML = `
@@ -1430,7 +1498,7 @@
       preposto: 'Preposto', observacoes: 'Observações', transferido: 'Voo transferido?', desembarque: 'Desembarque'
     };
     const rows = Object.entries(payload.fields || {}).map(([key, value]) =>
-      `<div class="item"><div class="k">${esc(labels[key] || key)}</div><div class="v">${esc(value)}</div></div>`
+      `<div class="item"><div class="k">${esc(labels[key] || key)}</div><div class="v">${esc(displayValue(value))}</div></div>`
     ).join('');
 
     const ua = navigator.userAgent || '';
@@ -1444,12 +1512,13 @@
       : 'No computador: use “Capturar tela do computador” ou escolha um print salvo. Depois recorte a área do desembarque.';
 
     box.innerHTML = `
-      <div class="warning">DADOS FICTÍCIOS · PREENCHIMENTO SOB COMANDO · NÃO ENVIAR</div>
+      <div class="warning">${isLive ? 'DADOS REAIS DO V-OPS · CONFIRA TUDO ANTES DE SALVAR' : 'DADOS FICTÍCIOS · PREENCHIMENTO SOB COMANDO · NÃO ENVIAR'}</div>
       <div class="muted">${match ? 'Lista '+esc(activeModecTarget.unit)+' reconhecida. Pacote completo recebido.' : 'A lista aberta não corresponde ao destino do pacote recebido.'}</div>
       <div class="rows">${rows}</div>
       <div class="result">${match ? '✓ Comunicação V-OPS → assistente → SharePoint confirmada para '+esc(activeModecTarget.unit)+'.' : '⚠ Confira se abriu a lista correta para '+esc(payload.target?.unit || 'a unidade')+'.'}<br>O preenchimento e o anexo só acontecem quando você clicar nos botões. O assistente nunca clica em Salvar.</div>
       <div class="actions"><button class="btn fill" id="fill" ${match ? '' : 'disabled'}>Preencher campos obrigatórios</button></div>
       <div class="fill-result" id="fill-result">Pronto para preencher os 19 campos mapeados. Depois execute a conferência final.</div>
+      <div class="actions"><button class="btn secondary hidden" id="replace-existing" ${match ? '' : 'disabled'}>Substituir os campos mantidos pelos dados do V-OPS</button></div>
       <div class="actions"><button class="btn secondary" id="preflight" ${match ? '' : 'disabled'}>Conferir formulário antes de salvar</button></div>
       <div class="preflight" id="preflight-result">A conferência verifica os 18 campos obrigatórios, mensagens de validação e a consistência do anexo de desembarque. Não salva o formulário.</div>
       <div class="actions"><button class="btn attach" id="pick-image" ${match ? '' : 'disabled'}>Selecionar print do aparelho/computador e recortar</button></div>
@@ -1464,19 +1533,23 @@
         <pre class="diag-log" id="diag-output">Inicializando diagnóstico…</pre>
         <div class="diag-actions"><button class="btn secondary" id="copy-log">Copiar log</button><button class="btn secondary" id="clear-log">Limpar log</button></div>
       </section>
-      <div class="actions"><button class="btn clear" id="clear">Limpar dados de teste</button><button class="btn close" id="hide">Ocultar</button></div>`;
+      <div class="actions"><button class="btn clear" id="clear">${isLive ? 'Limpar dados recebidos' : 'Limpar dados de teste'}</button><button class="btn close" id="hide">Ocultar</button></div>`;
 
     bindDiagnosticPanel();
-    root.getElementById('fill').addEventListener('click', async () => {
+    const replaceButton = root.getElementById('replace-existing');
+    const runFill = async replaceExisting => {
       const button = root.getElementById('fill');
       const output = root.getElementById('fill-result');
       button.disabled = true;
+      replaceButton.disabled = true;
       button.textContent = 'Preenchendo…';
       diagnostic('INFO', 'PREENCHIMENTO', 'Usuário iniciou o preenchimento manual.');
       try {
-        const result = await fillAllRequiredFields(payload.fields || {});
+        const result = await fillAllRequiredFields(payload.fields || {}, replaceExisting);
         const lines = [`Campos preenchidos/localizados: ${result.filled.length} de ${result.total}.`];
         if (result.filled.length) lines.push(`✓ ${result.filled.join(' · ')}`);
+        if (result.preserved.length) lines.push(`Já estavam preenchidos e NÃO foram alterados: ${result.preserved.join(' · ')}`);
+        replaceButton.classList.toggle('hidden', !result.preserved.length);
         if (result.missing.length) lines.push(`Sem dado ou não localizados: ${result.missing.join(' · ')}`);
         if (result.manual.length) lines.push(`Revisão manual necessária: ${result.manual.join(' · ')}`);
         lines.push('Datas, horários, listas e textos foram apenas preparados para revisão. Nenhum salvamento foi realizado.');
@@ -1489,8 +1562,11 @@
         button.textContent = 'Tentar novamente';
       } finally {
         button.disabled = false;
+        replaceButton.disabled = false;
       }
-    });
+    };
+    root.getElementById('fill').addEventListener('click', () => runFill(false));
+    replaceButton.addEventListener('click', () => runFill(true));
 
     const preflightButton = root.getElementById('preflight');
     const preflightOutput = root.getElementById('preflight-result');
@@ -1577,10 +1653,11 @@
     }
 
     root.getElementById('clear').addEventListener('click', async () => {
-      diagnostic('INFO', 'PACOTE DEMO', 'Usuário solicitou limpeza do pacote de teste.');
-      await gmDelete(STORE_KEY);
-      diagnostic('SUCCESS', 'PACOTE DEMO', 'Pacote de teste removido do armazenamento.');
-      box.innerHTML = '<div class="empty">Pacote fictício removido. Nenhuma informação foi enviada.</div>';
+      diagnostic('INFO', 'PACOTE', 'Usuário solicitou limpeza do pacote recebido.');
+      await gmDelete(isLive ? LIVE_STORE_KEY : STORE_KEY);
+      diagnostic('SUCCESS', 'PACOTE', 'Pacote removido do armazenamento.');
+      renderedPackage = 'none';
+      box.innerHTML = `<div class="empty">${isLive ? 'Dados do V-OPS removidos do Assistant.' : 'Pacote fictício removido.'} Nenhuma informação foi enviada.</div>`;
     });
     root.getElementById('hide').addEventListener('click', () => {
       root.querySelector('.panel').classList.add('hidden');
