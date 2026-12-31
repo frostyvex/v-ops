@@ -1,4 +1,4 @@
-/* V-OPS 4.44.3 · o link do Assistant tem de chegar ao Tampermonkey: o service worker não pode responder a abertura do .user.js. */
+/* V-OPS 4.44.4 · o link do Assistant tem de chegar ao Tampermonkey: o service worker não pode responder a abertura do .user.js. */
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
 const root = path.join(__dirname, '..'), on = {};
 const self = { addEventListener: (n, f) => { on[n] = f; }, VOPS_VERSAO: 'x', location: { origin: 'https://frostyvex.github.io' } };
