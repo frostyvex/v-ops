@@ -3,7 +3,7 @@
 // @namespace    https://frostyvex.github.io/vops-assistant
 // @updateURL    https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js
 // @downloadURL  https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js
-// @version      0.3.8
+// @version      0.3.9
 // @description  V-OPS Assistant MODEC: preenchimento assistido e anexo; nunca salva o formulário.
 // @match        https://frostyvex.github.io/v-ops/*
 // @match        https://modec.sharepoint.com/teams/*
@@ -21,7 +21,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '0.3.8';
+  const VERSION = '0.3.9';
   const STORE_KEY = 'vops-assistant-demo-payload-v1';
   const LIVE_STORE_KEY = 'vops-assistant-live-payload-v1';
   const IMAGE_STORE_KEY = 'vops-assistant-live-image-v1';
@@ -34,8 +34,8 @@
     MV15: { listId:'AE2DEB22-8D27-48EB-BD4C-E2D2177C31CE', site:'/teams/TT-FaroldeSoTom-MV15MV18MV33' },
     MV18: { listId:'E544208F-4AFC-4089-99AD-A5F4E722122B', site:'/teams/TT-FaroldeSoTom-MV18' },
     MV20: { listId:'6C09042E-7B86-4881-B97D-CAE2C26B7557', site:'/teams/TT-Jacarepagu-MV20' },
-    MV22: { listId:'', modernPath:'/teams/TT-Jacarepagu-MV22/Lists/Status de Voos/NewForm.aspx' },
-    MV23: { listId:MV23_LIST_ID, modernPath:'/teams/TT-Jacarepagu-MV23/Lists/Status de Voos/NewForm.aspx' },
+    MV22: { listId:'', site:'/teams/TT-Jacarepagu-MV22', modernPath:'/teams/TT-Jacarepagu-MV22/Lists/Status de Voos/NewForm.aspx' },
+    MV23: { listId:MV23_LIST_ID, site:'/teams/TT-Jacarepagu-MV23', modernPath:'/teams/TT-Jacarepagu-MV23/Lists/Status de Voos/NewForm.aspx' },
     MV24: { listId:'B916B26E-62EE-4110-92C5-01B30476DFE1', site:'/teams/TT-Jacarepagu-MV24' },
     MV26: { listId:'8C866DEF-12FF-47F3-B4B2-46B587C1F789', site:'/teams/TT-Jacarepagu-MV26' },
     MV27: { listId:'C597CD08-13CC-4C46-B4B7-C37E5F855EAE', site:'/teams/TT-Jacarepagu-MV27' },
@@ -264,7 +264,8 @@
       const listPath = params.get('id');
       const expectedListPath = target.modernPath.toLowerCase().replace(/\/newform\.aspx$/i, '');
       if (listPath && !safeDecode(listPath).toLowerCase().replace(/\\/g, '/').includes(expectedListPath)) continue;
-      if (queryListId && queryListId !== normalizeListId(target.listId)) continue;
+      // MV22 ainda não tem código de lista conhecido: nela, vale só o caminho exato da página.
+      if (queryListId && target.listId && queryListId !== normalizeListId(target.listId)) continue;
       return { unit, listId: normalizeListId(target.listId) };
     }
     return null;
@@ -436,7 +437,7 @@
       .diag{margin-top:10px;border:1px solid #514064;border-radius:9px;background:#191322;padding:8px}.diag-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:11px}.diag-count{color:#c0afd9;font-weight:500}.diag-log{margin:7px 0 0;max-height:135px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:10px/1.45 ui-monospace,Consolas,monospace;color:#ddd2eb}.diag-actions{display:flex;gap:6px;margin-top:7px}.diag-actions .btn{flex:1;font-size:10px;padding:7px 5px}
     </style>
     <div class="panel" role="status" aria-live="polite">
-      <div class="head"><span class="brand">V-OPS Assistant</span><span class="beta">V-OPS 0.3.8 · PRODUÇÃO</span></div>
+      <div class="head"><span class="brand">V-OPS Assistant</span><span class="beta">V-OPS 0.3.9 · PRODUÇÃO</span></div>
       <div class="body" id="content"><div class="empty">Verificando se há um pacote aguardando…</div></div>
     </div>
     <div class="reopen-wrap hidden" id="reopen-wrap"><button class="reopen" id="reopen" type="button" aria-label="Reexibir V-OPS Assistant">Reexibir</button></div>`;

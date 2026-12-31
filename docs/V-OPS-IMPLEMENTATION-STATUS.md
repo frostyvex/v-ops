@@ -17,7 +17,7 @@ Documento central do que o prompt unificado pediu. Atualize a cada versão.
 | Alertas | PRONTO | Lembretes do app, voo transferido/cancelado e risco da aeronave. |
 | Contratante / operadora / prepostos com vigência | PRONTO | `vops-cadastro.js`. North Ocean/MMS segue "Não confirmado". |
 | Assistant: estado e versão | PRONTO | Configurações. |
-| V-Drops / SharePoint | PARCIAL | Só MV23 tem endereço conhecido. Não testado no SharePoint real. Nunca envia o formulário sozinho. |
+| V-Drops / SharePoint | PARCIAL | Endereço das 15 unidades MODEC, com botão para abrir o formulário. Não testado no SharePoint real. Nunca envia o formulário sozinho. |
 | Relatórios como módulo próprio | NÃO EXISTE | O relatório é por voo, na lista de voos. |
 
 ## Regras que o código segue
@@ -34,12 +34,13 @@ Documento central do que o prompt unificado pediu. Atualize a cada versão.
 ## Endereços do Teams / SharePoint no código
 Não há link de conversa ou canal do Teams (`teams.microsoft.com`) no repositório.
 
-| Uso | Endereço (sem parâmetros) |
-|---|---|
-| Formulário Status de Voos, MV23 | `modec.sharepoint.com/teams/TT-Jacarepagu-MV23/Lists/Status de Voos/NewForm.aspx` |
-| Formulário novo, MV23 | `modec.sharepoint.com/teams/TT-Jacarepagu-MV23/_layouts/15/listform.aspx` |
+Os endereços ficam em `TARGETS` (`v-drops.js`) e `MODEC_TARGETS` (`assistant/vops-assistant.user.js`), que precisam ser iguais; `VDrops.formUrl(unidade)` monta o link. Vieram do programa Python antigo do dono do projeto, menos o da MV23.
 
-Faltam os endereços das demais unidades MODEC. Não deduzir pelo padrão da MV23.
+- MV23: o programa antigo abria o formulário da MV22. Aqui o endereço é o da MV23.
+- MV22: sem código da lista (ListId). Só é reconhecida pelo caminho `Lists/Status de Voos/NewForm.aspx`.
+- As demais usam `_layouts/15/listform.aspx` com o ListId. O `RootFolder` do programa antigo vinha cortado em várias e foi deixado de fora.
+- Em 2026-12-31, sem login, os 15 sites existiam. Os formulários em si não foram abertos.
+- Não deduzir endereço de unidade nova pelo padrão das outras.
 
 ## Testes
 `node tests/programacao-4_37_0.test.js` e `node tests/dashboard-4_35_6.test.js`. Os testes `.py` usam `python3 tests/x.test.py <pasta> [porta]`.
