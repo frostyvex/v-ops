@@ -8,19 +8,19 @@
 ["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(x){x.preventDefault()},{passive:false})});
 document.addEventListener("touchmove",function(x){if(x.touches&&x.touches.length>1)x.preventDefault()},{passive:false});
 document.addEventListener("dblclick",function(x){x.preventDefault()},{passive:false});</script>
-<script src="versao.js?v=4.44.5"></script>
+<script src="versao.js?v=4.45.1"></script>
 <script src="firebase-config.js"></script>
 <script src="preposto.js"></script>
-<script src="./vops-diagnostics.js?v=4.44.5" defer></script>
-<script src="./v-drops.js?v=4.44.5" defer></script>
+<script src="./vops-diagnostics.js?v=4.45.1" defer></script>
+<script src="./v-drops.js?v=4.45.1" defer></script>
 <script src="desembarque-imagem.js"></script>
 <script src="planilha-operacional.js"></script>
-<script src="vops-programacao.js?v=4.44.5"></script>
-<script src="vops-aero.js?v=4.44.5"></script>
-<script src="vops-cadastro.js?v=4.44.5"></script>
-<script src="vops-dashboard.js?v=4.44.5"></script>
-<script src="vops-uso.js?v=4.44.5"></script>
-<script src="vops-contas.js?v=4.44.5"></script>
+<script src="vops-programacao.js?v=4.45.1"></script>
+<script src="vops-aero.js?v=4.45.1"></script>
+<script src="vops-cadastro.js?v=4.45.1"></script>
+<script src="vops-dashboard.js?v=4.45.1"></script>
+<script src="vops-uso.js?v=4.45.1"></script>
+<script src="vops-contas.js?v=4.45.1"></script>
 <script>try{if(window.VOPS_FIREBASE&&VOPS_FIREBASE.apiKey)document.documentElement.dataset.vopsGate='1'}catch(e){}</script>
 <style>
 /* ═══ V-OPS 1.1 · IDENTIDADE VISUAL (glassmorphism com moderação) ═══
@@ -516,25 +516,38 @@ animation:vopsSplashOut .01s linear 9s forwards}
 .cm22-act button{flex:1 1 0;min-width:0;min-height:42px;padding:6px 6px;font-size:clamp(12px,3.4vw,14px);gap:5px;white-space:nowrap}
 .cm22-act svg{width:16px;height:16px;flex:none}
 
-/* V-OPS 4.44.5 · editor do modelo mestre de desembarque */
+/* V-OPS 4.45.1 · editor do modelo mestre de desembarque */
 .vops-disemb-image-preview{display:block;width:100%;max-width:620px;height:auto;margin:14px auto 8px;border:1px solid var(--bd);border-radius:14px;background:#F2F4F7;box-shadow:var(--sh2)}
 .vops-disemb-image-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .vops-disemb-image-actions button{flex:1 1 180px}
 .vops-disemb-image-note{font-size:12px;color:var(--mu);margin-top:6px}
-.vops-disemb-editor{margin-top:12px;border:1px solid var(--bd);border-radius:12px;background:var(--sf);overflow:hidden}
-.vops-disemb-editor>summary{cursor:pointer;list-style:none;padding:12px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px}
+/* Editor do modelo: todo campo e botão com 46px de altura, rótulos de 15px e textos de 16px. */
+.vops-disemb-editor{margin-top:14px;border:1px solid var(--bd);border-radius:14px;background:var(--sf);overflow:hidden}
+.vops-disemb-editor>summary{cursor:pointer;list-style:none;padding:14px 16px;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .vops-disemb-editor>summary::-webkit-details-marker{display:none}
-.vops-disemb-editor-body{padding:0 12px 12px}
-.vops-disemb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.vops-disemb-field{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;min-width:0}
-.vops-disemb-field input,.vops-disemb-field textarea{width:100%;min-width:0;box-sizing:border-box;padding:9px 10px;border:1px solid var(--bd);border-radius:9px;background:var(--cd);color:var(--tx);font:inherit;font-size:14px;font-weight:500}
-.vops-disemb-field textarea{min-height:72px;resize:vertical}
-.vops-disemb-vehicle{border:1px solid var(--bd);background:var(--cd);border-radius:11px;padding:10px;margin-top:10px}
-.vops-disemb-vehicle-title{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:8px}
-.vops-disemb-group{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--bd)}
-.vops-disemb-editor-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.vops-disemb-editor-actions button{flex:1 1 150px}
-@media(max-width:520px){.vops-disemb-grid,.vops-disemb-group{grid-template-columns:1fr}}
+.vops-disemb-editor>summary::after{content:"";flex:none;margin:0 6px;width:9px;height:9px;border-right:3px solid currentColor;border-bottom:3px solid currentColor;transform:rotate(45deg);transition:transform .2s}
+.vops-disemb-editor[open]>summary::after{transform:rotate(-135deg)}
+.vops-disemb-editor-body{padding:0 16px 16px}
+.vops-disemb-editor-body .sm{font-size:15px}
+.vops-disemb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;margin-top:14px}
+.vops-disemb-field{display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.3;font-weight:600;min-width:0}
+.vops-disemb-field input,.vops-disemb-field textarea{width:100%;min-width:0;height:46px;min-height:46px;box-sizing:border-box;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--cd);color:var(--tx);font:inherit;font-size:16px;line-height:24px;font-weight:500}
+.vops-disemb-field textarea{display:block;height:auto;resize:vertical;field-sizing:content;scrollbar-color:var(--li) transparent}
+.vops-disemb-editor-body .vops-disemb-field .sm{font-size:14px;font-weight:400}
+.vops-disemb-vehicle{border:1px solid var(--bd);background:var(--cd);border-radius:14px;padding:14px;margin-top:14px}
+.vops-disemb-vehicle-title{display:flex;align-items:center;gap:8px;padding-bottom:14px}
+.vops-disemb-vehicle-title>b{flex:none;margin-right:4px;font-size:18px}
+.vops-disemb-vehicle-title>.vops-disemb-field{flex:1;flex-direction:row;align-items:center;justify-content:flex-end;gap:10px}
+.vops-disemb-vehicle-title>.vops-disemb-field input{flex:0 1 150px}
+.vops-disemb-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px 0;border-top:1px solid var(--bd)}
+.vops-disemb-dest{display:flex;align-items:flex-end;align-self:start;gap:8px}
+.vops-disemb-dest>.vops-disemb-field{flex:1}
+.vops-disemb-editor-body button{min-height:46px;padding:10px 16px;border-radius:10px;font-size:16px;box-shadow:none}
+.vops-disemb-editor-body button.vops-disemb-del{flex:none;width:46px;height:46px;padding:0;color:var(--mu)}
+.vops-disemb-editor-body button.vops-disemb-del:hover:not(:disabled){color:#fff;background:#B3263E;border-color:transparent}
+.vops-disemb-editor-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.vops-disemb-editor-actions button{flex:1 1 200px}
+@media(max-width:560px){.vops-disemb-editor-actions button{padding:10px 8px;font-size:15px}.vops-disemb-editor>summary{padding:14px 12px}.vops-disemb-editor-body{padding:0 12px 12px}.vops-disemb-vehicle{padding:12px}.vops-disemb-grid,.vops-disemb-group{grid-template-columns:minmax(0,1fr)}.vops-disemb-vehicle-title{flex-wrap:wrap;justify-content:space-between}.vops-disemb-vehicle-title>.vops-disemb-field{order:3;flex:1 0 100%;justify-content:space-between}.vops-disemb-vehicle-title>.vops-disemb-field input{flex:1 1 90px}}
 </style><noscript><style>#vops-splash{display:none}</style></noscript></head><body><div id="vops-splash" aria-hidden="true"><div class="vs-bg"></div><video id="vops-sv" muted autoplay loop playsinline preload="auto" poster="splash-poster.jpg" disablepictureinpicture disableremoteplayback tabindex="-1"><source src="splash.mp4" type="video/mp4"></video></div>
 <script>(function(){var s=document.getElementById("vops-splash");if(!s)return;var MIN=3000,TC="#1e1064",mt=document.querySelector('meta[name=theme-color]'),old=mt&&mt.getAttribute("content"),gone=0,dom=0,
 rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1559,8 +1572,8 @@ function vopsVisualBase(){
 function dadosImagemDesembarque(){return vopsVisualBase()}
 function vopsVisualEditorHTML(data){
  const open=S.vopsVisualEditorOpen===false?'':'open';
- const vehicles=(data.vehicles||[]).map((v,vi)=>`<div class="vops-disemb-vehicle"><div class="vops-disemb-vehicle-title"><b>Veículo ${vi+1}</b><button type="button" onclick="vopsVisualRemoveVehicle(${vi})">Excluir veículo</button></div><label class="vops-disemb-field">Identificação do carro<input value="${E(v.number)}" data-vops-visual="vehicle-number" data-vehicle="${vi}" oninput="vopsVisualEditorInput(this)" placeholder="Ex.: 115"></label>${(v.groups||[]).map((g,gi)=>`<div class="vops-disemb-group"><label class="vops-disemb-field">Passageiros · um nome por linha<textarea data-vops-visual="group-passengers" data-vehicle="${vi}" data-group="${gi}" oninput="vopsVisualEditorInput(this)" placeholder="Nome completo">${E((g.passengers||[]).map(p=>p.name).join('\n'))}</textarea></label><div><label class="vops-disemb-field">Destino compartilhado<input value="${E(g.destination)}" data-vops-visual="group-destination" data-vehicle="${vi}" data-group="${gi}" oninput="vopsVisualEditorInput(this)" placeholder="Ex.: Aeroporto Galeão - GIG"></label><button type="button" style="margin-top:7px;width:100%" onclick="vopsVisualRemoveGroup(${vi},${gi})">Remover grupo</button></div></div>`).join('')}<button type="button" style="margin-top:8px" onclick="vopsVisualAddGroup(${vi})">+ Adicionar destino / grupo</button></div>`).join('');
- return `<details class="vops-disemb-editor" ${open} ontoggle="vopsVisualEditorToggle(this)"><summary>Conferir e editar dados do modelo <span aria-hidden="true">⌄</span></summary><div class="vops-disemb-editor-body"><div class="sm">Confira os dados que serão impressos. As alterações feitas aqui afetam somente a imagem/PDF, sem modificar o registro operacional original.</div><div class="vops-disemb-grid" style="margin-top:10px"><label class="vops-disemb-field">Matrícula da aeronave<input value="${E(data.prefix)}" data-vops-visual="prefix" oninput="vopsVisualEditorInput(this)" placeholder="PR-JBQ"></label><label class="vops-disemb-field">Horário do pouso<input type="time" value="${E(data.arrivalTime)}" data-vops-visual="arrivalTime" oninput="vopsVisualEditorInput(this)"></label><label class="vops-disemb-field">Empresa / identidade<input value="${E(data.company)}" data-vops-visual="company" oninput="vopsVisualEditorInput(this)"></label><label class="vops-disemb-field">Preposto<input value="${E(data.preposto)}" readonly title="Nome obtido do Perfil do Preposto nas configurações"><span class="sm">Obtido do Perfil do Preposto.</span></label></div>${vehicles}<div class="vops-disemb-editor-actions"><button type="button" onclick="vopsVisualAddVehicle()">+ Adicionar veículo</button><button type="button" class="p" onclick="gerarImagemDesembarque()">Aplicar alterações e gerar PNG</button></div></div></details>`;
+ const vehicles=(data.vehicles||[]).map((v,vi)=>`<div class="vops-disemb-vehicle"><div class="vops-disemb-vehicle-title"><b>Veículo ${vi+1}</b><label class="vops-disemb-field">Identificação do carro<input value="${E(v.number)}" data-vops-visual="vehicle-number" data-vehicle="${vi}" oninput="vopsVisualEditorInput(this)" placeholder="Ex.: 115"></label><button type="button" class="vops-disemb-del" title="Excluir veículo" aria-label="Excluir veículo ${vi+1}" onclick="vopsVisualRemoveVehicle(${vi})">${IC('trash')}</button></div>${(v.groups||[]).map((g,gi)=>`<div class="vops-disemb-group"><label class="vops-disemb-field">Passageiros · um nome por linha<textarea rows="${Math.max(1,(g.passengers||[]).length)}" data-vops-visual="group-passengers" data-vehicle="${vi}" data-group="${gi}" oninput="vopsVisualEditorInput(this)" placeholder="Nome completo">${E((g.passengers||[]).map(p=>p.name).join('\n'))}</textarea></label><div class="vops-disemb-dest"><label class="vops-disemb-field">Destino compartilhado<input value="${E(g.destination)}" data-vops-visual="group-destination" data-vehicle="${vi}" data-group="${gi}" oninput="vopsVisualEditorInput(this)" placeholder="Ex.: Aeroporto Galeão - GIG"></label><button type="button" class="vops-disemb-del" title="Remover grupo" aria-label="Remover grupo ${gi+1} do veículo ${vi+1}" onclick="vopsVisualRemoveGroup(${vi},${gi})">${IC('trash')}</button></div></div>`).join('')}<button type="button" onclick="vopsVisualAddGroup(${vi})">+ Adicionar destino / grupo</button></div>`).join('');
+ return `<details class="vops-disemb-editor" ${open} ontoggle="vopsVisualEditorToggle(this)"><summary>Conferir e editar dados do modelo</summary><div class="vops-disemb-editor-body"><div class="sm">Confira os dados que serão impressos. As alterações feitas aqui afetam somente a imagem/PDF, sem modificar o registro operacional original.</div><div class="vops-disemb-grid"><label class="vops-disemb-field">Matrícula da aeronave<input value="${E(data.prefix)}" data-vops-visual="prefix" oninput="vopsVisualEditorInput(this)" placeholder="PR-JBQ"></label><label class="vops-disemb-field">Horário do pouso<input type="time" value="${E(data.arrivalTime)}" data-vops-visual="arrivalTime" oninput="vopsVisualEditorInput(this)"></label><label class="vops-disemb-field">Empresa / identidade<input value="${E(data.company)}" data-vops-visual="company" oninput="vopsVisualEditorInput(this)"></label><label class="vops-disemb-field">Preposto<input value="${E(data.preposto)}" readonly title="Nome obtido do Perfil do Preposto nas configurações"><span class="sm">Obtido do Perfil do Preposto.</span></label></div>${vehicles}<div class="vops-disemb-editor-actions"><button type="button" onclick="vopsVisualAddVehicle()">+ Adicionar veículo</button><button type="button" class="p" onclick="gerarImagemDesembarque()">Aplicar alterações e gerar PNG</button></div></div></details>`;
 }
 function vopsVisualEditorToggle(el){S.vopsVisualEditorOpen=!!(el&&el.open);save()}
 function vopsVisualEnsureEdit(){vopsVisualBase();return S.vopsVisualEdit&&S.vopsVisualEdit.data?S.vopsVisualEdit.data:null}
@@ -1573,6 +1586,7 @@ function vopsVisualEditorInput(el){
  else if(f==='vehicle-number'&&d.vehicles[vi])d.vehicles[vi].number=String(el.value||'').trim();
  else if(f==='group-destination'&&d.vehicles[vi]&&d.vehicles[vi].groups[gi])d.vehicles[vi].groups[gi].destination=String(el.value||'').trim();
  else if(f==='group-passengers'&&d.vehicles[vi]&&d.vehicles[vi].groups[gi])d.vehicles[vi].groups[gi].passengers=String(el.value||'').split(/\r?\n/).map(n=>String(n||'').trim()).filter(Boolean).map(n=>({name:n,status:''}));
+ if(f==='group-passengers')el.rows=Math.max(1,String(el.value||'').split('\n').length);
  save();
  if(window.VOPSDesembarquePreview&&window.VOPSDesembarquePreview.url)URL.revokeObjectURL(window.VOPSDesembarquePreview.url);
  window.VOPSDesembarquePreview=null;
@@ -1583,7 +1597,7 @@ function vopsVisualEditorInput(el){
 function vopsVisualAddVehicle(){const d=vopsVisualEnsureEdit();if(!d)return;d.vehicles.push({number:'',groups:[{destination:'',passengers:[]}]});S.vopsVisualEditorOpen=true;save();md()}
 function vopsVisualRemoveVehicle(i){const d=vopsVisualEnsureEdit();if(!d||!d.vehicles[i])return;if(!confirm('Remover este veículo da imagem?'))return;d.vehicles.splice(i,1);S.vopsVisualEditorOpen=true;save();md()}
 function vopsVisualAddGroup(i){const d=vopsVisualEnsureEdit();if(!d||!d.vehicles[i])return;d.vehicles[i].groups.push({destination:'',passengers:[]});S.vopsVisualEditorOpen=true;save();md()}
-function vopsVisualRemoveGroup(i,j){const d=vopsVisualEnsureEdit();if(!d||!d.vehicles[i])return;d.vehicles[i].groups.splice(j,1);S.vopsVisualEditorOpen=true;save();md()}
+function vopsVisualRemoveGroup(i,j){const d=vopsVisualEnsureEdit();if(!d||!d.vehicles[i]||!d.vehicles[i].groups[j])return;const v=d.vehicles[i],g=v.groups.splice(j,1)[0];S.vopsVisualEditorOpen=true;save();md();undoBar('Grupo removido',()=>{if(!S.vopsVisualEdit||S.vopsVisualEdit.data!==d||!d.vehicles.includes(v))return;v.groups.splice(j,0,g);save();md()})}
 function rpImageBox(){
  if(S.tr||S.fl)return '';
  const built=dadosImagemDesembarque(),errors=built.errors||[],data=built.data;
@@ -1622,7 +1636,7 @@ async function carregarApiVDrops(){
  if(window.__vopsVDropsLoading)return window.__vopsVDropsLoading;
  window.__vopsVDropsLoading=new Promise((resolve,reject)=>{
   const base=new URL('./',location.href);
-  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.44.5');src.searchParams.set('retry',String(Date.now()));
+  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.45.1');src.searchParams.set('retry',String(Date.now()));
   const script=document.createElement('script');script.src=src.href;script.async=true;
   window.VOPSDiagnostics?.log('INFO','V-DROPS','Tentando carregar o módulo de integração.',{file:src.pathname});
   script.onload=()=>{if(window.VDrops&&typeof window.VDrops.sendImage==='function'){window.VOPSDiagnostics?.log('SUCCESS','V-DROPS','Módulo carregado sob demanda.',{version:window.VDrops.version||'unknown'});resolve(window.VDrops)}else{const error='O arquivo v-drops.js foi carregado, mas não registrou a API. Verifique se o arquivo corresponde à versão do index.html.';window.VOPSDiagnostics?.log('ERROR','V-DROPS',error,{file:src.pathname});reject(new Error(error))}};
@@ -1733,7 +1747,7 @@ if(SYNC_URL){setTimeout(syncNow,1200);setInterval(()=>{if(document.visibilitySta
 /* ══ COMPARTILHAR: abre a folha de compartilhamento do aparelho com o texto pronto ══ */
 async function wa(t){t=String(t||'');try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}cpy(t);toast('Compartilhar indisponível aqui. Texto copiado.')}
 /* ══ APP INSTALÁVEL / OFFLINE (PWA): só funciona quando a página está num endereço https (GitHub Pages). ══ */
-try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js?v=4.44.5',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js?v=4.45.1',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
 /* ══ SEÇÃO 22 · V-OPS 1.1 · CAMADA VISUAL (menu, cabeçalho, ícones e telas de apoio)
    SÓ apresentação e navegação. Chama funções que já existiam (lista, rst, tab, novo, freeMd, freeLo, rev, theme,
    syncCard, learnedCard). NÃO toca em leitura de manifesto, check-in, status, desembarque, regras, cálculos,
