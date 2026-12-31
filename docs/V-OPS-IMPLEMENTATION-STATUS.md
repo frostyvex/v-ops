@@ -1,0 +1,42 @@
+# V-OPS · Estado da implementação (4.37.0)
+
+Documento central do que o prompt unificado pediu. Atualize a cada versão.
+
+| Área | Estado | Observação |
+|---|---|---|
+| Dashboard com programação do aeroporto | PRONTO | `vops-dashboard.js`. Sem dados de exemplo. |
+| Assumir voo e completar o mesmo voo | PRONTO | `progAssumir`, `mgJunta` no `index.html`; regra em `VOPSProgramacao.juntar`. |
+| Offvoos | PARCIAL | Só colando a página. Leitura automática depende de resposta do site (termos: "Para integrações em produção, entre em contato"). |
+| Painel Petrobras | BLOQUEADO | Falta o endereço e conferir as condições de uso. |
+| METAR/TAF (REDEMET) | PARCIAL | Código pronto pela documentação; **não testado com chave real**. Dá para colar a mensagem. |
+| NOTAM (AISWEB) | PARCIAL | Idem: falta chave e senha. |
+| Situação da aeronave e risco de atraso | PRONTO | Usa a programação colada; 30 a 40 min em solo após o pouso. |
+| Vários aeroportos | PRONTO | SBJR, SBMI, SBCB, SBME, SBFS, SBVT e outros por código ICAO. |
+| Alertas | PRONTO | Lembretes do app, voo transferido/cancelado e risco da aeronave. |
+| Contratante / operadora / prepostos com vigência | PRONTO | `vops-cadastro.js`. North Ocean/MMS segue "Não confirmado". |
+| Assistant: estado e versão | PRONTO | Configurações. |
+| V-Drops / SharePoint | PARCIAL | Só MV23 tem endereço conhecido. Não testado no SharePoint real. Nunca envia o formulário sozinho. |
+| Relatórios como módulo próprio | NÃO EXISTE | O relatório é por voo, na lista de voos. |
+
+## Regras que o código segue
+- METAR/TAF não dizem se o aeroporto está aberto. Só NOTAM em vigor, do próprio aeródromo, muda o estado; sem isso é "Indeterminado".
+- METAR com mais de 90 minutos aparece como vencido. METAR de outro aeródromo é recusado.
+- Chaves ficam em `vops_aero_keys`, só no aparelho. Nunca no repositório nem na nuvem.
+- A programação fica em `vops_prog_v1`, só no aparelho, por 7 dias. Não contém passageiros.
+- Voo assumido guarda `orig.num`; é por ele que continua ligado à programação depois do manifesto.
+- Juntar manifesto nunca apaga check-in, no-show, carros ou passageiros; diferenças viram avisos e dá para cancelar.
+- Novo registro de empresa encerra o anterior na véspera; voos antigos mantêm quem atendia na época.
+
+## Endereços do Teams / SharePoint no código
+Não há link de conversa ou canal do Teams (`teams.microsoft.com`) no repositório.
+
+| Uso | Endereço (sem parâmetros) |
+|---|---|
+| Formulário Status de Voos, MV23 | `modec.sharepoint.com/teams/TT-Jacarepagu-MV23/Lists/Status de Voos/NewForm.aspx` |
+| Formulário novo, MV23 | `modec.sharepoint.com/teams/TT-Jacarepagu-MV23/_layouts/15/listform.aspx` |
+
+Faltam os endereços das demais unidades MODEC. Não deduzir pelo padrão da MV23.
+
+## Testes
+`node tests/programacao-4_37_0.test.js` e `node tests/dashboard-4_35_6.test.js`. Os testes `.py` usam `python3 tests/x.test.py <pasta> [porta]`.
+Validado só no Chromium. Edge, Firefox, Safari e celulares reais não foram testados.

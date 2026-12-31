@@ -1,202 +1,328 @@
-/* V-OPS 4.36.1 · Dashboard operacional aditivo.
-   Lê somente os dados locais já hidratados pelo VOPSCloud; não grava nem sincroniza voos.
-   Preferências "Meus Voos" ficam separadas por conta neste aparelho. */
+/* V-OPS 4.37.0 · Dashboard operacional.
+   A lista é a programação do aeroporto. A pessoa escolhe um voo e assume; depois completa o MESMO voo com manifesto ou à mão.
+   Voo criado por manifesto já é da pessoa e aparece em "Meus voos". Nenhum dado de exemplo é mostrado aqui. */
 (function (root, doc) {
   'use strict';
   if (!root || !doc || root.VOPSDashboard) return;
-  var KEY = 'vops_dashboard_meus_voos_v1';
-  var view = 'all';
-  var selected = {};
-  var css = ` 
-#vod{max-width:none;min-height:calc(100vh - 92px);margin:0 auto;padding:4px 0 28px;color:var(--tx)}
-#vod .vod-top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;margin:0 0 18px}
-#vod .vod-location{display:flex;align-items:center;gap:10px;min-width:0}
-#vod .vod-location-icon{display:grid;place-items:center;width:42px;height:42px;border:1px solid var(--bd);border-radius:14px;background:var(--sf);font-size:21px}
-#vod .vod-location strong{display:block;font-size:17px}
-#vod .vod-location small{display:block;margin-top:2px;color:var(--mu)}
-#vod .vod-date{font-weight:700;color:var(--mu);white-space:nowrap}
-#vod .vod-greeting{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 14px}
-#vod .vod-greeting h2{margin:0;font-size:clamp(22px,3vw,30px)}
-#vod .vod-greeting p{margin:4px 0 0;color:var(--mu)}
-#vod .vod-source{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--bd);border-radius:12px;background:var(--cd);font-size:12px;font-weight:700}
-#vod .vod-source-dot{width:9px;height:9px;border-radius:50%;background:#D99B26}
-#vod .vod-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0 16px}
-#vod .vod-stat{display:flex;align-items:center;gap:11px;min-height:68px;background:var(--cd);border:1px solid var(--bd);border-radius:15px;padding:12px;box-shadow:var(--sh2)}
-#vod .vod-stat-icon{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:12px;background:var(--sf);font-size:18px}
-#vod .vod-stat small{display:block;color:var(--mu);font-size:12px}
-#vod .vod-stat strong{display:block;font-size:21px;margin-top:2px}
-#vod .vod-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(285px,340px);gap:14px;align-items:start}
-#vod .vod-col{display:grid;gap:12px;min-width:0}
-#vod .vod-card{background:var(--cd);border:1px solid var(--bd);border-radius:17px;padding:15px;box-shadow:var(--sh2);min-width:0}
-#vod .vod-cardhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}
-#vod .vod-cardhead h3{margin:0;font-size:17px}
-#vod .vod-cardhead .sm{display:block;margin-top:3px}
-#vod .vod-segment{display:flex;gap:4px;background:var(--sf);border:1px solid var(--bd);padding:3px;border-radius:12px}
-#vod .vod-segment button{min-height:35px;padding:6px 10px;border:0;box-shadow:none;background:transparent;font-size:13px}
-#vod .vod-segment button.on{background:var(--pr);color:#fff}
-#vod .vod-list{display:grid;gap:7px}
-#vod .vod-flight{display:grid;grid-template-columns:25px minmax(0,1fr) auto;align-items:center;gap:9px;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:9px}
-#vod .vod-flight input{width:21px;height:21px;min-height:0;margin:0;accent-color:var(--ac)}
-#vod .vod-title{font-weight:750}
-#vod .vod-detail{display:block;margin-top:3px;font-size:12px;color:var(--mu)}
-#vod .vod-time{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
-#vod .vod-tag{display:inline-flex;border-radius:99px;padding:3px 8px;background:var(--sf);color:var(--tx);font-size:11px;font-weight:750;white-space:nowrap}
-#vod .vod-modec{background:#eee5ff;color:#4b2b8b}
-#vod .vod-sbm{background:#dff8f1;color:#165c4e}
-#vod .vod-group{display:flex;align-items:center;gap:8px;margin:12px 0 5px;padding:8px 10px;border-radius:10px;background:var(--sf);font-weight:800}
-#vod .vod-sched-head,#vod .vod-sched{display:grid;grid-template-columns:58px minmax(95px,1.1fr) minmax(85px,.9fr) minmax(80px,.8fr) auto;align-items:center;gap:8px}
-#vod .vod-sched-head{padding:8px 9px;color:var(--mu);font-size:11px;font-weight:750;text-transform:uppercase}
-#vod .vod-sched{padding:9px;border-bottom:1px solid var(--bd);font-size:13px}
-#vod .vod-sched:last-child{border-bottom:0}
-#vod .vod-sched-main b,#vod .vod-sched-main small{display:block}
-#vod .vod-sched-main small{margin-top:3px;color:var(--mu);font-size:11px}
-#vod .vod-alert{display:flex;gap:9px;padding:10px;background:var(--wb);color:var(--wt);border:1px solid var(--wbd);border-radius:12px;margin-top:8px}
-#vod .vod-alert b{font-size:13px}
-#vod .vod-alert small{display:block;margin-top:3px}
-#vod .vod-msg{border:1px solid var(--bd);border-radius:12px;padding:10px;background:var(--bg);margin-top:8px}
-#vod .vod-msghead{display:flex;justify-content:space-between;align-items:center;gap:8px}
-#vod .vod-msg p{margin:7px 0 0;font-size:13px;line-height:1.4}
-#vod .vod-copy{min-height:34px;padding:5px 10px;font-size:12px;color:var(--ac)}
-#vod .vod-empty{padding:14px;border:1px dashed var(--bd);border-radius:11px;color:var(--mu)}
-#vod .vod-airport{background:var(--sf);border-color:var(--bd)}
-#vod .vod-airport b{display:block;margin-bottom:5px}
-#vod .vod-action-grid{display:grid;gap:7px}
-#vod .vod-action-grid button{width:100%;justify-content:flex-start;min-height:40px}
-#vod .vod-foot{font-size:11px;color:var(--mu);margin:12px 2px}
-@media(max-width:1120px){#vod .vod-layout{grid-template-columns:minmax(0,1fr) minmax(260px,300px)}#vod .vod-sched-head,#vod .vod-sched{grid-template-columns:48px minmax(90px,1fr) minmax(70px,.8fr) auto}#vod .vod-sched-head span:nth-child(4),#vod .vod-sched span:nth-child(4){display:none}}
-@media(max-width:850px){#vod .vod-layout{grid-template-columns:1fr}#vod .vod-aside{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}#vod .vod-stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:600px){#vod{padding-top:0}#vod .vod-top{align-items:flex-start;grid-template-columns:1fr}#vod .vod-date{font-size:12px}#vod .vod-greeting{align-items:flex-start;flex-direction:column}#vod .vod-source{width:100%;box-sizing:border-box}#vod .vod-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#vod .vod-stat{min-height:59px;padding:9px;gap:7px}#vod .vod-stat-icon{width:32px;height:32px;font-size:15px}#vod .vod-stat strong{font-size:18px}#vod .vod-card{padding:11px;border-radius:14px}#vod .vod-cardhead{align-items:flex-start;flex-direction:column}#vod .vod-cardhead .vod-segment{width:100%;box-sizing:border-box}#vod .vod-segment button{flex:1;min-width:0;padding:6px 4px;font-size:12px}#vod .vod-aside{grid-template-columns:1fr}#vod .vod-sched-head,#vod .vod-sched{grid-template-columns:44px minmax(0,1fr) auto;gap:6px}#vod .vod-sched-head span:nth-child(3),#vod .vod-sched span:nth-child(3),#vod .vod-sched-head span:nth-child(4),#vod .vod-sched span:nth-child(4){display:none}#vod .vod-sched{padding:8px 4px;font-size:12px}#vod .vod-detail{font-size:11px}}
+  var P = root.VOPSProgramacao, A = root.VOPSAero;
+  var st = { dia: '', aba: 'prog', filtro: 'all', busca: '', sel: '', fechado: {}, dlg: '' };
+  var css = `
+main:has(#vod){max-width:1560px;padding-top:20px}
+body:has(#vod) #v-drops-launch{display:none!important}
+#vod{--v1:var(--cd);--v2:var(--sf);--vb:var(--bd);--vg:#0E7A5F;--vgb:rgba(16,150,115,.12);--vy:#8A5A00;--vyb:rgba(217,155,38,.16);--vr:var(--rd);color:var(--tx);font-size:15px;line-height:1.35}
+[data-t=d] #vod{--v1:#1B1430;--v2:#2A1C4C;--vb:#46367A;--vg:#65E6B4;--vgb:rgba(52,211,153,.14);--vy:#FFD479;--vyb:rgba(217,155,38,.16)}
+[data-t=d] body:has(#vod){--bg:#120C22;--bgfx:radial-gradient(900px 420px at 90% -8%,rgba(112,65,198,.32),transparent 62%)}
+#vod button,.vod-ov button{font-size:14px;min-height:42px}
+#vod svg.i{width:1.25em;height:1.25em;flex:none}
+#vod .vt{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch;margin-bottom:18px}
+#vod .vbox{display:flex;align-items:center;gap:10px;background:var(--v1);border:1px solid var(--vb);border-radius:14px;padding:8px 12px;min-height:58px}
+#vod .vbox b{display:block;font-size:16px}#vod .vbox small,#vod .mut{color:var(--mu);font-size:13px}
+#vod .vbase{position:relative;min-width:250px}#vod .vbase select{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}
+#vod .vbase:focus-within{outline:3px solid var(--fc);outline-offset:2px}#vod .vbase svg:last-of-type{margin-left:auto;transform:rotate(90deg)}
+#vod .vbox>button{border:0;background:transparent;box-shadow:none;padding:6px;min-width:40px;justify-content:center}
+#vod .vhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+#vod h2{margin:0;font-size:clamp(23px,2.4vw,30px)}#vod .vhead p{margin:3px 0 0;color:var(--mu)}
+#vod .vsrc{display:flex;gap:8px;align-items:center}
+#vod .pill{display:flex;align-items:center;gap:10px;border:1px solid var(--vb);border-radius:14px;padding:7px 14px;background:var(--v1)}#vod .pill b,#vod .pill small{display:block}
+#vod .pill.ok{border-color:var(--vg);background:var(--vgb)}#vod .pill.ok b{color:var(--vg)}#vod .pill.old b{color:var(--vy)}
+#vod .stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:18px}
+#vod .stat{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,var(--v2),var(--v1));border:1px solid var(--vb);border-radius:14px;padding:12px}
+#vod .stat i{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--p2);color:#fff;flex:none}
+#vod .stat.g i{background:#17876A}#vod .stat b{display:block;font-size:23px;line-height:1.1}#vod .stat small{color:var(--mu);font-size:13px}
+#vod .lay{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,372px);gap:18px;align-items:start}
+#vod .card{background:var(--v1);border:1px solid var(--vb);border-radius:16px;overflow:hidden;min-width:0}#vod .pad{padding:16px}
+#vod aside{display:grid;gap:14px;min-width:0}#vod h3{margin:0 0 10px;font-size:16px}
+#vod .tabs{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:8px 8px 0;border-bottom:1px solid var(--vb)}
+#vod .tabs button{border:0;background:transparent;box-shadow:none;border-radius:10px 10px 0 0;padding:10px 11px;color:var(--tx)}
+#vod .tabs button.on{background:var(--p2);color:#fff;font-weight:700}#vod .tabs .f{border-radius:10px;padding:8px 12px;margin-bottom:6px}#vod .tabs .f.on{background:var(--v2);color:var(--tx);outline:1px solid var(--li)}
+#vod .tabs label{display:flex;align-items:center;gap:8px;flex:1 1 170px;margin:0 0 8px auto;max-width:300px;border:1px solid var(--vb);border-radius:10px;padding:0 10px;background:var(--v1)}
+#vod .tabs input{border:0;background:transparent;margin:0;min-height:40px;padding:0;font-size:14px;width:100%;color:var(--tx)}
+#vod .ln{display:grid;grid-template-columns:26px 58px minmax(120px,1.5fr) minmax(94px,1fr) minmax(64px,.7fr) minmax(138px,1.15fr) minmax(88px,.9fr);gap:10px;align-items:center;width:100%;text-align:left}
+#vod .hd{padding:10px 16px;color:var(--mu);font-size:13px}
+#vod .grp{display:flex;width:100%;align-items:center;gap:10px;border:0;border-top:1px solid var(--vb);border-radius:0;box-shadow:none;background:linear-gradient(90deg,var(--v2),var(--v1));padding:10px 16px;color:var(--tx);justify-content:flex-start}
+#vod .grp b{font-size:16px}#vod .grp svg{margin-left:auto;transform:rotate(90deg);transition:transform .15s}#vod .grp[aria-expanded=true] svg{transform:rotate(-90deg)}
+#vod .fl{border:2px solid transparent;border-top:1px solid var(--vb);border-radius:0;box-shadow:none;background:transparent;padding:9px 14px;color:var(--tx);font-weight:400;min-height:58px;white-space:normal}
+#vod .fl:hover{background:var(--v2)}#vod .fl.on{border:2px solid #7DD3FC;border-radius:12px;background:var(--v2)}
+#vod .fl b{display:block;font-size:15px}#vod .fl small{display:block;color:var(--mu);font-size:12.5px;overflow:hidden;text-overflow:ellipsis}#vod .fl .hr{font-size:17px;font-variant-numeric:tabular-nums}
+#vod .fl.off{opacity:.62}
+#vod .bx{width:21px;height:21px;border:2px solid var(--mu);border-radius:6px;display:grid;place-items:center;color:#fff}#vod .on .bx{background:var(--p2);border-color:var(--li)}#vod .bx svg{width:15px;height:15px}
+#vod .ch{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--vb);border-radius:99px;padding:4px 11px;background:var(--v2);font-size:13px;white-space:nowrap}
+#vod .ch.g{color:var(--vg);border-color:var(--vg);background:var(--vgb)}#vod .ch.y{color:var(--vy);border-color:var(--vy);background:var(--vyb)}#vod .ch.r{color:var(--vr);border-color:var(--vr)}
+#vod .tag{display:inline-block;border-radius:7px;padding:2px 8px;font-size:12px;font-weight:800;background:#DCC8FF;color:#2B1458}#vod .tag.sbm{background:#FFE0C7;color:#6A2A00}#vod .tag.me{background:#65DCC0;color:#10261F}
+#vod .sel{background:linear-gradient(160deg,var(--v2),var(--v1))}#vod .sel .tt{display:flex;justify-content:space-between;gap:8px;align-items:center}
+#vod .sel .un{font-size:19px;font-weight:800;margin:8px 0}#vod .rw{display:flex;align-items:center;gap:9px;margin-top:6px}#vod .rw.sp{justify-content:space-between;border-top:1px solid var(--vb);margin-top:14px;padding-top:12px}
+#vod .tl{display:grid;grid-template-columns:repeat(4,1fr);margin:16px 0 0;padding:0;list-style:none}#vod .tl li{position:relative;text-align:center;font-size:12.5px;color:var(--mu);padding-top:28px}
+#vod .tl li:before{content:"";position:absolute;top:10px;left:-50%;width:100%;height:2px;background:var(--vb)}#vod .tl li:first-child:before{display:none}
+#vod .tl li:after{content:"";position:absolute;top:2px;left:calc(50% - 9px);width:18px;height:18px;border:2px solid var(--mu);border-radius:50%;background:var(--v1);z-index:1}
+#vod .tl .d{color:var(--vg);font-weight:700}#vod .tl .d:after{background:var(--vg);border-color:var(--vg)}#vod .tl .d:before{background:var(--vg)}
+#vod .act{display:grid;gap:9px}#vod .act button{width:100%;justify-content:flex-start;gap:12px}#vod .act .p{justify-content:center;font-size:16px;min-height:48px}
+#vod .avs{border-top:1px solid var(--vb);padding:10px 0}#vod .avs:first-of-type{border-top:0}
+#vod .no{padding:30px 20px;text-align:center}#vod .no p{color:var(--mu);max-width:520px;margin:6px auto 14px}#vod .no .row{justify-content:center}
+#vod details summary{cursor:pointer;padding:8px 0;font-weight:700}#vod code{display:block;white-space:pre-wrap;word-break:break-word;font-size:12.5px;background:var(--v2);border-radius:10px;padding:10px;margin-top:6px}
+#vod .foot{padding:12px 16px;border-top:1px solid var(--vb)}
+.vod-ov{position:fixed;inset:0;z-index:120;background:rgba(10,6,20,.66);display:grid;place-items:center;padding:14px}
+.vod-ov .bxx{background:var(--cd);color:var(--tx);border:1px solid var(--bd);border-radius:18px;padding:20px;width:min(560px,100%);max-height:92vh;overflow:auto}.vod-ov h3{margin:0 0 8px}.vod-ov textarea{min-height:130px}
+@media(max-width:1180px){#vod .lay{grid-template-columns:1fr}#vod aside{order:-1}#vod aside:not(.has){order:0}}
+@media(max-width:900px){#vod .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#vod .hd{display:none}#vod .ln{grid-template-columns:24px 54px minmax(0,1fr) auto;gap:4px 10px}#vod .ln>:nth-child(4){grid-column:3;grid-row:2}#vod .ln>:nth-child(5){display:none}#vod .ln>:nth-child(6){grid-column:4;grid-row:1}#vod .ln>:nth-child(7){grid-column:4;grid-row:2;text-align:right}}
+@media(max-width:600px){#vod .stats{grid-template-columns:repeat(2,minmax(0,1fr))}#vod .stat{padding:9px;gap:9px}#vod .stat i{width:36px;height:36px}#vod .vbox{flex:1 1 100%}#vod .vsrc,#vod .pill{width:100%}#vod .vsrc{flex-wrap:wrap}#vod .tabs label{max-width:none;margin-left:0;flex-basis:100%}#vod .tabs button{padding:9px 10px}#vod .fl{padding:9px 10px}#vod .ch{padding:3px 8px;font-size:12px}}
 `;
-  var style = doc.createElement('style');
-  style.id = 'vops-dashboard-style';
-  style.textContent = css;
-  doc.head.appendChild(style);
+  var style = doc.createElement('style'); style.id = 'vops-dashboard-style'; style.textContent = css; doc.head.appendChild(style);
 
-  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]); }); }
-  function readJson(key, fallback) { try { var v = JSON.parse(root.localStorage.getItem(key) || 'null'); return v == null ? fallback : v; } catch (e) { return fallback; } }
-  function cloudState() { try { return root.VOPSCloud && root.VOPSCloud.state ? root.VOPSCloud.state() : {}; } catch (e) { return {}; } }
-  function accountKey() { var s = cloudState(); return KEY + ':' + (s.uid || 'local'); }
-  function loadSelected() { var v = readJson(accountKey(), []); selected = {}; (Array.isArray(v) ? v : []).forEach(function (id) { selected[String(id)] = true; }); }
-  function saveSelected() { try { root.localStorage.setItem(accountKey(), JSON.stringify(Object.keys(selected).filter(function (id) { return selected[id]; }))); } catch (e) {} }
-  function flights() {
-    var ix = readJson('loc6i', []);
-    if (!Array.isArray(ix)) return [];
-    return ix.map(function (entry) {
-      if (!entry || !entry.id) return null;
-      var data = readJson('loc6_' + entry.id, null);
-      if (!data || !data.m) return null;
-      return { id:String(entry.id), index:entry, data:data, m:data.m };
-    }).filter(Boolean).sort(function (a,b) { return String(a.index.d || '').localeCompare(String(b.index.d || '')) || String(a.index.h || '').localeCompare(String(b.index.h || '')); });
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function ic(n) { return '<svg class="i" aria-hidden="true" focusable="false"><use href="#i-' + n + '"/></svg>'; }
+  function readJson(k, d) { try { var v = JSON.parse(root.localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
+  function say(t) { if (root.toast) root.toast(t); }
+  function hoje() { return P.iso(new Date()); }
+  function agoraMin() { var d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+  function hm(ts) { return A.hl(ts); }
+  function dur(m) { m = Math.abs(Math.round(m)); return m < 60 ? m + 'min' : Math.floor(m / 60) + 'h' + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') + 'min' : ''); }
+  function btn(ac, txt, icon, cls, off, arg) { return '<button type="button" data-vod="' + ac + '"' + (arg != null ? ' data-arg="' + esc(arg) + '"' : '') + (cls ? ' class="' + cls + '"' : '') + (off ? ' disabled' : '') + '>' + (icon ? ic(icon) : '') + '<span>' + txt + '</span></button>'; }
+
+  /* ---------- dados ---------- */
+  function meus(dia) {
+    var ix = readJson('loc6i', []), t = Date.now();
+    return (Array.isArray(ix) ? ix : []).map(function (x) {
+      var f = x && x.id && !x.f ? readJson('loc6_' + x.id, null) : null;
+      if (!f || !f.m || f.free || f.fl || P.brIso(f.m.date) !== dia) return null;
+      var fase = null; if (dia === hoje()) { try { fase = DIA.fase({ k: 'op', id: x.id, m: f.m, f: f }, t); } catch (e) {} } /* eslint-disable-line no-undef */
+      return { id: String(x.id), f: f, m: f.m, fase: fase };
+    }).filter(Boolean);
   }
-  function plans() { var v = readJson('loc6_pv', []); return Array.isArray(v) ? v.filter(function (x) { return x && typeof x === 'object'; }) : []; }
-  var MODEC = {BAC:1,MV15:1,MV18:1,MV20:1,MV22:1,MV23:1,MV24:1,MV26:1,MV27:1,MV29:1,MV30:1,MV31:1,MV32:1,MV33:1,TEMIS:1};
-  var SBM = {FPIB:1,FPMR:1,FPPA:1,FPSA:1};
-  function operator(record) {
-    var m = record && (record.m || record) || {};
-    var blob = [m.unit,m.prefix,m.dest,record && record.dest,record && record.voo,record && record.cia].join(' ').toUpperCase();
-    if (/\bMODEC\b/.test(blob)) return 'MODEC';
-    if (/\bSBM\b/.test(blob)) return 'SBM';
-    var units = blob.match(/\b(?:BAC|MV15|MV18|MV20|MV22|MV23|MV24|MV26|MV27|MV29|MV30|MV31|MV32|MV33|TEMIS|FPIB|FPMR|FPPA|FPSA)\b/);
-    if (units && MODEC[units[0]]) return 'MODEC';
-    if (units && SBM[units[0]]) return 'SBM';
-    return 'Outras unidades';
-  }
-  function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
-  function prettyDate(iso) { var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? m[3]+'/'+m[2]+'/'+m[1] : (iso || 'Data não informada'); }
-  function label(f) { var m=f.m||{}, unit=m.unit||'', prefix=m.prefix||'Voo sem prefixo'; return [prefix,unit, m.etd && 'ETD '+m.etd, m.date].filter(Boolean).join(' · '); }
-  function cloudLabel() {
-    var s=cloudState(), status=String(s.status||'').toLowerCase();
-    if (!s.user) return 'Dados locais deste aparelho';
-    if (status==='ok') return 'Conta conectada · dados sincronizados';
-    if (status==='off') return 'Conta conectada · sem conexão';
-    if (status==='sync') return 'Conta conectada · sincronizando';
-    if (status==='err') return 'Conta conectada · verifique o estado da nuvem';
-    return 'Conta conectada · '+(s.statusLabel||'sincronização ativa');
-  }
-  function msgText(kind, f) {
-    var m=f&&f.m||{}, prefix=m.prefix||'voo selecionado', etd=m.etd||'horário a confirmar', unit=m.unit||'unidade';
-    if (kind==='confirm') return 'Bom dia! Favor confirmar a equipe e o horário de apresentação do voo '+prefix+' ('+unit+'), ETD '+etd+'.';
-    if (kind==='update') return 'Atenção: confirme a programação do voo '+prefix+' ('+unit+'). ETD atual: '+etd+'.';
-    return 'Equipe do voo '+prefix+' ('+unit+'), favor confirmar o transporte e o ponto de encontro para ETD '+etd+'.';
-  }
-  function chosenFlight() { var a=flights().filter(function (f) { return selected[f.id]; }); return a[0] || null; }
-  var scheduleFilter='all', scheduleSearch='';
-  function render() {
-    var host=doc.getElementById('app'); if(!host) return;
-    var all=flights(), list=all.filter(function(f){return view==='all'||!!selected[f.id];});
-    var ps=plans().filter(function(p){return !p.op||p.op>=today();}).sort(function(a,b){return String(a.op||'').localeCompare(String(b.op||''))||String(a.etd||'').localeCompare(String(b.etd||''));});
-    var groups={'MODEC':[],'SBM':[],'Outras unidades':[]};
-    ps.forEach(function(p){groups[operator(p)].push(p);});
-    var filterNames={all:'Todos',MODEC:'MODEC',SBM:'SBM',other:'Outros'};
-    var visiblePlans=ps.filter(function(p){var g=operator(p),text=[p.voo,p.dest,p.cia,p.ac,p.unit].join(' ').toLowerCase();return (scheduleFilter==='all'||(scheduleFilter==='other'?g==='Outras unidades':g===scheduleFilter))&&(!scheduleSearch||text.indexOf(scheduleSearch.toLowerCase())>=0);});
-    var visibleGroups={'MODEC':[],'SBM':[],'Outras unidades':[]};visiblePlans.forEach(function(p){visibleGroups[operator(p)].push(p);});
-    var selectedFlights=all.filter(function(f){return selected[f.id];});
-    var st=cloudState(), selectedCount=selectedFlights.length, next=visiblePlans[0];
-    var dateLabel=new Intl.DateTimeFormat('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}).format(new Date());
-    var cards=list.map(function(f){
-      var m=f.m, op=operator(f), checked=selected[f.id]?' checked':'';
-      return '<label class="vod-flight"><input type="checkbox"'+checked+' aria-label="Assumir '+esc(m.prefix||'voo')+'" onchange="VOPSDashboard.pick(\''+esc(f.id)+'\',this.checked)"><span><span class="vod-title">'+esc(m.prefix||'Voo sem prefixo')+' <span class="vod-tag '+(op==='MODEC'?'vod-modec':op==='SBM'?'vod-sbm':'')+'">'+esc(op)+'</span></span><span class="vod-detail">'+esc([m.unit,m.date,m.etd&&'ETD '+m.etd,f.data.fin?'Finalizado':'Em operação'].filter(Boolean).join(' · '))+'</span></span><span class="vod-time">'+esc(m.etd||'—')+'</span></label>';
-    }).join('')||'<div class="vod-empty">'+(view==='mine'?'Você ainda não assumiu voos. Use “Todos” para escolher voos.':'Nenhum voo salvo para acompanhar neste aparelho.')+'</div>';
-    var schedule='';
-    ['MODEC','SBM','Outras unidades'].forEach(function(g){
-      var arr=visibleGroups[g];if(!arr.length)return;
-      schedule+='<div class="vod-group">'+esc(g)+' <span class="vod-tag">'+arr.length+' voo'+(arr.length===1?'':'s')+'</span></div>';
-      schedule+=arr.map(function(p){
-        var status=({previsto:'Previsto',checkin:'Check-in aberto',nohorario:'No horário',atrasado:'Atrasado',decolou:'Decolou',pousou:'Pousou',concluido:'Concluído',transferido:'Transferido'})[String(p.sit||'').toLowerCase()]||'Programado';
-        return '<div class="vod-sched"><b class="vod-time">'+esc(p.etd||'—')+'</b><span class="vod-sched-main"><b>'+esc(p.voo||p.unit||'Voo programado')+'</b><small>'+esc([p.unit,p.dest].filter(Boolean).join(' · ')||'Destino não informado')+'</small></span><span class="vod-sched-main"><b>'+esc(p.ac||'Aeronave —')+'</b><small>'+esc(p.cia||'Empresa não informada')+'</small></span><span class="vod-sched-main"><b>'+esc(status)+'</b><small>'+esc(prettyDate(p.op))+'</small></span><span class="vod-tag '+(operator(p)==='MODEC'?'vod-modec':operator(p)==='SBM'?'vod-sbm':'')+'">'+esc(operator(p))+'</span></div>';
-      }).join('');
+  function nomeUn(u) { try { var x = UN[u]; return x ? x[1] : ''; } catch (e) { return ''; } } /* eslint-disable-line no-undef */
+  function lead(m) { try { return VOPS21.detectRule({ m: m }).checkinLead; } catch (e) { return null; } } /* eslint-disable-line no-undef */
+  function modelo(m, f) { try { return (AC[m.prefix] || [])[0] || m.nmod || ''; } catch (e) { return m.nmod || ''; } } /* eslint-disable-line no-undef */
+  function dados() {
+    var base = A.atual(), g = P.ler(base.icao, st.dia), vs = g ? g.flights : [], own = meus(st.dia), pego = {};
+    var prog = vs.map(function (v, i) {
+      var o = own.filter(function (x) { return !pego[x.id] && P.mesmo(v, st.dia, x.m, x.f.orig); })[0]; if (o) pego[o.id] = 1;
+      return linha(v, o, 'p' + i, vs);
     });
-    if(!visiblePlans.length)schedule='<div class="vod-empty">'+(ps.length?'Nenhum voo corresponde aos filtros.':'Não há voos programados nos dados do V-OPS.')+'</div>';
-    var f=chosenFlight(), selectedLabel=f?(f.m.prefix||f.m.unit||'Voo selecionado'):'Nenhum voo assumido';
-    var messages=f?['confirm','update','transport'].map(function(k){
-      var title=k==='confirm'?'Confirmação de equipe':k==='update'?'Atualização de programação':'Confirmação de transporte';
-      return '<div class="vod-msg"><div class="vod-msghead"><b>'+title+'</b><button class="vod-copy" onclick="VOPSDashboard.copy(\''+k+'\')">Copiar</button></div><p>'+esc(msgText(k,f))+'</p></div>';
-    }).join(''):'<div class="vod-empty">Assuma um voo para preparar uma mensagem revisável.</div>';
-    var stats='<div class="vod-stat"><span class="vod-stat-icon">◷</span><span><small>Voos programados</small><strong>'+ps.length+'</strong></span></div><div class="vod-stat"><span class="vod-stat-icon">✓</span><span><small>Meus voos</small><strong>'+selectedCount+'</strong></span></div><div class="vod-stat"><span class="vod-stat-icon">▣</span><span><small>Voos salvos</small><strong>'+all.length+'</strong></span></div><div class="vod-stat"><span class="vod-stat-icon">◷</span><span><small>Próximo ETD</small><strong>'+esc(next&&next.etd||'—')+'</strong></span></div>';
-    var filterButtons=['all','MODEC','SBM','other'].map(function(k){return '<button class="'+(scheduleFilter===k?'on':'')+'" onclick="VOPSDashboard.group(\''+k+'\')">'+filterNames[k]+'</button>';}).join('');
-    var airport='<section class="vod-card vod-airport"><div class="vod-cardhead"><div><h3>Condição do aeroporto</h3><span class="sm">Aerojac · SBJR</span></div><span class="vod-tag">SEM FONTE AO VIVO</span></div><b>Dados meteorológicos e NOTAM não conectados</b><div class="vod-detail">Status operacional não confirmado. Consulte os canais oficiais antes da operação.</div></section>';
-    var actions=f?'<button class="p" onclick="VOPSDashboard.openFlight(\''+esc(f.id)+'\',\'checkin\')">Abrir este voo no V-OPS</button><button onclick="VOPSDashboard.openFlight(\''+esc(f.id)+'\',\'vdrops\')">Abrir V-Drops</button><button onclick="VOPSDashboard.openFlight(\''+esc(f.id)+'\',\'desemb\')">Gerar desembarque</button>':'<button class="p" onclick="rst()">Escolher voo salvo</button><button onclick="VOPSDashboard.newFlight()">Importar manifesto (PDF/Texto)</button>';
-    host.innerHTML='<section id="vod"><div class="vod-top"><div class="vod-location"><span class="vod-location-icon">⌖</span><span><strong>Aerojac · SBJR</strong><small>V-OPS · Flight &amp; Ground Operations</small></span></div><span class="vod-date">'+esc(dateLabel)+'</span></div><div class="vod-greeting"><div><h2>Central de Operações</h2><p>Programação do V-OPS e voos assumidos neste aparelho.</p></div><span class="vod-source"><i class="vod-source-dot"></i>'+esc(cloudLabel())+'</span></div><div class="vod-stats">'+stats+'</div><div class="vod-layout"><div class="vod-col"><section class="vod-card"><div class="vod-cardhead"><div><h3>Programação — Aerojac (SBJR)</h3><span class="sm">Voos programados cadastrados no V-OPS</span></div><div class="vod-segment">'+filterButtons+'</div></div><input id="vod-search" type="search" placeholder="Buscar voo, aeronave, unidade..." value="'+esc(scheduleSearch)+'" oninput="VOPSDashboard.search(this.value)" aria-label="Buscar programação"><div class="vod-sched-head"><span>Hora</span><span>Unidade / destino</span><span>Aeronave</span><span>Empresa / situação</span><span>Grupo</span></div><div>'+schedule+'</div><div class="vod-foot">A programação vem dos dados cadastrados no V-OPS. Confira os horários e alterações antes de agir.</div></section><section class="vod-card"><div class="vod-cardhead"><div><h3>Meus Voos</h3><span class="sm">Selecione os voos que quer acompanhar.</span></div><div class="vod-segment"><button class="'+(view==='all'?'on':'')+'" onclick="VOPSDashboard.tab(\'all\')">Todos</button><button class="'+(view==='mine'?'on':'')+'" onclick="VOPSDashboard.tab(\'mine\')">Meus Voos</button></div></div><div class="vod-list">'+cards+'</div><button style="margin-top:10px" onclick="rst()">Abrir lista completa de voos</button></section></div><aside class="vod-col vod-aside">'+airport+'<section class="vod-card"><div class="vod-cardhead"><div><h3>Voo selecionado</h3><span class="sm">'+esc(selectedLabel)+'</span></div>'+(f?'<span class="vod-tag '+(operator(f)==='MODEC'?'vod-modec':operator(f)==='SBM'?'vod-sbm':'')+'">'+esc(operator(f))+'</span>':'')+'</div>'+(f?'<div class="vod-detail">'+esc([f.m.unit,f.m.date&&prettyDate(f.m.date),f.m.etd&&'ETD '+f.m.etd].filter(Boolean).join(' · '))+'</div>':'<div class="vod-empty">Nenhum voo assumido ainda.</div>')+'<div class="vod-cardhead" style="margin-top:14px"><h3>Ações do voo</h3></div><div class="vod-action-grid">'+actions+'</div></section><section class="vod-card"><div class="vod-cardhead"><div><h3>Alertas operacionais</h3><span class="sm">Exemplos demonstrativos</span></div><span class="vod-tag">DEMO</span></div><div class="vod-alert"><div><b>Confirmar equipe de embarque</b><small>Exemplo · confira os dados antes de compartilhar.</small></div></div><div class="vod-alert"><div><b>Revisar programação</b><small>Exemplo · confirme a última atualização.</small></div></div></section><section class="vod-card"><div class="vod-cardhead"><div><h3>Comunicação rápida</h3><span class="sm">Revise antes de copiar</span></div></div>'+messages+'</section></aside></div><div class="vod-foot">Seleções “Meus Voos” ficam neste aparelho/conta. Alertas e condição externa não são dados ao vivo.</div></section>';
-    var input=doc.getElementById('vod-search'); if(input){input.value=scheduleSearch;}
+    readJson('loc6_pv', []).forEach(function (p) { /* planejados no V-OPS e ainda não abertos */
+      if (!p || p.op !== st.dia || base.icao !== 'SBJR' || own.some(function (x) { return x.id === p.opId; })) return;
+      if (vs.some(function (v) { return v.prefix && v.prefix === p.ac && v.etd === p.etd; })) return;
+      var u = P.unidade(p.voo, p.dest);
+      prog.push(linha({ num: '', etd: p.etd || '', dep: '', prefix: p.ac || '', model: modelo({ prefix: p.ac }), cia: p.cia || '', dests: [{ c: u || p.voo || '—', n: p.dest || '' }], sit: { decolou: 'voando', pousou: 'pousou', concluido: 'pousou', transferido: 'transferido', atrasado: 'atrasado', checkin: 'checkin' }[p.sit] || 'previsto', pouso: '', pousoPrev: '', unit: u, pv: p.id }, null, 'v' + p.id, vs));
+    });
+    var mine = own.map(function (o) {
+      var r = prog.filter(function (x) { return x.own === o; })[0]; if (r) return r;
+      var u = P.unidade(o.m.unit, '') || '';
+      return linha({ num: '', etd: o.m.etd || '', dep: o.f.op21 && o.f.op21.depReal || '', prefix: o.m.prefix || '', model: modelo(o.m), cia: o.m.cia || '', dests: [{ c: o.m.unit || '—', n: nomeUn(o.m.unit) }], sit: 'previsto', pouso: '', pousoPrev: '', unit: u, soMeu: 1 }, o, 'o' + o.id, vs);
+    });
+    var ord = function (a, b) { return String(a.v.etd || '99').localeCompare(String(b.v.etd || '99')); };
+    return { base: base, g: g, vs: vs, prog: prog.sort(ord), mine: mine.sort(ord) };
   }
-  function activeId() { try { return String(root.vopsBridge.id()||''); } catch(e) { return ''; } }
-  /* abrirVoo só troca o # da URL; o voo muda no evento hashchange. A área só abre depois de confirmar o voo pedido. */
-  function openFlight(id,area) {
-    id=String(id);
-    function fail() { if(root.toast)root.toast('Não foi possível abrir esse voo.'); }
-    if(typeof root.abrirVoo!=='function') { fail(); return; }
-    if(activeId()===id) { openArea(area); return; }
-    var timer=0;
-    function done() {
-      root.removeEventListener('hashchange',done); clearTimeout(timer);
-      if(activeId()===id) openArea(area); else fail();
+  function linha(v, o, key, vs) {
+    var r = { v: v, own: o || null, key: key, grupo: P.grupo(v.unit) }, eh = st.dia === hoje(), n = agoraMin(), t = P.min(v.etd), k = o && o.fase ? o.fase.k : '';
+    if (o && P.min(o.m.etd) != null && v.sit === 'previsto') t = P.min(o.m.etd);
+    r.aer = P.aeronave(v, vs, eh ? n : null);
+    var s = v.sit, off = s === 'transferido' || s === 'cancelado';
+    if (o && o.f.tr) { s = 'transferido'; off = true; }
+    if (!off && s !== 'pousou') { if (k === 'desemb' || k === 'fim' && s === 'voando') s = 'voando'; if (k === 'fim' && s !== 'voando') s = 'fim'; }
+    if (s === 'previsto' && k === 'ci-and') s = 'checkin';
+    if (s === 'previsto' && k === 'aguarda') s = 'aguarda';
+    r.s = s; r.off = off;
+    r.txt = s === 'fim' ? 'Concluído' : s === 'aguarda' ? 'Aguardando decolagem' : P.SITTXT[s] || 'Previsto';
+    r.cor = s === 'checkin' ? 'g' : off || s === 'interrompido' ? 'r' : s === 'atrasado' || s === 'aguarda' ? 'y' : '';
+    r.ico = s === 'checkin' ? 'user' : s === 'voando' ? 'heli' : s === 'pousou' || s === 'fim' ? 'check' : off ? 'x' : 'clock';
+    var dep = v.dep || (o && o.f.op21 && o.f.op21.depReal) || '';
+    r.dep = dep; r.tempo = '—'; r.tc = '';
+    if (s === 'pousou') r.tempo = v.pouso || v.pousoPrev ? 'voltou ' + (v.pouso ? '' : '~') + (v.pouso || v.pousoPrev) : 'voltou';
+    else if (s === 'voando') r.tempo = dep ? 'saiu ' + dep : 'no ar';
+    else if (!off && s !== 'fim' && t != null && eh) { r.tempo = t >= n ? dur(t - n) : 'passou ' + dur(n - t); r.tc = t < n ? 'y' : t - n <= 60 ? 'g' : ''; }
+    r.risco = !off && ['voando', 'pousou', 'fim'].indexOf(s) < 0 && (r.aer.k === 'risco' || r.aer.k === 'apertado');
+    r.etd = o && o.m.etd || v.etd;
+    return r;
+  }
+  function nomeDest(v) { return v.dests.map(function (d) { return d.c; }).join(' + '); }
+  function subDest(v) { var u = v.unit && v.dests.every(function (d) { return d.c !== v.unit; }) ? v.unit : ''; return [u, v.dests.map(function (d) { return d.n; }).filter(Boolean).join(' + ')].filter(Boolean).join(' · '); }
+  function achar(d) { return d.prog.concat(d.mine).filter(function (r) { return r.key === st.sel; })[0] || null; }
+
+  /* ---------- telas ---------- */
+  function topo(d) {
+    var x = new Date(st.dia + 'T12:00:00'), eh = st.dia === hoje(), a = A.dados(d.base.icao), m = a.metar ? A.metar(a.metar) : null;
+    var sem = x.toLocaleDateString('pt-BR', { weekday: 'long' });
+    var w = m && !A.velho(m) ? '<div class="vbox"><b style="font-size:21px">' + (m.temp != null ? m.temp + '°C' : '—') + '</b><span class="mut">' + (m.vento ? 'Vento ' + A.kmh(m.vento.kt) + ' km/h' : 'Vento —') + '<br>' + (m.umid != null ? 'Umidade ' + m.umid + '%' : '') + '</span><small>METAR ' + hm(m.ts) + (a.metSrc === 'colado' ? '<br>colado' : '') + '</small></div>'
+      : '<div class="vbox"><span><b>Tempo</b><small>' + (m ? 'METAR vencido, de ' + hm(m.ts) : 'Sem METAR carregado') + '</small></span></div>';
+    return '<div class="vt"><div class="vbox vbase">' + ic('home') + '<span><b>' + esc(d.base.nome) + ' · ' + esc(d.base.icao) + '</b><small>' + esc(d.base.full) + '</small></span>' + ic('chev') + '<select id="vod-base" aria-label="Escolher aeroporto">' + A.bases().map(function (b) { return '<option value="' + b.icao + '"' + (b.icao === d.base.icao ? ' selected' : '') + '>' + esc(b.nome + ' · ' + b.icao) + '</option>'; }).join('') + '<option value="+">Outro aeroporto…</option></select></div>'
+      + '<div class="vbox"><button type="button" data-vod="dia" data-arg="-1" aria-label="Dia anterior">' + ic('back') + '</button><span><b>' + (eh ? 'Hoje, ' : '') + P.br(st.dia) + '</b><small>' + sem.charAt(0).toUpperCase() + sem.slice(1) + '</small></span><button type="button" data-vod="dia" data-arg="1" aria-label="Próximo dia">' + ic('chev') + '</button>' + (eh ? '' : btn('dia', 'Hoje', '', '', false, '0')) + '</div>' + w + '</div>';
+  }
+  function cab(d) {
+    var h = new Date().getHours(), n = ''; try { n = root.VOPSPreposto.get().split(' ')[0]; } catch (e) {}
+    var g = d.g, idade = g ? (Date.now() - g.ts) / 60000 : 0, velho = g && st.dia === hoje() && idade > 30;
+    var pill = g ? '<span class="pill ' + (velho ? 'old' : 'ok') + '">' + ic(velho ? 'clock' : 'check') + '<span><b>Offvoos · colado</b><small>' + (P.iso(new Date(g.ts)) === hoje() ? 'às ' + hm(g.ts) : 'em ' + P.br(P.iso(new Date(g.ts)))) + (velho ? ' · há ' + dur(idade) : '') + '</small></span></span>' : '<span class="pill">' + ic('alert') + '<span><b>Programação não carregada</b><small>Cole a página do Offvoos</small></span></span>';
+    return '<div class="vhead"><div><h2>' + (h < 5 ? 'Boa noite' : h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite') + (n ? ', ' + esc(n) : '') + '</h2><p>Visão operacional de ' + esc(d.base.nome) + '</p></div><div class="vsrc">' + pill + btn('colar', g ? 'Atualizar' : 'Colar programação', 'refresh', g ? '' : 'p') + '</div></div>';
+  }
+  function stats(d) {
+    var a = d.prog, c = function (f) { return a.filter(f).length; };
+    return '<div class="stats">' + [['heli', c(function (r) { return !r.off; }), 'Voos programados'], ['check', a.concat(d.mine.filter(function (r) { return r.v.soMeu; })).filter(function (r) { return r.s === 'checkin'; }).length, 'Check-in aberto', 'g'], ['user', d.mine.filter(function (r) { return !r.off && r.s !== 'fim' && r.s !== 'pousou'; }).length, 'Em atendimento'], ['check', c(function (r) { return r.s === 'pousou' || r.s === 'fim'; }), 'Concluídos'], ['clock', c(function (r) { return r.s === 'voando'; }), 'Aguardando retorno']].map(function (x) { return '<div class="stat ' + (x[3] || '') + '"><i>' + ic(x[0]) + '</i><span><b>' + x[1] + '</b><small>' + x[2] + '</small></span></div>'; }).join('') + '</div>';
+  }
+  function item(r) {
+    var v = r.v, on = r.key === st.sel;
+    return '<button type="button" class="ln fl' + (on ? ' on' : '') + (r.off ? ' off' : '') + '" data-vod="sel" data-arg="' + esc(r.key) + '" aria-pressed="' + on + '"><span class="bx">' + (on ? ic('check') : '') + '</span><b class="hr">' + esc(r.etd || '—') + '</b><span><b>' + esc(nomeDest(v)) + (r.own ? ' <span class="tag me">Seu</span>' : '') + '</b><small>' + esc(subDest(v)) + '</small></span><span><b>' + esc(v.prefix || '—') + '</b><small>' + esc(v.model) + '</small></span><span>' + esc(v.cia || '—') + '</span><span><span class="ch ' + r.cor + '">' + ic(r.ico) + esc(r.txt) + '</span></span><span' + (r.tc ? ' style="color:var(--v' + r.tc + ')"' : '') + '>' + esc(r.tempo) + (r.risco ? '<small style="color:var(--vy)">aeronave: risco</small>' : '') + '</span></button>';
+  }
+  function visiveis(d) {
+    var q = P ? st.busca.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim() : '';
+    return (st.aba === 'meus' ? d.mine : d.prog).filter(function (r) {
+      if (st.filtro !== 'all' && r.grupo !== st.filtro) return false;
+      if (!q) return true; var v = r.v;
+      return [v.num, v.prefix, v.model, v.cia, v.unit, nomeDest(v), subDest(v), r.txt].join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().indexOf(q) >= 0;
+    });
+  }
+  function lista(d) {
+    var l = visiveis(d), tot = st.aba === 'meus' ? d.mine : d.prog, h = '';
+    ['MODEC', 'SBM', 'Outros'].forEach(function (g) {
+      var a = l.filter(function (r) { return r.grupo === g; }); if (!a.length) return;
+      var ab = st.busca || st.filtro !== 'all' || !st.fechado[g];
+      h += '<button type="button" class="grp" data-vod="grupo" data-arg="' + g + '" aria-expanded="' + !!ab + '"><b>' + g + '</b><span class="mut">(' + a.length + (a.length === 1 ? ' voo' : ' voos') + ')</span>' + ic('chev') + '</button>' + (ab ? a.map(item).join('') : '');
+    });
+    if (!h) {
+      if (tot.length) h = '<div class="no"><b>Nenhum voo com esse filtro</b></div>';
+      else if (st.aba === 'meus') h = '<div class="no"><b>Você ainda não tem voos neste dia</b><p>Assuma um voo da programação ou comece por um manifesto.</p><div class="row">' + btn('novo', 'Novo voo pelo manifesto', 'plus') + '</div></div>';
+      else h = '<div class="no"><b>A programação deste dia ainda não foi carregada</b><p>' + (d.base.off ? 'Abra a página de ' + esc(d.base.nome) + ' no Offvoos, copie tudo e cole aqui. O V-OPS monta a lista.' : 'O Offvoos não tem página para este aeroporto. Você ainda pode começar pelo manifesto.') + '</p><div class="row">' + (d.base.off ? btn('colar', 'Colar programação', 'copy', 'p') : '') + btn('novo', 'Novo voo pelo manifesto', 'plus') + '</div></div>';
     }
-    root.addEventListener('hashchange',done); timer=setTimeout(done,2000);
-    try { root.abrirVoo(id); } catch(e) { root.removeEventListener('hashchange',done); clearTimeout(timer); fail(); }
+    var f = [['all', 'Todos'], ['MODEC', 'MODEC'], ['SBM', 'SBM'], ['Outros', 'Outros']].map(function (x) { return btn('filtro', x[1], '', 'f' + (st.filtro === x[0] ? ' on' : ''), false, x[0]); }).join('');
+    return '<section class="card"><div class="tabs">' + btn('aba', 'Programação — ' + esc(d.base.nome) + ' (' + d.base.icao + ')', '', st.aba === 'prog' ? 'on' : '', false, 'prog') + btn('aba', 'Meus voos (' + d.mine.length + ')', '', st.aba === 'meus' ? 'on' : '', false, 'meus') + f + '<label>' + ic('search') + '<input id="vod-search" type="search" placeholder="Buscar voo, aeronave, unidade..." aria-label="Buscar voo" value="' + esc(st.busca) + '"></label></div>'
+      + (l.length ? '<div class="ln hd"><span></span><span>Hora</span><span>Unidade / Destino</span><span>Aeronave</span><span>Empresa</span><span>Status</span><span>Tempo</span></div>' : '') + h
+      + (d.g && st.aba === 'prog' ? '<div class="foot mut">' + (d.g.ignorados ? '<b>' + d.g.ignorados + ' voo(s) não puderam ser lidos.</b> ' : '') + 'Fonte: Offvoos, colado por você. É informativo: confirme com a companhia antes de agir.</div>' : '') + '</section>';
+  }
+  function painel(r) {
+    if (!r) return '<section class="card pad"><h3>Voo selecionado</h3><div class="mut">Toque em um voo da lista para ver os detalhes e assumir.</div></section>';
+    var v = r.v, o = r.own, m = o ? o.m : { unit: v.unit, cia: v.cia, atend: v.num, tipo: v.num ? 'PE' : '' }, etd = P.min(r.etd), ld = lead(m), ci = o && o.f.man && o.f.man.ci || '';
+    var k = o && o.fase ? o.fase.k : '', dec = !!r.dep || r.s === 'voando' || r.s === 'pousou', pou = r.s === 'pousou', fim = dec || (o && o.f.gen), abre = fim || r.s === 'checkin' || !!ci || k === 'ci-and';
+    var h = '<section class="card pad sel"><div class="tt"><h3 style="margin:0">Voo selecionado</h3><span><span class="tag ' + (r.grupo === 'SBM' ? 'sbm' : '') + '">' + r.grupo + '</span>' + (o ? ' <span class="tag me">Seu</span>' : '') + '</span></div><div class="un">' + esc([nomeDest(v), subDest(v)].filter(Boolean).join(' · ')) + '</div>'
+      + '<div class="rw mut">' + ic('clock') + '<span>' + P.br(st.dia) + ' · Saída <b>' + esc(r.etd || '—') + '</b>' + (ci ? ' · Check-in <b>' + esc(ci) + '</b>' : etd != null && ld ? ' · Check-in previsto <b>' + P.hm(etd - ld) + ' às ' + P.hm(etd - 40) + '</b>' : '') + '</span></div>' + (v.num ? '<div class="rw mut">' + ic('file') + '<span>Atendimento ' + esc(v.num) + '</span></div>' : '')
+      + (o && v.etd && !v.soMeu && o.m.etd !== v.etd ? '<div class="rw" style="color:var(--vy)">' + ic('alert') + '<span>No Offvoos a saída está às ' + esc(v.etd) + '; no seu voo, ' + esc(o.m.etd || 'sem horário') + '.</span></div>' : '')
+      + (o && v.prefix && !v.soMeu && o.m.prefix && o.m.prefix !== v.prefix ? '<div class="rw" style="color:var(--vy)">' + ic('alert') + '<span>No Offvoos a aeronave é ' + esc(v.prefix) + '; no seu voo, ' + esc(o.m.prefix) + '.</span></div>' : '')
+      + '<div class="rw sp"><span><b>' + esc(v.prefix || 'Aeronave —') + '</b><br><span class="mut">' + esc(v.model) + '</span></span><b>' + esc(v.cia || '—') + '</b></div>'
+      + (r.off ? '<div class="rw" style="color:var(--vr)">' + ic('x') + '<b>' + esc(r.txt) + '</b></div>' : '<ol class="tl">' + [['Check-in aberto', abre], ['Check-in concluído', fim], ['Decolagem', dec, r.dep], ['Pouso', pou, v.pouso || (v.pousoPrev ? '~' + v.pousoPrev : '')]].map(function (x) { return '<li class="' + (x[1] ? 'd' : '') + '">' + x[0] + (x[2] ? '<br>' + esc(x[2]) : '') + '</li>'; }).join('') + '</ol>') + '</section>';
+    var a = r.aer;
+    if (v.prefix && !v.soMeu && !v.pv) {
+      h += '<section class="card pad"><h3>Aeronave ' + esc(v.prefix) + '</h3>' + (a.voo ? '<div class="rw"><span>' + ic('undo') + '</span><span><b>Voo anterior</b><br><span class="mut">' + esc(a.ant) + '</span></span></div>' : '')
+        + '<div class="rw"><span style="color:var(--v' + (a.k === 'voltou' || a.k === 'apertado' || a.voo && a.voo.sit === 'pousou' ? 'g' : 'y') + ')">' + ic(a.voo && a.voo.sit === 'pousou' ? 'check' : a.k === 'livre' ? 'heli' : 'clock') + '</span><span>' + esc(a.txt) + (a.pronta ? '<br><span class="mut">Com 30 a 40 min em solo, fica pronta entre ' + a.pronta.replace(' a ', ' e ') + '.</span>' : '') + '</span></div>'
+        + (r.risco ? '<div class="rw" style="color:var(--vy)">' + ic('alert') + '<b>' + (a.k === 'apertado' ? 'Tempo apertado para a saída das ' + esc(r.etd) + '.' : 'Risco de atraso' + (a.atraso ? ': cerca de ' + dur(a.atraso) + ' ou mais.' : '.')) + '</b></div>' : '') + '</section>';
+    }
+    h += cadastro(v);
+    var no = !o, lim = o && !o.f.fin && o.f.orig && o.f.orig.src === 'programacao' && !(o.f.ida || []).length && !(o.f.ret || []).length && !(o.f.man && o.f.man.ci) && !(o.f.cars || []).length;
+    h += '<section class="card pad"><h3>Ações do voo</h3><div class="act">' + (no ? btn('assumir', 'Assumir este voo', 'plus', 'p', r.off) : btn('ir', 'Abrir este voo', 'arrow', 'p', false, 'checkin') + btn('ir', 'Status do Voo', 'pulse', '', false, 'status'))
+      + btn('ir', 'Importar manifesto (PDF/Texto)', 'file', '', no, 'manifesto') + btn('ir', 'Adicionar passageiros manualmente', 'user', '', no, 'manual') + btn('ir', 'Gerar desembarque', 'down', '', no, 'desemb')
+      + (r.grupo === 'MODEC' ? btn('ir', 'Abrir V-Drops (SharePoint)', 'share', '', no, 'vdrops') : '') + (lim ? btn('largar', 'Deixar este voo', 'undo') : '') + '</div>'
+      + (no ? '<div class="mut" style="margin-top:10px">' + (r.off ? 'Este voo foi ' + r.txt.toLowerCase() + ' na programação.' : 'Assuma o voo para liberar as outras ações.') + '</div>' : '') + '</section>';
+    return h + (o ? mensagens(o) : '');
+  }
+  function cadastro(v) { try { return root.VOPSCadastro ? root.VOPSCadastro.painel(v.unit, st.dia, v.dests.map(function (d) { return d.n; }).concat(v.dests.map(function (d) { return d.c; }))) : ''; } catch (e) { return ''; } }
+  function msgText(k, f) {
+    var m = f && f.m || {}, p = m.prefix || 'aeronave a confirmar', e = m.etd || 'horário a confirmar', u = m.unit || 'unidade', h = new Date().getHours(), s = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+    if (k === 'confirm') return s + '! Favor confirmar a equipe e o horário de apresentação do voo ' + p + ' (' + u + '), ETD ' + e + '.';
+    if (k === 'update') return 'Atenção: confirme a programação do voo ' + p + ' (' + u + '). ETD atual: ' + e + '.';
+    return 'Equipe do voo ' + p + ' (' + u + '), favor confirmar o transporte e o ponto de encontro para ETD ' + e + '.';
+  }
+  function mensagens(o) { return '<section class="card pad"><h3>Comunicação rápida</h3>' + [['confirm', 'Confirmação de equipe'], ['update', 'Atualização de programação'], ['transport', 'Confirmação de transporte']].map(function (x) { return '<div class="avs"><div class="rw" style="justify-content:space-between;margin:0"><b>' + x[1] + '</b>' + btn('copiar', 'Copiar', 'copy', '', false, x[0]) + '</div><div class="mut" style="margin-top:6px">' + esc(msgText(x[0], o)) + '</div></div>'; }).join('') + '</section>'; }
+  function alertas(d) {
+    var a = [], eh = st.dia === hoje();
+    if (eh) { try { AG21.lista().slice(0, 4).forEach(function (t) { a.push([t.voo, t.texto, 'tarefa', t.id, t.severidade === 'agora' || t.severidade === 'urgente' ? 'y' : '']); }); } catch (e) {} } /* eslint-disable-line no-undef */
+    d.mine.forEach(function (r) {
+      var n = [r.v.prefix, nomeDest(r.v)].filter(Boolean).join(' · ');
+      if (r.off && !r.own.f.tr && !r.own.f.fin) a.unshift([n, 'O Offvoos mostra este voo como ' + r.txt.toLowerCase() + '. Confirme com a companhia.', 'sel', r.key, 'r']);
+      else if (r.risco) a.unshift([n, 'Aeronave: ' + r.aer.txt.charAt(0).toLowerCase() + r.aer.txt.slice(1) + ' ' + (r.aer.k === 'apertado' ? 'Tempo apertado.' : 'Risco de atraso.'), 'sel', r.key, 'y']);
+    });
+    return '<section class="card pad"><h3>Alertas</h3>' + (a.length ? a.slice(0, 6).map(function (x) { return '<div class="avs"><div class="rw" style="margin:0;align-items:flex-start"><span style="color:var(--v' + (x[4] || 'g') + ')">' + ic('alert') + '</span><span style="flex:1"><b>' + esc(x[0]) + '</b><br><span class="mut">' + esc(x[1]) + '</span></span>' + btn(x[2], 'Ver', '', '', false, x[3]) + '</div></div>'; }).join('') : '<div class="mut">Nada pendente nos seus voos agora.</div>') + '</section>';
+  }
+  function aeroporto(d) {
+    var i = d.base.icao, a = A.dados(i), k = A.chaves(), m = a.metar ? A.metar(a.metar) : null, t = a.taf ? A.taf(a.taf) : null, ns = a.notams, e = A.estado(ns || [], i), vig = (ns || []).filter(function (n) { return n.loc === i && A.vigente(n, Date.now()); });
+    var dh = function (x) { return x ? String(new Date(x).getDate()).padStart(2, '0') + '/' + String(new Date(x).getMonth() + 1).padStart(2, '0') + ' ' + hm(x) : '—'; };
+    return '<section class="card pad"><div class="rw" style="margin:0 0 8px;justify-content:space-between"><h3 style="margin:0">Condição do aeroporto</h3><span class="ch ' + (e.k === 'fech' ? 'r' : e.k === 'restr' ? 'y' : '') + '">' + esc(e.txt) + '</span></div><div class="mut">' + esc(e.motivo) + '</div>'
+      + '<div style="margin-top:12px">' + (m ? '<b>' + esc(m.tipo) + ' ' + i + ' · ' + dh(m.ts) + '</b>' + (A.velho(m) ? ' <span class="ch y">vencido</span>' : '') + '<div>' + esc(A.resumo(m)) + '</div><code>' + esc(m.raw) + '</code><div class="mut" style="margin-top:4px">Fonte: ' + (a.metSrc === 'colado' ? 'colado por você' : 'REDEMET') + '</div>' : '<span class="mut">Sem METAR. ' + (k.redemet ? '' : 'Falta a chave da REDEMET em Configurações, ou cole a mensagem.') + '</span>') + (a.metErr ? '<div style="color:var(--vy)">' + esc(a.metErr) + '</div>' : '') + '</div>'
+      + (t ? '<details><summary>TAF · ' + dh(t.de) + ' até ' + dh(t.ate) + (t.ate < Date.now() ? ' (vencido)' : '') + '</summary>' + t.partes.map(function (p) { return '<div style="margin-bottom:6px"><b>' + esc(p.titulo) + '</b> <span class="mut">' + dh(p.de) + (p.ate ? ' a ' + dh(p.ate) : '') + '</span><br>' + esc(A.resumo(p)) + '</div>'; }).join('') + '<code>' + esc(t.raw) + '</code></details>' : '')
+      + (ns ? '<details><summary>NOTAM em vigor (' + vig.length + ')</summary>' + (vig.map(function (n) { return '<div style="margin-bottom:8px"><b>' + esc(n.n) + '</b> <span class="mut">até ' + (n.ate >= 4102444800000 ? 'permanente' : dh(n.ate) + (n.est ? ' (estimado)' : '')) + '</span><code>' + esc(n.e) + '</code></div>'; }).join('') || '<div class="mut">Nenhum em vigor na última consulta. Isso não confirma aeroporto aberto.</div>') + '</details>' : '<div class="mut" style="margin-top:8px">NOTAM: ' + (k.aisKey ? 'ainda não consultado.' : 'falta a chave do AISWEB em Configurações.') + '</div>') + (a.notErr ? '<div style="color:var(--vy)">' + esc(a.notErr) + '</div>' : '')
+      + '<div class="row" style="margin-top:12px">' + btn('metar', 'Colar METAR/TAF', 'copy') + (k.redemet || k.aisKey ? btn('tempo', 'Atualizar', 'refresh') : btn('cfg', 'Configurar chaves', 'sliders')) + '</div></section>';
+  }
+  function render() {
+    var host = doc.getElementById('app'); if (!host) return;
+    if (!P || !A) { host.innerHTML = '<section id="vod"><div class="card pad">O Dashboard não carregou por completo. Atualize a página.</div></section>'; return; }
+    if (!st.dia) st.dia = hoje();
+    var d = dados(), r = achar(d); if (!r) st.sel = '';
+    host.innerHTML = '<section id="vod">' + topo(d) + cab(d) + stats(d) + '<div class="lay"><div style="min-width:0">' + lista(d) + '</div><aside class="' + (r ? 'has' : '') + '">' + painel(r) + alertas(d) + aeroporto(d) + '</aside></div></section>';
+  }
+
+  /* ---------- janelas ---------- */
+  function fechar() { var x = doc.getElementById('vod-ov'); if (x) x.remove(); st.dlg = ''; }
+  function janela(k, html) { fechar(); var x = doc.createElement('div'); x.id = 'vod-ov'; x.className = 'vod-ov'; x.innerHTML = '<div class="bxx" role="dialog" aria-modal="true">' + html + '</div>'; doc.body.appendChild(x); st.dlg = k; var f = x.querySelector('textarea,input'); if (f) f.focus(); }
+  function dlgColar() {
+    var b = A.atual();
+    janela('colar', '<h3>Colar a programação do Offvoos</h3><ol style="padding-left:20px;margin:8px 0"><li>Abra a <a href="https://offvoos.com.br/' + esc(b.off || '') + '" target="_blank" rel="noopener noreferrer">página de ' + esc(b.cid || b.nome) + '</a>.</li><li>No computador: Ctrl+A e Ctrl+C. No celular: segure o dedo no texto, "Selecionar tudo", "Copiar".</li><li>Volte aqui e cole.</li></ol><textarea id="vod-tx" placeholder="Cole aqui a página inteira" aria-label="Texto do Offvoos"></textarea><div id="vod-er" role="alert" style="margin-top:6px"></div><div class="row" style="margin-top:12px">' + btn('lerprog', 'Montar a lista', 'check', 'p') + btn('fechar', 'Cancelar', 'x') + '</div>');
+  }
+  function aviso(t) { var e = doc.getElementById('vod-er'); if (e) e.innerHTML = '<div class="w">' + esc(t) + '</div>'; else say(t); }
+  function lerProg(t) {
+    if (!String(t).trim()) return aviso('Cole o texto da página primeiro.');
+    var r = P.parseOffvoos(t); if (!r.flights.length) return aviso('Não achei voos nesse texto. Copie a página inteira do aeroporto e tente de novo.');
+    var b = r.base ? A.base(r.base) : null, dia = r.date || st.dia;
+    if (r.base && !b) { A.incluir(r.base); b = A.base(r.base); }
+    b = b || A.atual(); A.escolher(b.icao); st.dia = dia; st.aba = 'prog';
+    if (!P.gravar(b.icao, dia, { src: 'offvoos-colado', ts: Date.now(), ignorados: r.ignorados, flights: r.flights })) return aviso('Não foi possível salvar neste aparelho.');
+    fechar(); render(); say(r.flights.length + ' voos de ' + b.nome + ' em ' + P.br(dia) + (r.ignorados ? ' · ' + r.ignorados + ' não lidos' : ''));
+  }
+
+  /* ---------- ações ---------- */
+  function activeId() { try { return String(root.vopsBridge.id() || ''); } catch (e) { return ''; } }
+  /* abrirVoo só troca o # da URL; o voo muda no evento hashchange. A área só abre depois de confirmar o voo pedido. */
+  function openFlight(id, area) {
+    id = String(id);
+    function fail() { say('Não foi possível abrir esse voo.'); }
+    if (typeof root.abrirVoo !== 'function') { fail(); return; }
+    if (activeId() === id) { openArea(area); return; }
+    var timer = 0;
+    function done() { root.removeEventListener('hashchange', done); clearTimeout(timer); if (activeId() === id) openArea(area); else fail(); }
+    root.addEventListener('hashchange', done); timer = setTimeout(done, 2000);
+    try { root.abrirVoo(id); } catch (e) { root.removeEventListener('hashchange', done); clearTimeout(timer); fail(); }
   }
   function openArea(area) {
-    if(area==='vdrops'){if(typeof root.abrirVDrops==='function')root.abrirVDrops();else if(root.toast)root.toast('V-Drops não está disponível.');return;}
-    if(typeof root.nav==='function')root.nav(area||'voos');
+    if (area === 'vdrops') { if (typeof root.abrirVDrops === 'function') root.abrirVDrops(); else say('V-Drops não está disponível.'); return; }
+    if (area === 'manifesto') { root.mgAbrir(); return; }
+    if (typeof root.nav === 'function') root.nav(area === 'manual' ? 'checkin' : area || 'voos');
+    if (area === 'manual') { var n = doc.getElementById('mnida'), x = n && n.closest('details'); if (x) { x.open = true; n.scrollIntoView({ block: 'center' }); n.focus(); } }
   }
-  function newFlight() { try { if(typeof root.clr==='function')root.clr(); if(typeof root.novo==='function')root.novo(); } catch(e) { if(root.toast)root.toast('Não foi possível abrir um novo voo.'); } }
-function open() { loadSelected(); view='all'; render(); }
-  function pick(id,on) { if(on)selected[id]=true; else delete selected[id]; saveSelected(); render(); }
-  function tab(v) { view=v==='mine'?'mine':'all'; render(); }
-  function group(v) { scheduleFilter=['MODEC','SBM','other'].indexOf(v)>=0?v:'all'; render(); }
-  function search(v) { scheduleSearch=String(v||''); var q=doc.getElementById('vod-search'),pos=q?q.selectionStart:scheduleSearch.length; render(); q=doc.getElementById('vod-search'); if(q){q.focus();try{q.setSelectionRange(pos,pos);}catch(e){}} }
-  function copy(kind) {
-    var f=chosenFlight(); if(!f) return;
-    var text=msgText(kind,f);
-    function done(ok) { if(root.toast) root.toast(ok?'Mensagem copiada':'Não foi possível copiar a mensagem'); }
-    if(root.navigator&&root.navigator.clipboard&&root.navigator.clipboard.writeText) root.navigator.clipboard.writeText(text).then(function(){done(true);},function(){done(legacyCopy(text));});
-    else done(legacyCopy(text));
+  function newFlight() { try { if (typeof root.clr === 'function') root.clr(); if (typeof root.novo === 'function') root.novo(); } catch (e) { say('Não foi possível abrir um novo voo.'); } }
+  function copy(k) {
+    var r = achar(dados()), f = r && r.own; if (!f) return Promise.resolve(false);
+    var t = msgText(k, f), done = function (ok) { say(ok ? 'Mensagem copiada' : 'Não foi possível copiar a mensagem'); return ok; }, c = root.navigator && root.navigator.clipboard;
+    return c && c.writeText ? c.writeText(t).then(function () { return done(true); }, function () { return done(legacyCopy(t)); }) : Promise.resolve(done(legacyCopy(t)));
   }
-  function legacyCopy(text) { try { var area=doc.createElement('textarea'); area.value=text; area.setAttribute('readonly',''); area.style.cssText='position:fixed;left:-9999px;top:0'; doc.body.appendChild(area); area.select(); var ok=doc.execCommand('copy'); area.remove(); return ok; } catch(e) { return false; } }
-  function refresh() {
-    var c=root.VOPSCloud;
-    if(c&&c.flushNow) Promise.resolve(c.flushNow()).then(function(){render();},function(){render();});
-    else render();
+  function legacyCopy(t) { try { var a = doc.createElement('textarea'); a.value = t; a.setAttribute('readonly', ''); a.style.cssText = 'position:fixed;left:-9999px;top:0'; doc.body.appendChild(a); a.select(); var ok = doc.execCommand('copy'); a.remove(); return ok; } catch (e) { return false; } }
+  function assumir() {
+    var r = achar(dados()); if (!r || r.own || r.off) return;
+    if (r.v.pv) { root.pvOpenOp(r.v.pv); return; }
+    var id = ''; try { id = root.progAssumir(r.v, st.dia); } catch (e) {}
+    if (!id) { say('Não foi possível salvar o voo neste aparelho.'); return; }
+    render(); say('Voo assumido. Agora é só colocar os passageiros.');
   }
-  var api={open:open,pick:pick,tab:tab,group:group,search:search,openFlight:openFlight,newFlight:newFlight,copy:copy,refresh:refresh,render:render};
-  root.VOPSDashboard=api;
-})(typeof window!=='undefined'?window:null,typeof document!=='undefined'?document:null);
+  function clima(f) { A.atualizar(A.atual().icao, f).then(function (ok) { if (ok && doc.getElementById('vod')) render(); }); }
+  var acoes = {
+    sel: function (a) { st.sel = st.sel === a ? '' : a; render(); if (st.sel && root.innerWidth <= 1180) { var x = doc.querySelector('#vod aside'); if (x) x.scrollIntoView({ block: 'start', behavior: 'smooth' }); } },
+    aba: function (a) { st.aba = a; render(); }, filtro: function (a) { st.filtro = a; render(); },
+    grupo: function (a) { st.fechado[a] = !st.fechado[a]; render(); },
+    dia: function (a) { if (a === '0') st.dia = hoje(); else { var x = new Date(st.dia + 'T12:00:00'); x.setDate(x.getDate() + +a); st.dia = P.iso(x); } st.sel = ''; render(); },
+    colar: dlgColar, fechar: fechar, novo: newFlight, assumir: assumir, copiar: copy,
+    lerprog: function () { lerProg(doc.getElementById('vod-tx').value); },
+    metar: function () { var b = A.atual(); janela('metar', '<h3>Colar METAR ou TAF de ' + esc(b.icao) + '</h3><p class="sm">Cole a mensagem como ela vem na REDEMET. Só aceito a do próprio aeroporto.</p><textarea id="vod-tx" placeholder="METAR ' + esc(b.icao) + ' ..."></textarea><div id="vod-er" role="alert"></div><div class="row" style="margin-top:12px">' + btn('lermetar', 'Usar', 'check', 'p') + btn('fechar', 'Cancelar', 'x') + '</div>'); },
+    lermetar: function () { var r = A.colar(A.atual().icao, doc.getElementById('vod-tx').value); if (!r.ok) return aviso(r.erro); fechar(); render(); },
+    novabase: function () { var r = A.incluir(doc.getElementById('vod-icao').value, doc.getElementById('vod-nome').value); if (!r.ok) return aviso(r.erro); A.escolher(r.icao); st.sel = ''; fechar(); render(); clima(); },
+    tempo: function () { clima(true); }, cfg: function () { root.nav('cfg'); },
+    tarefa: function (a) { try { AG21.openById(a); } catch (e) {} }, /* eslint-disable-line no-undef */
+    ir: function (a) { var r = achar(dados()); if (r && r.own) openFlight(r.own.id, a); },
+    largar: function () { var r = achar(dados()); if (!r || !r.own) return; if (activeId() === r.own.id && root.clr) root.clr(); root.del(r.own.id); render(); }
+  };
+  if (doc.addEventListener) {
+    doc.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-vod]'); if (!b) { if (e.target.id === 'vod-ov') fechar(); return; } if (acoes[b.dataset.vod]) acoes[b.dataset.vod](b.dataset.arg); });
+    doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && st.dlg) fechar(); });
+    doc.addEventListener('input', function (e) { if (e.target.id !== 'vod-search') return; st.busca = e.target.value; var p = e.target.selectionStart; render(); var q = doc.getElementById('vod-search'); q.focus(); try { q.setSelectionRange(p, p); } catch (x) {} });
+    doc.addEventListener('paste', function (e) { if (e.target.id === 'vod-tx' && st.dlg === 'colar') setTimeout(function () { var t = doc.getElementById('vod-tx'); if (t && P.parseOffvoos(t.value).flights.length) lerProg(t.value); }, 0); });
+    doc.addEventListener('change', function (e) {
+      if (e.target.id !== 'vod-base') return;
+      if (e.target.value === '+') { e.target.value = A.atual().icao; janela('base', '<h3>Outro aeroporto</h3><label class="sm">Código ICAO</label><input id="vod-icao" maxlength="4" placeholder="SBSV"><label class="sm">Nome</label><input id="vod-nome" maxlength="40" placeholder="Salvador"><div id="vod-er" role="alert"></div><div class="row" style="margin-top:12px">' + btn('novabase', 'Adicionar', 'check', 'p') + btn('fechar', 'Cancelar', 'x') + '</div>'); return; }
+      A.escolher(e.target.value); st.sel = ''; render(); clima();
+    });
+    setInterval(function () { var v = doc.getElementById('vod'); if (!v || st.dlg || doc.hidden || v.contains(doc.activeElement) || v.querySelector('details[open]')) return; render(); clima(); }, 60000);
+  }
+  function open() { st.dia = hoje(); render(); if (P && A) clima(); }
+  root.VOPSDashboard = { open: open, render: render, refresh: render, openFlight: openFlight, newFlight: newFlight, copy: copy, assumir: assumir, colar: lerProg, selecionar: function (k) { st.sel = k; render(); }, dados: function () { return dados(); }, estado: st };
+})(typeof window !== 'undefined' ? window : null, typeof document !== 'undefined' ? document : null);

@@ -3,15 +3,15 @@ const path = require('path');
 const vm = require('vm');
 const assert = require('assert');
 
-const source = fs.readFileSync(path.join(__dirname, '..', 'vops-dashboard.js'), 'utf8');
+const source = ['vops-programacao.js', 'vops-aero.js', 'vops-dashboard.js'].map(f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')).join('\n');
 const today = new Date();
 const iso = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
 const storage = new Map([
   ['loc6i', JSON.stringify([{ id: 'flight1', d: iso, h: '07:30' }])],
-  ['loc6_flight1', JSON.stringify({ m: { unit: 'MV27', prefix: 'PR-ABC', etd: '07:30', date: iso }, ida: [], ret: [] })],
+  ['loc6_flight1', JSON.stringify({ m: { unit: 'MV27', prefix: 'PR-ABC', etd: '07:30', date: iso.split('-').reverse().join('/') }, ida: [], ret: [] })],
   ['loc6_pv', JSON.stringify([
-    { id: 'plan1', voo: 'PR-ABC', cia: 'MODEC', dest: 'FPSO Bacalhau', etd: '08:15', op: iso, sit: 'previsto' },
-    { id: 'plan2', voo: 'PR-DEF', cia: 'SBM', dest: 'FPSO Sepetiba', etd: '09:20', op: iso, sit: 'previsto' }
+    { id: 'plan1', voo: 'BAC', cia: 'Líder', dest: 'FPSO Bacalhau', etd: '08:15', op: iso, sit: 'previsto' },
+    { id: 'plan2', voo: 'FPIB', cia: 'Omni', dest: 'FPIB', etd: '09:20', op: iso, sit: 'previsto' }
   ])]
 ]);
 const nodes = new Map();
@@ -30,15 +30,17 @@ const document = { head: { appendChild: el => { nodes.set(el.id, el); } }, body:
 vm.runInNewContext(source, { window, document, Date, String, Object, Array, JSON, Math, Promise });
 (async function () {
 window.VOPSDashboard.open();
-assert(nodes.get('app').innerHTML.includes('PR-ABC'), 'saved operational flight renders');
-assert(nodes.get('app').innerHTML.includes('MODEC') && nodes.get('app').innerHTML.includes('SBM'), 'schedule is grouped by MODEC and SBM');
-assert(nodes.get('app').innerHTML.includes('Alertas demonstrativos'), 'sample alerts are clearly identified');
-window.VOPSDashboard.pick('flight1', true);
-window.VOPSDashboard.tab('mine');
-assert(nodes.get('app').innerHTML.includes('Voos selecionados</small><strong>1'), 'selected flight appears in My Flights');
-await window.VOPSDashboard.copy('confirm');
+const html = () => nodes.get('app').innerHTML;
+const D = window.VOPSDashboard;
+assert(html().includes('Bacalhau') && html().includes('<b>MODEC</b>') && html().includes('<b>SBM</b>'), 'planned flights are grouped');
+assert(!/PR-ABC/.test(html()) && html().includes('Meus voos (1)'), 'a flight already saved is not listed in the airport programme');
+assert(!/demonstrativ|Offvoos conectado/i.test(html()), 'no sample or fake live data');
+assert(html().includes('Indeterminado'), 'airport status is never assumed open');
+D.estado.aba = 'meus'; D.selecionar('oflight1');
+assert(html().includes('PR-ABC') && html().includes('Abrir este voo') && !html().includes('Assumir este voo'), 'own flight needs no assuming');
+await D.copy('confirm');
 assert(copied.includes('PR-ABC') && copied.includes('07:30'), 'copy text uses selected flight details');
-assert(nodes.get('vops-dashboard-style').textContent.includes('@media(max-width:560px)'), 'mobile breakpoint is defined');
-assert(nodes.get('vops-dashboard-style').textContent.includes('@media(max-width:850px)'), 'tablet breakpoint is defined');
-console.log('ok - dashboard reads operational and planned flights, groups operators, selects My Flights, copies a contextual message and defines responsive layouts');
+assert(nodes.get('vops-dashboard-style').textContent.includes('@media(max-width:600px)'), 'mobile breakpoint is defined');
+assert(nodes.get('vops-dashboard-style').textContent.includes('@media(max-width:900px)'), 'tablet breakpoint is defined');
+console.log('ok - dashboard separa programação e voos próprios, sem dados de exemplo');
 })().catch(function (error) { console.error(error); process.exitCode = 1; });

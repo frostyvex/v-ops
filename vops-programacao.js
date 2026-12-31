@@ -1,0 +1,203 @@
+/* V-OPS 4.37.0 · Programação do aeroporto (lista de voos do dia).
+   Não busca nada na internet: o Offvoos não libera leitura por outro site e o uso em produção depende de autorização.
+   A pessoa copia a página do aeroporto e cola aqui. Tudo fica só neste aparelho (chave fora do prefixo loc6, que sincroniza). */
+(function (root, factory) {
+  var api = factory(root);
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.VOPSProgramacao = api;
+})(typeof window !== 'undefined' ? window : null, function (root) {
+  'use strict';
+  var KEY = 'vops_prog_v1', DIAS = 7;
+
+  /* Código do ativo na programação → unidade do V-OPS. */
+  var ATIVO = { FSME: 'MV15', FPNT: 'MV18', FPCS: 'MV20', FPAR: 'MV22', FPSP: 'MV23', FPMA: 'MV24', FPIT: 'MV26', FPCA: 'MV27', FPCG: 'MV29', FPCR: 'MV30', FPGU: 'MV31', FPAB: 'MV32', FPAG: 'MV33', FPIB: 'FPIB', FPMR: 'FPMR', FPPA: 'FPPA', FPSA: 'FPSA' };
+  var MODEC = ['BAC', 'MV15', 'MV18', 'MV20', 'MV22', 'MV23', 'MV24', 'MV26', 'MV27', 'MV29', 'MV30', 'MV31', 'MV32', 'MV33', 'TEMIS'];
+  var SBM = ['FPIB', 'FPMR', 'FPPA', 'FPSA'];
+  var SIT = {
+    PREVISTO: 'previsto', PROGRAMADO: 'previsto', CONFIRMADO: 'previsto', AGENDADO: 'previsto', PENDENTE: 'previsto', 'CHECK-IN': 'checkin', 'CHECK-IN ABERTO': 'checkin', EMBARQUE: 'checkin',
+    ACIONAMENTO: 'acionamento', DECOLAGEM: 'voando', 'EM VOO': 'voando', POUSO: 'pousou', TRANSFERIDO: 'transferido', CANCELADO: 'cancelado', INTERROMPIDO: 'interrompido', ATRASADO: 'atrasado'
+  };
+  var SITTXT = { previsto: 'Previsto', checkin: 'Check-in aberto', acionamento: 'Acionamento', voando: 'Em voo', pousou: 'Pousou', transferido: 'Transferido', cancelado: 'Cancelado', interrompido: 'Interrompido', atrasado: 'Atrasado' };
+
+  function semAcento(s) { return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim(); }
+  function p2(n) { return String(n).padStart(2, '0'); }
+  function iso(d) { return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
+  function br(s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; }
+  function brIso(s) { var m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(s || '').trim()); return m ? m[3] + '-' + m[2] + '-' + m[1] : ''; }
+  function min(h) { var m = /^(\d{1,2}):(\d{2})$/.exec(String(h || '').trim()); return m && +m[1] < 24 && +m[2] < 60 ? +m[1] * 60 + +m[2] : null; }
+
+  /* Unidade do V-OPS a partir do código e do nome; '' quando não há correspondência conhecida. */
+  function unidade(codigo, nome) {
+    var c = semAcento(codigo), n = semAcento(nome);
+    if (ATIVO[c]) return ATIVO[c];
+    if (MODEC.indexOf(c) >= 0 || SBM.indexOf(c) >= 0) return c;
+    var mv = /\bMV-?(\d{2})\b/.exec(c + ' ' + n);
+    if (mv && MODEC.indexOf('MV' + mv[1]) >= 0) return 'MV' + mv[1];
+    if (/BACALHAU/.test(c + ' ' + n)) return 'BAC';
+    if (/\bTEMIS\b/.test(c + ' ' + n)) return 'TEMIS';
+    return '';
+  }
+  function grupo(un) { return MODEC.indexOf(un) >= 0 ? 'MODEC' : SBM.indexOf(un) >= 0 ? 'SBM' : 'Outros'; }
+  /* Voo com mais de um destino: vale o primeiro MODEC; sem MODEC, o primeiro SBM. */
+  function unidadeDoVoo(dests) {
+    var us = (dests || []).map(function (d) { return unidade(d.c, d.n); }).filter(Boolean);
+    return us.filter(function (u) { return grupo(u) === 'MODEC'; })[0] || us[0] || '';
+  }
+
+  /* Lê o texto copiado da página de um aeroporto do Offvoos. Não completa o que faltar. */
+  function parseOffvoos(texto) {
+    var L = String(texto || '').replace(/\r/g, '').split(/[\n\t]/).map(function (s) { return s.replace(/\u00a0/g, ' ').trim(); }).filter(Boolean);
+    var out = { base: '', date: '', flights: [], ignorados: 0 }, i, k;
+    for (i = 0; i < L.length; i++) {
+      var pb = /PARTINDO DE (SB[A-Z]{2})\b/i.exec(L[i]);
+      if (pb && !out.base) out.base = pb[1].toUpperCase();
+      if (!out.date && /^\d{2}\/\d{2}\/\d{4}$/.test(L[i])) out.date = brIso(L[i]);
+    }
+    var at = [];
+    L.forEach(function (s, n) { if (/^#\d{4,}$/.test(s)) at.push(n); });
+    function inicio(n) { /* volta do número até a hora publicada */
+      var a = n - 1; if (a >= 0 && /^✓\s*\d{1,2}:\d{2}$/.test(L[a])) a--;
+      return a >= 0 && /^\d{1,2}:\d{2}$/.test(L[a]) ? a : -1;
+    }
+    at.forEach(function (n, x) {
+      var a = inicio(n);
+      if (a < 0) { out.ignorados++; return; }
+      var prox = x + 1 < at.length ? inicio(at[x + 1]) : -1, fim = prox > n ? prox : (x + 1 < at.length ? at[x + 1] : Math.min(L.length, n + 24));
+      var v = { num: L[n].slice(1), etd: hora(L[a]), dep: '', prefix: '', model: '', cia: '', dests: [], sit: 'previsto', pouso: '', pousoPrev: '' };
+      if (n - a === 2) v.dep = hora(L[a + 1].replace(/^✓\s*/, ''));
+      var fase = 0;
+      for (k = n + 1; k < fim; k++) {
+        var s = L[k];
+        if (fase === 0) {
+          if (/^P[A-Z]-[A-Z]{3}$/.test(s)) v.prefix = s;
+          else if (/→\s*$/.test(s)) fase = 1;
+          else if (/^✈/.test(s)) continue;
+          else if (!v.model) v.model = s;
+          else if (!v.cia) v.cia = s;
+          continue;
+        }
+        if (fase === 1) {
+          var st = SIT[semAcento(s)];
+          if (st) { v.sit = st; fase = 2; continue; }
+          if (/^PATROCINAD/i.test(s) || /^COMO FUNCIONA/i.test(s)) break;
+          if (/^·/.test(s)) { if (v.dests.length) v.dests[v.dests.length - 1].n = s.replace(/^·\s*/, ''); continue; }
+          if (/^[A-Z0-9][A-Z0-9-]{1,8}$/.test(s) && v.dests.length < 6) v.dests.push({ c: s, n: '' });
+          continue;
+        }
+        var h = /^(~?)(\d{1,2}:\d{2})$/.exec(s);
+        if (h && v.sit === 'pousou') v[h[1] ? 'pousoPrev' : 'pouso'] = hora(h[2]);
+        break;
+      }
+      if (v.sit === 'previsto' && v.dep) v.sit = 'voando';
+      if (!v.etd || !v.dests.length) { out.ignorados++; return; }
+      v.unit = unidadeDoVoo(v.dests);
+      out.flights.push(v);
+    });
+    return out;
+  }
+  function hora(s) { var m = min(s); return m == null ? '' : p2(Math.floor(m / 60)) + ':' + p2(m % 60); }
+
+  function store() { return root && root.localStorage; }
+  function tudo() { try { var o = JSON.parse(store().getItem(KEY) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
+  function ler(base, dia) { var o = tudo()[base + '|' + dia]; return o && Array.isArray(o.flights) ? o : null; }
+  function gravar(base, dia, dados) {
+    var o = tudo(), lim = new Date(); lim.setDate(lim.getDate() - DIAS); lim = iso(lim);
+    Object.keys(o).forEach(function (k) { if (k.split('|')[1] < lim) delete o[k]; });
+    o[base + '|' + dia] = dados;
+    try { store().setItem(KEY, JSON.stringify(o)); return true; } catch (e) { return false; }
+  }
+  function apagar(base, dia) { var o = tudo(); delete o[base + '|' + dia]; try { store().setItem(KEY, JSON.stringify(o)); return true; } catch (e) { return false; } }
+
+  /* Mesmo voo? Primeiro o número; sem número igual, só data + aeronave + saída idênticas. */
+  function mesmo(v, dia, m, orig) {
+    if (!m || brIso(m.date) !== dia) return false;
+    if (v.num && orig && orig.num) return String(orig.num) === String(v.num);
+    var a = /^\d{6,}$/.test(String(m.atend || '').trim()) ? String(m.atend).trim().replace(/^0+/, '') : '';
+    if (v.num && a) return a === String(v.num).replace(/^0+/, '');
+    return !!(v.prefix && v.etd && m.prefix === v.prefix && m.etd === v.etd);
+  }
+
+  /* Voo anterior da mesma aeronave no dia. O Offvoos marca com "~" o horário estimado: a tela avisa. */
+  function anterior(v, lista) {
+    if (!v || !v.prefix) return null;
+    var t = min(v.etd);
+    var a = (lista || []).filter(function (x) { return x !== v && x.prefix === v.prefix && min(x.etd) < t && ['transferido', 'cancelado'].indexOf(x.sit) < 0; })
+      .sort(function (x, y) { return min(y.etd) - min(x.etd); })[0];
+    if (!a) return null;
+    return { voo: a, voltou: a.sit === 'pousou', hora: a.pouso || a.pousoPrev, estimado: !a.pouso && !!a.pousoPrev };
+  }
+
+  /* Situação da aeronave para o voo escolhido. SOLO = minutos em solo após o pouso (abastecer e inspecionar), regra do Caio. */
+  var SOLO = [30, 40];
+  function hm(m) { m = ((Math.round(m) % 1440) + 1440) % 1440; return p2(Math.floor(m / 60)) + ':' + p2(m % 60); }
+  function aeronave(v, lista, agora) {
+    var a = anterior(v, lista);
+    if (!v || !v.prefix) return { k: 'sem', txt: 'Aeronave não informada na programação.' };
+    if (!a) return { k: 'livre', txt: 'Nenhum voo anterior desta aeronave na programação do dia.' };
+    var r = { voo: a.voo, hora: a.hora, estimado: a.estimado }, etd = min(v.etd), d = a.voo.dests[0] ? a.voo.dests[0].c : '';
+    r.ant = a.voo.etd + ' para ' + d;
+    if (['voando', 'pousou'].indexOf(v.sit) >= 0) { r.k = 'ok'; r.txt = 'Este voo já decolou.'; return r; }
+    if (['transferido', 'cancelado'].indexOf(v.sit) >= 0) { r.k = 'sem'; r.txt = 'Este voo não sai hoje: ' + SITTXT[v.sit].toLowerCase() + '.'; return r; }
+    if (a.voltou) {
+      if (!a.hora) { r.k = 'voltou'; r.txt = 'Já pousou de volta. A fonte não informou o horário.'; return r; }
+      var p = min(a.hora), t0 = p + SOLO[0], t1 = p + SOLO[1];
+      r.pronta = hm(t0) + ' a ' + hm(t1); r.atraso = Math.max(0, t1 - etd);
+      r.k = t0 > etd ? 'risco' : t1 > etd ? 'apertado' : 'voltou';
+      r.txt = 'Já pousou de volta às ' + (a.estimado ? '~' : '') + a.hora + '.';
+      return r;
+    }
+    if (a.voo.sit === 'voando') {
+      r.txt = 'Ainda está em outro voo.';
+      r.k = agora != null && agora + SOLO[1] > etd ? 'risco' : 'emvoo';
+      if (r.k === 'risco') r.atraso = Math.max(0, agora + SOLO[1] - etd);
+      return r;
+    }
+    r.k = agora != null && agora + SOLO[0] > etd ? 'risco' : 'antes'; r.txt = a.voo.sit === 'interrompido' ? 'O voo anterior foi interrompido.' : 'Ainda tem outro voo antes deste.';
+    return r;
+  }
+
+  /* Junta um manifesto lido agora (n) com um voo que já existe (o). Não apaga nada do que a pessoa já fez:
+     check-in, no-show, carros, horários e passageiros adicionados à mão continuam. Diferenças viram avisos. */
+  var CAMPOS = [['atend', 'Atendimento'], ['prefix', 'Aeronave'], ['unit', 'Unidade'], ['date', 'Data'], ['etd', 'Saída'], ['cia', 'Cia aérea'], ['eta', 'Chegada'], ['tipo', ''], ['dir', '']];
+  function nzz(s) { return semAcento(s).replace(/\s+/g, ' '); }
+  function troca(x) { return p2(x.ida.length) + 'x' + p2(x.ret.length); }
+  function juntar(o, n) {
+    var r = JSON.parse(JSON.stringify(o)), av = [], add = 0, igual = 0;
+    r.ida = r.ida || []; r.ret = r.ret || []; r.man = r.man || JSON.parse(JSON.stringify(n.man));
+    var auto = !r.man.troca || r.man.troca === troca(r);
+    CAMPOS.forEach(function (c) {
+      var k = c[0], a = String(r.m[k] || ''), b = String(n.m[k] || '');
+      if (!b || a === b) return;
+      if (k === 'cia' && a && /sugerida/.test(n.m.ciaSrc || '')) return;
+      if (k === 'atend' && a.replace(/^0+/, '') === b.replace(/^0+/, '')) return;
+      r.m[k] = b; if (k === 'cia') r.m.ciaSrc = n.m.ciaSrc;
+      if (a && c[1]) av.push(c[1] + ' mudou: ' + a + ' → ' + b + ' (valor do manifesto).' + (k === 'atend' || k === 'date' || k === 'unit' ? ' Confira se é o mesmo voo.' : ''));
+    });
+    ['ida', 'ret'].forEach(function (k) {
+      var A = r[k], B = n[k] || [], usado = {}, mapa = {}, L = [];
+      if (!B.length) return;
+      function acha(f) { for (var i = 0; i < A.length; i++) if (!usado[i] && f(A[i])) return i; return -1; }
+      B.forEach(function (p) {
+        var i = p.d ? acha(function (x) { return x.d === p.d && nzz(x.n).split(' ')[0] === nzz(p.n).split(' ')[0]; }) : -1;
+        if (i < 0) i = acha(function (x) { return nzz(x.n) === nzz(p.n) && !(x.d && p.d && x.d !== p.d); });
+        if (i < 0) { L.push(p); add++; return; }
+        usado[i] = 1; mapa[i] = L.length; igual++;
+        var x = Object.assign({}, p, A[i]); x.n = p.n; if (p.d) x.d = p.d;
+        if (!A[i].e || /não informada/i.test(A[i].e)) x.e = p.e; if (!A[i].c) x.c = p.c;
+        delete x.man; L.push(x);
+      });
+      A.forEach(function (x, i) {
+        if (usado[i]) return; mapa[i] = L.length; L.push(x);
+        av.push((x.man ? 'Adicionado à mão e fora do manifesto: ' : 'Estava no voo e não veio no manifesto: ') + x.n + (k === 'ret' ? ' (retorno)' : '') + '. Mantido na lista.');
+      });
+      if (k === 'ida' && r.man.ns && Array.isArray(r.man.ns.sel)) r.man.ns.sel = r.man.ns.sel.map(function (i) { return mapa[i]; }).filter(function (i) { return i != null; });
+      r[k] = L;
+    });
+    if (n.man && n.man.trocaTx) r.man.troca = n.man.trocaTx; else if (auto) r.man.troca = troca(r);
+    r.al = (n.al || []).filter(function (a) { return !(/^Prefixo não/.test(a) && r.m.prefix) && !(/^Companhia/.test(a) && r.m.cia) && !(/^Unidade não/.test(a) && r.m.unit); }).concat(av);
+    r.jt = { add: add, igual: igual };
+    return r;
+  }
+
+  return { SOLO: SOLO, aeronave: aeronave, juntar: juntar, hm: hm, ATIVO: ATIVO, MODEC: MODEC, SBM: SBM, SITTXT: SITTXT, unidade: unidade, unidadeDoVoo: unidadeDoVoo, grupo: grupo, parseOffvoos: parseOffvoos, ler: ler, gravar: gravar, apagar: apagar, mesmo: mesmo, anterior: anterior, min: min, iso: iso, br: br, brIso: brIso, KEY: KEY };
+});

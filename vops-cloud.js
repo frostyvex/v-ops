@@ -1729,10 +1729,13 @@
     });
     return out.slice(0, 500);
   }
+  /* Relações por unidade (contratante, operadora, prepostos). Ausente = ainda não editado; o cadastro usa os dados iniciais. */
+  function limpaRelacoes(a) { return root && root.VOPSCadastro ? root.VOPSCadastro.limpar(a) : (Array.isArray(a) ? a : []).slice(0, 300); }
   function listasLocal() {
     var o = jget(K_CL, null) || {}, r = { upd: o.upd || 0 };
     LISTAS_KEYS.forEach(function (k) { r[k] = Array.isArray(o[k]) ? o[k] : []; });
     r.aeronaves = Object.prototype.hasOwnProperty.call(o, 'aeronaves') ? limpaAeronaves(o.aeronaves) : AERONAVES_INICIAIS.map(function (x) { return Object.assign({}, x); });
+    if (Array.isArray(o.relacoes)) r.relacoes = limpaRelacoes(o.relacoes);
     return r;
   }
   function applyListas() { try { if (root && root.listasShared) root.listasShared(); if (root && root.refreshAdminCard) root.refreshAdminCard(); } catch (e) {} }
@@ -1744,6 +1747,7 @@
         LISTAS_KEYS.forEach(function (k) { o[k] = limpaLista(d[k]); });
         /* Migração compatível: documentos anteriores não tinham o campo aeronaves. */
         o.aeronaves = Object.prototype.hasOwnProperty.call(d, 'aeronaves') ? limpaAeronaves(d.aeronaves) : listasLocal().aeronaves;
+        if (Array.isArray(d.relacoes)) o.relacoes = limpaRelacoes(d.relacoes);
         jset(K_CL, o); applyListas();
       }
     }).catch(function () { /* sem permissão ou sem internet: segue com a cópia local */ });
@@ -1764,7 +1768,8 @@
     var d = { schema: 1, upd: Date.now(), por: String(st.user.email || '') };
     LISTAS_KEYS.forEach(function (k) { d[k] = limpaLista(obj && obj[k]); });
     d.aeronaves = limpaAeronaves(obj && Array.isArray(obj.aeronaves) ? obj.aeronaves : listasLocal().aeronaves);
-    return st.adapter.setListas(d).then(function () { var o = { upd: d.upd }; LISTAS_KEYS.forEach(function (k) { o[k] = d[k]; }); o.aeronaves = d.aeronaves; jset(K_CL, o); applyListas(); return true; });
+    var rel = obj && Array.isArray(obj.relacoes) ? obj.relacoes : listasLocal().relacoes; if (Array.isArray(rel)) d.relacoes = limpaRelacoes(rel);
+    return st.adapter.setListas(d).then(function () { var o = { upd: d.upd }; LISTAS_KEYS.forEach(function (k) { o[k] = d[k]; }); o.aeronaves = d.aeronaves; if (d.relacoes) o.relacoes = d.relacoes; jset(K_CL, o); applyListas(); return true; });
   }
 
   var api = {
