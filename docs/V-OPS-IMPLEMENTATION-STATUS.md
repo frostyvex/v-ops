@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.44.2)
+# V-OPS · Estado da implementação (4.44.4)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 

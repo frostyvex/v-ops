@@ -8,19 +8,19 @@
 ["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(x){x.preventDefault()},{passive:false})});
 document.addEventListener("touchmove",function(x){if(x.touches&&x.touches.length>1)x.preventDefault()},{passive:false});
 document.addEventListener("dblclick",function(x){x.preventDefault()},{passive:false});</script>
-<script src="versao.js?v=4.44.2"></script>
+<script src="versao.js?v=4.44.4"></script>
 <script src="firebase-config.js"></script>
 <script src="preposto.js"></script>
-<script src="./vops-diagnostics.js?v=4.44.2" defer></script>
-<script src="./v-drops.js?v=4.44.2" defer></script>
+<script src="./vops-diagnostics.js?v=4.44.4" defer></script>
+<script src="./v-drops.js?v=4.44.4" defer></script>
 <script src="desembarque-imagem.js"></script>
 <script src="planilha-operacional.js"></script>
-<script src="vops-programacao.js?v=4.44.2"></script>
-<script src="vops-aero.js?v=4.44.2"></script>
-<script src="vops-cadastro.js?v=4.44.2"></script>
-<script src="vops-dashboard.js?v=4.44.2"></script>
-<script src="vops-uso.js?v=4.44.2"></script>
-<script src="vops-contas.js?v=4.44.2"></script>
+<script src="vops-programacao.js?v=4.44.4"></script>
+<script src="vops-aero.js?v=4.44.4"></script>
+<script src="vops-cadastro.js?v=4.44.4"></script>
+<script src="vops-dashboard.js?v=4.44.4"></script>
+<script src="vops-uso.js?v=4.44.4"></script>
+<script src="vops-contas.js?v=4.44.4"></script>
 <script>try{if(window.VOPS_FIREBASE&&VOPS_FIREBASE.apiKey)document.documentElement.dataset.vopsGate='1'}catch(e){}</script>
 <style>
 /* ═══ V-OPS 1.1 · IDENTIDADE VISUAL (glassmorphism com moderação) ═══
@@ -496,7 +496,7 @@ animation:vopsSplashOut .01s linear 9s forwards}
 .cm22-act button{flex:1 1 0;min-width:0;min-height:42px;padding:6px 6px;font-size:clamp(12px,3.4vw,14px);gap:5px;white-space:nowrap}
 .cm22-act svg{width:16px;height:16px;flex:none}
 
-/* V-OPS 4.44.2 · editor do modelo mestre de desembarque */
+/* V-OPS 4.44.4 · editor do modelo mestre de desembarque */
 .vops-disemb-image-preview{display:block;width:100%;max-width:620px;height:auto;margin:14px auto 8px;border:1px solid var(--bd);border-radius:14px;background:#F2F4F7;box-shadow:var(--sh2)}
 .vops-disemb-image-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .vops-disemb-image-actions button{flex:1 1 180px}
@@ -1593,7 +1593,7 @@ async function carregarApiVDrops(){
  if(window.__vopsVDropsLoading)return window.__vopsVDropsLoading;
  window.__vopsVDropsLoading=new Promise((resolve,reject)=>{
   const base=new URL('./',location.href);
-  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.44.2');src.searchParams.set('retry',String(Date.now()));
+  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.44.4');src.searchParams.set('retry',String(Date.now()));
   const script=document.createElement('script');script.src=src.href;script.async=true;
   window.VOPSDiagnostics?.log('INFO','V-DROPS','Tentando carregar o módulo de integração.',{file:src.pathname});
   script.onload=()=>{if(window.VDrops&&typeof window.VDrops.sendImage==='function'){window.VOPSDiagnostics?.log('SUCCESS','V-DROPS','Módulo carregado sob demanda.',{version:window.VDrops.version||'unknown'});resolve(window.VDrops)}else{const error='O arquivo v-drops.js foi carregado, mas não registrou a API. Verifique se o arquivo corresponde à versão do index.html.';window.VOPSDiagnostics?.log('ERROR','V-DROPS',error,{file:src.pathname});reject(new Error(error))}};
@@ -1697,13 +1697,14 @@ function syncInner(){let k='';try{k=localStorage.getItem('loc6_key')||''}catch(e
   :`<div class="sm">Digite a chave da equipe (você recebe do responsável). Só precisa uma vez. Não é o link do Offvoos.</div><input id="sk" type="password" placeholder="Chave da equipe"><button class="p" style="width:100%;margin-top:6px" onclick="syncChave()">Salvar chave</button><div id="sk-st" class="sm" role="status" style="margin-top:6px"></div>`}
 function syncUI(){const e=document.getElementById('sy');if(e)e.innerHTML=syncInner()}
 const syncCard=()=>SYNC_URL?`<div class="cd" style="margin-top:14px"><b>Equipe compartilhada</b><div id="sy">${syncInner()}</div></div>`:'';
-/* Link com a chave: https://frostyvex.github.io/v-ops/?k=SUACHAVE  → na 1ª abertura a chave é salva neste aparelho e some do endereço. */
-try{const kk=new URLSearchParams(location.search).get('k');if(kk){localStorage.setItem('loc6_key',kk.trim());history.replaceState(null,'',location.pathname+location.hash)}}catch(e){}
+/* Link com a chave: https://frostyvex.github.io/v-ops/?k=SUACHAVE  → na 1ª abertura a chave é salva neste aparelho e some do endereço. Se já houver outra chave, pergunta antes. */
+try{const kk=(new URLSearchParams(location.search).get('k')||'').trim();if(kk){history.replaceState(null,'',location.pathname+location.hash);const at=localStorage.getItem('loc6_key')||'';/* link de terceiros não troca a chave já salva sem a pessoa confirmar */
+ if(!ehLink(kk)&&kk!==at&&(!at||confirm('Este link quer trocar a chave da equipe salva neste aparelho. Só aceite se você pediu essa troca.\n\nTrocar a chave?')))localStorage.setItem('loc6_key',kk)}}catch(e){}
 if(SYNC_URL){setTimeout(syncNow,1200);setInterval(()=>{if(document.visibilityState==='visible')syncNow()},120000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow()})}
 /* ══ COMPARTILHAR: abre a folha de compartilhamento do aparelho com o texto pronto ══ */
 async function wa(t){t=String(t||'');try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}cpy(t);toast('Compartilhar indisponível aqui. Texto copiado.')}
 /* ══ APP INSTALÁVEL / OFFLINE (PWA): só funciona quando a página está num endereço https (GitHub Pages). ══ */
-try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js?v=4.44.2',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js?v=4.44.4',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
 /* ══ SEÇÃO 22 · V-OPS 1.1 · CAMADA VISUAL (menu, cabeçalho, ícones e telas de apoio)
    SÓ apresentação e navegação. Chama funções que já existiam (lista, rst, tab, novo, freeMd, freeLo, rev, theme,
    syncCard, learnedCard). NÃO toca em leitura de manifesto, check-in, status, desembarque, regras, cálculos,
@@ -1837,13 +1838,11 @@ function comm(){const v=VIVO(),f=v&&S.free;
  +(v?'':`<div class="row" style="margin-top:14px"><button class="p" onclick="rst()">Ver voos</button></div>`));
 }
 function cfg(){
- scr('cfg',`<h2>Configurações</h2><div id="vops-cfg"></div>${window.VOPSPreposto?VOPSPreposto.settingsCard():''}<div class="cd"><b>V-OPS Assistant no Tampermonkey</b><p class="sm" style="margin-top:6px">Instale ou atualize o script usado para preencher os formulários do Teams. O Tampermonkey abrirá a confirmação da instalação ou atualização.</p><a class="p" style="display:inline-flex;margin-top:8px;text-decoration:none" href="https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js" target="_blank" rel="noopener noreferrer">Instalar / atualizar V-OPS Assistant</a><div id="ast-st" class="sm" style="margin-top:10px" role="status"></div></div><div id="vops-ofv">${window.VOPSDashboard?VOPSDashboard.cartaoAuto():''}</div>${aeroCard()}<div class="cd"><b>Aparência</b><p class="sm" style="margin-top:6px">Escolha o modo que fica mais confortável para os seus olhos.</p><button class="p" data-theme onclick="theme()"></button></div><div class="cd"><b>Tamanho da interface</b><p class="sm" style="margin-top:6px">Aumenta ou diminui tudo na tela: letras, botões e cartões. 100% é o tamanho que o seu aparelho já usa.</p><div class="zc"><button data-zm onclick="zoomBy(-1)" aria-label="Diminuir a interface">A−</button><output data-zv aria-live="polite"></output><button data-zp onclick="zoomBy(1)" aria-label="Aumentar a interface">A+</button><button onclick="zoomSet(1,1)">Voltar ao padrão</button></div></div>`
+ scr('cfg',`<h2>Configurações</h2><div id="vops-cfg"></div>${window.VOPSPreposto?VOPSPreposto.settingsCard():''}<div class="cd"><b>V-OPS Assistant no Tampermonkey</b><p class="sm" style="margin-top:6px">É ele que preenche o formulário do Teams para você.</p><div id="ast-st" class="sm" style="margin-top:8px" role="status"></div></div><div id="vops-ofv">${window.VOPSDashboard?VOPSDashboard.cartaoAuto():''}</div>${aeroCard()}<div class="cd"><b>Aparência</b><p class="sm" style="margin-top:6px">Escolha o modo que fica mais confortável para os seus olhos.</p><button class="p" data-theme onclick="theme()"></button></div><div class="cd"><b>Tamanho da interface</b><p class="sm" style="margin-top:6px">Aumenta ou diminui tudo na tela: letras, botões e cartões. 100% é o tamanho que o seu aparelho já usa.</p><div class="zc"><button data-zm onclick="zoomBy(-1)" aria-label="Diminuir a interface">A−</button><output data-zv aria-live="polite"></output><button data-zp onclick="zoomBy(1)" aria-label="Aumentar a interface">A+</button><button onclick="zoomSet(1,1)">Voltar ao padrão</button></div></div>`
  +syncCard()+learnedCard()+ag21CfgCard()+`<div id="uso-cfg">${window.VOPSUso?VOPSUso.cartao():''}</div><div id="vops-contas-cfg">${window.VOPSContas?VOPSContas.cartao():''}</div><div id="vops-admin-lists">${adminCard()}</div>`
  +`<div class="cd"><b>Sobre</b><p class="sm" style="margin-top:6px"><b>V-OPS · Flight &amp; Ground Operations</b><br>Versão ${window.VOPS_VERSAO||''}. Seus voos ficam salvos neste aparelho e, com a conta Google conectada, também na sua conta na nuvem.</p><p class="sm">Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></p></div>`);themeUI();zoomUI();astCheck()}
 /* Assistant: mostra se o script está ativo nesta página e compara com a versão publicada. */
-function astCheck(){const el=()=>document.getElementById('ast-st'),b=document.getElementById('vops-assistant-bridge-v1');let v='',mg='';try{const o=JSON.parse(b.getAttribute('data-vops-userscript-ready')||'null');v=o&&o.version||'';mg=o&&o.manager||''}catch(e){}
- const base=v?`Ativo neste navegador: versão ${E(v)}${mg?' ('+E(mg)+')':''}.`:'Não detectei o Assistant nesta página. Se já instalou, confira se está ligado e atualize a página.';if(el())el().innerHTML=base;
- fetch('assistant/vops-assistant.user.js',{cache:'no-cache'}).then(r=>r.ok?r.text():'').then(t=>{const p=(t.match(/@version\s+([\d.]+)/)||[])[1];if(!p||!el())return;const n=x=>x.split('.').map(Number),a=n(v||'0'),c=n(p);let d=0;for(let i=0;i<3&&!d;i++)d=(c[i]||0)-(a[i]||0);el().innerHTML=base+`<br>Publicada: versão ${E(p)}.`+(v?(d>0?' <b>Tem atualização: use o botão acima.</b>':' Está em dia.'):'')}).catch(()=>{})}
+function astCheck(){const el=document.getElementById('ast-st');if(!el)return;if(window.VDrops&&VDrops.assistantCard)VDrops.assistantCard(el);else el.textContent='O V-Drops não carregou. Atualize a página.'}
 /* Chaves da REDEMET e do AISWEB: só neste aparelho. */
 const aeroCard=()=>{if(!window.VOPSAero)return '';const k=VOPSAero.chaves();return `<div class="cd"><b>METAR, TAF e NOTAM</b><p class="sm" style="margin-top:6px">Cole aqui as chaves que o DECEA enviar. Elas ficam só neste aparelho, sem ir para a nuvem. <a href="https://api-redemet.decea.mil.br/cadastro-api/" target="_blank" rel="noopener noreferrer">Pedir a chave da REDEMET</a></p><label class="sm" for="ak-red">Chave da REDEMET (METAR e TAF)</label><input id="ak-red" type="password" autocomplete="off" value="${E(k.redemet)}"><label class="sm" for="ak-k">Chave do AISWEB (NOTAM)</label><input id="ak-k" type="password" autocomplete="off" value="${E(k.aisKey)}"><label class="sm" for="ak-p">Senha do AISWEB</label><input id="ak-p" type="password" autocomplete="off" value="${E(k.aisPass)}"><div class="row" style="margin-top:8px"><button class="p" onclick="aeroSalvar(this)">Salvar e testar</button></div><div id="ak-st" class="sm" role="status"></div></div>`};
 function aeroSalvar(){const v=i=>document.getElementById(i).value,st=t=>{const e=document.getElementById('ak-st');if(e)e.textContent=t},A=VOPSAero;if(!A.salvarChaves({redemet:v('ak-red'),aisKey:v('ak-k'),aisPass:v('ak-p')})){st('Não foi possível salvar neste aparelho.');return}const b=A.atual().icao;st('Testando com '+b+'…');A.atualizar(b,true).then(ok=>{if(!ok){st('Salvo. Nenhuma chave completa para testar.');return}const d=A.dados(b),k=A.chaves();st([k.redemet?'REDEMET: '+(d.metErr||'funcionando.'):'',k.aisKey&&k.aisPass?'AISWEB: '+(d.notErr||'funcionando.'):''].filter(Boolean).join(' '))})}

@@ -20,7 +20,7 @@ assert(sw.includes("importScripts('versao.js?v=" + V + "')"));
 assert(sw.includes("const CACHE = 'vops-prod-' + VERSAO"));
 assert(html.includes("tile('file','V-Drops · Formulário do Teams'"));
 assert(html.includes('id="vops-diag-open"'));
-assert(drops.includes("root.VDrops={version:'0.1.9'"));
+assert(drops.includes("root.VDrops={version:'0.1.10'"));
 assert(drops.includes('Atualize o userscript para 0.3.6 ou superior'));
 assert(assistant.includes('@version      0.3.9'));
 assert(assistant.includes('https://frostyvex.github.io/v-ops/*'));
