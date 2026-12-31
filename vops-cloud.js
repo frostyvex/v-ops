@@ -200,7 +200,7 @@
   function saveMirror(uid) {
     if (!uid) return;
     var s = snapshotLocal();
-    jset(mirrorKey(uid), { uid: uid, at: clock(), ix: s.ix, voos: s.voos, pm: s.pm, pmd: s.pmd, ce: s.ce, cg: s.cg, pv: s.pv, cm: s.cm });
+    return jset(mirrorKey(uid), { uid: uid, at: clock(), ix: s.ix, voos: s.voos, pm: s.pm, pmd: s.pmd, ce: s.ce, cg: s.cg, pv: s.pv, cm: s.cm });
   }
 
   /* O espelho só PREENCHE o que falta neste aparelho. Nunca sobrescreve um voo que já existe:
@@ -322,6 +322,7 @@
         return getDoc(doc(db, 'users', uid, 'meta', name)).then(function (s) { return s.exists() ? s.data() : null; });
       },
       setMeta: function (uid, name, data) { return setDoc(doc(db, 'users', uid, 'meta', name), data); },
+      getAdmin: function (email) { return getDoc(doc(db, 'admins', email)).then(function (s) { return s.exists(); }); },
       getListas: function () { return getDoc(doc(db, 'config', 'listas')).then(function (s) { return s.exists() ? s.data() : null; }); },
       setListas: function (data) { return setDoc(doc(db, 'config', 'listas'), data); },
       updateMeta: function (uid, name, fn) {
@@ -919,6 +920,7 @@
     if (!st.adapter || !st.uid) return;
     st.unsub.push(st.adapter.watchVoos(st.uid, onRemoteChanges, handleError));
     loadListas();
+    loadAdmin();
     if (st.adapter.watchPrefs) {
       st.unsub.push(st.adapter.watchPrefs(st.uid, function (p, pending) {
         if (!pending && p) { mergePrefs(p); paintAll(); }
@@ -940,9 +942,49 @@
     st.unsub = [];
   }
 
+  /* Dados do aparelho que também são de cada conta. Ao entrar outra conta, os da anterior ficam guardados e voltam com ela. */
+  var K_CONTA = ['loc6_key', 'loc6_since', 'vops_avisos_v1', 'vops_preposto_nome', 'vops_preposto_profile_v1'];
+  function contaKey(uid) { return 'loc6u_' + uid + '_ap'; }
+  function dadosConta() { var o = {}; K_CONTA.forEach(function (k) { var v = store.get(k); if (v != null) o[k] = v; }); return o; }
+  function trocaConta(uid) {
+    var dono = store.get('loc6u_dono'), guard = jget(contaKey(uid), null);
+    if (dono === uid) {                               /* a mesma pessoa voltou: devolve o que o "Sair" guardou */
+      if (guard) K_CONTA.forEach(function (k) { if (store.get(k) == null && guard[k] != null) store.set(k, guard[k]); });
+    } else if (dono) {
+      if (!jset(contaKey(dono), Object.assign({}, jget(contaKey(dono), null), dadosConta()))) return;   /* sem espaço: não apaga nada */
+      K_CONTA.forEach(function (k) {
+        if (guard && guard[k] != null) store.set(k, guard[k]);
+        else if (guard || k.indexOf('vops_preposto') !== 0) store.del(k);
+      });
+      /* Conta nova neste aparelho: aproveita o nome já digitado, mas o perfil salvo na nuvem dela vale mais. */
+      if (!guard) { var p = jget('vops_preposto_profile_v1', null); if (p) { p.updatedAt = 0; jset('vops_preposto_profile_v1', p); } }
+    }
+    store.del(contaKey(uid));
+    store.set('loc6u_dono', uid);
+  }
+  /* No "Sair": chave da equipe e avisos deixam de valer no aparelho até a conta voltar. O nome fica, para a tela não travar pedindo. */
+  function guardaConta(uid) {
+    if (!jset(contaKey(uid), dadosConta())) return false;
+    K_CONTA.forEach(function (k) { if (k.indexOf('vops_preposto') !== 0) store.del(k); });
+    return true;
+  }
+
+  /* Administradores extras: documento /admins/{e-mail}, criado só pelo console do Firebase. O e-mail não vai para o código. */
+  function loadAdmin() {
+    var uid = st.uid, e = st.user && String(st.user.email || '').toLowerCase();
+    if (!e || !st.adapter || !st.adapter.getAdmin) return Promise.resolve();
+    return st.adapter.getAdmin(e).then(function (sim) {
+      if (st.uid !== uid) return;
+      st.admin = !!sim;
+      if (sim) applyListas();
+    }).catch(function () { /* regra ainda não publicada ou sem internet: segue sem ser administrador */ });
+  }
+
   function onSignedIn(user) {
     var uid = user.uid;
     var last = store.get('loc6u_last');
+    trocaConta(uid);
+    st.admin = false;
     st.user = user;
     st.uid = uid;
     store.set('loc6u_last', uid);
@@ -968,23 +1010,78 @@
 
   function onSignedOut() {
     stopWatch();
-    st.uid = null; st.user = null; st.dirty = {}; st.conflicts = [];
+    st.uid = null; st.user = null; st.admin = false; st.dirty = {}; st.conflicts = [];
     paintChip();
     paintAll();
     showGate();
   }
 
-  function signOutNow() {
+  /* O que ainda não chegou à nuvem nesta conta. */
+  function pendentes() {
+    if (!st.uid) return 0;
+    var n = jget(queueKey(st.uid), []).length, cm = jget(K_CM, null), meta = jget(cmMetaKey(st.uid), null);
+    if (st.prefsPending) n++;
+    if (pvDirty() && (localPv().length || jget(pvHashKey(st.uid), ''))) n++;
+    if (cm && (!meta || chash(cm) !== meta.h)) n++;
+    return n;
+  }
+
+  /* Encerra a sessão. apagar = true também remove deste aparelho a cópia da conta; só é aceito com tudo na nuvem. */
+  function signOutNow(apagar) {
     var uid = st.uid;
-    if (uid) saveMirror(uid);
-    var done = function () {
+    apagar = apagar === true;
+    if (apagar && pendentes()) { toast('Ainda há dados que não subiram. Nada foi apagado.'); return Promise.resolve(false); }
+    if (uid && !apagar && !saveMirror(uid)) { toast('Sem espaço no aparelho para guardar seus dados. Sincronize ou exporte antes de sair.'); return Promise.resolve(false); }
+    stopWatch();
+    var fim = function () {
+      if (uid && !apagar) guardaConta(uid);
+      st.uid = null; st.user = null; st.admin = false;
       wipeLocal();                     /* impede que a conta anterior fique visível */
       store.del('loc6u_last');
-      st.uid = null; st.user = null;
-      if (root && root.location) root.location.reload();
+      if (apagar) apagaAparelho(uid);
+      var limpa = apagar && st.db && st.sdk && st.sdk.limpaCache ? st.sdk.limpaCache(st.db).catch(function () {}) : Promise.resolve();
+      return limpa.then(function () { if (root && root.location) root.location.reload(); return true; });
     };
-    if (st.auth && st.sdk) return st.sdk.signOut(st.auth).then(done).catch(done);
-    done();
+    if (st.auth && st.sdk) return st.sdk.signOut(st.auth).then(fim, function () {
+      toast('Não consegui sair agora. Tente de novo.'); startWatch(); return false;
+    });
+    return fim();
+  }
+
+  /* Remove os dados do app neste aparelho, menos tema, zoom e o que está guardado de outras contas. */
+  function apagaAparelho(uid) {
+    store.keys().forEach(function (k) {
+      if (!/^(loc6|vops_)/.test(k) || k === 'loc6t' || k === 'loc6u_dev') return;
+      if (k.indexOf('loc6u_') === 0 && k !== 'loc6u_dono' && k !== mirrorKey(uid) && k.indexOf(mirrorKey(uid) + '_') !== 0) return;
+      store.del(k);
+    });
+  }
+
+  /* Botão "Sair da conta": primeiro envia o que falta, depois mostra as opções. */
+  function askSignOut() {
+    if (!DOC || !st.user) return Promise.resolve();
+    closeAccount();
+    var ov = DOC.createElement('div');
+    ov.id = 'vops-acc'; ov.className = 'vops-ov';
+    ov.innerHTML = '<div class="cd vops-modal" role="dialog" aria-modal="true" aria-label="Sair da conta"><b>Sair da conta</b>' +
+      '<div class="sm" style="margin-top:6px">' + esc(st.user.email || '') + '</div>' +
+      '<div id="vops-sair" role="status" style="margin-top:12px">Enviando seus dados para a nuvem antes de sair…</div>' +
+      '<button style="width:100%;margin-top:10px" onclick="VOPSCloud.closeAccount()">Cancelar</button></div>';
+    ov.addEventListener('click', function (e) { if (e.target === ov) closeAccount(); });
+    DOC.body.appendChild(ov);
+    var off = root.navigator && root.navigator.onLine === false;
+    var envio = off ? Promise.resolve() : syncNowBtn().then(function () { return pushPrefs(); }).then(function () { return syncMeta(); }).catch(function () {});
+    return Promise.race([envio, new Promise(function (ok) { root.setTimeout(ok, 12000); })]).then(function () {
+      var h = DOC.getElementById('vops-sair'); if (!h) return;
+      var n = pendentes();
+      h.innerHTML = '<div>' + (n
+        ? '<b>Nem tudo subiu para a nuvem.</b> O que falta fica guardado neste aparelho e sobe quando você entrar de novo nesta conta aqui. Não limpe os dados do navegador antes disso.'
+        : 'Tudo está salvo na nuvem.') + '</div>' +
+        '<button class="p" style="width:100%;margin-top:12px" onclick="VOPSCloud.signOutNow()">Sair</button>' +
+        '<div class="sm" style="margin-top:6px">Para trocar de conta no seu aparelho. Seus voos saem da tela e voltam quando você entrar de novo.</div>' +
+        (n ? '' : '<button style="width:100%;margin-top:12px" onclick="VOPSCloud.signOutNow(true)">Sair e apagar deste aparelho</button>' +
+        '<div class="sm" style="margin-top:6px">Para aparelho de outra pessoa. Apaga também a chave da equipe e os links e chaves de Configurações. Os voos continuam na nuvem.</div>');
+    });
   }
 
   /* ───────────────────────── migração local ────────────────────────── */
@@ -1249,9 +1346,8 @@
       '<button class="p" onclick="VOPSCloud.flushNow()">Sincronizar agora</button>' +
       '<button onclick="VOPSCloud.exportBackup()">Exportar meus dados</button>' +
       '<button onclick="VOPSCloud.importPick()">Importar backup</button>' +
-      '<button onclick="VOPSCloud.signOutNow()">Sair</button>' +
+      '<button onclick="VOPSCloud.askSignOut()">Sair da conta</button>' +
       '</div>' +
-      '<div class="sm" style="margin-top:10px">Ao sair, a sessão é encerrada e os dados deste aparelho são limpos. Seus voos continuam na nuvem da sua conta.</div>' +
       '<button style="width:100%;margin-top:10px" onclick="VOPSCloud.closeAccount()">Fechar</button>' +
       '</div>';
     ov.addEventListener('click', function (e) { if (e.target === ov) closeAccount(); });
@@ -1510,7 +1606,7 @@
       '<div class="sm" style="margin-top:6px">' + d.total + ' voo(s) neste aparelho · ' + d.passageiros + ' passageiro(s)</div>' +
       '<div class="row" style="margin-top:10px;flex-wrap:wrap">' +
       (st.user
-        ? '<button class="p" onclick="VOPSCloud.flushNow()">Sincronizar agora</button><button onclick="VOPSCloud.openAccount()">Minha conta</button>'
+        ? '<button class="p" onclick="VOPSCloud.flushNow()">Sincronizar agora</button><button onclick="VOPSCloud.askSignOut()">Sair da conta</button>'
         : '<button class="p" onclick="VOPSCloud.showGate()">Entrar com Google</button>') +
       '<button onclick="VOPSCloud.exportBackup()">Exportar meus dados</button>' +
       '<button onclick="VOPSCloud.importPick()">Importar backup</button>' +
@@ -1577,7 +1673,8 @@
         signInWithPopup: authMod.signInWithPopup,
         signInWithRedirect: authMod.signInWithRedirect,
         getRedirectResult: authMod.getRedirectResult,
-        signOut: authMod.signOut
+        signOut: authMod.signOut,
+        limpaCache: function (db) { return fsMod.terminate(db).then(function () { return fsMod.clearIndexedDbPersistence(db); }); }
       };
       st.adapter = firestoreAdapter(st.db, {
         doc: fsMod.doc, getDoc: fsMod.getDoc, setDoc: fsMod.setDoc,
@@ -1714,7 +1811,7 @@
   }
 
   /* ─────────────────────────── API pública ────────────────────────── */
-  function isAdmin() { var e = st.user && String(st.user.email || '').toLowerCase(); return !!e && ADMIN_EMAILS.indexOf(e) >= 0; }
+  function isAdmin() { var e = st.user && String(st.user.email || '').toLowerCase(); return !!e && (ADMIN_EMAILS.indexOf(e) >= 0 || st.admin === true); }
   function limpaLista(a) { var m = {}, out = []; (Array.isArray(a) ? a : []).forEach(function (x) { x = String(x == null ? '' : x).trim(); var k = x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); if (x.length >= 2 && x.length <= 60 && !m[k]) { m[k] = 1; out.push(x); } }); return out.slice(0, 500); }
   function limpaAeronaves(a) {
     var seen = {}, out = [];
@@ -1780,7 +1877,7 @@
     isAdmin: isAdmin, listas: listasLocal, saveListas: saveListas, loadListas: loadListas, limpaAeronaves: limpaAeronaves,
     boot: boot,
     signIn: signIn,
-    signOutNow: signOutNow,
+    signOutNow: signOutNow, askSignOut: askSignOut,
     continueLocal: continueLocal,
     showGate: showGate,
     hideGate: hideGate,
@@ -1807,6 +1904,7 @@
     statusLabel: statusLabel,
     /* núcleo (usado pelos testes) */
     core: {
+      trocaConta: trocaConta, guardaConta: guardaConta, apagaAparelho: apagaAparelho, pendentes: pendentes, loadAdmin: loadAdmin,
       snapshotLocal: snapshotLocal, wipeLocal: wipeLocal, hydrateFromMirror: hydrateFromMirror,
       saveMirror: saveMirror, detectLocal: detectLocal, indexEntry: indexEntry, hash: hash,
       buildBackup: buildBackup, validateBackup: validateBackup, importBackup: importBackup,
@@ -1818,7 +1916,7 @@
     _clock: function (f) { if (f) clock = f; return clock; },
     _adapter: function (a) { if (a) st.adapter = a; return st.adapter; },
     _setUser: function (u) { st.uid = u && u.uid; st.user = u; },
-    _reset: function () { st.uid = null; st.user = null; st.dirty = {}; st.base = {}; st.conflicts = []; st.adapter = null; st.status = 'idle'; st.msg = ''; st.localOnly = false; }
+    _reset: function () { st.uid = null; st.user = null; st.dirty = {}; st.base = {}; st.conflicts = []; st.adapter = null; st.status = 'idle'; st.msg = ''; st.localOnly = false; st.admin = false; }
   };
 
   if (DOC) {

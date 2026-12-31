@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.38.0)
+# V-OPS · Estado da implementação (4.39.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -44,3 +44,9 @@ Faltam os endereços das demais unidades MODEC. Não deduzir pelo padrão da MV2
 ## Testes
 `node tests/programacao-4_37_0.test.js` e `node tests/dashboard-4_35_6.test.js`. Os testes `.py` usam `python3 tests/x.test.py <pasta> [porta]`.
 Validado só no Chromium. Edge, Firefox, Safari e celulares reais não foram testados.
+
+## Contas (4.39.0)
+
+- Administradores extras: documento `/admins/{e-mail}` criado no console do Firebase. O e-mail não vai para o código. Exige publicar `firestore.rules`.
+- Voos, passageiros, perfil, avisos e chave da equipe ficam separados por conta no mesmo aparelho. Programação do aeroporto, link do Offvoos e chaves REDEMET/AISWEB são do aparelho.
+- "Sair" guarda a cópia da conta no aparelho; "Sair e apagar deste aparelho" remove tudo e só aparece quando não há nada pendente.
