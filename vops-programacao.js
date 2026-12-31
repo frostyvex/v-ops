@@ -116,6 +116,19 @@
     return dias;
   }
 
+  /* Leitura que veio de outra pessoa da equipe pela nuvem: só passam campos conhecidos e no formato certo. */
+  function daEquipe(txt) {
+    var L; try { L = JSON.parse(txt); } catch (e) { return []; }
+    var t = function (v, n) { return typeof v === 'string' ? v.trim().slice(0, n) : ''; };
+    return (Array.isArray(L) ? L : []).slice(0, 400).map(function (x) {
+      if (!x || typeof x !== 'object' || !hora(t(x.etd, 5))) return null;
+      var v = { num: /^\d{4,14}$/.test(x.num || '') ? String(x.num) : '', etd: hora(t(x.etd, 5)), dep: hora(t(x.dep, 5)), prefix: /^P[A-Z]-[A-Z]{3}$/.test(x.prefix || '') ? x.prefix : '', model: t(x.model, 20), cia: t(x.cia, 40),
+        dests: (Array.isArray(x.dests) ? x.dests : []).slice(0, 6).map(function (d) { return { c: t(d && d.c, 16), n: t(d && d.n, 60) }; }).filter(function (d) { return d.c; }),
+        sit: Object.prototype.hasOwnProperty.call(SITTXT, x.sit) ? x.sit : 'previsto', pouso: hora(t(x.pouso, 5)), pousoPrev: hora(t(x.pousoPrev, 5)) };
+      v.unit = unidadeDoVoo(v.dests); return v.dests.length ? v : null;
+    }).filter(Boolean);
+  }
+
   /* O que mudou em UM voo entre duas leituras. n = nível: r (grave), y (atenção), g (andamento). */
   function mudancas(a, b, la, lb) {
     var o = [], add = function (n, t) { o.push({ n: n, t: t }); };
@@ -238,5 +251,5 @@
     return r;
   }
 
-  return { FORA: FORA, doServidor: doServidor, mudancas: mudancas, SOLO: SOLO, aeronave: aeronave, juntar: juntar, hm: hm, ATIVO: ATIVO, MODEC: MODEC, SBM: SBM, SITTXT: SITTXT, unidade: unidade, unidadeDoVoo: unidadeDoVoo, grupo: grupo, parseOffvoos: parseOffvoos, ler: ler, gravar: gravar, apagar: apagar, mesmo: mesmo, anterior: anterior, min: min, iso: iso, br: br, brIso: brIso, KEY: KEY };
+  return { FORA: FORA, doServidor: doServidor, daEquipe: daEquipe, mudancas: mudancas, SOLO: SOLO, aeronave: aeronave, juntar: juntar, hm: hm, ATIVO: ATIVO, MODEC: MODEC, SBM: SBM, SITTXT: SITTXT, unidade: unidade, unidadeDoVoo: unidadeDoVoo, grupo: grupo, parseOffvoos: parseOffvoos, ler: ler, gravar: gravar, apagar: apagar, mesmo: mesmo, anterior: anterior, min: min, iso: iso, br: br, brIso: brIso, KEY: KEY };
 });

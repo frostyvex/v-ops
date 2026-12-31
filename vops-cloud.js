@@ -322,6 +322,9 @@
         return getDoc(doc(db, 'users', uid, 'meta', name)).then(function (s) { return s.exists() ? s.data() : null; });
       },
       setMeta: function (uid, name, data) { return setDoc(doc(db, 'users', uid, 'meta', name), data); },
+      /* Leitura do Offvoos compartilhada: /offvoos/ajuste (liga e desliga) e um documento por aeroporto. */
+      watchOffvoos: function (id, cb, onErr) { return onSnapshot(doc(db, 'offvoos', id), function (s) { if (!(s.metadata && s.metadata.hasPendingWrites)) cb(s.exists() ? s.data() : null); }, onErr); },
+      setOffvoos: function (id, data) { return setDoc(doc(db, 'offvoos', id), data); },
       getAdmin: function (email) { return getDoc(doc(db, 'admins', email)).then(function (s) { return s.exists(); }); },
       getListas: function () { return getDoc(doc(db, 'config', 'listas')).then(function (s) { return s.exists() ? s.data() : null; }); },
       setListas: function (data) { return setDoc(doc(db, 'config', 'listas'), data); },
@@ -944,6 +947,7 @@
       st.unsub.push(st.adapter.watchMeta(st.uid, 'cm', function (r, pending) { if (!pending && r) applyCmRemote(r); }, handleError));
     }
     startShared();
+    startOffvoos();
   }
 
   function stopWatch() {
@@ -976,6 +980,40 @@
     if (!jset(contaKey(uid), dadosConta())) return false;
     K_CONTA.forEach(function (k) { if (k.indexOf('vops_preposto') !== 0) store.del(k); });
     return true;
+  }
+
+  /* ── programação do Offvoos para a equipe ──
+     Quem carrega (script ou colar) grava; os outros só leem daqui, sem link nem chave. Só funciona com o ajuste ligado por um administrador. */
+  var ofv = { ligado: false, semRegra: false, icao: '', ts: {}, fim: null };
+  function ofvPinta() { try { if (root && root.VOPSDashboard && root.VOPSDashboard.pintaEquipe) root.VOPSDashboard.pintaEquipe(); } catch (e) {} }
+  function ofvSolta() { if (ofv.fim) { try { ofv.fim(); } catch (e) {} } ofv.fim = null; ofv.icao = ''; }
+  function startOffvoos() {
+    ofvSolta(); ofv.ligado = false; ofv.semRegra = false; ofv.ts = {};
+    if (!st.adapter || !st.adapter.watchOffvoos) return;
+    st.unsub.push(function () { ofvSolta(); ofv.ligado = false; });
+    st.unsub.push(st.adapter.watchOffvoos('ajuste', function (d) {
+      ofv.semRegra = false; ofv.ligado = !!(d && d.ligado === true);
+      if (!ofv.ligado) ofvSolta();
+      ofvPinta();
+    }, function () { ofv.ligado = false; ofv.semRegra = true; ofvSolta(); ofvPinta(); }));
+  }
+  function ofvObservar(icao) {
+    if (!ofv.ligado || !st.uid || ofv.icao === icao) return;
+    ofvSolta(); ofv.icao = icao;
+    ofv.fim = st.adapter.watchOffvoos(icao, function (d) {
+      if (!d || typeof d.txt !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(d.dia || '') || typeof d.ts !== 'number') return;
+      ofv.ts[icao] = d.ts;
+      try { root.VOPSDashboard.recebe(icao, d); } catch (e) {}
+    }, function () { ofv.fim = null; ofv.icao = ''; });
+  }
+  function ofvEnviar(icao, dia, ts, voos) {
+    if (!ofv.ligado || !st.uid || !(ts > (ofv.ts[icao] || 0))) return Promise.resolve(false);
+    var txt = JSON.stringify(voos); if (txt.length > 200000) return Promise.resolve(false);
+    return st.adapter.setOffvoos(icao, { schema: SCHEMA, ts: ts, dia: dia, txt: txt }).then(function () { ofv.ts[icao] = Math.max(ts, ofv.ts[icao] || 0); return true; }).catch(function () { return false; });   /* recusado: alguém já mandou uma leitura mais nova */
+  }
+  function ofvLigar(sim) {
+    if (!isAdmin() || !st.adapter || !st.adapter.setOffvoos) return Promise.reject(new Error('sem permissão'));
+    return st.adapter.setOffvoos('ajuste', { schema: SCHEMA, ligado: !!sim, upd: clock() });
   }
 
   /* Administradores extras: documento /admins/{e-mail}, criado só pelo console do Firebase. O e-mail não vai para o código. */
@@ -1889,6 +1927,7 @@
     isAdmin: isAdmin, listas: listasLocal, saveListas: saveListas, loadListas: loadListas, limpaAeronaves: limpaAeronaves,
     boot: boot,
     signIn: signIn,
+    offvoos: { estado: function () { return { ligado: ofv.ligado, semRegra: ofv.semRegra }; }, ligar: ofvLigar, enviar: ofvEnviar, observar: ofvObservar },
     signOutNow: signOutNow, askSignOut: askSignOut,
     continueLocal: continueLocal,
     showGate: showGate,
@@ -1916,7 +1955,7 @@
     statusLabel: statusLabel,
     /* núcleo (usado pelos testes) */
     core: {
-      trocaConta: trocaConta, guardaConta: guardaConta, apagaAparelho: apagaAparelho, pendentes: pendentes, loadAdmin: loadAdmin,
+      startOffvoos: startOffvoos, trocaConta: trocaConta, guardaConta: guardaConta, apagaAparelho: apagaAparelho, pendentes: pendentes, loadAdmin: loadAdmin,
       snapshotLocal: snapshotLocal, wipeLocal: wipeLocal, hydrateFromMirror: hydrateFromMirror,
       saveMirror: saveMirror, detectLocal: detectLocal, indexEntry: indexEntry, hash: hash,
       buildBackup: buildBackup, validateBackup: validateBackup, importBackup: importBackup,

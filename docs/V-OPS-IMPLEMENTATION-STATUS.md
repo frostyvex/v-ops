@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.40.0)
+# V-OPS · Estado da implementação (4.41.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -50,3 +50,8 @@ Validado só no Chromium. Edge, Firefox, Safari e celulares reais não foram tes
 - Administradores extras: documento `/admins/{e-mail}` criado no console do Firebase. O e-mail não vai para o código. Exige publicar `firestore.rules`.
 - Voos, passageiros, perfil, avisos e chave da equipe ficam separados por conta no mesmo aparelho. Programação do aeroporto, link do Offvoos e chaves REDEMET/AISWEB são do aparelho.
 - "Sair" guarda a cópia da conta no aparelho; "Sair e apagar deste aparelho" remove tudo e só aparece quando não há nada pendente.
+
+## Offvoos para a equipe (4.41.0)
+
+- `/offvoos/ajuste` liga e desliga (só administrador, desligado de início). `/offvoos/{ICAO}` guarda a leitura mais nova de cada aeroporto. Exige publicar `firestore.rules`.
+- Só recebe quem está em `/equipe` ou é administrador. O link e a chave do script nunca vão para a nuvem.

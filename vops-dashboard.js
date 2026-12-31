@@ -149,7 +149,7 @@ body:has(#vod) #v-drops-launch{display:none!important}
   function cab(d) {
     var h = new Date().getHours(), n = '', pf = {}; try { n = root.VOPSPreposto.get().split(' ')[0]; pf = root.VOPSPreposto.perfil(); } catch (e) {}
     var g = d.g, idade = g ? (Date.now() - g.ts) / 60000 : 0, velho = g && st.dia === hoje() && idade > 30;
-    var pill = g ? '<span class="pill ' + (velho ? 'old' : 'ok') + '">' + ic(velho ? 'clock' : 'check') + '<span><b>Offvoos · ' + (g.src === 'offvoos-servidor' ? 'automático' : 'colado') + '</b><small>' + (P.iso(new Date(g.ts)) === hoje() ? 'às ' + hm(g.ts) : 'em ' + P.br(P.iso(new Date(g.ts)))) + (velho ? ' · há ' + dur(idade) : '') + '</small></span></span>' : '<span class="pill">' + ic('alert') + '<span><b>Programação não carregada</b><small>Cole a página do Offvoos</small></span></span>';
+    var pill = g ? '<span class="pill ' + (velho ? 'old' : 'ok') + '">' + ic(velho ? 'clock' : 'check') + '<span><b>Offvoos · ' + (g.src === 'offvoos-servidor' ? 'automático' : g.src === 'offvoos-equipe' ? 'equipe' : 'colado') + '</b><small>' + (P.iso(new Date(g.ts)) === hoje() ? 'às ' + hm(g.ts) : 'em ' + P.br(P.iso(new Date(g.ts)))) + (velho ? ' · há ' + dur(idade) : '') + '</small></span></span>' : '<span class="pill">' + ic('alert') + '<span><b>Programação não carregada</b><small>Cole a página do Offvoos</small></span></span>';
     if (auto.erro && link()) pill += '<span class="pill old">' + ic('alert') + '<span><b>Leitura automática parada</b><small>' + esc(auto.erro) + '</small></span></span>';
     return '<div class="vhead"><div><h2>' + (h < 5 ? 'Boa noite' : h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite') + (n ? ', ' + esc(n) : '') + '</h2><p>' + esc([pf.funcao, pf.empresa].filter(Boolean).join(' · ')) + (pf.funcao || pf.empresa ? ' · ' : '') + 'Visão operacional de ' + esc(d.base.nome) + '</p></div><div class="vsrc">' + pill + btn('colar', g ? 'Atualizar' : 'Colar programação', 'refresh', g ? '' : 'p') + '</div></div>';
   }
@@ -262,6 +262,7 @@ body:has(#vod) #v-drops-launch{display:none!important}
     if (r.base && !b) { A.incluir(r.base); b = A.base(r.base); }
     b = b || A.atual(); A.escolher(b.icao); st.dia = dia; st.aba = 'prog';
     if (!guardar(b.icao, dia, { src: 'offvoos-colado', ts: Date.now(), ignorados: r.ignorados, flights: r.flights })) return aviso('Não foi possível salvar neste aparelho.');
+    manda(b.icao, dia);
     fechar(); render(); say(r.flights.length + ' voos de ' + b.nome + ' em ' + P.br(dia) + (r.ignorados ? ' · ' + r.ignorados + ' não lidos' : ''));
   }
 
@@ -289,21 +290,63 @@ body:has(#vod) #v-drops-launch{display:none!important}
     say(t + ': ' + c);
     try { if (root.Notification && root.Notification.permission === 'granted') root.navigator.serviceWorker.getRegistration().then(function (r) { if (r) r.showNotification('V-OPS · ' + t, { body: c, icon: 'icon-192-v2.png', tag: 'offvoos-' + t + c }); }).catch(function () {}); } catch (e) {}
   }
+  /* ---------- equipe: quem carrega grava na nuvem, os outros recebem ---------- */
+  function nuvem() { var C = root.VOPSCloud; return C && C.offvoos || null; }
+  function manda(icao, dia) {
+    var N = nuvem(), g = N && dia === hoje() && P.ler(icao, dia);
+    return g && g.src !== 'offvoos-equipe' ? N.enviar(icao, dia, g.ts, g.flights) : Promise.resolve(false);
+  }
+  function recebe(icao, d) {
+    if (d.dia !== hoje() || d.ts > Date.now() + 6e5) return false;
+    var g = P.ler(icao, d.dia), L = P.daEquipe(d.txt); if (!L.length || g && g.ts >= d.ts) return false;
+    guardar(icao, d.dia, { src: 'offvoos-equipe', ts: d.ts, ignorados: 0, flights: L }); if (livre()) render(); return true;
+  }
+  /* Com a equipe ligada, o aparelho que tem o link também atualiza os outros aeroportos, no máximo a cada 10 min. */
+  var vez = {};
+  function outros() {
+    var N = nuvem(), u = link(), eu = A.atual().icao; if (!N || !u || !N.estado().ligado) return Promise.resolve();
+    return A.bases().filter(function (b) { return b.off && b.icao !== eu && Date.now() - (vez[b.icao] || 0) > 6e5; }).reduce(function (p, b) {
+      vez[b.icao] = Date.now(); return p.then(function () { return busca(u, b); }).catch(function () {});
+    }, Promise.resolve());
+  }
+  function busca(u, b) {
+    return root.fetch(u + '&b=' + b.off, { credentials: 'omit', referrerPolicy: 'no-referrer' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
+      if (!j.ok || !j.dados) return j;
+      var ds = P.doServidor(j.dados.voos); Object.keys(ds).forEach(function (d) { var g = P.ler(b.icao, d); if (!g || g.ts < j.dados.ts) guardar(b.icao, d, { src: 'offvoos-servidor', ts: j.dados.ts, ignorados: 0, flights: ds[d] }); });
+      manda(b.icao, hoje()); return j;
+    });
+  }
+  function pintaEquipe() {
+    var N = nuvem(), e = doc.getElementById('ofv-eq'); if (e) e.innerHTML = equipeHTML();
+    if (N && N.estado().ligado && A && P) { N.observar(A.atual().icao); manda(A.atual().icao, hoje()); outros(); }
+  }
+  function equipeHTML() {
+    var C = root.VOPSCloud, N = nuvem(), adm = false; try { adm = C.isAdmin(); } catch (x) {} if (!adm || !N) return '';
+    var e = N.estado();
+    return '<hr style="margin:14px 0"><b>Mostrar para toda a equipe: ' + (e.ligado ? 'ligado' : 'desligado') + '</b><p class="sm" style="margin-top:6px">Quando alguém carrega um aeroporto, pelo script ou colando a página, a equipe inteira recebe. Seu link e sua chave não vão para ninguém. A leitura do script só chega aos outros enquanto o V-OPS estiver aberto em um aparelho com o link.</p>'
+      + '<p class="sm"><b>Antes de ligar:</b> os termos do Offvoos aceitam uso pessoal ou de pesquisa, com moderação. Para uso em produção, eles pedem contato antes. <a href="https://offvoos.com.br/termos" target="_blank" rel="noopener noreferrer">Ler os termos</a></p>'
+      + (e.semRegra ? '<p class="sm"><b>Falta publicar as regras novas no Firebase.</b> Até lá este botão não funciona.</p>' : '')
+      + '<button' + (e.ligado ? '' : ' class="p"') + ' onclick="VOPSDashboard.ligarEquipe(' + !e.ligado + ')">' + (e.ligado ? 'Desligar para a equipe' : 'Ligar para a equipe') + '</button><div id="ofv-eqst" class="sm" role="status"></div>';
+  }
+  function ligarEquipe(sim) {
+    var s = function (t) { var e = doc.getElementById('ofv-eqst'); if (e) e.textContent = t; }; s('Salvando…');
+    return nuvem().ligar(sim).then(function () { s(''); say(sim ? 'Offvoos ligado para a equipe.' : 'Offvoos desligado para a equipe.'); return true; }, function () { s('Não salvei. Confira a internet e se as regras novas estão publicadas no Firebase.'); return false; });
+  }
   function puxar(forcar) {
-    var u = link(), b = A.atual(), t = Date.now();
+    var u = link(), b = A.atual(), t = Date.now(); if (nuvem()) nuvem().observar(b.icao);
     if (!u || auto.on || !b.off || (!forcar && t - auto.ts < 3 * 60000) || root.navigator.onLine === false) return Promise.resolve(false);
     auto.on = true; auto.ts = t;
-    return root.fetch(u + '&b=' + b.off, { credentials: 'omit', referrerPolicy: 'no-referrer' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
+    return busca(u, b).then(function (j) {
       if (!j.ok) { auto.erro = j.err === 'link' ? 'O link não foi aceito. Confira em Configurações.' : 'Este aeroporto não está ligado no script.'; return; }
       auto.erro = j.erro || ''; if (!j.dados) { auto.erro = auto.erro || 'O script ainda não leu nenhuma página hoje.'; return; }
-      var ds = P.doServidor(j.dados.voos); Object.keys(ds).forEach(function (d) { var g = P.ler(b.icao, d); if (!g || g.ts < j.dados.ts) guardar(b.icao, d, { src: 'offvoos-servidor', ts: j.dados.ts, ignorados: 0, flights: ds[d] }); });
+      outros();
     }).catch(function () { auto.erro = 'Sem resposta do script da sua conta Google.'; }).then(function () { auto.on = false; if (livre()) render(); return !auto.erro; });
   }
   function livre() { var v = doc.getElementById('vod'); return v && !st.dlg && !v.contains(doc.activeElement) && !v.querySelector('details[open]'); }
-  /* Cartão de Configurações: só para o administrador, porque o Offvoos ainda não autorizou o uso pela equipe. */
+  /* Cartão de Configurações: só para o administrador. A equipe só recebe se ele ligar. */
   function cartaoAuto() {
     var adm = false; try { adm = !!root.VOPSCloud.isAdmin(); } catch (e) {} if (!adm && !link()) return '';
-    return '<div class="cd"><b>Offvoos automático (uso pessoal)</b><p class="sm" style="margin-top:6px">Um script na sua conta Google lê o Offvoos a cada 10 minutos e o V-OPS recebe sozinho. Este link é só seu: para a equipe usar, o Offvoos precisa autorizar.</p><label class="sm" for="ofv-link">Link do seu script</label><input id="ofv-link" type="password" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec?k=…" value="' + esc(link()) + '"><div class="row" style="margin-top:8px"><button class="p" onclick="VOPSDashboard.salvarLink()">Salvar e testar</button><a href="https://github.com/frostyvex/v-ops/blob/site/apps-script-offvoos.gs" target="_blank" rel="noopener noreferrer">Ver o script e o passo a passo</a></div><div id="ofv-st" class="sm" role="status"></div></div>';
+    return '<div class="cd"><b>Offvoos automático</b><p class="sm" style="margin-top:6px">Um script na sua conta Google lê o Offvoos a cada 10 minutos e o V-OPS recebe sozinho. Este link é só seu: não passe para ninguém.</p><label class="sm" for="ofv-link">Link do seu script</label><input id="ofv-link" type="password" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec?k=…" value="' + esc(link()) + '"><div class="row" style="margin-top:8px"><button class="p" onclick="VOPSDashboard.salvarLink()">Salvar e testar</button><a href="https://github.com/frostyvex/v-ops/blob/site/apps-script-offvoos.gs" target="_blank" rel="noopener noreferrer">Ver o script e o passo a passo</a></div><div id="ofv-st" class="sm" role="status"></div><div id="ofv-eq">' + equipeHTML() + '</div></div>';
   }
   function salvarLink() {
     var u = doc.getElementById('ofv-link').value.trim(), e = doc.getElementById('ofv-st');
@@ -377,5 +420,5 @@ body:has(#vod) #v-drops-launch{display:none!important}
     setTimeout(function () { if (P && A) puxar(); }, 4000);
   }
   function open() { st.dia = hoje(); render(); if (P && A) { clima(); puxar(); } }
-  root.VOPSDashboard = { open: open, render: render, refresh: render, openFlight: openFlight, newFlight: newFlight, copy: copy, assumir: assumir, colar: lerProg, cartaoAuto: cartaoAuto, salvarLink: salvarLink, puxar: puxar, avisos: avisos, selecionar: function (k) { st.sel = k; render(); }, dados: function () { return dados(); }, estado: st };
+  root.VOPSDashboard = { open: open, render: render, refresh: render, openFlight: openFlight, newFlight: newFlight, copy: copy, assumir: assumir, colar: lerProg, cartaoAuto: cartaoAuto, salvarLink: salvarLink, puxar: puxar, recebe: recebe, pintaEquipe: pintaEquipe, ligarEquipe: ligarEquipe, avisos: avisos, selecionar: function (k) { st.sel = k; render(); }, dados: function () { return dados(); }, estado: st };
 })(typeof window !== 'undefined' ? window : null, typeof document !== 'undefined' ? document : null);

@@ -62,6 +62,29 @@ service cloud.firestore {
       allow list, write: if false;
     }
 
+    /* Programação do Offvoos para a equipe. /offvoos/ajuste liga e desliga (só administrador). Um documento por aeroporto:
+       com o ajuste ligado, a equipe lê e quem carregar uma leitura mais nova grava. Não há passageiros nem dados pessoais. */
+    function offvoosLigado() {
+      return exists(/databases/$(database)/documents/offvoos/ajuste)
+        && get(/databases/$(database)/documents/offvoos/ajuste).data.ligado == true;
+    }
+    match /offvoos/{icao} {
+      allow get: if (admin() || equipe()) && (icao == 'ajuste' || offvoosLigado());
+      allow create, update: if
+        (icao == 'ajuste' && admin()
+          && request.resource.data.keys().hasOnly(['schema', 'ligado', 'upd'])
+          && request.resource.data.ligado is bool)
+        || (icao.matches('^S[A-Z]{3}$') && (admin() || equipe()) && offvoosLigado()
+          && request.resource.data.keys().hasOnly(['schema', 'ts', 'dia', 'txt'])
+          && request.resource.data.schema == 1
+          && request.resource.data.ts is number
+          && request.resource.data.ts <= request.time.toMillis() + 600000
+          && (resource == null || request.resource.data.ts > resource.data.ts)
+          && request.resource.data.dia is string && request.resource.data.dia.size() == 10
+          && request.resource.data.txt is string && request.resource.data.txt.size() <= 200000);
+      allow list, delete: if false;
+    }
+
     /* Listas compartilhadas: a equipe lê; só o administrador grava. Um único documento: /config/listas */
     match /config/{docId} {
       allow read: if admin() || equipe();
