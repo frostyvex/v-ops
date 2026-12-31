@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.43.3)
+# V-OPS · Estado da implementação (4.44.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -82,3 +82,10 @@ Validado só no Chromium. Edge, Firefox, Safari e celulares reais não foram tes
 - Petrobras: ida ou retorno vem do trecho em que a linha está, não da metade da lista. Aceita passaporte.
 - Número pulado ou ilegível vira aviso. Passageiros de outra unidade no mesmo voo ficam fora e são contados no aviso.
 - Amostras com nomes fictícios: `tests/manifestos/s12` a `s14`.
+
+## Painel de voos da Petrobras (4.44.0)
+
+- Complemento do Offvoos, por decisão do Caio: confere e acrescenta, nunca troca um dado do Offvoos. Só por copiar e colar (aba Partidas), na mesma janela do Offvoos. Fica no aparelho, na chave `vops_ptbr_v1`.
+- Voo é o mesmo pelo número de atendimento. São comparados horário, situação fora da programação, companhia, modelo e destino. O texto copiado não traz prefixo nem motivo de transferência.
+- Voo que só existe no painel entra na lista com a marca "Petrobras" e pode ser assumido; quando aparece no Offvoos, vale o do Offvoos.
+- A aba Chegadas tem o mesmo desenho e é recusada quando os horários não batem com o que já está salvo. Sem nada salvo antes, não dá para perceber.

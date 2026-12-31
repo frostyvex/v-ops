@@ -149,6 +149,72 @@
     return o;
   }
 
+  /* ───────── Painel de voos da Petrobras: complemento, colado pela pessoa. Nunca troca nada do Offvoos. ─────────
+     O texto copiado não traz o prefixo da aeronave nem o motivo da transferência. */
+  var KEY_PT = 'vops_ptbr_v1';
+  var AEROP = [['JACAREPAGUA', 'SBJR'], ['MARICA', 'SBMI'], ['CABO FRIO', 'SBCB'], ['MACAE', 'SBME'], ['SAO TOME', 'SBFS'], ['FAROL DE SAO TOME', 'SBFS'], ['VITORIA', 'SBVT']];
+  function basePt(s) { var n = semAcento(s); return (AEROP.filter(function (a) { return n === a[0] || n.indexOf(a[0] + ' ') === 0 || n.indexOf(a[0] + '-') === 0; })[0] || [])[1] || ''; }
+  function parsePetrobras(texto) {
+    var L = String(texto || '').replace(/\r/g, '').split(/[\n\t]/).map(function (s) { return s.replace(/\u00a0/g, ' ').trim(); }).filter(Boolean), at = [], out = { ts: 0, bases: {}, total: 0, lidos: 0, fora: 0, ignorados: 0 };
+    var DH = /^(\d{2}\/\d{2}\/\d{4}) (\d{2}:\d{2})(?::\d{2})?$/;
+    L.forEach(function (s, i) {
+      if (DH.test(s)) at.push(i);
+      var u = /ltima informa.*?(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2})/i.exec(s); if (u) out.ts = new Date(+u[3], u[2] - 1, +u[1], +u[4], +u[5]).getTime();
+    });
+    at.forEach(function (a, x) {
+      var m = DH.exec(L[a]), R = L.slice(a + 1, x + 1 < at.length ? at[x + 1] : a + 9), n = -1, s = -1; out.total++;
+      R.forEach(function (t, i) { if (n < 0 && i > 0 && /^\d{6,14}$/.test(t)) n = i; else if (n >= 0 && s < 0 && i > n && SIT[semAcento(t)]) s = i; });
+      if (n > 0 && s < 0) R.slice(n + 1, n + 3).forEach(function (t, i) { if (/\d/.test(t) && R[n + i + 2] && /^[^\d]{3,40}$/.test(R[n + i + 2])) s = n + i + 2; });   /* situação que o V-OPS não conhece: vem logo depois do modelo */
+      var dia = brIso(m[1]), etd = hora(m[2]);
+      if (n < 1 || !dia || !etd || s < 0) { out.ignorados++; return; }
+      var b = basePt(R[0]); if (!b) { out.fora++; return; }
+      var meio = R.slice(n + 1, s), v = { num: R[n], etd: etd, dep: '', prefix: '', model: '', cia: '', dests: R.slice(1, n).join(' / ').split(/\s*\/\s*/).filter(Boolean).slice(0, 6).map(function (c) { return { c: c.slice(0, 16), n: '' }; }), sit: SIT[semAcento(R[s])] || 'previsto', pouso: '', pousoPrev: '' };
+      if (!SIT[semAcento(R[s])]) v.sitPt = R[s].slice(0, 40);
+      meio.forEach(function (t) { if (/\d/.test(t)) v.model = t.slice(0, 20); else if (!v.cia) v.cia = t.slice(0, 40); });
+      if (!v.dests.length) { out.ignorados++; return; }
+      v.unit = unidadeDoVoo(v.dests); out.lidos++;
+      var B = out.bases[b] = out.bases[b] || {}; (B[dia] = B[dia] || []).push(v);
+    });
+    return out;
+  }
+  function tudoPt() { try { var o = JSON.parse(store().getItem(KEY_PT) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
+  function lerPt(base, dia) { var o = tudoPt()[base + '|' + dia]; return o && Array.isArray(o.flights) ? o : null; }
+  function gravarPt(r) {
+    var o = tudoPt(), lim = new Date(); lim.setDate(lim.getDate() - DIAS); lim = iso(lim);
+    Object.keys(o).forEach(function (k) { if (k.split('|')[1] < lim) delete o[k]; });
+    Object.keys(r.bases).forEach(function (b) { Object.keys(r.bases[b]).forEach(function (d) { o[b + '|' + d] = { ts: r.ts || Date.now(), flights: r.bases[b][d] }; }); });
+    try { store().setItem(KEY_PT, JSON.stringify(o)); return true; } catch (e) { return false; }
+  }
+  function zeros(n) { return String(n || '').replace(/^0+/, ''); }
+  /* Voo do painel que corresponde a um voo do Offvoos: pelo número; sem número em um dos lados, por horário e destino iguais. */
+  function parPt(v, pts) {
+    return (pts || []).filter(function (p) { return v.num && zeros(p.num) === zeros(v.num); })[0] ||
+      (v.num ? null : (pts || []).filter(function (p) { return p.etd === v.etd && p.dests.some(function (d) { return v.dests.some(function (e) { return semAcento(e.c) === semAcento(d.c); }); }); })[0]) || null;
+  }
+  function cia1(s) { return semAcento(s).split(/[^A-Z]+/)[0]; }
+  function mod(s) { return semAcento(s).replace(/[^A-Z0-9]/g, ''); }
+  /* O que o painel da Petrobras diz de diferente. Lista vazia = confere. */
+  function difPt(v, p) {
+    var o = []; if (!v || !p) return o;
+    if (p.etd !== v.etd) o.push('saída às ' + p.etd + ' (no Offvoos, ' + v.etd + ')');
+    if (p.sitPt) o.push('situação “' + p.sitPt + '” (no Offvoos, ' + SITTXT[v.sit].toLowerCase() + ')');
+    else if ((FORA.indexOf(p.sit) >= 0) !== (FORA.indexOf(v.sit) >= 0) || FORA.indexOf(p.sit) >= 0 && p.sit !== v.sit) o.push('situação ' + SITTXT[p.sit].toLowerCase() + ' (no Offvoos, ' + SITTXT[v.sit].toLowerCase() + ')');
+    if (p.cia && v.cia && cia1(p.cia) !== cia1(v.cia)) o.push('companhia ' + p.cia + ' (no Offvoos, ' + v.cia + ')');
+    if (p.model && v.model && mod(p.model) !== mod(v.model)) o.push('modelo ' + p.model + ' (no Offvoos, ' + v.model + ')');
+    if (v.dests.length && !p.dests.some(function (d) { return v.dests.some(function (e) { return semAcento(e.c) === semAcento(d.c); }); }) && !(p.unit && p.unit === v.unit)) o.push('destino ' + p.dests.map(function (d) { return d.c; }).join(' + ') + ' (no Offvoos, ' + v.dests.map(function (d) { return d.c; }).join(' + ') + ')');
+    return o;
+  }
+  /* A aba Chegadas tem o mesmo desenho, com a hora do retorno. Se quase todos os voos em comum saem em outro horário, é ela. */
+  function pareceChegadas(r) {
+    var n = 0, longe = 0, X = {}, junta = function (o) { Object.keys(o).forEach(function (k) { (o[k].flights || []).forEach(function (v) { if (v.num) (X[zeros(v.num)] = X[zeros(v.num)] || []).push(k.split('|')[1] + ' ' + v.etd); }); }); };
+    junta(tudoPt()); junta(tudo());
+    Object.keys(r.bases).forEach(function (b) { Object.keys(r.bases[b]).forEach(function (d) { r.bases[b][d].forEach(function (p) {
+      var h = X[zeros(p.num)]; if (!h) return; n++;
+      if (h.every(function (q) { return q.slice(0, 10) !== d || Math.abs(min(q.slice(11)) - min(p.etd)) > 60; })) longe++;
+    }); }); });
+    return n >= 3 && longe / n > 0.7;
+  }
+
   function store() { return root && root.localStorage; }
   function tudo() { try { var o = JSON.parse(store().getItem(KEY) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
   function ler(base, dia) { var o = tudo()[base + '|' + dia]; return o && Array.isArray(o.flights) ? o : null; }
@@ -251,5 +317,5 @@
     return r;
   }
 
-  return { FORA: FORA, doServidor: doServidor, daEquipe: daEquipe, mudancas: mudancas, SOLO: SOLO, aeronave: aeronave, juntar: juntar, hm: hm, ATIVO: ATIVO, MODEC: MODEC, SBM: SBM, SITTXT: SITTXT, unidade: unidade, unidadeDoVoo: unidadeDoVoo, grupo: grupo, parseOffvoos: parseOffvoos, ler: ler, gravar: gravar, apagar: apagar, mesmo: mesmo, anterior: anterior, min: min, iso: iso, br: br, brIso: brIso, KEY: KEY };
+  return { parsePetrobras: parsePetrobras, lerPt: lerPt, gravarPt: gravarPt, parPt: parPt, difPt: difPt, pareceChegadas: pareceChegadas, KEY_PT: KEY_PT, FORA: FORA, doServidor: doServidor, daEquipe: daEquipe, mudancas: mudancas, SOLO: SOLO, aeronave: aeronave, juntar: juntar, hm: hm, ATIVO: ATIVO, MODEC: MODEC, SBM: SBM, SITTXT: SITTXT, unidade: unidade, unidadeDoVoo: unidadeDoVoo, grupo: grupo, parseOffvoos: parseOffvoos, ler: ler, gravar: gravar, apagar: apagar, mesmo: mesmo, anterior: anterior, min: min, iso: iso, br: br, brIso: brIso, KEY: KEY };
 });
