@@ -89,3 +89,7 @@ Validado só no Chromium. Edge, Firefox, Safari e celulares reais não foram tes
 - Voo é o mesmo pelo número de atendimento. São comparados horário, situação fora da programação, companhia, modelo e destino. O texto copiado não traz prefixo nem motivo de transferência.
 - Voo que só existe no painel entra na lista com a marca "Petrobras" e pode ser assumido; quando aparece no Offvoos, vale o do Offvoos.
 - A aba Chegadas tem o mesmo desenho e é recusada quando os horários não batem com o que já está salvo. Sem nada salvo antes, não dá para perceber.
+
+## Versão das regras do Firebase
+
+A primeira linha de `firestore.rules` traz a versão do app em que as regras mudaram pela última vez. Só troque esse número quando mudar alguma regra; ao entregar regras ao Caio, diga a versão no início da mensagem.

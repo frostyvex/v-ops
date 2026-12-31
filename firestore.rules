@@ -1,3 +1,4 @@
+// ═══ REGRAS DO FIREBASE · VERSÃO 4.43.0 ═══  Só cole de novo se este número for maior que o do console.
 rules_version = '2';
 
 /* ══════════════════════════════════════════════════════════════════════════
