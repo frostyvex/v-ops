@@ -10,7 +10,7 @@ nz=lambda s:unicodedata.normalize('NFD',s).encode('ascii','ignore').decode().low
 ANO=str(datetime.date.today().year)
 G="document.getElementById('vops-gate')&&document.getElementById('vops-gate').remove();document.documentElement.removeAttribute('data-vops-gate')"
 SPLASH="[...document.querySelectorAll('body *')].forEach(e=>{if(e.id==='vops-splash')e.style.display='none'})"
-PARSE="t=>{const o=parse(t,'');return {m:o.m,ida:o.ida.map(p=>[p.n,p.e,p.c]),ret:o.ret.map(p=>[p.n,p.e,p.c]),al:o.al,troca:o.man.troca}}"
+PARSE="t=>{const o=parse(t,'');return {m:o.m,ida:o.ida.map(p=>[p.n,p.e,p.c]),ret:o.ret.map(p=>[p.n,p.e,p.c]),fim:Object.fromEntries([...o.ida,...o.ret].map(p=>[p.n,p.d||''])),al:o.al,troca:o.man.troca}}"
 srv=subprocess.Popen(['python3','-m','http.server',PORT],cwd=ROOT,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1.5)
 res=[];errs=[]
 def ok(n,c,d=''): res.append(bool(c)); print(('OK   ' if c else 'FALHA'),n,d)
@@ -35,6 +35,8 @@ try:
         if 'cia' in e: ok(f'{nome}: companhia {e["cia"]}',m['cia']==e['cia'],m['cia'])
         for n,emp in e.get('empresas',{}).items():
             p=[x for x in r['ida']+r['ret'] if nz(x[0])==nz(n)]; ok(f'{nome}: {n} → {emp}',p and nz(p[0][1]).startswith(nz(emp)),str(p[0][1]) if p else 'não lido')
+        for n,fim in e.get('finais',{}).items(): ok(f'{nome}: final do documento de {n}',r['fim'].get(n)==fim,str(r['fim'].get(n)))
+        if 'alertas' in e: ok(f'{nome}: avisos esperados, sem sobra',len(r['al'])==len(e['alertas']) and all(any(q in a for a in r['al']) for q in e['alertas']),str(r['al']))
         if e.get('retorno_sem_empresa'): ok(f'{nome}: retorno sem empresa ligada (colunas separadas), com aviso',all(x[1]=='Empresa não informada' for x in r['ret']) and any('não consegui ligar' in a for a in r['al']))
     ok(f'total de nomes lidos nas {len(ESP)} amostras: {hit} de {tot}',hit==tot)
     # ---- a tela Conferir pergunta Ida ou Retorno quando o texto não diz

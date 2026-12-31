@@ -1,0 +1,113 @@
+FLIGHT MANIFEST
+DATE
+05/01/2027 -
+FLIGHT NUMBER
+999 - 05JAN2027
+PREFIX
+PR-OOV
+ETD / ETA
+12:30 / 15:15
+ROUTE
+SBJR - Jacarepaguá > NO102 > MV27 - Cidade de Caraguatatuba > SBJR - Jacarepaguá
+SBJR - JACAREPAGUÁ > NO102
+Passengers
+Nº Name Company Position Document From To Weight
+(Kg)
+Luggage
+(Kg)
+1 Eren Titan Yeager
+Priner Pintor Industrial ***.***.001-01 SBJR -
+Jacarepaguá
+MV27 - Cidade de
+Caraguatatuba
+80 10
+2 Satoru Gojo Infinito
+Modec Production Operator LIM10002 SBJR -
+Jacarepaguá
+MV27 - Cidade de
+Caraguatatuba
+80 10
+3 Maomao Boticaria Veneno
+Sodexo Energia E Recursos Cozinheiro ***.***.001-03 SBJR -
+Jacarepaguá
+MV27 - Cidade de
+Caraguatatuba
+80 10
+4 Jinx Foguete Zaun
+Totalenergies Surveyor ***.***.002-01 SBJR -
+Jacarepaguá
+NO102
+80 10
+240 30
+Total (Pax + Lug): 270 Kg
+Cargo
+Nº TS Description
+70001 Mru
+NO102 > MV27 - CIDADE DE CARAGUATATUBA
+Passengers
+Nº Name Company Position Document From To Weight
+(Kg)
+Luggage
+(Kg)
+1 Vi Soco Forte
+Sodexo Energia E Recursos Cozinheiro ***.***.004-01 NO102
+SBJR -
+Jacarepaguá
+80 10
+2 Eren Titan Yeager
+Priner Pintor Industrial ***.***.001-01 SBJR -
+Jacarepaguá
+MV27 - Cidade de
+Caraguatatuba
+80 10
+3 Satoru Gojo Infinito
+Modec Production Operator LIM10002 SBJR -
+Jacarepaguá
+MV27 - Cidade de
+Caraguatatuba
+80 10
+4 Maomao Boticaria Veneno
+Sodexo Energia E Recursos Cozinheiro ***.***.001-03 SBJR -
+Jacarepaguá
+MV27 - Cidade de
+Caraguatatuba
+80 10
+240 30
+Total (Pax + Lug): 270 Kg
+MV27 - CIDADE DE CARAGUATATUBA > SBJR - JACAREPAGUÁ
+Passengers
+Nº Name Company Position Document From To Weight
+(Kg)
+Luggage
+(Kg)
+1 Geralt Rivia Banho
+Modec Csr 23WX54321 MV27 - Cidade de
+Caraguatatuba
+SBJR -
+Jacarepaguá
+80 10
+2 Astarion Vampiro Elegante
+Priner Montador De Andaimes ***.***.003-02 MV27 - Cidade de
+Caraguatatuba
+SBJR -
+Jacarepaguá
+80 10
+3 Johnny Silverhand Barulho
+Modec Radio Operator - MV27 - Cidade de
+Caraguatatuba
+SBJR -
+Jacarepaguá
+80 10
+4 Lydia Carrega Fardos
+Priner Chefe De Montagem ***.***.003-04 MV27 - Cidade de
+Caraguatatuba
+SBJR -
+Jacarepaguá
+80 10
+5 Vi Soco Forte
+Sodexo Energia E Recursos Cozinheiro ***.***.004-01 NO102
+SBJR -
+Jacarepaguá
+80 10
+240 30
+Total (Pax + Lug): 270 Kg

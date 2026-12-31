@@ -75,3 +75,10 @@ Validado só no Chromium. Edge, Firefox, Safari e celulares reais não foram tes
 - Não vai para `/uso`: nome, telefone ou documento de passageiro, texto entre aspas, links completos e chaves. `limpa()` faz a limpeza por padrões; ao mexer nela, rode `tests/uso-4_43_0.test.js`.
 - A pessoa é avisada antes do primeiro envio e vê o próprio resumo em Configurações.
 - O que passa de 30 dias é apagado quando um administrador abre Uso ou Erros.
+
+## Leitura de manifestos (4.43.2)
+
+- Equinor e TotalEnergies: uma linha por passageiro, separada pela numeração. Aceita CPF, CPF mascarado, passaporte ou documento vazio.
+- Petrobras: ida ou retorno vem do trecho em que a linha está, não da metade da lista. Aceita passaporte.
+- Número pulado ou ilegível vira aviso. Passageiros de outra unidade no mesmo voo ficam fora e são contados no aviso.
+- Amostras com nomes fictícios: `tests/manifestos/s12` a `s14`.
