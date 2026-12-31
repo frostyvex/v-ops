@@ -272,7 +272,7 @@ test('controle de observação salva Sim/Não e mantém o texto para reativaçã
   const on=API.buildRecord(d,{aircraftCatalog:AC,unitCatalog:UN,preposto:'Badera Mohamed'});
   assert.strictEqual(on.values[13],'Conferido no Aerojac');
 });
-test('versão avançada do build 4.35.3', () => assert(version.includes("self.VOPS_VERSAO='4.35.8'")));
+test('versão avançada do build 4.35.3', () => assert(version.includes("self.VOPS_VERSAO='4.35.9'")));
 console.log('\n'+count+' testes de exportação tabulada passaram.');
 
 
