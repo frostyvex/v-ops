@@ -671,6 +671,15 @@
     return out;
   }
 
+  /* Documento só serve para separar homônimos: guarda no máximo os 5 últimos caracteres, só letras e números. */
+  function docFim(d) { return String(d == null ? '' : d).replace(/[^0-9A-Za-z]/g, '').slice(-5).toUpperCase(); }
+  function limpaDoc(v) {
+    if (!v || typeof v !== 'object' || v.d == null || v.d === docFim(v.d)) return v;
+    var o = {}; Object.keys(v).forEach(function (k) { o[k] = v[k]; });
+    o.d = docFim(v.d) || undefined;
+    return o;
+  }
+
   /* Junta duas versões das preferências. A edição mais recente de cada passageiro vence;
      uma exclusão mais nova que a edição apaga a memória nos dois lados. */
   function mergePrefsData(a, b) {
@@ -684,7 +693,7 @@
         var v = m[k];
         if (!v || typeof v !== 'object') return;
         var cur = pm[k];
-        if (!cur || (v.u || 0) > (cur.u || 0)) pm[k] = v;
+        if (!cur || (v.u || 0) > (cur.u || 0)) pm[k] = limpaDoc(v);
       });
     });
     Object.keys(pm).forEach(function (k) { if ((pmd[k] || 0) >= (pm[k].u || 0)) delete pm[k]; });
@@ -866,7 +875,7 @@
     var uid = st.uid, sp = jget(spKey(uid), {}), pm = jget(K_PM, {}), pmd = jget(K_PMD, {}), todo = [];
     Object.keys(pm).forEach(function (k) {
       var v = pm[k];
-      if (v && (v.u || 0) > (sp[k] || 0)) todo.push({ schema: SCHEMA, k: k, u: v.u || 0, n: String(v.n || k), e: String(v.e || ''), c: String(v.c || ''), t: String(v.t || ''), d: String(v.d || ''), del: false });
+      if (v && (v.u || 0) > (sp[k] || 0)) todo.push({ schema: SCHEMA, k: k, u: v.u || 0, n: String(v.n || k), e: String(v.e || ''), c: String(v.c || ''), t: String(v.t || ''), d: docFim(v.d), del: false });
     });
     Object.keys(pmd).forEach(function (k) {
       if (!pm[k] && (pmd[k] || 0) > (sp[k] || 0)) todo.push({ schema: SCHEMA, k: k, u: pmd[k] || 0, n: '', e: '', c: '', t: '', d: '', del: true });
@@ -893,7 +902,7 @@
       if (u > since) since = u;
       if (u > (sp[d.k] || 0)) sp[d.k] = u;                            /* não reenviar o que veio da equipe */
       if (d.del) remote.pmd[d.k] = u;
-      else remote.pm[d.k] = { n: d.n || d.k, e: d.e || undefined, c: d.c || undefined, t: d.t || undefined, d: d.d || undefined, u: u };
+      else remote.pm[d.k] = { n: d.n || d.k, e: d.e || undefined, c: d.c || undefined, t: d.t || undefined, d: docFim(d.d) || undefined, u: u };
       n++;
     });
     if (!n) return;
@@ -1195,8 +1204,11 @@
     if (!obj.voos || typeof obj.voos !== 'object') errs.push('Não há voos no arquivo.');
     var ids = obj.voos ? Object.keys(obj.voos) : [];
     var ruins = ids.filter(function (id) { var v = obj.voos[id]; return !v || typeof v !== 'object'; });
+    /* Id fora do padrão (ou igual ao nome de uma configuração) não vem de um backup gerado pelo V-OPS. */
+    ruins = ruins.concat(ids.filter(function (id) { return ruins.indexOf(id) < 0 && !isFlightKey(K_FLIGHT + id); }));
     if (ruins.length) errs.push(ruins.length + ' registro(s) com formato inválido.');
     if (obj.programados != null && !Array.isArray(obj.programados)) errs.push('Lista de próximos voos inválida.');
+    else if ((obj.programados || []).some(function (p) { return !p || typeof p !== 'object' || !isFlightKey(K_FLIGHT + p.id); })) errs.push('Lista de próximos voos com registro inválido.');
     if (obj.comunicacoes != null && typeof obj.comunicacoes !== 'object') errs.push('Biblioteca de comunicações inválida.');
     return { ok: errs.length === 0, erros: errs, total: ids.length, passageiros: countPax(obj.voos || {}) };
   }
@@ -1220,7 +1232,7 @@
     if (obj.comunicacoes && typeof obj.comunicacoes === 'object') jset(K_CM, obj.comunicacoes);
     if (obj.prefs) {
       var pm = jget(K_PM, {});
-      Object.keys(obj.prefs.pm || {}).forEach(function (k) { if (!pm[k]) pm[k] = obj.prefs.pm[k]; });
+      Object.keys(obj.prefs.pm || {}).forEach(function (k) { if (!pm[k]) pm[k] = limpaDoc(obj.prefs.pm[k]); });
       jset(K_PM, pm);
       var ce = jget(K_CE, []);
       (obj.prefs.ce || []).forEach(function (n) { if (n && ce.indexOf(n) < 0) ce.push(n); });

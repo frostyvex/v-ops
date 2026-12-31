@@ -1,7 +1,7 @@
 /**
  * V-OPS · LEITURA AUTOMÁTICA DO OFFVOOS (Google Apps Script) — USO PESSOAL
- * Roda sozinho na SUA conta Google: a cada 5 minutos, das 5h às 20h, abre a página pública do aeroporto no Offvoos,
- * guarda só a lista de voos e entrega ao seu V-OPS. Não há passageiros nem dados pessoais nesses dados.
+ * Roda sozinho na SUA conta Google: a cada 10 minutos, das 5h às 20h, abre as páginas públicas dos aeroportos no Offvoos,
+ * guarda só as listas de voos e entrega ao seu V-OPS. Não há passageiros nem dados pessoais nesses dados.
  *
  * Termos do Offvoos (https://offvoos.com.br/termos): "Uso programático moderado para fins pessoais ou de pesquisa é tolerado.
  * Para integrações em produção, entre em contato." Por isso o link é só seu: não passe para a equipe antes do ok deles.
@@ -12,10 +12,11 @@
  *   2) Escolha a função "instalar" no alto → Executar → autorize com a sua conta.
  *   3) Implantar → Nova implantação → tipo "App da Web" → Executar como: Eu · Quem pode acessar: Qualquer pessoa → Implantar.
  *   4) Escolha a função "meuLink" → Executar → copie o link que aparece no registro e cole em V-OPS → Configurações → Offvoos automático.
+ * Para mudar os aeroportos depois: edite PAGINAS, salve, execute "instalar" e, em Implantar → Gerenciar implantações → lápis, escolha Nova versão. O link continua o mesmo.
  * Para desligar: execute a função "desligar".
  */
-const PAGINAS = ['jacarepagua'];   // outras: marica, cabo-frio, macae, sao-tome, vitoria
-const MINUTOS = 5, HORA_INI = 5, HORA_FIM = 20, FUSO = 'America/Sao_Paulo';
+const PAGINAS = ['jacarepagua', 'marica', 'cabo-frio', 'macae', 'sao-tome', 'vitoria'];   // apague os que não usar
+const MINUTOS = 10, HORA_INI = 5, HORA_FIM = 20, FUSO = 'America/Sao_Paulo';
 
 function instalar() {
   const p = PropertiesService.getScriptProperties();
@@ -39,9 +40,11 @@ function ler() {
 }
 function lerAgora_() {
   const c = CacheService.getScriptCache();
-  PAGINAS.forEach(pg => {
-    let erro = '';
-    try {
+  let parou = '';   // se o site recusar, não insiste nas outras páginas
+  PAGINAS.forEach((pg, i) => {
+    let erro = parou;
+    if (!parou) try {
+      if (i) Utilities.sleep(1500);
       const r = UrlFetchApp.fetch('https://offvoos.com.br/' + pg, { muteHttpExceptions: true }), st = r.getResponseCode();
       if (st === 200) {
         const voos = extrair(r.getContentText('UTF-8'));
@@ -49,7 +52,7 @@ function lerAgora_() {
         else erro = 'A página abriu, mas não achei voos.';
       } else {
         erro = 'O Offvoos respondeu ' + st + '.';
-        if (st === 403 || st === 429) PropertiesService.getScriptProperties().setProperty('PAUSA', String(Date.now() + 3600000));
+        if (st === 403 || st === 429) { parou = erro; PropertiesService.getScriptProperties().setProperty('PAUSA', String(Date.now() + 3600000)); }
       }
     } catch (e) { erro = 'Não consegui abrir o Offvoos.'; }
     c.put('e_' + pg, erro || '-', 21600);
