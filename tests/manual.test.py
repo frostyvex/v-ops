@@ -5,6 +5,7 @@ mais 3 casos de bloqueio) e testa nela. A pasta original nunca é alterada.
 Obs.: remove a tela de login do Google (data-vops-gate) para navegar sem conta real."""
 import sys,json,hashlib,subprocess,time,os,shutil,tempfile
 from playwright.sync_api import sync_playwright
+import _apoio  # bloqueia a rede externa e salva um preposto fictício
 SRC=sys.argv[1]; PORT=sys.argv[2] if len(sys.argv)>2 else '8898'
 ROOT=tempfile.mkdtemp(prefix='vops-manual-test-'); shutil.copytree(SRC,ROOT,dirs_exist_ok=True)
 def full(pid,t):

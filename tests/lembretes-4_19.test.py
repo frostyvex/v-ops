@@ -3,6 +3,7 @@ Uso: python3 tests/lembretes-4_19.test.py <pasta-do-app> [porta]   (Chromium/Pla
 O relógio do navegador é fixado em 03/12/2026 09:00."""
 import sys,subprocess,time
 from playwright.sync_api import sync_playwright
+import _apoio  # bloqueia a rede externa e salva um preposto fictício
 ROOT=sys.argv[1]; PORT=sys.argv[2] if len(sys.argv)>2 else '8919'
 srv=subprocess.Popen(['python3','-m','http.server',PORT],cwd=ROOT,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1.5)
 G="document.getElementById('vops-gate')&&document.getElementById('vops-gate').remove();document.documentElement.removeAttribute('data-vops-gate')"

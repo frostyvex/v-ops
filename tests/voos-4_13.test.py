@@ -2,6 +2,7 @@
 Uso: python3 tests/voos-4_13.test.py <pasta-do-app> [porta]   (Chromium/Playwright; remove a tela de login só para o teste)"""
 import sys,subprocess,time
 from playwright.sync_api import sync_playwright
+import _apoio  # bloqueia a rede externa e salva um preposto fictício
 ROOT=sys.argv[1]; PORT=sys.argv[2] if len(sys.argv)>2 else '8889'
 srv=subprocess.Popen(['python3','-m','http.server',PORT],cwd=ROOT,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1.5)
 G="document.getElementById('vops-gate')&&document.getElementById('vops-gate').remove();document.documentElement.removeAttribute('data-vops-gate');document.querySelectorAll('[id*=splash],[class*=splash]').forEach(e=>e.remove())"

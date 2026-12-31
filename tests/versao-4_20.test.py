@@ -2,6 +2,7 @@
 Uso: python3 tests/versao-4_20.test.py <pasta-do-app> [porta]   (Chromium/Playwright; remove a tela de login só para o teste)"""
 import sys,subprocess,time,re,os,shutil,tempfile
 from playwright.sync_api import sync_playwright
+import _apoio  # bloqueia a rede externa e salva um preposto fictício
 ROOT=os.path.abspath(sys.argv[1]); PORT=int(sys.argv[2]) if len(sys.argv)>2 else 8920
 G="document.getElementById('vops-gate')&&document.getElementById('vops-gate').remove();document.documentElement.removeAttribute('data-vops-gate')"
 res=[];errs=[]
@@ -12,10 +13,14 @@ print('  versão em versao.js:',V)
 # ---- estático: ninguém mais escreve o número na mão
 idx,sw=rd('index.html'),rd('sw.js')
 ok('versao.js tem um número no formato X.Y.Z',re.fullmatch(r'\d+\.\d+\.\d+',V))
-ok('index.html carrega versao.js antes do resto',idx.find('src="versao.js"')>0 and idx.find('src="versao.js"')<idx.find('src="firebase-config.js"'))
-ok('sw.js lê a versão de versao.js (importScripts) e não tem número escrito',"importScripts('versao.js')" in sw and 'self.VOPS_VERSAO' in sw and not re.search(r"v-ops-\d",sw))
+scripts=re.findall(r'<script[^>]*\bsrc="([^"?]+)',idx)
+ok('index.html carrega versao.js antes do resto',scripts[:1]==['versao.js'],str(scripts[:3]))
+# 4.35.5: o ?v= dos endereços evita arquivo velho no cache. Todos têm de ser iguais a versao.js.
+urls=re.findall(r'\?v=(\d+\.\d+\.\d+)',idx)+re.findall(r'\?v=(\d+\.\d+\.\d+)',sw)
+ok('todo ?v= de index.html e sw.js é igual a versao.js',bool(urls) and set(urls)=={V},str(set(urls)))
+ok('sw.js lê a versão de versao.js (importScripts) e não tem outro número escrito',f"importScripts('versao.js?v={V}')" in sw and 'self.VOPS_VERSAO' in sw and not re.search(r"v-ops-\d",sw))
 ok("sw.js guarda versao.js no cache offline","'./versao.js'" in sw)
-ok('index.html não tem "Versão X.Y.Z" nem "V-OPS X.Y.Z" escritos na mão',not re.search(r'(Vers[ãa]o|V-OPS)\s+\d+\.\d+\.\d+',idx))
+ok('index.html não tem "Versão X.Y.Z" nem "V-OPS X.Y.Z" escritos na mão (fora de comentários)',not re.search(r'(Vers[ãa]o|V-OPS)\s+\d+\.\d+\.\d+',re.sub(r'/\*.*?\*/|<!--.*?-->','',idx,flags=re.S)))
 ok('some o texto "base 8.2.1"','8.2.1' not in idx)
 def rodar(pasta,porta,esperado):
     srv=subprocess.Popen(['python3','-m','http.server',str(porta)],cwd=pasta,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1.5)

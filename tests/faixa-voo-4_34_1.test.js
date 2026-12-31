@@ -51,6 +51,6 @@ test('mantém identificação e título da aba para voo em operação', () => {
   assert(js.includes("' — V-OPS'"));
 });
 
-test('incrementa versão para 4.35.0', () => {
-  assert(version.includes("self.VOPS_VERSAO='4.35.5'"));
+test('versao.js no formato X.Y.Z', () => {
+  assert(/^self\.VOPS_VERSAO='\d+\.\d+\.\d+';/m.test(version));
 });
