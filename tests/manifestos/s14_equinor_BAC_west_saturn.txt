@@ -1,0 +1,64 @@
+FLIGHT MANIFEST
+DATE
+05/01/2027 - Tuesday
+FLIGHT NUMBER
+OMNI_050127-03
+PREFIX
+PR-OFK
+ETD / ETA
+14:00 / 16:35
+ROUTE
+SBJR (JPA) > West Saturn > FPSO Bacalhau > SBJR (JPA)
+SBJR (JPA) > WEST SATURN
+Passengers
+Nº Name Company Position Document From To Weight
+(Kg)
+Luggage
+(Kg)
+1 Tanjiro Nariz Kamado
+Modec Offshore Nurse ***.***.005-01 SBJR
+(JPA)
+FPSO
+Bacalhau
+80 10
+2 Triss Merigold Fogo
+Priner Inspetor ***.***.005-02 SBJR
+(JPA)
+West Saturn
+80 10
+240 30
+Total (Pax + Lug): 270 Kg
+WEST SATURN > FPSO BACALHAU
+Passengers
+Nº Name Company Position Document From To Weight
+(Kg)
+Luggage
+(Kg)
+1 Tanjiro Nariz Kamado
+Modec Offshore Nurse ***.***.005-01 SBJR
+(JPA)
+FPSO
+Bacalhau
+80 10
+240 30
+Total (Pax + Lug): 270 Kg
+FPSO BACALHAU > SBJR (JPA)
+Passengers
+Nº Name Company Position Document From To Weight
+(Kg)
+Luggage
+(Kg)
+1 Mark Lee Melancia
+Modec Radio Operator ******98765 FPSO
+Bacalhau
+SBJR
+(JPA)
+80 10
+3 Viktor Hexcore Zaun
+Modec Storekeeper ***.***.006-03 FPSO
+Bacalhau
+SBJR
+(JPA)
+80 10
+240 30
+Total (Pax + Lug): 270 Kg

@@ -224,5 +224,84 @@
   "unidade": "MV32",
   "prefixo": "PR-AEH",
   "cia": "Bristow"
+ },
+ "s12_total_MV27_passaporte_NO102.txt": {
+  "ida": [
+   "Eren Titan Yeager",
+   "Satoru Gojo Infinito",
+   "Maomao Boticaria Veneno"
+  ],
+  "ret": [
+   "Geralt Rivia Banho",
+   "Astarion Vampiro Elegante",
+   "Johnny Silverhand Barulho",
+   "Lydia Carrega Fardos"
+  ],
+  "direcao_indefinida": false,
+  "data": "05/01/2027",
+  "saida": "12:30",
+  "unidade": "MV27",
+  "prefixo": "PR-OOV",
+  "cia": "Omni",
+  "empresas": {
+   "Geralt Rivia Banho": "Modec",
+   "Astarion Vampiro Elegante": "Priner"
+  },
+  "finais": {
+   "Geralt Rivia Banho": "54321",
+   "Satoru Gojo Infinito": "10002",
+   "Astarion Vampiro Elegante": "00302",
+   "Johnny Silverhand Barulho": ""
+  },
+  "alertas": [
+   "fora da lista: 1 na ida e 1 no retorno"
+  ]
+ },
+ "s13_petrobras_MV24_retorno_maior.txt": {
+  "ida": [
+   "Levi Limpeza Ackerman",
+   "Nezuko Bambu Kamado"
+  ],
+  "ret": [
+   "Ciri Portal Rivia",
+   "Karlach Motor Infernal",
+   "Baekhyun Luz Exo",
+   "Caitlyn Cupcake Kiramman"
+  ],
+  "direcao_indefinida": false,
+  "data": "05/01/2027",
+  "saida": "10:25",
+  "unidade": "MV24",
+  "prefixo": "PR-CGO",
+  "cia": "Omni",
+  "empresas": {
+   "Ciri Portal Rivia": "Modec"
+  },
+  "finais": {
+   "Ciri Portal Rivia": "23456"
+  },
+  "alertas": []
+ },
+ "s14_equinor_BAC_west_saturn.txt": {
+  "ida": [
+   "Tanjiro Nariz Kamado"
+  ],
+  "ret": [
+   "Mark Lee Melancia",
+   "Viktor Hexcore Zaun"
+  ],
+  "direcao_indefinida": false,
+  "data": "05/01/2027",
+  "saida": "14:00",
+  "unidade": "BAC",
+  "prefixo": "PR-OFK",
+  "cia": "Omni",
+  "finais": {
+   "Mark Lee Melancia": "98765"
+  },
+  "alertas": [
+   "Retorno: não consegui ler o passageiro nº 2",
+   "fora da lista: 1 na ida e 0 no retorno"
+  ]
  }
 }
