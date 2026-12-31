@@ -8,17 +8,18 @@
 ["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(x){x.preventDefault()},{passive:false})});
 document.addEventListener("touchmove",function(x){if(x.touches&&x.touches.length>1)x.preventDefault()},{passive:false});
 document.addEventListener("dblclick",function(x){x.preventDefault()},{passive:false});</script>
-<script src="versao.js?v=4.41.0"></script>
+<script src="versao.js?v=4.42.0"></script>
 <script src="firebase-config.js"></script>
 <script src="preposto.js"></script>
-<script src="./vops-diagnostics.js?v=4.41.0" defer></script>
-<script src="./v-drops.js?v=4.41.0" defer></script>
+<script src="./vops-diagnostics.js?v=4.42.0" defer></script>
+<script src="./v-drops.js?v=4.42.0" defer></script>
 <script src="desembarque-imagem.js"></script>
 <script src="planilha-operacional.js"></script>
-<script src="vops-programacao.js?v=4.41.0"></script>
-<script src="vops-aero.js?v=4.41.0"></script>
-<script src="vops-cadastro.js?v=4.41.0"></script>
-<script src="vops-dashboard.js?v=4.41.0"></script>
+<script src="vops-programacao.js?v=4.42.0"></script>
+<script src="vops-aero.js?v=4.42.0"></script>
+<script src="vops-cadastro.js?v=4.42.0"></script>
+<script src="vops-dashboard.js?v=4.42.0"></script>
+<script src="vops-contas.js?v=4.42.0"></script>
 <script>try{if(window.VOPS_FIREBASE&&VOPS_FIREBASE.apiKey)document.documentElement.dataset.vopsGate='1'}catch(e){}</script>
 <style>
 /* ═══ V-OPS 1.1 · IDENTIDADE VISUAL (glassmorphism com moderação) ═══
@@ -402,7 +403,7 @@ html[data-vops-gate="1"] #app,html[data-vops-gate="1"] #fb{visibility:hidden}
 .vops-ov{position:fixed;inset:0;z-index:130;background:rgba(15,10,25,.62);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
 /* V-OPS 4.31.3 · cadastro obrigatório do preposto; acima da tela de conta/nuvem. */
 #vops-preposto-gate{position:fixed;inset:0;z-index:150;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto;background:rgba(19,12,35,.76)}
-#vops-preposto-gate[hidden]{display:none!important}
+#vops-preposto-gate[hidden],html[data-vops-bloq] #vops-preposto-gate,html[data-vops-bloq] #v-drops-launch,body:has(#ct-tela) #v-drops-launch{display:none!important}
 .preposto-gate-card{width:100%;max-width:480px;background:var(--cd);color:var(--tx);border:1px solid var(--bd);border-radius:22px;padding:22px;box-shadow:0 18px 54px rgba(0,0,0,.28)}
 .preposto-gate-brand{display:flex;align-items:center;gap:12px;margin-bottom:14px}
 .preposto-gate-brand img{width:54px;height:54px;border-radius:14px}
@@ -493,7 +494,7 @@ animation:vopsSplashOut .01s linear 9s forwards}
 .cm22-act button{flex:1 1 0;min-width:0;min-height:42px;padding:6px 6px;font-size:clamp(12px,3.4vw,14px);gap:5px;white-space:nowrap}
 .cm22-act svg{width:16px;height:16px;flex:none}
 
-/* V-OPS 4.41.0 · editor do modelo mestre de desembarque */
+/* V-OPS 4.42.0 · editor do modelo mestre de desembarque */
 .vops-disemb-image-preview{display:block;width:100%;max-width:620px;height:auto;margin:14px auto 8px;border:1px solid var(--bd);border-radius:14px;background:#F2F4F7;box-shadow:var(--sh2)}
 .vops-disemb-image-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .vops-disemb-image-actions button{flex:1 1 180px}
@@ -1568,7 +1569,7 @@ async function carregarApiVDrops(){
  if(window.__vopsVDropsLoading)return window.__vopsVDropsLoading;
  window.__vopsVDropsLoading=new Promise((resolve,reject)=>{
   const base=new URL('./',location.href);
-  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.41.0');src.searchParams.set('retry',String(Date.now()));
+  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.42.0');src.searchParams.set('retry',String(Date.now()));
   const script=document.createElement('script');script.src=src.href;script.async=true;
   window.VOPSDiagnostics?.log('INFO','V-DROPS','Tentando carregar o módulo de integração.',{file:src.pathname});
   script.onload=()=>{if(window.VDrops&&typeof window.VDrops.sendImage==='function'){window.VOPSDiagnostics?.log('SUCCESS','V-DROPS','Módulo carregado sob demanda.',{version:window.VDrops.version||'unknown'});resolve(window.VDrops)}else{const error='O arquivo v-drops.js foi carregado, mas não registrou a API. Verifique se o arquivo corresponde à versão do index.html.';window.VOPSDiagnostics?.log('ERROR','V-DROPS',error,{file:src.pathname});reject(new Error(error))}};
@@ -1678,7 +1679,7 @@ if(SYNC_URL){setTimeout(syncNow,1200);setInterval(()=>{if(document.visibilitySta
 /* ══ COMPARTILHAR: abre a folha de compartilhamento do aparelho com o texto pronto ══ */
 async function wa(t){t=String(t||'');try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}cpy(t);toast('Compartilhar indisponível aqui. Texto copiado.')}
 /* ══ APP INSTALÁVEL / OFFLINE (PWA): só funciona quando a página está num endereço https (GitHub Pages). ══ */
-try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js?v=4.41.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js?v=4.42.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
 /* ══ SEÇÃO 22 · V-OPS 1.1 · CAMADA VISUAL (menu, cabeçalho, ícones e telas de apoio)
    SÓ apresentação e navegação. Chama funções que já existiam (lista, rst, tab, novo, freeMd, freeLo, rev, theme,
    syncCard, learnedCard). NÃO toca em leitura de manifesto, check-in, status, desembarque, regras, cálculos,
@@ -1813,7 +1814,7 @@ function comm(){const v=VIVO(),f=v&&S.free;
 }
 function cfg(){
  scr('cfg',`<h2>Configurações</h2><div id="vops-cfg"></div>${window.VOPSPreposto?VOPSPreposto.settingsCard():''}<div class="cd"><b>V-OPS Assistant no Tampermonkey</b><p class="sm" style="margin-top:6px">Instale ou atualize o script usado para preencher os formulários do Teams. O Tampermonkey abrirá a confirmação da instalação ou atualização.</p><a class="p" style="display:inline-flex;margin-top:8px;text-decoration:none" href="https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js" target="_blank" rel="noopener noreferrer">Instalar / atualizar V-OPS Assistant</a><div id="ast-st" class="sm" style="margin-top:10px" role="status"></div></div><div id="vops-ofv">${window.VOPSDashboard?VOPSDashboard.cartaoAuto():''}</div>${aeroCard()}<div class="cd"><b>Aparência</b><p class="sm" style="margin-top:6px">Escolha o modo que fica mais confortável para os seus olhos.</p><button class="p" data-theme onclick="theme()"></button></div><div class="cd"><b>Tamanho da interface</b><p class="sm" style="margin-top:6px">Aumenta ou diminui tudo na tela: letras, botões e cartões. 100% é o tamanho que o seu aparelho já usa.</p><div class="zc"><button data-zm onclick="zoomBy(-1)" aria-label="Diminuir a interface">A−</button><output data-zv aria-live="polite"></output><button data-zp onclick="zoomBy(1)" aria-label="Aumentar a interface">A+</button><button onclick="zoomSet(1,1)">Voltar ao padrão</button></div></div>`
- +syncCard()+learnedCard()+ag21CfgCard()+`<div id="vops-admin-lists">${adminCard()}</div>`
+ +syncCard()+learnedCard()+ag21CfgCard()+`<div id="vops-contas-cfg">${window.VOPSContas?VOPSContas.cartao():''}</div><div id="vops-admin-lists">${adminCard()}</div>`
  +`<div class="cd"><b>Sobre</b><p class="sm" style="margin-top:6px"><b>V-OPS · Flight &amp; Ground Operations</b><br>Versão ${window.VOPS_VERSAO||''}. Seus voos ficam salvos neste aparelho e, com a conta Google conectada, também na sua conta na nuvem.</p><p class="sm">Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></p></div>`);themeUI();zoomUI();astCheck()}
 /* Assistant: mostra se o script está ativo nesta página e compara com a versão publicada. */
 function astCheck(){const el=()=>document.getElementById('ast-st'),b=document.getElementById('vops-assistant-bridge-v1');let v='',mg='';try{const o=JSON.parse(b.getAttribute('data-vops-userscript-ready')||'null');v=o&&o.version||'';mg=o&&o.manager||''}catch(e){}
@@ -1823,7 +1824,7 @@ function astCheck(){const el=()=>document.getElementById('ast-st'),b=document.ge
 const aeroCard=()=>{if(!window.VOPSAero)return '';const k=VOPSAero.chaves();return `<div class="cd"><b>METAR, TAF e NOTAM</b><p class="sm" style="margin-top:6px">Cole aqui as chaves que o DECEA enviar. Elas ficam só neste aparelho, sem ir para a nuvem. <a href="https://api-redemet.decea.mil.br/cadastro-api/" target="_blank" rel="noopener noreferrer">Pedir a chave da REDEMET</a></p><label class="sm" for="ak-red">Chave da REDEMET (METAR e TAF)</label><input id="ak-red" type="password" autocomplete="off" value="${E(k.redemet)}"><label class="sm" for="ak-k">Chave do AISWEB (NOTAM)</label><input id="ak-k" type="password" autocomplete="off" value="${E(k.aisKey)}"><label class="sm" for="ak-p">Senha do AISWEB</label><input id="ak-p" type="password" autocomplete="off" value="${E(k.aisPass)}"><div class="row" style="margin-top:8px"><button class="p" onclick="aeroSalvar(this)">Salvar e testar</button></div><div id="ak-st" class="sm" role="status"></div></div>`};
 function aeroSalvar(){const v=i=>document.getElementById(i).value,st=t=>{const e=document.getElementById('ak-st');if(e)e.textContent=t},A=VOPSAero;if(!A.salvarChaves({redemet:v('ak-red'),aisKey:v('ak-k'),aisPass:v('ak-p')})){st('Não foi possível salvar neste aparelho.');return}const b=A.atual().icao;st('Testando com '+b+'…');A.atualizar(b,true).then(ok=>{if(!ok){st('Salvo. Nenhuma chave completa para testar.');return}const d=A.dados(b),k=A.chaves();st([k.redemet?'REDEMET: '+(d.metErr||'funcionando.'):'',k.aisKey&&k.aisPass?'AISWEB: '+(d.notErr||'funcionando.'):''].filter(Boolean).join(' '))})}
 function nav(n){closeSheet();
- if(n==='dash')return window.VOPSDashboard?window.VOPSDashboard.open():toast('Dashboard não carregou.');if(n==='inicio')return inicio();if(n==='novo'){clr();return novo()}if(n==='vdrops')return abrirVDrops();if(n==='unid')return window.VOPSCadastro?VOPSCadastro.abrir():toast('Cadastro não carregou.');if(n==='voos')return rst();if(n==='prox')return prox();if(n==='cfg')return cfg();if(n==='manual')return manualAtend();if(n==='comm')return (VIVO()&&!S.free&&!(ID&&S&&S.m&&!S.ok))?tab('cm'):comm();
+ if(n==='dash')return window.VOPSDashboard?window.VOPSDashboard.open():toast('Dashboard não carregou.');if(n==='inicio')return inicio();if(n==='novo'){clr();return novo()}if(n==='vdrops')return abrirVDrops();if(n==='unid')return window.VOPSCadastro?VOPSCadastro.abrir():toast('Cadastro não carregou.');if(n==='voos')return rst();if(n==='prox')return prox();if(n==='cfg')return cfg();if(n==='contas')return window.VOPSContas?VOPSContas.abrir():toast('A tela de contas não carregou.');if(n==='manual')return manualAtend();if(n==='comm')return (VIVO()&&!S.free&&!(ID&&S&&S.m&&!S.ok))?tab('cm'):comm();
  const t={checkin:'ck',status:'st',desemb:(S&&S.tab==='lo'?'lo':'md')}[n];
  if(ID&&S&&S.m&&!S.ok){rev();toast('Confirme os dados do voo para continuar');return}
  if(!VIVO())return need(n);
@@ -1833,12 +1834,12 @@ function openSheet(){const s=$('#vsheet');s.hidden=false;document.body.classList
 function closeSheet(){const s=$('#vsheet');if(s&&!s.hidden){s.hidden=true;document.body.classList.remove('lock')}}
 function buildNav(){
  const it=([k,t,i],c)=>`<button class="${c}" data-n="${k}" onclick="nav('${k}')">${IC(i)}<span>${t}</span></button>`,by={};NAV.forEach(x=>by[x[0]]=x);
- $('#vsn').innerHTML=`<button class="brand" onclick="nav('inicio')" aria-label="V-OPS, Flight and Ground Operations. Ir para o Início"><img class="logo" src="icon-192-v2.png" alt="" width="44" height="44"><span><b>V-OPS</b><small>Flight &amp; Ground Operations</small></span></button><div class="ns">${NAV.map(x=>it(x,'ni')).join('')}</div><div class="sfoot">V-OPS ${window.VOPS_VERSAO||''}<br>Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></div>`;
+ $('#vsn').innerHTML=`<button class="brand" onclick="nav('inicio')" aria-label="V-OPS, Flight and Ground Operations. Ir para o Início"><img class="logo" src="icon-192-v2.png" alt="" width="44" height="44"><span><b>V-OPS</b><small>Flight &amp; Ground Operations</small></span></button><div class="ns">${NAV.map(x=>it(x,'ni')).join('')}</div><div id="vsn-contas"></div><div class="sfoot">V-OPS ${window.VOPS_VERSAO||''}<br>Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></div>`;
  $('#vbn').innerHTML=['inicio','voos','prox','checkin','status'].map(k=>it(by[k],'bi')).join('')+`<button class="bi" data-n="mais" onclick="openSheet()" aria-haspopup="dialog">${IC('more')}<span>Mais</span></button>`;
- $('#vsheet').innerHTML=`<div class="sh-bg" onclick="closeSheet()"></div><div class="sh-p"><div class="sh-h"><b>Mais opções</b><button onclick="closeSheet()">${IC('x')}<span>Fechar</span></button></div>${['dash','novo','cfg','inicio','prox','desemb','vdrops','comm','unid','manual'].map(k=>it(by[k],'ni')).join('')}</div>`}
+ $('#vsheet').innerHTML=`<div class="sh-bg" onclick="closeSheet()"></div><div class="sh-p"><div class="sh-h"><b>Mais opções</b><button onclick="closeSheet()">${IC('x')}<span>Fechar</span></button></div>${['dash','novo','cfg','inicio','prox','desemb','vdrops','comm','unid','manual'].map(k=>it(by[k],'ni')).join('')}<div id="vsh-contas"></div></div>`;if(window.VOPSContas)VOPSContas.pinta()}
 function navSync(){const a=$('#app');if(!a)return;const sc=a.querySelector(':scope>.screen'),live=VIVO();let c='voos';
  if(a.querySelector('#vod'))c='dash';else if(sc)c=sc.dataset.view==='need'?sc.dataset.n:sc.dataset.view;else if(live)c={ck:'checkin',st:'status',cm:'comm',md:'desemb',lo:'desemb'}[S.tab]||'checkin';
- const mais=['dash','desemb','comm','manual','unid','cfg'].includes(c),fr=!!(live&&S.free);
+ const mais=['dash','desemb','comm','manual','unid','cfg','contas'].includes(c),fr=!!(live&&S.free);
  document.querySelectorAll('.ni,.bi').forEach(b=>{const k=b.dataset.n,on=k==='mais'?mais:k===c;b.classList.toggle('cur',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
   b.classList.toggle('dim',(['checkin','status','desemb','comm'].includes(k)&&!live)||(fr&&['checkin','status'].includes(k)))});
  if(!sc&&live&&!S.free&&(S.tab==='md'||S.tab==='lo')&&a.querySelector('#v')&&!a.querySelector('.seg')){const t=document.getElementById('tabs'),d=document.createElement('div');d.className='seg';d.setAttribute('role','group');d.setAttribute('aria-label','Tipo de desembarque');

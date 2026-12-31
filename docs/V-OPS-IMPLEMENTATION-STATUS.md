@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.41.0)
+# V-OPS · Estado da implementação (4.42.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -55,3 +55,13 @@ Validado só no Chromium. Edge, Firefox, Safari e celulares reais não foram tes
 
 - `/offvoos/ajuste` liga e desliga (só administrador, desligado de início). `/offvoos/{ICAO}` guarda a leitura mais nova de cada aeroporto. Exige publicar `firestore.rules`.
 - Só recebe quem está em `/equipe` ou é administrador. O link e a chave do script nunca vão para a nuvem.
+
+## Contas, castigo e mensalidade (4.42.0)
+
+- Tela `vops-contas.js`, só para administradores: quem já entrou, quem está online, bloqueio e etiqueta de mensalidade. Exige publicar `firestore.rules`.
+- `/contas/{uid}`: cartão que cada conta grava ao abrir o app, com um sinal a cada 2 minutos de tela aberta. Online = sinal há menos de 5 minutos.
+- `/acesso/{uid}`: `liberado`, `castigo` (com `ate`) ou `banido`. Vale nas regras: a conta bloqueada não lê nem grava nada na nuvem. O castigo acaba sozinho. Ninguém bloqueia a si mesmo, a conta principal ou outro administrador.
+- `/equipe/{e-mail}`: administradores incluem e tiram pela tela Contas, sem o console.
+- `/config/acesso.aprovar`: ligado, conta nova espera liberação. Desligado de início.
+- `/mensalidade/{uid}`: `pago` (até o dia 9), `isento` ou `aberto`. A pessoa não vê e nada é bloqueado sozinho.
+- Limites: o site é público e o que já está salvo no aparelho não some do disco. A chave da equipe (Apps Script) não passa pelo Firebase: se a pessoa a conhece, é preciso trocar a chave.

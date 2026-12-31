@@ -15,6 +15,9 @@ rules_version = '2';
    Administradores: a conta principal e as contas com um documento em /admins/{email} (criado por você no
    console, e-mail em minúsculas) gravam as listas compartilhadas em /config/listas; a equipe só lê.
    Um administrador que não está em /equipe não lê nem grava o cadastro compartilhado de passageiros.
+
+   Contas: /contas (quem entrou e quando foi visto), /acesso (liberado, castigo com hora para acabar, banido)
+   e /mensalidade (paga até, isento) são vistas e geridas só por administradores.
    ══════════════════════════════════════════════════════════════════════════ */
 
 service cloud.firestore {
@@ -25,15 +28,30 @@ service cloud.firestore {
     }
 
     function dono(uid) {
-      return autenticado() && request.auth.uid == uid;
+      return autenticado() && request.auth.uid == uid && liberado();
     }
 
-    /* Equipe: só quem tem um documento em /equipe/{email} (criado por você no console) vê e grava
+    /* Conta bloqueada perde a nuvem inteira: voos, perfil, equipe, listas e Offvoos. O castigo acaba sozinho na hora marcada.
+       Sem documento em /acesso, a conta entra, a não ser que /config/acesso peça aprovação. Administrador nunca fica de fora. */
+    function acessoOk() {
+      return exists(/databases/$(database)/documents/acesso/$(request.auth.uid))
+        ? (get(/databases/$(database)/documents/acesso/$(request.auth.uid)).data.estado == 'liberado'
+          || (get(/databases/$(database)/documents/acesso/$(request.auth.uid)).data.estado == 'castigo'
+            && request.time >= get(/databases/$(database)/documents/acesso/$(request.auth.uid)).data.ate))
+        : !(exists(/databases/$(database)/documents/config/acesso)
+          && get(/databases/$(database)/documents/config/acesso).data.aprovar == true);
+    }
+    function liberado() {
+      return autenticado() && (acessoOk() || admin());
+    }
+
+    /* Equipe: só quem tem um documento em /equipe/{email} (criado por administrador na tela Contas ou no console) vê e grava
        o cadastro compartilhado de passageiros. O e-mail do documento é o da conta Google, em minúsculas. */
     function equipe() {
       return autenticado()
         && request.auth.token.email != null
-        && exists(/databases/$(database)/documents/equipe/$(request.auth.token.email));
+        && exists(/databases/$(database)/documents/equipe/$(request.auth.token.email))
+        && liberado();
     }
 
     /* Administrador: pode editar as listas compartilhadas (empresas, destinos...). Os extras ficam em /admins. */
@@ -50,16 +68,79 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
-    /* Lista da equipe: cada pessoa só consegue ver o próprio documento. Só você cria/apaga pelo console. */
+    /* Lista da equipe: cada pessoa vê o próprio documento; administradores veem a lista, incluem e tiram pela tela Contas. */
     match /equipe/{email} {
-      allow read: if autenticado() && request.auth.token.email == email;
+      allow get: if autenticado() && (request.auth.token.email == email || admin());
+      allow list, delete: if admin();
+      allow create, update: if admin()
+        && request.resource.data.keys().hasOnly(['schema', 'upd'])
+        && request.resource.data.schema == 1;
+    }
+
+    /* Administradores extras: cada pessoa vê o próprio documento; administradores veem a lista. Só você cria/apaga pelo console. */
+    match /admins/{email} {
+      allow get: if autenticado() && request.auth.token.email == email;
+      allow list: if admin();
       allow write: if false;
     }
 
-    /* Administradores extras: cada pessoa só consegue ver o próprio documento. Só você cria/apaga pelo console. */
-    match /admins/{email} {
-      allow get: if autenticado() && request.auth.token.email == email;
-      allow list, write: if false;
+    /* Quem já entrou. Cada conta grava só o próprio cartão, com o e-mail do login e a hora do servidor. */
+    match /contas/{uid} {
+      allow get: if autenticado() && (request.auth.uid == uid || admin());
+      allow list: if admin();
+      allow create, update: if autenticado() && request.auth.uid == uid
+        && request.auth.token.email != null
+        && request.resource.data.keys().hasOnly(['schema', 'email', 'nome', 'versao', 'on', 'criado', 'visto'])
+        && request.resource.data.schema == 1
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.nome is string && request.resource.data.nome.size() <= 100
+        && request.resource.data.versao is string && request.resource.data.versao.size() <= 20
+        && request.resource.data.on is bool
+        && request.resource.data.visto == request.time
+        && request.resource.data.criado == (resource == null ? request.time : resource.data.criado);
+      allow delete: if false;
+    }
+
+    /* Liberar, castigar (até uma hora marcada) ou banir. Ninguém bloqueia a si mesmo, a conta principal nem outro administrador. */
+    function contaDeAdmin(uid) {
+      return get(/databases/$(database)/documents/contas/$(uid)).data.email == 'frostyvex@gmail.com'
+        || exists(/databases/$(database)/documents/admins/$(get(/databases/$(database)/documents/contas/$(uid)).data.email));
+    }
+    match /acesso/{uid} {
+      allow get: if autenticado() && (request.auth.uid == uid || admin());
+      allow list: if admin();
+      allow create, update: if admin()
+        && request.resource.data.keys().hasOnly(['schema', 'estado', 'ate', 'upd'])
+        && request.resource.data.schema == 1
+        && request.resource.data.upd == request.time
+        && (request.resource.data.estado == 'liberado'
+          || (request.auth.uid != uid && !contaDeAdmin(uid)
+            && (request.resource.data.estado == 'banido'
+              || (request.resource.data.estado == 'castigo'
+                && request.resource.data.ate is timestamp
+                && request.resource.data.ate > request.time))));
+      allow delete: if false;
+    }
+
+    /* Etiqueta de mensalidade. A própria pessoa não vê; só administradores. Não bloqueia nada sozinha. */
+    match /mensalidade/{uid} {
+      allow read: if admin();
+      allow create, update: if admin()
+        && request.resource.data.keys().hasOnly(['schema', 'tipo', 'ate', 'upd'])
+        && request.resource.data.schema == 1
+        && request.resource.data.upd == request.time
+        && (request.resource.data.tipo in ['isento', 'aberto']
+          || (request.resource.data.tipo == 'pago' && request.resource.data.ate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')));
+      allow delete: if false;
+    }
+
+    /* Liga e desliga "conta nova espera aprovação". */
+    match /config/acesso {
+      allow get: if autenticado();
+      allow write: if admin()
+        && request.resource.data.keys().hasOnly(['schema', 'aprovar', 'upd'])
+        && request.resource.data.schema == 1
+        && request.resource.data.aprovar is bool;
     }
 
     /* Programação do Offvoos para a equipe. /offvoos/ajuste liga e desliga (só administrador). Um documento por aeroporto:

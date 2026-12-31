@@ -274,7 +274,15 @@
   function firestoreAdapter(db, fns) {
     var doc = fns.doc, getDoc = fns.getDoc, setDoc = fns.setDoc, collection = fns.collection,
         onSnapshot = fns.onSnapshot, query = fns.query, getDocs = fns.getDocs, runTransaction = fns.runTransaction,
-        where = fns.where;
+        where = fns.where, agora = fns.serverTimestamp;
+    function ms(t) { return t && t.toMillis ? t.toMillis() : 0; }
+    function lista(nome, cb, onErr) {
+      return onSnapshot(query(collection(db, nome)), function (qs) {
+        var o = {};
+        qs.forEach(function (d) { var v = Object.assign({}, d.data({ serverTimestamps: 'estimate' })); ['criado', 'visto', 'upd'].forEach(function (k) { if (k in v) v[k] = ms(v[k]); }); if (v.ate && v.ate.toMillis) v.ate = ms(v.ate); o[d.id] = v; });
+        cb(o);
+      }, onErr);
+    }
     function vooRef(uid, id) { return doc(db, 'users', uid, 'voos', id); }
     function prefsRef(uid) { return doc(db, 'users', uid, 'meta', 'prefs'); }
     return {
@@ -325,6 +333,20 @@
       /* Leitura do Offvoos compartilhada: /offvoos/ajuste (liga e desliga) e um documento por aeroporto. */
       watchOffvoos: function (id, cb, onErr) { return onSnapshot(doc(db, 'offvoos', id), function (s) { if (!(s.metadata && s.metadata.hasPendingWrites)) cb(s.exists() ? s.data() : null); }, onErr); },
       setOffvoos: function (id, data) { return setDoc(doc(db, 'offvoos', id), data); },
+      /* Contas: presença, bloqueio e etiqueta de mensalidade. A hora é sempre a do servidor. */
+      marcaConta: function (uid, d) {
+        var ref = doc(db, 'contas', uid);
+        return getDoc(ref).then(function (s) { return setDoc(ref, Object.assign({ schema: SCHEMA, criado: s.exists() ? s.data().criado : agora(), visto: agora() }, d)); });
+      },
+      watchUm: function (col, id, cb, onErr) {
+        return onSnapshot(doc(db, col, id), function (s) {
+          if (!s.exists() && s.metadata && s.metadata.fromCache) return;   /* ausência só vale quando vem do servidor */
+          var v = s.exists() ? Object.assign({}, s.data()) : null; if (v && v.ate) v.ate = ms(v.ate); cb(v);
+        }, onErr);
+      },
+      watchLista: lista,
+      apagaDoc: function (col, id) { return fns.deleteDoc(doc(db, col, id)); },
+      setDocHora: function (col, id, d) { return setDoc(doc(db, col, id), Object.assign({ schema: SCHEMA, upd: agora() }, d)); },
       getAdmin: function (email) { return getDoc(doc(db, 'admins', email)).then(function (s) { return s.exists(); }); },
       getListas: function () { return getDoc(doc(db, 'config', 'listas')).then(function (s) { return s.exists() ? s.data() : null; }); },
       setListas: function (data) { return setDoc(doc(db, 'config', 'listas'), data); },
@@ -1023,11 +1045,111 @@
     return st.adapter.getAdmin(e).then(function (sim) {
       if (st.uid !== uid) return;
       st.admin = !!sim;
-      if (sim) applyListas();
+      if (sim) { applyListas(); paintAll(); }
     }).catch(function () { /* regra ainda não publicada ou sem internet: segue sem ser administrador */ });
   }
 
+  /* ── acesso da conta: castigo, banimento e espera por aprovação ──
+     Quem barra de verdade são as regras do Firestore; aqui o app fecha a tela e guarda os dados da conta fora de vista. */
+  var K_BLOQ = 'loc6u_bloq', ac = { user: null, doc: undefined, aprovar: false, cfg: false, uns: [], timer: null };
+  function soltaAcesso() { ac.uns.forEach(function (u) { try { u && u(); } catch (e) {} }); ac.uns = []; clearTimeout(ac.timer); }
+  function calcBloqueio(d, aprovar, agora) {
+    if (d && d.estado === 'banido') return { tipo: 'banido' };
+    if (d && d.estado === 'castigo') return d.ate > agora ? { tipo: 'castigo', ate: d.ate } : null;
+    return !d && aprovar ? { tipo: 'espera' } : null;
+  }
+  function iniciaAcesso(user) {
+    soltaAcesso();
+    ac.user = user; ac.doc = undefined; ac.aprovar = false; ac.cfg = false;
+    if (!st.adapter || !st.adapter.watchUm) return;
+    ac.uns.push(st.adapter.watchUm('acesso', user.uid, function (d) { ac.doc = d; avaliaAcesso(); }, function () { /* regra ainda não publicada: ninguém é bloqueado */ }));
+    ac.uns.push(st.adapter.watchUm('config', 'acesso', function (d) { ac.aprovar = !!(d && d.aprovar === true); ac.cfg = true; avaliaAcesso(); }, function () {}));
+  }
+  function avaliaAcesso() {
+    var u = ac.user;
+    if (!u || ac.doc === undefined || (ac.doc === null && !ac.cfg)) return Promise.resolve();
+    clearTimeout(ac.timer);
+    var b = calcBloqueio(ac.doc, ac.aprovar, clock()), e = String(u.email || '').toLowerCase();
+    if (!b) { libera(u); return Promise.resolve(); }
+    if (ADMIN_EMAILS.indexOf(e) >= 0) return Promise.resolve();
+    if (b.ate) ac.timer = setTimeout(avaliaAcesso, Math.min(b.ate - clock() + 1500, 3600000));
+    return (st.adapter.getAdmin ? st.adapter.getAdmin(e).catch(function () { return false; }) : Promise.resolve(false)).then(function (sim) {
+      if (ac.user !== u) return;
+      if (sim) libera(u); else bloqueia(u, b);
+    });
+  }
+  function libera(u) {
+    store.del(K_BLOQ);
+    if (!st.bloq) return;
+    st.bloq = null; entra(u);
+  }
+  function bloqueia(u, b) {
+    var antes = jget(K_BLOQ, null), outraAba = !!antes && antes.uid === u.uid;
+    var salvou = jset(K_BLOQ, { uid: u.uid, tipo: b.tipo, ate: b.ate || 0 }), dentro = st.uid === u.uid;
+    if (dentro) {
+      stopWatch();
+      st.uid = null; st.user = null; st.admin = false; st.dirty = {}; st.conflicts = [];
+      /* A cópia fica guardada e volta se a conta for liberada. Se outra aba já guardou, não grava por cima. */
+      if (!outraAba && saveMirror(u.uid) && guardaConta(u.uid)) wipeLocal();
+      if (salvou && root && root.location) { root.location.reload(); return; }   /* limpa também o que estava aberto na tela */
+    }
+    st.bloq = b;
+    paintAll(); showGate();
+  }
+  function bloqueioHTML(b) {
+    var d = new Date(b.ate || 0), t = {
+      banido: ['Conta bloqueada', 'O acesso desta conta ao V-OPS está bloqueado. Para voltar a usar, fale com o administrador.'],
+      castigo: ['Acesso suspenso', 'Esta conta está suspensa até <b>' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + ' às ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + '</b>. Depois disso, o acesso volta sozinho.'],
+      espera: ['Aguardando liberação', 'Sua conta foi registrada. Assim que o administrador liberar, o V-OPS abre sozinho nesta tela.']
+    }[b.tipo];
+    return '<h2>' + t[0] + '</h2><p class="sm">' + t[1] + '</p>' + (st.bloqEmail ? '<p class="sm">Conta: ' + esc(st.bloqEmail) + '</p>' : '') +
+      '<button style="width:100%;margin-top:12px" onclick="VOPSCloud.signOutNow()">Entrar com outra conta</button>';
+  }
+
+  /* ── presença: um sinal a cada 2 minutos com a tela aberta ── */
+  var BATE_MS = 120000, bateAt = 0;
+  function bate(on) {
+    var u = ac.user;
+    if (!u || !u.email || !st.adapter || !st.adapter.marcaConta) return Promise.resolve();
+    if (root && root.navigator && root.navigator.onLine === false) return Promise.resolve();
+    bateAt = clock();
+    return st.adapter.marcaConta(u.uid, { email: u.email, nome: String(u.displayName || '').slice(0, 100), versao: String((root && root.VOPS_VERSAO) || '').slice(0, 20), on: on !== false }).catch(function () {});
+  }
+  function bateSePreciso() { if (st.uid && clock() - bateAt >= BATE_MS - 5000) bate(true); }
+
+  /* ── painel do administrador (a tela fica em vops-contas.js) ── */
+  function admGrava(col, id, d) { return isAdmin() && st.adapter && st.adapter.setDocHora ? st.adapter.setDocHora(col, id, d) : Promise.reject(new Error('sem permissão')); }
+  var contas = {
+    eu: function () { return st.uid; },
+    principal: function (e) { return ADMIN_EMAILS.indexOf(String(e || '').toLowerCase()) >= 0; },
+    observar: function (cb, onErr) {
+      if (!isAdmin() || !st.adapter || !st.adapter.watchLista) return function () {};
+      var o = { contas: null, acesso: {}, mensalidade: {}, admins: {}, equipe: {}, aprovar: false }, uns = ['contas', 'acesso', 'mensalidade', 'admins', 'equipe'].map(function (n) {
+        return st.adapter.watchLista(n, function (v) { o[n] = v; cb(o); }, onErr);
+      });
+      uns.push(st.adapter.watchUm('config', 'acesso', function (d) { o.aprovar = !!(d && d.aprovar === true); cb(o); }, onErr));
+      return function () { uns.forEach(function (u) { try { u && u(); } catch (e) {} }); };
+    },
+    castigar: function (uid, horas) { return admGrava('acesso', uid, { estado: 'castigo', ate: new Date(clock() + horas * 3600000) }); },
+    banir: function (uid) { return admGrava('acesso', uid, { estado: 'banido' }); },
+    liberar: function (uid) { return admGrava('acesso', uid, { estado: 'liberado' }); },
+    mensalidade: function (uid, tipo, ate) { return admGrava('mensalidade', uid, tipo === 'pago' ? { tipo: tipo, ate: ate } : { tipo: tipo }); },
+    equipe: function (email, entra) { return entra ? admGrava('equipe', email, {}) : isAdmin() ? st.adapter.apagaDoc('equipe', email) : Promise.reject(new Error('sem permissão')); },
+    aprovar: function (sim) { return admGrava('config', 'acesso', { aprovar: !!sim }); }
+  };
+
   function onSignedIn(user) {
+    var b = jget(K_BLOQ, null), last = store.get('loc6u_last');
+    st.bloq = null; st.bloqEmail = user.email || '';
+    if (b && b.uid === user.uid && !(b.tipo === 'castigo' && b.ate <= clock())) {   /* já estava bloqueada: nem abre */
+      if (last && last !== user.uid) { wipeLocal(); store.del('loc6u_last'); }
+      st.bloq = { tipo: b.tipo, ate: b.ate }; showGate();
+    } else entra(user);
+    iniciaAcesso(user);
+    bate(true);
+  }
+
+  function entra(user) {
     var uid = user.uid;
     var last = store.get('loc6u_last');
     trocaConta(uid);
@@ -1056,7 +1178,7 @@
   }
 
   function onSignedOut() {
-    stopWatch();
+    stopWatch(); soltaAcesso(); ac.user = null; st.bloq = null;
     st.uid = null; st.user = null; st.admin = false; st.dirty = {}; st.conflicts = [];
     paintChip();
     paintAll();
@@ -1089,8 +1211,8 @@
       var limpa = apagar && st.db && st.sdk && st.sdk.limpaCache ? st.sdk.limpaCache(st.db).catch(function () {}) : Promise.resolve();
       return limpa.then(function () { if (root && root.location) root.location.reload(); return true; });
     };
-    if (st.auth && st.sdk) return st.sdk.signOut(st.auth).then(fim, function () {
-      toast('Não consegui sair agora. Tente de novo.'); startWatch(); return false;
+    if (st.auth && st.sdk) return Promise.race([bate(false), new Promise(function (ok) { setTimeout(ok, 1500); })]).then(function () { soltaAcesso(); return st.sdk.signOut(st.auth); }).then(fim, function () {
+      toast('Não consegui sair agora. Tente de novo.'); startWatch(); if (ac.user) iniciaAcesso(ac.user); return false;
     });
     return fim();
   }
@@ -1305,6 +1427,7 @@
     return '<div class="gate-in">' +
       '<div class="gate-brand"><img src="icon-192-v2.png" alt="" width="72" height="72"><div><h1>V-OPS</h1><p>Flight &amp; Ground Operations</p><p class="gate-ver">Versão ' + esc(String((root && root.VOPS_VERSAO) || '')) + '. Desenvolvido por <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></p></div></div>' +
       '<div class="gate-card">' +
+      (st.bloq ? bloqueioHTML(st.bloq) + '</div></div>' :
       '<h2>Entrar na sua conta</h2>' +
       '<p class="sm">O acesso serve para guardar seus voos na nuvem e abrir os mesmos registros em outros aparelhos. Cada conta Google tem o seu próprio espaço — ninguém vê os dados de outra pessoa.</p>' +
       (pend
@@ -1319,7 +1442,7 @@
       '<div id="gate-st" class="sm" style="margin-top:10px" role="status" aria-live="polite"></div>' +
       '</div>' +
       '<p class="gate-foot">Seus dados ficam na sua conta Google</p>' +
-      '</div>';
+      '</div>');
   }
 
   function showGate() {
@@ -1336,13 +1459,14 @@
     g.innerHTML = gateHTML();
     g.hidden = false;
     DOC.documentElement.dataset.vopsGate = '1';
+    if (st.bloq) DOC.documentElement.dataset.vopsBloq = '1'; else delete DOC.documentElement.dataset.vopsBloq;
     st.gateHidden = false;
   }
 
   function hideGate() {
     var g = DOC && DOC.getElementById('vops-gate');
     if (g) { g.hidden = true; g.innerHTML = ''; }
-    if (DOC) delete DOC.documentElement.dataset.vopsGate;
+    if (DOC) { delete DOC.documentElement.dataset.vopsGate; delete DOC.documentElement.dataset.vopsBloq; }
     st.gateHidden = true;
   }
 
@@ -1636,6 +1760,7 @@
     paintConflicts();
     paintCfgCard();
     try { if (root && root.refreshAdminCard) root.refreshAdminCard(); } catch (e) {}
+    try { if (root && root.VOPSContas) root.VOPSContas.liga(); } catch (e) {}
   }
 
   function paintCfgCard() {
@@ -1729,7 +1854,7 @@
       st.adapter = firestoreAdapter(st.db, {
         doc: fsMod.doc, getDoc: fsMod.getDoc, setDoc: fsMod.setDoc,
         collection: fsMod.collection, onSnapshot: fsMod.onSnapshot,
-        query: fsMod.query, getDocs: fsMod.getDocs, runTransaction: fsMod.runTransaction, where: fsMod.where
+        query: fsMod.query, getDocs: fsMod.getDocs, runTransaction: fsMod.runTransaction, deleteDoc: fsMod.deleteDoc, where: fsMod.where, serverTimestamp: fsMod.serverTimestamp
       });
       authMod.getRedirectResult(st.auth).catch(function () {});
       authMod.onAuthStateChanged(st.auth, function (u) {
@@ -1803,7 +1928,7 @@
       DOC.addEventListener('visibilitychange', function () {
         if (!st.uid) return;
         if (DOC.visibilityState === 'hidden') bgSave();
-        else { flush(); reconcile(); }
+        else { flush(); reconcile(); bateSePreciso(); avaliaAcesso(); }
       });
     }
     /* Sincronização automática a cada 15 s (o iPhone fecha o app em segundo plano sem avisar, então nada fica só no aparelho).
@@ -1816,6 +1941,7 @@
       try { saveMirror(st.uid); } catch (e) {}
       flush();
       reconcile();
+      bateSePreciso();
       retryPrefs();
       syncMeta();
       pushShared();
@@ -1927,6 +2053,7 @@
     isAdmin: isAdmin, listas: listasLocal, saveListas: saveListas, loadListas: loadListas, limpaAeronaves: limpaAeronaves,
     boot: boot,
     signIn: signIn,
+    contas: contas,
     offvoos: { estado: function () { return { ligado: ofv.ligado, semRegra: ofv.semRegra }; }, ligar: ofvLigar, enviar: ofvEnviar, observar: ofvObservar },
     signOutNow: signOutNow, askSignOut: askSignOut,
     continueLocal: continueLocal,
@@ -1955,7 +2082,7 @@
     statusLabel: statusLabel,
     /* núcleo (usado pelos testes) */
     core: {
-      startOffvoos: startOffvoos, trocaConta: trocaConta, guardaConta: guardaConta, apagaAparelho: apagaAparelho, pendentes: pendentes, loadAdmin: loadAdmin,
+      calcBloqueio: calcBloqueio, onSignedIn: onSignedIn, avaliaAcesso: avaliaAcesso, bate: bate, startOffvoos: startOffvoos, trocaConta: trocaConta, guardaConta: guardaConta, apagaAparelho: apagaAparelho, pendentes: pendentes, loadAdmin: loadAdmin,
       snapshotLocal: snapshotLocal, wipeLocal: wipeLocal, hydrateFromMirror: hydrateFromMirror,
       saveMirror: saveMirror, detectLocal: detectLocal, indexEntry: indexEntry, hash: hash,
       buildBackup: buildBackup, validateBackup: validateBackup, importBackup: importBackup,
@@ -1967,7 +2094,7 @@
     _clock: function (f) { if (f) clock = f; return clock; },
     _adapter: function (a) { if (a) st.adapter = a; return st.adapter; },
     _setUser: function (u) { st.uid = u && u.uid; st.user = u; },
-    _reset: function () { st.uid = null; st.user = null; st.dirty = {}; st.base = {}; st.conflicts = []; st.adapter = null; st.status = 'idle'; st.msg = ''; st.localOnly = false; st.admin = false; }
+    _reset: function () { st.uid = null; st.user = null; st.dirty = {}; st.base = {}; st.conflicts = []; st.adapter = null; st.status = 'idle'; st.msg = ''; st.localOnly = false; st.admin = false; st.bloq = null; soltaAcesso(); ac.user = null; }
   };
 
   if (DOC) {
