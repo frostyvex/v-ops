@@ -15,6 +15,7 @@ document.addEventListener("dblclick",function(x){x.preventDefault()},{passive:fa
 <script src="./v-drops.js?v=4.35.7" defer></script>
 <script src="desembarque-imagem.js"></script>
 <script src="planilha-operacional.js"></script>
+<script src="vops-dashboard.js?v=4.35.7"></script>
 <script>try{if(window.VOPS_FIREBASE&&VOPS_FIREBASE.apiKey)document.documentElement.dataset.vopsGate='1'}catch(e){}</script>
 <style>
 /* ═══ V-OPS 1.1 · IDENTIDADE VISUAL (glassmorphism com moderação) ═══
@@ -1680,7 +1681,7 @@ function abrirVDrops(){
 }
 function inicio(){const n=IX().length;
  scr('inicio',`<section class="hero"><img class="logo-l" src="icon-192-v2.png" alt="" width="96" height="96"><div><h1>V-OPS</h1><p>Flight &amp; Ground Operations</p><p class="hero-ver">Versão ${window.VOPS_VERSAO||''}. Desenvolvido por <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></p></div></section><h2 class="q">O que você quer fazer?</h2><div class="acts">`
- +tile('plus','Novo voo','Colar o manifesto e começar','clr();novo()')
+ +tile('pulse','Dashboard operacional','Meus Voos, programação e comunicação rápida','VOPSDashboard.open()')+tile('plus','Novo voo','Colar o manifesto e começar','clr();novo()')
  +tile('heli','Voos salvos',n?n+(n===1?' voo salvo':' voos salvos')+' neste aparelho':'Nenhum voo salvo ainda','rst()')
  +tile('clock','Próximos voos','Planejar os voos programados','prox()')
  +tile('bell','O que fazer agora?','Prioridades operacionais e lembretes','agora21()')
@@ -2207,4 +2208,3 @@ try{AG21.init()}catch(e){}
 <!-- V-OPS 1.4 · conta Google + nuvem. Carregado depois do app; não altera a lógica operacional. -->
 <script src="vops-cloud.js" defer></script>
 </body></html>
-

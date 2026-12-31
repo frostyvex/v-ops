@@ -205,7 +205,7 @@ test('observação desligada fica vazia; ligada aparece na coluna 14', () => {
 
 test('cópia diária seleciona somente voos operacionais da data local e gera TSV válido', () => {
   const start=html.indexOf('function opPlanilhaTodayKey()');
-  const end=html.indexOf('\n\n/* ══ ETAPA 2 · STATUS DO VOO',start);
+  const end=html.indexOf('\n/* ══ ETAPA 2 · STATUS DO VOO',start);
   assert(start>=0&&end>start,'funções de cópia diária não encontradas');
   const now=new Date(),iso=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0'),br=String(now.getDate()).padStart(2,'0')+'/'+String(now.getMonth()+1).padStart(2,'0')+'/'+now.getFullYear();
   const a=record(cases[0]),b=record(cases[1]),old=record(cases[2]);a.m.date=br;b.m.date=br;old.m.date='01/01/2020';
@@ -229,7 +229,7 @@ test('cópia diária seleciona somente voos operacionais da data local e gera TS
   assert.strictEqual(copied.split('\n').length,2);
 });
 test('cópia diária inclui voo sem horário depois dos horários válidos, mantém ordem estável e elimina duplicados', () => {
-  const start=html.indexOf('function opPlanilhaTodayKey()'),end=html.indexOf('\n\n/* ══ ETAPA 2 · STATUS DO VOO',start);
+  const start=html.indexOf('function opPlanilhaTodayKey()'),end=html.indexOf('\n/* ══ ETAPA 2 · STATUS DO VOO',start);
   const now=new Date(),iso=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0'),br=String(now.getDate()).padStart(2,'0')+'/'+String(now.getMonth()+1).padStart(2,'0')+'/'+now.getFullYear();
   const a=record(cases[0]),b=record(cases[1]),c=record(cases[2]);a.m.date=b.m.date=c.m.date=br;a.m.etd='11:00';b.m.etd='';c.m.etd='';
   const db={a,b,c};const context={Date,ID:'',S:{},isoOf:d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),ixFull:()=>[{id:'a',d:iso,f:0},{id:'b',d:iso,f:0},{id:'c',d:iso,f:0},{id:'a',d:iso,f:0}],opPlanilhaRecord:id=>db[id]||null,dkey:d=>{const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(d.m.date||'');return m?m[3]+'-'+m[2]+'-'+m[1]:''},window:{VOPSPlanilhaOperacional:API}};
