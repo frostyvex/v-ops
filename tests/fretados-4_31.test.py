@@ -4,6 +4,7 @@ Para ensinar um manifesto novo: troque os nomes por fictícios, salve o texto em
 Uso: python3 tests/fretados-4_31.test.py <pasta-do-app> [porta]   (Chromium/Playwright)"""
 import sys,subprocess,time,os,json,unicodedata,datetime
 from playwright.sync_api import sync_playwright
+import _apoio  # bloqueia a rede externa e salva um preposto fictício
 ROOT=sys.argv[1]; PORT=sys.argv[2] if len(sys.argv)>2 else '8941'
 DIR=os.path.join(ROOT,'tests','manifestos'); ESP=json.load(open(os.path.join(DIR,'esperado.json'),encoding='utf-8'))
 nz=lambda s:unicodedata.normalize('NFD',s).encode('ascii','ignore').decode().lower()

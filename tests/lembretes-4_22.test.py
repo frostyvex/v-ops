@@ -3,6 +3,7 @@ Uso: python3 tests/lembretes-4_22.test.py <pasta-do-app> [porta]   (Chromium/Pla
 O relógio do navegador é fixado em 03/12/2026 09:00; o voo tem ETD 10:00 (60 min depois)."""
 import sys,subprocess,time,re
 from playwright.sync_api import sync_playwright
+import _apoio  # bloqueia a rede externa e salva um preposto fictício
 ROOT=sys.argv[1]; PORT=sys.argv[2] if len(sys.argv)>2 else '8922'
 srv=subprocess.Popen(['python3','-m','http.server',PORT],cwd=ROOT,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1.5)
 G="document.getElementById('vops-gate')&&document.getElementById('vops-gate').remove();document.documentElement.removeAttribute('data-vops-gate')"

@@ -2,6 +2,7 @@
 Uso: python3 tests/compartilhar-4_18.test.py <pasta-do-app> [porta]   (Chromium/Playwright; remove a tela de login só para o teste)"""
 import sys,subprocess,time
 from playwright.sync_api import sync_playwright
+import _apoio  # bloqueia a rede externa e salva um preposto fictício
 ROOT=sys.argv[1]; PORT=sys.argv[2] if len(sys.argv)>2 else '8900'
 srv=subprocess.Popen(['python3','-m','http.server',PORT],cwd=ROOT,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1.5)
 G="document.getElementById('vops-gate')&&document.getElementById('vops-gate').remove();document.documentElement.removeAttribute('data-vops-gate')"
@@ -53,7 +54,7 @@ try:
     ok('Voo transferido: botão "Compartilhar" no anúncio e nenhum "WhatsApp"',pg.evaluate(f"({BTN})('Compartilhar')")>=1 and zero())
     pg.evaluate("S.tr=0;save()")
     pg.evaluate("tab('md')"); pg.wait_for_timeout(400)
-    ok('Desembarque (relatório gerado): botão "Compartilhar" e nenhum "WhatsApp"/"Enviar no WhatsApp"',pg.evaluate("!!window.RP")and pg.evaluate(f"({BTN})('Compartilhar')")>=1 and zero() and pg.evaluate(f"({BTN})('Enviar no WhatsApp')")==0)
+    ok('Desembarque (relatório gerado): botão "Compartilhar texto" e nenhum "WhatsApp"/"Enviar no WhatsApp"',pg.evaluate("!!window.RP")and pg.evaluate(f"({BTN})('Compartilhar texto')")>=1 and zero() and pg.evaluate(f"({BTN})('Enviar no WhatsApp')")==0)
     pg.evaluate("tab('lo')"); pg.wait_for_timeout(400)
     pg.click('#v button.p:has-text("Gerar mensagens")'); pg.wait_for_timeout(400)
     ok('Locatrans: 3+ botões "Compartilhar" e nenhum "WhatsApp"',pg.evaluate(f"({BTN})('Compartilhar')")>=3 and zero())

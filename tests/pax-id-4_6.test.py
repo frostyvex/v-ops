@@ -1,6 +1,7 @@
 """Testes 4.6: identificador do passageiro (nome + 5 últimos do documento), homônimos e máscara. Uso: python3 tests/pax-id-4_6.test.py <pasta-do-app> [porta]"""
 import subprocess,time,json
 from playwright.sync_api import sync_playwright
+import _apoio  # bloqueia a rede externa e salva um preposto fictício
 import sys
 ROOT=sys.argv[1]; PORT=sys.argv[2] if len(sys.argv)>2 else '8898'
 srv=subprocess.Popen(['python3','-m','http.server',PORT],cwd=ROOT,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1.5)

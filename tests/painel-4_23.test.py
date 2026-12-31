@@ -1,8 +1,9 @@
-"""Testes da versão 4.23.0 no navegador: cabeçalho do voo em estilo painel de aeroporto (#fb), pouso em uma linha, versão/autor na entrada e no Início.
+"""Testes da versão 4.23.0 no navegador: cabeçalho do voo (#fb), pouso em uma linha, versão/autor na entrada e no Início.
 Uso: python3 tests/painel-4_23.test.py <pasta-do-app> [porta]   (Chromium/Playwright; a tela de login é removida só depois de medida)
 Capturas de tela em /tmp/painel_*.png."""
 import sys,subprocess,time,re
 from playwright.sync_api import sync_playwright
+import _apoio  # bloqueia a rede externa e salva um preposto fictício
 ROOT=sys.argv[1]; PORT=sys.argv[2] if len(sys.argv)>2 else '8923'
 srv=subprocess.Popen(['python3','-m','http.server',PORT],cwd=ROOT,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1.5)
 G="document.getElementById('vops-gate')&&document.getElementById('vops-gate').remove();document.documentElement.removeAttribute('data-vops-gate')"
@@ -32,23 +33,23 @@ try:
     pg.evaluate("document.querySelector('.hero').scrollIntoView()"); pg.locator('.hero').screenshot(path='/tmp/painel_inicio.png')
     pg.context.close()
     # ---- cabeçalho #fb e pouso, em 3 larguras
-    for W,linhas in [(360,2),(390,2),(700,1),(820,'<=2'),(1024,1),(1280,1)]:
+    for W,linhas in [(360,1),(390,1),(700,1),(820,1),(1024,1),(1280,1)]:
       pg=b.new_context(viewport={'width':W,'height':900},device_scale_factor=2).new_page(); pg.on('pageerror',lambda e:errs.append(str(e)))
       pg.goto(f'http://localhost:{PORT}/index.html'); pg.wait_for_timeout(500); pg.evaluate(G); pg.evaluate(SEED); pg.reload(); pg.wait_for_timeout(900); pg.evaluate(G); pg.evaluate("abrirVoo('a')"); pg.wait_for_timeout(700)
       pg.evaluate(SPLASH); pg.wait_for_timeout(200)
       tag=f'[{W}px]'
       m=pg.evaluate("""()=>{const f=document.getElementById('fb');const sp=[...f.querySelectorAll('span')];const tops=[...new Set(sp.map(s=>Math.round(s.getBoundingClientRect().top)))];
-        const cs=getComputedStyle(f);return {disp:cs.display,sw:f.scrollWidth,cw:f.clientWidth,h:f.getBoundingClientRect().height,linhas:tops.length,txt:sp.map(s=>s.textContent),cls:sp.map(s=>s.className),bg:cs.backgroundColor,fw:cs.fontWeight,fs:parseFloat(cs.fontSize),
+        const cs=getComputedStyle(f);const x=document.createElement('i');x.style.cssText='position:fixed;background:var(--sf)';document.body.appendChild(x);const sf=getComputedStyle(x).backgroundColor;x.remove();return {sf,disp:cs.display,sw:f.scrollWidth,cw:f.clientWidth,h:f.getBoundingClientRect().height,linhas:tops.length,txt:sp.map(s=>s.textContent),cls:sp.map(s=>s.className),bg:cs.backgroundColor,fw:cs.fontWeight,fs:parseFloat(cs.fontSize),
           cor:sp.map(s=>getComputedStyle(s).color),pad:parseFloat(getComputedStyle(document.body).paddingTop),hd:document.getElementById('hd').offsetHeight,tit:document.title,dsw:document.documentElement.scrollWidth,iw:innerWidth,u:f.querySelectorAll('u').length,i:[...f.querySelectorAll('i')].map(x=>getComputedStyle(x).display)}}""")
       ok(f'{tag} #fb mostra o MESMO texto e ordem: MV22 · Angra dos Reis 08:20 PR-OON',m['txt']==['MV22','Angra dos Reis','08:20','PR-OON'],str(m['txt']))
       ok(f'{tag} título da aba inalterado: "MV22 · Angra dos Reis · 08:20 · PR-OON — V-OPS"',m['tit']=='MV22 · Angra dos Reis · 08:20 · PR-OON — V-OPS',m['tit'])
       ok(f'{tag} #fb sem rolagem lateral (scrollWidth ≤ clientWidth) e a página também',m['sw']<=m['cw'] and m['dsw']<=m['iw']+1,f"sw={m['sw']} cw={m['cw']} página={m['dsw']}/{m['iw']}")
       if W<=390: ok(f'{tag} altura do #fb ≤ 100 px',m['h']<=100,f"{m['h']:.0f}px")
       else: print(f"  {tag} altura do #fb: {m['h']:.0f}px · largura útil: {m['cw']}px")
-      if linhas=='<=2': ok(f'{tag} com o menu lateral o painel tem só ~556 px: quebra natural em até 2 linhas, sem estourar',m['linhas']<=2 and m['sw']<=m['cw'],f"linhas={m['linhas']} (o pedido previa 1; não cabe na largura útil com letra de 28px)")
-      else: ok(f'{tag} {linhas} linha(s) no painel',m['linhas']==linhas,f"linhas={m['linhas']}")
-      ok(f'{tag} estilo painel: fundo preto #0b0b0d, letra grossa (800) e unidade/cidade amarelas',m['bg']=='rgb(11, 11, 13)' and m['fw']=='800' and m['cor'][0]=='rgb(246, 184, 0)' and m['cor'][1]=='rgb(246, 184, 0)' and m['cor'][2]=='rgb(245, 245, 240)',f"bg={m['bg']} peso={m['fw']} fonte={m['fs']:.0f}px cores={m['cor']}")
-      ok(f'{tag} separadores "·" ocultos (i) e a quebra <u> existe (só tem efeito abaixo de 700 px)',all(d=='none' for d in m['i']) and m['u']==1,str(m['i']))
+      # 4.34.1: a faixa trocou o preto e amarelo pelas cores do V-OPS e fica sempre em uma linha
+      ok(f'{tag} {linhas} linha(s) no painel',m['linhas']==linhas,f"linhas={m['linhas']}")
+      ok(f'{tag} faixa nas cores do V-OPS: fundo --sf, letra grossa (800) e horário em branco',m['bg']==m['sf'] and m['fw']=='800' and m['cor'][2]=='rgb(255, 255, 255)',f"bg={m['bg']} esperado={m['sf']} peso={m['fw']} cores={m['cor']}")
+      ok(f'{tag} sem separador nem quebra de linha visível entre os quatro itens',all(d=='none' for d in m['i']) and m['u']==0,str(m['i']))
       ok(f'{tag} espaço do topo acompanha a altura nova (paddingTop = cabeçalho)',abs(m['pad']-m['hd'])<=1,f"pad={m['pad']} hd={m['hd']}")
       if W==390:
         pg.locator('#fb').screenshot(path='/tmp/painel_fb_390.png')

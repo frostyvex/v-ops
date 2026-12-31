@@ -51,8 +51,8 @@ t('rules: função admin() e e-mail do administrador',()=>{assert(rules.includes
 t('rules: match /config/{docId} só admin grava, equipe lê',()=>{const b=pega(rules,/match \/config\/\{docId\} \{[\s\S]*?\n    \}/,'bloco config');
   assert(b.includes('allow read: if admin() || equipe();'));assert(b.includes('allow write: if admin()'));assert(b.includes('schema == 1'))});
 t('rules: admin() vem depois de equipe() e antes do comentário "Nada fora"',()=>{const i=rules.indexOf('function equipe()'),j=rules.indexOf('function admin()'),k=rules.indexOf('/* Nada fora da árvore /users');assert(i>0&&i<j&&j<k)});
-t('rules: regras antigas intactas (/equipe, /pax, /users, bloqueio geral)',()=>{
-  [ "match /{document=**} {\n      allow read, write: if false;","match /equipe/{email} {\n      allow read: if autenticado() && request.auth.token.email == email;\n      allow write: if false;",
+t('rules: /equipe só administrador altera; demais intactas ( /pax, /users, bloqueio geral)',()=>{
+  [ "match /{document=**} {\n      allow read, write: if false;","match /equipe/{email} {\n      allow get: if autenticado() && (request.auth.token.email == email || admin());\n      allow list, delete: if admin();\n      allow create, update: if admin()",
     'match /pax/{paxId} {\n      allow read: if equipe();','allow create, update: if equipe()','allow delete: if false;','match /users/{uid} {','match /voos/{vooId} {','match /meta/{docId} {',
     'allow delete: if dono(uid);','function dono(uid)','function equipe()','function autenticado()'].forEach(x=>assert(rules.includes(x),'falta: '+x))});
 
