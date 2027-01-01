@@ -1,5 +1,5 @@
-"""Teste 4.74.0: manifesto copiado no Drive ou no Xodo, do jeito que a cópia chega. Nomes fictícios (tests/manifestos/s15 a s21).
-Uso: python3 tests/manifestos-copiados-4_74_0.test.py <pasta-do-app> [porta]"""
+"""Teste 4.75.0: manifesto copiado no Drive ou no Xodo, do jeito que a cópia chega. Nomes fictícios (tests/manifestos/s15 a s21).
+Uso: python3 tests/manifestos-copiados-4_75_0.test.py <pasta-do-app> [porta]"""
 import sys,subprocess,time,os,json,unicodedata
 from playwright.sync_api import sync_playwright
 import _apoio  # bloqueia a rede externa e salva um preposto fictício
