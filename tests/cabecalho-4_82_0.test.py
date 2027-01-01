@@ -21,10 +21,10 @@ LIMPA="()=>{['vops-splash','vops-preposto-gate'].forEach(i=>{const e=document.ge
 CONTA="""t=>{const s=document.getElementById('vops-sync');s.hidden=!t;s.dataset.s='ok';s.innerHTML='<i class="dot"></i><span>'+t+'</span>';
  const u=document.getElementById('vops-user');u.hidden=false;u.innerHTML='<button class="uchip"><span class="av">G</span><span class="un">Geralt de Rívia</span></button>';
  const b=document.getElementById('vops-diag-count');b.hidden=false;b.textContent='58';
- const V=[...document.querySelectorAll('#top .brand,#top button,#vops-sync,#vclk')].filter(e=>e.offsetWidth),R=V.map(e=>[e.id||e.className,e.getBoundingClientRect()]);let sob=[];
+ const V=[...document.querySelectorAll('#top .brand,#top button,#vops-sync,#vclk,#vhoras span')].filter(e=>e.offsetWidth),R=V.map(e=>[e.id||e.className,e.getBoundingClientRect()]);let sob=[];
  R.forEach((a,i)=>R.slice(i+1).forEach(b=>{const x=Math.min(a[1].right,b[1].right)-Math.max(a[1].left,b[1].left),y=Math.min(a[1].bottom,b[1].bottom)-Math.max(a[1].top,b[1].top);if(x>1&&y>1)sob.push(a[0]+'/'+b[0])}));
  const q=i=>document.getElementById(i).getBoundingClientRect(),cab=document.getElementById('hd').getBoundingClientRect();
- return{sob,alt:document.getElementById('top').offsetHeight,lat:document.documentElement.scrollWidth<=innerWidth+1,fora:R.filter(x=>x[1].right>innerWidth||x[1].left<cab.left).map(x=>x[0]),vrec:q('vrec').width,linha:new Set(['vrec','vbell','th'].map(i=>Math.round(q(i).top+q(i).height/2))).size,pilha:q('vclk').top>=q('vops-sync').bottom-1,inteiro:[...document.querySelectorAll('#vops-sync span,#vclk')].every(e=>e.scrollWidth<=e.clientWidth+1),enfeite:document.getElementById('top').innerText.includes('Operacional'),tema:document.getElementById('th').innerText.trim()}}"""
+ return{sob,alt:document.getElementById('top').offsetHeight,lat:document.documentElement.scrollWidth<=innerWidth+1,fora:R.filter(x=>x[1].right>innerWidth||x[1].left<cab.left).map(x=>x[0]),vrec:q('vrec').width,linha:new Set(['vrec','vbell','th'].map(i=>Math.round(q(i).top+q(i).height/2))).size,pilha:q('vclk').top>=q('vops-sync').bottom-1,inteiro:[...document.querySelectorAll('#vops-sync span,#vclk,#vhoras span')].every(e=>e.scrollWidth<=e.clientWidth+1),enfeite:document.getElementById('top').innerText.includes('Operacional'),tema:document.getElementById('th').innerText.trim()}}"""
 if True:
   with sync_playwright() as pw:
     b=pw.chromium.launch()
@@ -32,7 +32,7 @@ if True:
       pg=b.new_context(viewport={'width':W,'height':Hh},service_workers='block',device_scale_factor=2).new_page(); pg.on('pageerror',lambda e:errs.append(str(e)))
       pg.goto(f'http://localhost:{PORT}/'); pg.evaluate("localStorage.setItem('loc6t','d')"); pg.reload(); pg.evaluate(LIMPA)
       for t in ['Falha na sincronização','Somente neste aparelho','Sincronizado às 10:01','']:
-        r=pg.evaluate(CONTA,t); ok(f'[{W}] {t or "sem conta"}: nada por cima nem fora, botões na mesma linha',not r['sob'] and not r['fora'] and r['lat'] and r['vrec']>=40 and r['linha']==1 and r['tema']=='' and r['alt']<=(110 if W<768 else 72) and (not t or r['pilha']) and r['inteiro'] and not r['enfeite'],r)
+        r=pg.evaluate(CONTA,t); ok(f'[{W}] {t or "sem conta"}: nada por cima nem fora, botões na mesma linha',not r['sob'] and not r['fora'] and r['lat'] and r['vrec']>=40 and r['linha']==1 and r['tema']=='' and r['alt']<=(138 if W<768 else 102 if W<930 else 72) and (not t or r['pilha']) and r['inteiro'] and not r['enfeite'],r)
         if 'às' in t and FOTOS and W in(412,480,936,1366): pg.screenshot(path=f'{FOTOS}/cabecalho-{W}.png',clip={'x':0,'y':0,'width':W,'height':360})
       if W>=768:
         for z in (1.2,1.4,1.6):

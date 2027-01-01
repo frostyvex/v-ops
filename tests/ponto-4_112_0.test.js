@@ -1,5 +1,5 @@
-/* V-OPS 4.111.0 · folha de ponto (contas e texto) e script do Telegram com o Google e o Telegram simulados. Dados fictícios.
-   Uso: node tests/ponto-4_111_0.test.js */
+/* V-OPS 4.112.0 · folha de ponto (contas e texto) e script do Telegram com o Google e o Telegram simulados. Dados fictícios.
+   Uso: node tests/ponto-4_112_0.test.js */
 const assert = require('assert'), fs = require('fs'), path = require('path'), P = require('../vops-ponto.js');
 /* 1. Estados e contas */
 const D = { e: '07:05', p: [['11:00', '11:30'], ['14:00', '15:00']], s: '17:05' };
@@ -47,4 +47,4 @@ resp = () => [400, { ok: false, error_code: 400, description: 'Bad Request: mess
 quebra = true; const q = manda(f); assert.strictEqual(q.err, 'rede'); assert(!/SEGREDO/.test(JSON.stringify(q)), 'token não vaza no erro'); quebra = false;
 assert.strictEqual(manda(Object.assign({}, E, { topico: 'constructor' })).err, 'pedido'); assert.strictEqual(manda(Object.assign({}, E, { topico: 'toString' })).err, 'pedido');
 resp = () => [200, { ok: true, result: { message_id: 1 } }]; assert.strictEqual(manda({ acao: 'teste' }).r.length, 5); assert(!/SEGREDO/.test(JSON.stringify(mod.exports.doGet())));
-console.log('ponto-4_111_0: tudo certo');
+console.log('ponto-4_112_0: tudo certo');

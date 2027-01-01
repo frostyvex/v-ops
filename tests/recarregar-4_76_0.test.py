@@ -38,7 +38,7 @@ try:
       pg.evaluate("()=>{const s=document.getElementById('vops-sync');s.hidden=false;s.innerHTML='<i></i><span>Sincronizado</span>';const u=document.getElementById('vops-user');u.hidden=false;u.innerHTML='<button class=\"uchip\"><span class=\"un\">Geralt</span><span class=\"uf\">G</span></button>'}")
       r=pg.evaluate("()=>{const q=s=>document.querySelector(s).getBoundingClientRect(),a=q('#vrec'),m=q('#top .brand'),s=q('#vbell');return{w:a.width,h:a.height,x:a.left,y:a.top+a.height/2,mr:m.right,my:m.top+m.height/2,sy:s.top+s.height/2,hd:document.getElementById('top').offsetHeight,lat:document.documentElement.scrollWidth<=innerWidth+1}}")
       ok(f'[{W}] botão de 40px ou mais, sem rolagem lateral',r['w']>=40 and r['h']>=40 and r['lat'],r)
-      if W<768: ok(f'[{W}] colado no nome, mesma linha do sininho, cabeçalho até 110px',0<=r['x']-r['mr']<=12 and abs(r['y']-r['my'])<4 and abs(r['y']-r['sy'])<4 and r['hd']<=110,r)
+      if W<768: ok(f'[{W}] colado no nome, mesma linha do sininho, cabeçalho até 138px',0<=r['x']-r['mr']<=12 and abs(r['y']-r['my'])<4 and abs(r['y']-r['sy'])<4 and r['hd']<=138,r)
       if FOTOS: pg.screenshot(path=f'{FOTOS}/cabecalho-{W}.png',clip={'x':0,'y':0,'width':W,'height':min(Hh,420)})
       pg.context.close()
     cx=b.new_context(viewport={'width':412,'height':915}); pg=cx.new_page(); pg.on('pageerror',lambda e:errs.append(str(e)))

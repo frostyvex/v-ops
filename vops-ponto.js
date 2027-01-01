@@ -1,4 +1,4 @@
-/* V-OPS 4.111.0 · Minha folha: entrada, intervalos, saída e folga, escala do dia com os voos e envio para o Telegram pessoal.
+/* V-OPS 4.112.0 · Minha folha: entrada, intervalos, saída e folga, escala do dia com os voos e envio para o Telegram pessoal.
    Só aparece na conta principal. Os horários ficam em /users/{uid}/meta/ponto-AAAA-MM (um documento por mês: uma leitura abre o mês,
    edições seguidas viram uma gravação). Quem barra os outros é a regra de /users/{uid}, não esta tela.
    Não toca em notificação nenhuma: intervalo é só um horário anotado. */

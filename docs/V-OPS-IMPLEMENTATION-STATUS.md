@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.111.0)
+# V-OPS · Estado da implementação (4.112.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -293,8 +293,8 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Corrigido: com os blocos que recolhem abertos (4.59.0 em diante), o Dashboard recebia a leitura nova mas não redesenhava sozinho.
 - `tests/_apoio.py`: o bloqueio de internet não funcionava em máquina com proxy próprio; agora usa um proxy que não existe.
 
-## 4.110.0 · Relógio UTC e Brasília
-- Dashboard mostra a hora de agora em UTC e em Brasília, com segundos (`relogio`, `andaRelogio`), para comparar com o Flightradar24 e o FlightAware. Usa o fuso certo mesmo se o aparelho estiver em outro. Teste: `tests/relogio-utc-4_110_0.test.py`.
+## 4.111.0 · Relógios UTC e Brasília no cabeçalho
+- Hora de agora em UTC e em Brasília, com segundos, lado a lado no cabeçalho de todas as telas (`horas`, `#vhoras`), para comparar com o Flightradar24 e o FlightAware. Certa mesmo se o aparelho estiver em outro fuso. Até 929px, linha própria; acima, na linha dos botões. A hora sem segundos saiu de perto da data. Na 4.110.0 ficava no Dashboard. Teste: `tests/relogio-utc-4_111_0.test.py`.
 - Offvoos: o site só mostra de 7 dias atrás até amanhã; data mais antiga no endereço cai no primeiro dia disponível (visto em 01/01/2027).
 
 ## 4.109.0 · Aviso de aeroporto fora do costume
@@ -314,7 +314,7 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Conexões explica a instalação pelo Userscripts (extensão no Safari, página de código, ícone ao lado do endereço). Pelo ícone da tela de início, manda abrir no Safari, porque ali o iPhone não roda scripts.
 - O Userscripts roda o código com `Function()`, como a casca, e só entrega `GM.*`. Teste imitado no Chromium: `tests/scripts-iphone-4_93_0.test.py`.
 
-## 4.111.0 · Minha folha (parte pessoal)
+## 4.112.0 · Minha folha (parte pessoal)
 - Só a conta principal vê (`VOPSCloud.pessoal.pode`). Quem barra os outros é a regra de `/users/{uid}`; não precisa de regra nova.
 - Horários em `/users/{uid}/meta/ponto-AAAA-MM`, um documento por mês; nome, link do script e primeiro mês em `meta/ponto-cfg`. Cópia no aparelho em `loc6u_{uid}_ponto`. Edições seguidas esperam 5 s e viram uma gravação; cada mês é lido no máximo a cada 5 min, sem escuta ligada.
 - Dois aparelhos: junta campo a campo (`junta`). Horário trocado depois de já estar na nuvem guarda o anterior em `ant` (até 10).
@@ -324,7 +324,7 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - O backup passou a levar a folha; restaurar só preenche dia vazio.
 - Resumo do mês: uma mensagem por mês no grupo, que se atualiza a cada envio (`mes-AAAA-MM-n`). Formato igual ao que a dona já usava lá.
 - PDF do manifesto lido no Novo voo: ao confirmar o voo, vai para o tópico de manifestos com unidade, hora e atendimento, se o envio sozinho estiver ligado. Só vai se a maioria dos passageiros do voo estiver no PDF. O arquivo fica na memória da página, não no aparelho.
-- Testes: `tests/ponto-4_111_0.test.js` e `tests/ponto-4_111_0.test.py`. Falta conferir com o Telegram de verdade e em celular real.
+- Testes: `tests/ponto-4_112_0.test.js` e `tests/ponto-4_112_0.test.py`. Falta conferir com o Telegram de verdade e em celular real.
 
 ## 4.108.1 · Painel da Petrobras à noite
 - O V-OPS recusava Partidas como se fosse Chegadas quando o painel já mostrava os voos de amanhã: os transferidos guardam o número, e só eles coincidiam com a programação de hoje. `pareceChegadas` agora ignora o mesmo número visto num dia anterior.
