@@ -20,4 +20,5 @@ t('confere, e aponta horário e situação diferentes', () => {
 t('mesmo voo só pelo número quando os dois têm número', () => { assert(P.parPt(O('0900000001', '05:00', 'X'), J)); assert(!P.parPt(O('911111111', '06:30', 'FPAR'), J)); assert(P.parPt(O('', '06:30', 'FPAR'), J)); });
 t('colar o painel não toca no Offvoos salvo', () => { P.gravar('SBJR', '2099-01-01', { src: 'x', ts: 1, flights: [O('900000001', '06:30', 'FPAR')] }); const a = mem[P.KEY]; assert(P.gravarPt(r)); assert.strictEqual(mem[P.KEY], a); assert.strictEqual(P.lerPt('SBJR', '2099-01-01').flights.length, 3); });
 t('reconhece a aba Chegadas pelos horários', () => { assert(!P.pareceChegadas(r)); assert(P.pareceChegadas(P.parsePetrobras(TX.replace(/01\/01\/2099/g, '31/12/2098')))); assert(P.pareceChegadas(P.parsePetrobras(TX.replace(/ 0(\d):/g, ' 1$1:')))); });
+t('voo transferido para amanhã com o mesmo número não é Chegadas', () => { const am = P.parsePetrobras(TX.replace(/01\/01\/2099/g, '02/01/2099')); assert.strictEqual(am.lidos, 4); assert(!P.pareceChegadas(am)); });
 console.log(n + ' verificações');
