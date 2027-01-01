@@ -731,7 +731,8 @@ button.rm:hover:not(:disabled):not(.cf){background:#B3263E;border-color:transpar
 .und>summary::after{content:"";flex:none;width:8px;height:8px;border-right:2.5px solid var(--mu);border-bottom:2.5px solid var(--mu);transform:rotate(45deg);transition:transform .2s}
 .und[open]>summary::after{transform:rotate(-135deg)}
 .und[open]{padding-bottom:14px}.und[open]>summary{border-bottom:1px solid var(--bd);margin-bottom:10px}
-.und>.unl{padding-top:2px}.unl+.und{margin-top:10px}
+.und>.unl{padding-top:2px}.unl+.und,.grp+.und{margin-top:14px}
+.usb{margin:12px 0 8px;font-size:16px;font-weight:700;color:var(--lk)}
 .acl{display:grid;gap:6px 14px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
 /* Blocos que recolhem: título, resumo à direita e seta. */
 .cd.blk{padding:4px 16px}.cd.blk[open]{padding-bottom:16px}.cd.blk:not([open]){margin:10px 0}

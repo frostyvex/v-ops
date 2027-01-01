@@ -293,6 +293,12 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Corrigido: com os blocos que recolhem abertos (4.59.0 em diante), o Dashboard recebia a leitura nova mas não redesenhava sozinho.
 - `tests/_apoio.py`: o bloqueio de internet não funcionava em máquina com proxy próprio; agora usa um proxy que não existe.
 
+## 4.92.0 · Unidades por dono do poço
+- A tela Unidades agrupa por dono do poço (Petrobras, Equinor, TotalEnergies, depois os outros em ordem alfabética) e, dentro, por empresa: MODEC e SBM pela operadora; nas demais, quem atende (`porDono` em `vops-cadastro.js`). Dono novo no cadastro vira grupo sozinho.
+- Campo novo `logistica2`, a segunda opção de transporte terrestre: Locatrans na MODEC (padrão 3Marc). North Ocean fica com a MMS, a confirmar.
+- Cadastro já salvo na nuvem sem esse campo é completado só na leitura (`completa`); o que o administrador registrou não muda. Aparelho com versão antiga que salvar o cadastro tira o campo, e a leitura o completa de novo com o valor inicial.
+- Testes: `tests/unidades-por-dono-4_92_0.test.js` e `.test.py`.
+
 ## 4.90.0 · Scripts que se atualizam sozinhos
 - V-Drops 0.3.16 e Petrobras 1.2.0 têm uma casca fixa e um núcleo. Ao abrir o V-OPS, a casca baixa o arquivo publicado e guarda o núcleo novo no gerenciador; o formulário e o painel rodam o mais novo. Ninguém toca em nada.
 - Para publicar versão nova: mudar o miolo e os números (`@version`, `MINHA` e o do núcleo). Mudou `@match`, `@grant` ou a casca: aumentar `CASCA` nos dois; aí a pessoa precisa instalar de novo.
