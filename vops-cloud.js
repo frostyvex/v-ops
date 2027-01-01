@@ -1102,7 +1102,7 @@
   }
 
   /* Dados do aparelho que também são de cada conta. Ao entrar outra conta, os da anterior ficam guardados e voltam com ela. */
-  var K_CONTA = ['loc6_key', 'loc6_since', 'vops_avisos_v1', 'vops_preposto_nome', 'vops_preposto_profile_v1', 'vops_vinculo_v1', 'vops_chave_emp', 'vops_sem_senha', 'loc6_cd', 'loc6_eq', 'vops_aero_extra', 'vops_offvoos_link', 'vops_aero_keys'];
+  var K_CONTA = ['loc6_key', 'loc6_since', 'vops_avisos_v1', 'vops_preposto_nome', 'vops_preposto_profile_v1', 'vops_vinculo_v1', 'vops_chave_emp', 'vops_sem_senha', 'loc6_cd', 'loc6_eq', 'vops_aero_extra', 'vops_offvoos_link', 'vops_aero_keys', 'vops_tempo_reg'];
   function contaKey(uid) { return 'loc6u_' + uid + '_ap'; }
   function dadosConta() { var o = {}; K_CONTA.forEach(function (k) { var v = store.get(k); if (v != null) o[k] = v; }); return o; }
   function trocaConta(uid) {

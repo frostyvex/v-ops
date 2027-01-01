@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.51.0)
+# V-OPS · Estado da implementação (4.52.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -134,3 +134,10 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - A hora do Offvoos é a da leitura mais antiga. Aeroporto sem programação carregada aparece pelo nome, para ninguém achar que não há voos.
 - METAR, TAF e NOTAM completos só na tela de um aeroporto. Em "Todos" aparece um resumo por aeroporto.
 - Com o link do script ou com a equipe ligada, os outros aeroportos são lidos no máximo a cada 10 minutos.
+
+## Tempo geral sem METAR (4.52.0)
+- `vops-tempo.js`. O cartão do topo do Dashboard mostra a previsão da MET Norway quando não há METAR válido, e em "Todos os aeroportos". METAR válido sempre toma o lugar.
+- É previsão de modelo, não observação. A tela diz "não é METAR" e nada do resto do app usa esse dado.
+- Fonte: https://docs.api.met.no/doc/TermsOfService . Uso comercial permitido, com crédito (CC BY 4.0). O limite é de 20 consultas por segundo somando todo mundo; cada aparelho respeita o `Expires`. Se o uso crescer muito, os termos pedem um servidor no meio.
+- O Open-Meteo grátis foi descartado: não aceita aplicativo com assinatura.
+- Lugar: o do aeroporto aberto. Com permissão, a região da pessoa arredondada a 0,1 grau, em `vops_tempo_reg`, separada por conta. Como o navegador consulta direto, a MET Norway vê o IP e o ponto arredondado.
