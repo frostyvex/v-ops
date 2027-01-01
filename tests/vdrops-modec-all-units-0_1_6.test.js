@@ -56,11 +56,14 @@ for (const [unit, url] of Object.entries(expected)) {
 // A MV23 também abre pelo endereço com código da lista; antes isso derrubava o Assistant.
 assert.strictEqual(detect(form('TT-Jacarepagu-MV23', '7DF668AF-10ED-41F0-B197-60DA80BCE846')).unit, 'MV23');
 assert.strictEqual(detect(page('TT-Jacarepagu-MV22') + '?ListId=%7B00000000-0000-4000-8000-000000000001%7D').unit, 'MV22');
+// 0.3.10: o formulário da MV27 pode chegar pela página da lista, sem o código.
+assert.strictEqual(detect(page('TT-Jacarepagu-MV27')).listId, V.targets.MV27.listId);
+assert(assistant.includes('detectModecTarget() || await waitForModecForm()'), 'Assistant must keep looking and never stay silent');
 // Site de uma unidade com a lista de outra continua recusado.
 assert.strictEqual(detect(form('TT-Jacarepagu-MV24', '8C866DEF-12FF-47F3-B4B2-46B587C1F789')), null);
 assert.strictEqual(detect(page('TT-Jacarepagu-MV23') + '?ListId=%7B8C866DEF-12FF-47F3-B4B2-46B587C1F789%7D'), null);
 
-assert(assistant.includes("const VERSION = '0.3.9'"));
+assert(assistant.includes("const VERSION = '0.3.10'"));
 assert(assistant.includes("String(payload.target?.unit || '').trim().toUpperCase() === activeModecTarget.unit"));
 assert(assistant.includes("String(payload.fields?.unidade || '').trim().toUpperCase() !== String(payload.target?.unit || '').trim().toUpperCase()"), 'package unit must agree with the actual flight field');
 assert(assistant.includes("target:{company:'MODEC',unit:String(payload.target.unit).trim().toUpperCase(),listId:normalizeListId(expectedTarget.listId)}"));

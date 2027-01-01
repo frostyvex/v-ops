@@ -34,8 +34,8 @@ assert.strictEqual(window.VDrops.version, '0.1.10');
 assert(drops.includes("Object.assign({},meta||{},{source:'V-OPS',atendimentoId,unit})"), 'image identity must override optional metadata');
 assert(drops.includes("if(!atendimentoId||!unit)throw Error("), 'image transfer requires a confirmed operation identity');
 
-assert(assistant.includes('// @version      0.3.9'));
-assert(assistant.includes("const VERSION = '0.3.9'"));
+assert(assistant.includes('// @version      0.3.10'));
+assert(assistant.includes("const VERSION = '0.3.10'"));
 assert(assistant.includes("if (!match) {"), 'unmatched people-picker text must stop automatic completion');
 assert(assistant.includes("nenhuma sugestão correspondente apareceu no diretório"));
 assert(assistant.includes('imageUnit !== targetUnit || imageUnit !== fieldUnit'), 'image must match both package unit values');

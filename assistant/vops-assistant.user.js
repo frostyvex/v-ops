@@ -3,10 +3,10 @@
 // @namespace    https://frostyvex.github.io/vops-assistant
 // @updateURL    https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js
 // @downloadURL  https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js
-// @version      0.3.9
+// @version      0.3.10
 // @description  V-OPS Assistant MODEC: preenchimento assistido e anexo; nunca salva o formulário.
 // @match        https://frostyvex.github.io/v-ops/*
-// @match        https://modec.sharepoint.com/teams/*
+// @match        https://modec.sharepoint.com/*
 // @run-at       document-idle
 // @noframes
 // @inject-into  content
@@ -18,10 +18,10 @@
 // @grant        GM.setValue
 // @grant        GM.deleteValue
 // ==/UserScript==
-(function () {
+(async function () {
   'use strict';
 
-  const VERSION = '0.3.9';
+  const VERSION = '0.3.10';
   const STORE_KEY = 'vops-assistant-demo-payload-v1';
   const LIVE_STORE_KEY = 'vops-assistant-live-payload-v1';
   const IMAGE_STORE_KEY = 'vops-assistant-live-image-v1';
@@ -30,17 +30,17 @@
   const SHAREPOINT_HOST = location.hostname === 'modec.sharepoint.com';
   const MV23_LIST_ID = '7DF668AF-10ED-41F0-B197-60DA80BCE846';
   const MODEC_TARGETS = {
-    BAC: { listId:'B9786853-2C4A-402F-9BF6-A4EA74403B36', site:'/teams/TT-Jacarepagu-BACALHAU' },
+    BAC: { listId:'B9786853-2C4A-402F-9BF6-A4EA74403B36', site:'/teams/TT-Jacarepagu-BACALHAU', modernPath:'/teams/TT-Jacarepagu-BACALHAU/Lists/Status de Voos/NewForm.aspx' },
     MV15: { listId:'AE2DEB22-8D27-48EB-BD4C-E2D2177C31CE', site:'/teams/TT-FaroldeSoTom-MV15MV18MV33' },
     MV18: { listId:'E544208F-4AFC-4089-99AD-A5F4E722122B', site:'/teams/TT-FaroldeSoTom-MV18' },
-    MV20: { listId:'6C09042E-7B86-4881-B97D-CAE2C26B7557', site:'/teams/TT-Jacarepagu-MV20' },
+    MV20: { listId:'6C09042E-7B86-4881-B97D-CAE2C26B7557', site:'/teams/TT-Jacarepagu-MV20', modernPath:'/teams/TT-Jacarepagu-MV20/Lists/Status de Voos/NewForm.aspx' },
     MV22: { listId:'', site:'/teams/TT-Jacarepagu-MV22', modernPath:'/teams/TT-Jacarepagu-MV22/Lists/Status de Voos/NewForm.aspx' },
     MV23: { listId:MV23_LIST_ID, site:'/teams/TT-Jacarepagu-MV23', modernPath:'/teams/TT-Jacarepagu-MV23/Lists/Status de Voos/NewForm.aspx' },
-    MV24: { listId:'B916B26E-62EE-4110-92C5-01B30476DFE1', site:'/teams/TT-Jacarepagu-MV24' },
-    MV26: { listId:'8C866DEF-12FF-47F3-B4B2-46B587C1F789', site:'/teams/TT-Jacarepagu-MV26' },
-    MV27: { listId:'C597CD08-13CC-4C46-B4B7-C37E5F855EAE', site:'/teams/TT-Jacarepagu-MV27' },
+    MV24: { listId:'B916B26E-62EE-4110-92C5-01B30476DFE1', site:'/teams/TT-Jacarepagu-MV24', modernPath:'/teams/TT-Jacarepagu-MV24/Lists/Status de Voos/NewForm.aspx' },
+    MV26: { listId:'8C866DEF-12FF-47F3-B4B2-46B587C1F789', site:'/teams/TT-Jacarepagu-MV26', modernPath:'/teams/TT-Jacarepagu-MV26/Lists/Status de Voos/NewForm.aspx' },
+    MV27: { listId:'C597CD08-13CC-4C46-B4B7-C37E5F855EAE', site:'/teams/TT-Jacarepagu-MV27', modernPath:'/teams/TT-Jacarepagu-MV27/Lists/Status de Voos/NewForm.aspx' },
     MV29: { listId:'D427FB76-D8E3-4D96-B08C-633C95832749', site:'/teams/TT-Maca-MV29' },
-    MV30: { listId:'47B2A38D-3F3F-4400-86D5-3BCCF93A0D36', site:'/teams/TT-Jacarepagu-MV30' },
+    MV30: { listId:'47B2A38D-3F3F-4400-86D5-3BCCF93A0D36', site:'/teams/TT-Jacarepagu-MV30', modernPath:'/teams/TT-Jacarepagu-MV30/Lists/Status de Voos/NewForm.aspx' },
     MV31: { listId:'FB3C4305-EADB-4333-8E62-54A49889D897', site:'/teams/TT-CaboFrio-MV31' },
     MV32: { listId:'E11050F8-93F7-44D9-8E19-F07C827DF3F8', site:'/teams/TT-Maric-MV32' },
     MV33: { listId:'B8ED4674-DBCD-4E56-8A72-4C99E63EE3E6', site:'/teams/TT-FaroldeSoTom-MV33' },
@@ -268,7 +268,23 @@
       if (queryListId && target.listId && queryListId !== normalizeListId(target.listId)) continue;
       return { unit, listId: normalizeListId(target.listId) };
     }
+    // Endereço sem o código da lista: vale o código que a própria página informa, se for o da unidade dona do site.
+    if (!queryListId && (isLegacyForm || /\/newform\.aspx$/i.test(path))) {
+      const pageListId = listIdFromPage();
+      for (const [unit, target] of Object.entries(MODEC_TARGETS)) {
+        if (pageListId && target.listId && normalizeListId(target.listId) === pageListId && path.toLowerCase().startsWith(target.site.toLowerCase() + '/')) return { unit, listId: pageListId };
+      }
+    }
     return null;
+  }
+
+  function listIdFromPage() {
+    if (typeof document === 'undefined') return '';
+    for (const script of Array.from(document.scripts || [])) {
+      const found = String(script.textContent || '').match(/["']?listId["']?\s*:\s*["']\{?([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\}?["']/i);
+      if (found) return normalizeListId(found[1]);
+    }
+    return '';
   }
 
   if (BETA_PAGE || VOPS_PAGE) {
@@ -385,15 +401,62 @@
     return;
   }
 
-  const activeModecTarget = detectModecTarget();
-  if (!activeModecTarget) {
-    if (SHAREPOINT_HOST && safeDecode(location.pathname).toLowerCase().includes('/teams/')) {
-      diagnostic('INFO', 'PÁGINA DO TEAMS', 'Página MODEC reconhecida; esta rota não é um formulário Novo item habilitado.', {
-        path: safeDecode(location.pathname).slice(0, 180)
-      });
-    }
-    return;
+  if (!SHAREPOINT_HOST) return;
+  const activeModecTarget = detectModecTarget() || await waitForModecForm();
+
+  // O formulário pode trocar de endereço depois de aberto. Continua conferindo e, se houver dados do V-Drops
+  // esperando e a página não for reconhecida, avisa na tela em vez de ficar calado.
+  function waitForModecForm() {
+    diagnostic('INFO', 'PÁGINA DO TEAMS', 'Página aberta ainda não é um formulário Novo item reconhecido.', pageAddressInfo());
+    return new Promise(resolve => {
+      const started = Date.now();
+      let notice = null, dismissed = false, checking = false;
+      const timer = setInterval(async () => {
+        if (checking) return;
+        checking = true;
+        try {
+          const found = detectModecTarget();
+          if (found) { clearInterval(timer); if (notice) notice.remove(); resolve(found); return; }
+          if (dismissed || Date.now() - started < 4000) return;
+          const live = await gmGet(LIVE_STORE_KEY, null);
+          const waiting = !!live && live.schema === 'vops-assistant-live/1' && live.mode === 'LIVE' && Number(live.expiresAt) > Date.now();
+          if (!waiting) { if (notice) notice.remove(); notice = null; return; }
+          if (!notice || !notice.isConnected) notice = showUnrecognizedNotice(String(live.target?.unit || ''), () => { dismissed = true; });
+        } catch (error) {
+          clearInterval(timer);
+          diagnostic('ERROR', 'PÁGINA DO TEAMS', 'Falha ao procurar os dados do V-Drops.', { error: errorText(error) });
+        } finally { checking = false; }
+      }, 700);
+    });
   }
+
+  // Só caminho, nomes dos parâmetros e código da lista: nenhum valor do voo.
+  function pageAddressInfo() {
+    const params = new URL(location.href).searchParams;
+    return {
+      path: safeDecode(location.pathname).slice(0, 180), params: Array.from(params.keys()).slice(0, 12).join(','),
+      listId: normalizeListId(params.get('ListId')).slice(0, 36), pageListId: listIdFromPage()
+    };
+  }
+
+  function showUnrecognizedNotice(unit, onClose) {
+    const host = document.createElement('div');
+    host.id = 'vops-assistant-aviso';
+    host.style.cssText = 'position:fixed;z-index:2147483647;right:12px;bottom:12px;width:min(370px,calc(100vw - 24px));';
+    const box = host.attachShadow({ mode: 'open' });
+    box.innerHTML = `<style>div{background:#211A2E;color:#fff;border:1px solid #A78BFA;border-radius:16px;padding:14px;font:14px/1.45 system-ui,sans-serif;box-shadow:0 12px 36px #0005}p{margin:6px 0 12px}button{min-height:44px;border:0;border-radius:10px;padding:10px 14px;margin-right:8px;font:700 14px system-ui,sans-serif;background:#65DCC0;color:#211A2E}#x{background:#493c59;color:#fff}</style>
+      <div role="status"><b>V-OPS Assistant ${VERSION}</b><p></p><button id="c" type="button">Copiar diagnóstico</button><button id="x" type="button">Fechar</button></div>`;
+    box.querySelector('p').textContent = `Os dados${unit ? ' da ' + unit : ''} chegaram, mas não reconheci esta página como o formulário dela. Se este é o formulário certo, copie o diagnóstico e envie para o suporte do V-OPS.`;
+    diagnostic('WARN', 'PÁGINA DO TEAMS', 'Há dados do V-Drops esperando, mas a página não foi reconhecida.', { unit, ...pageAddressInfo() });
+    box.getElementById('c').addEventListener('click', async event => {
+      const button = event.currentTarget;
+      try { await copyDiagnosticText(diagnosticText()); button.textContent = 'Copiado!'; } catch (_) { button.textContent = 'Não consegui copiar'; }
+    });
+    box.getElementById('x').addEventListener('click', () => { onClose(); host.remove(); });
+    (document.body || document.documentElement).appendChild(host);
+    return host;
+  }
+
   diagnostic('SUCCESS', 'PÁGINA DO TEAMS', 'Formulário Novo item da unidade MODEC reconhecido.', {
     unit: activeModecTarget.unit,
     browser: runtimeBrowser(), path: safeDecode(location.pathname).slice(0, 180)
@@ -425,6 +488,8 @@
   shadowHost.style.cssText = 'position:fixed;z-index:2147483647;right:12px;bottom:12px;width:min(370px,calc(100vw - 24px));font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;';
   (document.body || document.documentElement).appendChild(shadowHost);
   const root = shadowHost.attachShadow({ mode: 'open' });
+  // Se o formulário redesenhar a página e levar a janela junto, ela volta.
+  setInterval(() => { if (!shadowHost.isConnected) (document.body || document.documentElement).appendChild(shadowHost); }, 1000);
 
   root.innerHTML = `
     <style>
@@ -437,7 +502,7 @@
       .diag{margin-top:10px;border:1px solid #514064;border-radius:9px;background:#191322;padding:8px}.diag-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:11px}.diag-count{color:#c0afd9;font-weight:500}.diag-log{margin:7px 0 0;max-height:135px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:10px/1.45 ui-monospace,Consolas,monospace;color:#ddd2eb}.diag-actions{display:flex;gap:6px;margin-top:7px}.diag-actions .btn{flex:1;font-size:10px;padding:7px 5px}
     </style>
     <div class="panel" role="status" aria-live="polite">
-      <div class="head"><span class="brand">V-OPS Assistant</span><span class="beta">V-OPS 0.3.9 · PRODUÇÃO</span></div>
+      <div class="head"><span class="brand">V-OPS Assistant</span><span class="beta">V-OPS 0.3.10 · PRODUÇÃO</span></div>
       <div class="body" id="content"><div class="empty">Verificando se há um pacote aguardando…</div></div>
     </div>
     <div class="reopen-wrap hidden" id="reopen-wrap"><button class="reopen" id="reopen" type="button" aria-label="Reexibir V-OPS Assistant">Reexibir</button></div>`;
