@@ -255,12 +255,14 @@
       y += 68 + 14;
     }
 
-    /* Tarja da lista. */
-    rect(M, y, W - 2 * M, 88, 18, navy);
-    out.push('<path d="M' + (W - M - 74) + ' ' + y + ' H' + (W - M - 18) + ' a18 18 0 0 1 18 18 V' + (y + 70) + ' a18 18 0 0 1 -18 18 H' + (W - M - 126) + ' Z" fill="' + red + '"/>');
-    out.push(peopleIcon(M + 48, y + 44, 94, white));
-    out.push(svgMid(M + 170, y + 44, 'INFORMAÇÕES DE DESEMBARQUE', 46, white));
-    y += 88 + G.gap;
+    /* Tarja da lista. Sem desembarque ela seria repetição do título. */
+    if (!data.noDisembark) {
+      rect(M, y, W - 2 * M, 88, 18, navy);
+      out.push('<path d="M' + (W - M - 74) + ' ' + y + ' H' + (W - M - 18) + ' a18 18 0 0 1 18 18 V' + (y + 70) + ' a18 18 0 0 1 -18 18 H' + (W - M - 126) + ' Z" fill="' + red + '"/>');
+      out.push(peopleIcon(M + 48, y + 44, 94, white));
+      out.push(svgMid(M + 170, y + 44, 'INFORMAÇÕES DE DESEMBARQUE', 46, white));
+      y += 88 + G.gap;
+    }
 
     /* Voo sem desembarque MODEC: no lugar dos carros, um quadro com o aviso. */
     if (data.noDisembark) {

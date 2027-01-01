@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.59.1)
+# V-OPS · Estado da implementação (4.60.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -215,4 +215,5 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - `S.desModec` = `sim` ou `nao`; ausente se ninguém respondeu. Ler por `window.vopsDesembarque(voo)`: `transferido`, `nao`, `sim` ou vazio. Voo antigo com carro, OS lida ou relatório colado conta como `sim`.
 - No Não, a aba mostra só a pergunta, o pouso, a arte própria (`noDisembark`) e o texto. Carros e edição continuam guardados. A situação da imagem do Não fica em `S.dImg.n`.
 - A imagem do Não não é oferecida ao V-Drops: no formulário vai só a observação.
+- Locatrans tem pergunta própria: `S.desLoc`, lida por `window.vopsDesembarqueLoc(voo)`. Sem resposta vale `nao`, a menos que já haja dados da Locatrans no voo. Não vira pendência.
 - Teste: `tests/desembarque-sem-4_60_0.test.py`.
