@@ -8,21 +8,21 @@
 ["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(x){x.preventDefault()},{passive:false})});
 document.addEventListener("touchmove",function(x){if(x.touches&&x.touches.length>1)x.preventDefault()},{passive:false});
 document.addEventListener("dblclick",function(x){x.preventDefault()},{passive:false});</script>
-<script src="versao.js?v=4.59.0"></script>
+<script src="versao.js?v=4.59.1"></script>
 <script src="firebase-config.js"></script>
 <script src="preposto.js"></script>
-<script src="vops-empresas.js?v=4.59.0"></script>
-<script src="./vops-diagnostics.js?v=4.59.0" defer></script>
-<script src="./v-drops.js?v=4.59.0" defer></script>
-<script src="desembarque-imagem.js?v=4.59.0"></script>
+<script src="vops-empresas.js?v=4.59.1"></script>
+<script src="./vops-diagnostics.js?v=4.59.1" defer></script>
+<script src="./v-drops.js?v=4.59.1" defer></script>
+<script src="desembarque-imagem.js?v=4.59.1"></script>
 <script src="planilha-operacional.js"></script>
-<script src="vops-programacao.js?v=4.59.0"></script>
-<script src="vops-aero.js?v=4.59.0"></script>
-<script src="vops-tempo.js?v=4.59.0"></script>
-<script src="vops-cadastro.js?v=4.59.0"></script>
-<script src="vops-dashboard.js?v=4.59.0"></script>
-<script src="vops-uso.js?v=4.59.0"></script>
-<script src="vops-contas.js?v=4.59.0"></script>
+<script src="vops-programacao.js?v=4.59.1"></script>
+<script src="vops-aero.js?v=4.59.1"></script>
+<script src="vops-tempo.js?v=4.59.1"></script>
+<script src="vops-cadastro.js?v=4.59.1"></script>
+<script src="vops-dashboard.js?v=4.59.1"></script>
+<script src="vops-uso.js?v=4.59.1"></script>
+<script src="vops-contas.js?v=4.59.1"></script>
 <script>try{if(window.VOPS_FIREBASE&&VOPS_FIREBASE.apiKey)document.documentElement.dataset.vopsGate='1'}catch(e){}</script>
 <style>
 /* ═══ V-OPS 1.1 · IDENTIDADE VISUAL (glassmorphism com moderação) ═══
@@ -520,7 +520,7 @@ animation:vopsSplashOut .01s linear 9s forwards}
 .cm22-act button{flex:1 1 0;min-width:0;min-height:42px;padding:6px 6px;font-size:clamp(12px,3.4vw,14px);gap:5px;white-space:nowrap}
 .cm22-act svg{width:16px;height:16px;flex:none}
 
-/* V-OPS 4.59.0 · editor do modelo mestre de desembarque */
+/* V-OPS 4.59.1 · editor do modelo mestre de desembarque */
 .vops-disemb-image-preview{display:block;width:100%;max-width:620px;height:auto;margin:14px auto 8px;border:1px solid var(--bd);border-radius:14px;background:#F2F4F7;box-shadow:var(--sh2)}
 .vops-disemb-image-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .vops-disemb-image-actions button{flex:1 1 180px}
@@ -551,6 +551,7 @@ animation:vopsSplashOut .01s linear 9s forwards}
 .vops-disemb-editor-body button.vops-disemb-del:hover:not(:disabled){color:#fff;background:#B3263E;border-color:transparent}
 .vops-disemb-editor-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .vops-disemb-editor-actions button{flex:1 1 200px}
+#vops-cfg .sm{overflow-wrap:anywhere}
 @media(max-width:560px){.vops-disemb-editor-actions button{padding:10px 8px;font-size:15px}.vops-disemb-editor>summary{padding:14px 12px}.vops-disemb-editor-body{padding:0 12px 12px}.vops-disemb-vehicle{padding:12px}.vops-disemb-grid,.vops-disemb-group{grid-template-columns:minmax(0,1fr)}.vops-disemb-vehicle-title{flex-wrap:wrap;justify-content:space-between}.vops-disemb-vehicle-title>.vops-disemb-field{order:3;flex:1 0 100%;justify-content:space-between}.vops-disemb-vehicle-title>.vops-disemb-field input{flex:1 1 90px}}
 /* ═══ V-OPS 4.54.1 · conforto visual ═══
    Uma escala só: textos de 14px para cima, botões de 40px para cima, contorno de campo com contraste 3:1,
@@ -1686,7 +1687,7 @@ function parseOS(t,names){const L=t.split('\n'),res={},bl=[];let cur=null;
    if(nm&&nm.split(' ').length>=2)res[T(nm)]={c:car,d,u:1}})});
  L.forEach(l=>{const f=fn(l,names),m=l.match(CR);if(f&&m){const i=nz(l).indexOf(f[1])+f[1].length,rs=l.slice(i).replace(CR,'');res[f[0]]={c:m[1],d:fdest(rs)||fd(rs)}}});
  return res}
-function rOS(){let t=$('#os').value;S.osTx=t;const all=[...new Set([...S.ret.map(p=>p.n),...S.ida.map(p=>p.n)])],W=[],dl=[],rs=[];t.split('\n').forEach(l=>(/^\s*carro\s*\d{2,3}\b/i.test(l)&&!/\|/.test(l)&&/\b(leva|levando|vai|v[aã]o|para|pra|pro)\b/i.test(l)?dl:rs).push(l));t=rs.join('\n');const res=parseOS(t,all),dr=[];blockFill(t,all,res);dl.forEach(l=>pDict(l,all,dr,W));
+function rOS(){let t=$('#os').value;if(!t.trim()){toast('Cole o texto das OS antes de ler.');return}S.osTx=t;const all=[...new Set([...S.ret.map(p=>p.n),...S.ida.map(p=>p.n)])],W=[],dl=[],rs=[];t.split('\n').forEach(l=>(/^\s*carro\s*\d{2,3}\b/i.test(l)&&!/\|/.test(l)&&/\b(leva|levando|vai|v[aã]o|para|pra|pro)\b/i.test(l)?dl:rs).push(l));t=rs.join('\n');const res=parseOS(t,all),dr=[];blockFill(t,all,res);dl.forEach(l=>pDict(l,all,dr,W));
  t.split('\n').forEach(l=>{const x=l.match(/^\s*(?:carro\s*)?(\d{2,3})\s*\|\s*([^|]+?)\s*\|\s*(.+?)\s*$/i);if(x)res[(fn(x[2],all)||[T(x[2].trim())])[0]]={c:x[1],d:fdest(x[3])||fd(x[3])}});
  S.pp={rows:[...Object.entries(res).map(([n,v])=>({n:T(n),c:v.c||'',d:v.d||'',u:v.u})),...dr]};S.pp.rows.forEach(v=>{const c=(S.cars||[]).find(c=>c.p.some(p=>nz(p.n)===nz(v.n)));if(v.n&&c)W.push(v.n+' já está no Carro '+(c.n||'sem número'));if(v.n&&!v.c)W.push(v.n+': informe o carro na prévia')});
  t.split('\n').forEach(l=>{if(/^\s*\d+\s+[A-ZÀ-Ú]{3,}/.test(l)&&!NZ.test(l)&&!Object.keys(res).some(k=>nz(l).includes(nz(k))))W.push('Não entendi: '+l.slice(0,60))});
@@ -1756,7 +1757,7 @@ function dadosImagemDesembarque(){return vopsVisualBase()}
 function vopsVisualEditorHTML(data){
  const open=S.vopsVisualEditorOpen===false?'':'open';
  const vehicles=(data.vehicles||[]).map((v,vi)=>`<div class="vops-disemb-vehicle"><div class="vops-disemb-vehicle-title"><b>Veículo ${vi+1}</b><label class="vops-disemb-field">Identificação do carro<input value="${E(v.number)}" data-vops-visual="vehicle-number" data-vehicle="${vi}" oninput="vopsVisualEditorInput(this)" placeholder="Ex.: 115"></label><button type="button" class="vops-disemb-del" title="Excluir veículo" aria-label="Excluir veículo ${vi+1}" onclick="vopsVisualRemoveVehicle(${vi})">${IC('trash')}</button></div>${(v.groups||[]).map((g,gi)=>`<div class="vops-disemb-group"><label class="vops-disemb-field">Passageiros · um nome por linha<textarea rows="${Math.max(1,(g.passengers||[]).length)}" data-vops-visual="group-passengers" data-vehicle="${vi}" data-group="${gi}" oninput="vopsVisualEditorInput(this)" placeholder="Nome completo">${E((g.passengers||[]).map(p=>p.name).join('\n'))}</textarea></label><div class="vops-disemb-dest"><label class="vops-disemb-field">Destino compartilhado<input value="${E(g.destination)}" data-vops-visual="group-destination" data-vehicle="${vi}" data-group="${gi}" oninput="vopsVisualEditorInput(this)" placeholder="Ex.: Aeroporto Galeão - GIG"></label><button type="button" class="vops-disemb-del" title="Remover grupo" aria-label="Remover grupo ${gi+1} do veículo ${vi+1}" onclick="vopsVisualRemoveGroup(${vi},${gi})">${IC('trash')}</button></div></div>`).join('')}<button type="button" onclick="vopsVisualAddGroup(${vi})">+ Adicionar destino / grupo</button></div>`).join('');
- return `<details class="vops-disemb-editor" ${open} ontoggle="vopsVisualEditorToggle(this)"><summary>Conferir e editar dados do modelo</summary><div class="vops-disemb-editor-body"><div class="sm">Confira os dados que serão impressos. As alterações feitas aqui afetam somente a imagem/PDF, sem modificar o registro operacional original.</div><div class="vops-disemb-grid"><label class="vops-disemb-field">Matrícula da aeronave<input value="${E(data.prefix)}" data-vops-visual="prefix" oninput="vopsVisualEditorInput(this)" placeholder="PR-JBQ"></label><label class="vops-disemb-field">Horário do pouso<input type="time" value="${E(data.arrivalTime)}" data-vops-visual="arrivalTime" oninput="vopsVisualEditorInput(this)"></label><label class="vops-disemb-field">Linha abaixo de DESEMBARQUE<input value="${E(data.subtitle||'')}" data-vops-visual="subtitle" oninput="vopsVisualEditorInput(this)" placeholder="Vazio: só o título"></label><label class="vops-disemb-field">Linha do atendimento<input value="${E(data.serviceLine||'')}" data-vops-visual="serviceLine" oninput="vopsVisualEditorInput(this)"></label><label class="vops-disemb-field">Empresa / identidade<input value="${E(data.company)}" data-vops-visual="company" oninput="vopsVisualEditorInput(this)"></label><label class="vops-disemb-field">Preposto<input value="${E(data.preposto)}" readonly title="Nome obtido do Perfil do Preposto nas configurações"><span class="sm">Obtido do Perfil do Preposto.</span></label></div>${vehicles}<div class="vops-disemb-editor-actions"><button type="button" onclick="vopsVisualAddVehicle()">+ Adicionar veículo</button><button type="button" class="p" onclick="gerarImagemDesembarque()">Aplicar alterações e gerar PNG</button></div></div></details>`;
+ return `<details class="vops-disemb-editor" ${open} ontoggle="vopsVisualEditorToggle(this)"><summary>Conferir e editar dados do modelo</summary><div class="vops-disemb-editor-body"><div class="sm">Confira os dados que serão impressos. As alterações feitas aqui afetam somente a imagem/PDF, sem modificar o registro operacional original.</div><div class="vops-disemb-grid"><label class="vops-disemb-field">Matrícula da aeronave<input value="${E(data.prefix)}" data-vops-visual="prefix" oninput="vopsVisualEditorInput(this)" placeholder="PR-JBQ"></label><label class="vops-disemb-field">Horário do pouso<input type="time" value="${E(data.arrivalTime)}" data-vops-visual="arrivalTime" oninput="vopsVisualEditorInput(this)"></label><label class="vops-disemb-field">Linha abaixo de DESEMBARQUE<input value="${E(data.subtitle||'')}" data-vops-visual="subtitle" oninput="vopsVisualEditorInput(this)" placeholder="Vazio: só o título"></label><label class="vops-disemb-field">Linha do atendimento<input value="${E(data.serviceLine||'')}" data-vops-visual="serviceLine" oninput="vopsVisualEditorInput(this)"></label><label class="vops-disemb-field">Empresa / identidade<input value="${E(data.company)}" data-vops-visual="company" oninput="vopsVisualEditorInput(this)"></label><label class="vops-disemb-field">Preposto<input value="${E(data.preposto)}" readonly title="Nome obtido do Perfil do Preposto nas configurações"><span class="sm">Obtido do Perfil do Preposto.</span></label></div>${vehicles}<div class="vops-disemb-editor-actions"><button type="button" onclick="vopsVisualAddVehicle()">+ Adicionar veículo</button>${vopsVisualMudou()?VD_RESTAURAR:''}<button type="button" class="p" onclick="gerarImagemDesembarque()">Aplicar alterações e gerar PNG</button></div></div></details>`;
 }
 function vopsVisualEditorToggle(el){S.vopsVisualEditorOpen=!!(el&&el.open);save()}
 function vopsVisualEnsureEdit(){vopsVisualBase();return S.vopsVisualEdit&&S.vopsVisualEdit.data?S.vopsVisualEdit.data:null}
@@ -1771,7 +1772,7 @@ function vopsVisualEditorInput(el){
  else if(f==='group-destination'&&d.vehicles[vi]&&d.vehicles[vi].groups[gi])d.vehicles[vi].groups[gi].destination=String(el.value||'').trim();
  else if(f==='group-passengers'&&d.vehicles[vi]&&d.vehicles[vi].groups[gi])d.vehicles[vi].groups[gi].passengers=String(el.value||'').split(/\r?\n/).map(n=>String(n||'').trim()).filter(Boolean).map(n=>({name:n,status:''}));
  if(f==='group-passengers')el.rows=Math.max(1,String(el.value||'').split('\n').length);
- save();
+ save();const rb=document.getElementById('vops-disemb-restaurar'),ac=document.querySelector('.vops-disemb-editor-actions'),mu=vopsVisualMudou();if(rb&&!mu)rb.remove();if(!rb&&mu&&ac)ac.lastElementChild.insertAdjacentHTML('beforebegin',VD_RESTAURAR);
  if(window.VOPSDesembarquePreview&&window.VOPSDesembarquePreview.url)URL.revokeObjectURL(window.VOPSDesembarquePreview.url);
  window.VOPSDesembarquePreview=null;
  const image=document.getElementById('vops-disemb-image-preview');if(image)image.remove();
@@ -1779,7 +1780,11 @@ function vopsVisualEditorInput(el){
  const dl=document.getElementById('vops-disemb-download-actions');if(dl)dl.hidden=true;
 }
 function vopsVisualAddVehicle(){const d=vopsVisualEnsureEdit();if(!d)return;d.vehicles.push({number:'',groups:[{destination:'',passengers:[]}]});S.vopsVisualEditorOpen=true;save();md()}
-function vopsVisualRemoveVehicle(i){const d=vopsVisualEnsureEdit();if(!d||!d.vehicles[i])return;if(!confirm('Remover este veículo da imagem?'))return;d.vehicles.splice(i,1);S.vopsVisualEditorOpen=true;save();md()}
+function vopsVisualRemoveVehicle(i){const d=vopsVisualEnsureEdit();if(!d||!d.vehicles[i])return;if(!confirm('Remover este veículo da imagem?'))return;const v=d.vehicles.splice(i,1)[0];S.vopsVisualEditorOpen=true;save();md();undoBar('Carro removido da imagem',()=>{if(!S.vopsVisualEdit||S.vopsVisualEdit.data!==d)return;d.vehicles.splice(i,0,v);save();md()})}
+/* Volta os dados da imagem ao que veio do texto colado ou dos cartões. Sem prazo: o original fica em sourceSignature. */
+const VD_RESTAURAR='<button type="button" id="vops-disemb-restaurar" onclick="vopsVisualRestaurar()">↺ Voltar aos dados originais</button>';
+function vopsVisualMudou(){const e=S.vopsVisualEdit;return !!(e&&e.data&&e.sourceSignature&&JSON.stringify(e.data)!==e.sourceSignature)}
+function vopsVisualRestaurar(){const e=S.vopsVisualEdit;if(!vopsVisualMudou())return;const antes=e.data,d=e.data=JSON.parse(e.sourceSignature);S.vopsVisualEditorOpen=true;save();md();undoBar('Dados originais de volta',()=>{if(S.vopsVisualEdit!==e||e.data!==d)return;e.data=antes;save();md()})}
 function vopsVisualAddGroup(i){const d=vopsVisualEnsureEdit();if(!d||!d.vehicles[i])return;d.vehicles[i].groups.push({destination:'',passengers:[]});S.vopsVisualEditorOpen=true;save();md()}
 function vopsVisualRemoveGroup(i,j){const d=vopsVisualEnsureEdit();if(!d||!d.vehicles[i]||!d.vehicles[i].groups[j])return;const v=d.vehicles[i],g=v.groups.splice(j,1)[0];S.vopsVisualEditorOpen=true;save();md();undoBar('Grupo removido',()=>{if(!S.vopsVisualEdit||S.vopsVisualEdit.data!==d||!d.vehicles.includes(v))return;v.groups.splice(j,0,g);save();md()})}
 function rpImageBox(){
@@ -1820,7 +1825,7 @@ async function carregarApiVDrops(){
  if(window.__vopsVDropsLoading)return window.__vopsVDropsLoading;
  window.__vopsVDropsLoading=new Promise((resolve,reject)=>{
   const base=new URL('./',location.href);
-  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.59.0');src.searchParams.set('retry',String(Date.now()));
+  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.59.1');src.searchParams.set('retry',String(Date.now()));
   const script=document.createElement('script');script.src=src.href;script.async=true;
   window.VOPSDiagnostics?.log('INFO','V-DROPS','Tentando carregar o módulo de integração.',{file:src.pathname});
   script.onload=()=>{if(window.VDrops&&typeof window.VDrops.sendImage==='function'){window.VOPSDiagnostics?.log('SUCCESS','V-DROPS','Módulo carregado sob demanda.',{version:window.VDrops.version||'unknown'});resolve(window.VDrops)}else{const error='O arquivo v-drops.js foi carregado, mas não registrou a API. Verifique se o arquivo corresponde à versão do index.html.';window.VOPSDiagnostics?.log('ERROR','V-DROPS',error,{file:src.pathname});reject(new Error(error))}};
@@ -1854,7 +1859,7 @@ function rpManualBox(){return fold('Já tenho o desembarque completo pronto? Col
 function rpManualInput(el){S.rpManualTx=String(el.value||'');S.vopsVisualEdit=null;save();if(S.rpManualActive){window.RP=S.rpManualTx;const p=document.getElementById('rp-manual-preview');if(p)p.textContent=window.RP;if(window.VOPSDesembarquePreview&&window.VOPSDesembarquePreview.url)URL.revokeObjectURL(window.VOPSDesembarquePreview.url);window.VOPSDesembarquePreview=null;const card=document.getElementById('vops-disemb-image-card');if(card)card.remove()}}
 function rpManualUse(){S.vopsVisualEdit=null;if(!String(S.rpManualTx||'').trim()){toast('Cole o desembarque completo antes de aplicar.');return}S.rpManualActive=1;save();md();toast('Relatório manual aplicado.')}
 function rpManualOff(){S.vopsVisualEdit=null;S.rpManualActive=0;save();md();toast('Relatório automático restaurado.')}
-function rpManualClear(){S.vopsVisualEdit=null;S.rpManualTx='';S.rpManualActive=0;save();md();toast('Texto manual apagado.')}
+function rpManualClear(){const s=S,a=[S.vopsVisualEdit,S.rpManualTx,S.rpManualActive];S.vopsVisualEdit=null;S.rpManualTx='';S.rpManualActive=0;save();md();if(a[1])undoBar('Texto do desembarque apagado',()=>{if(S!==s)return;[S.vopsVisualEdit,S.rpManualTx,S.rpManualActive]=a;save();md()})}
 const segDes=()=>S.free?'':`<div class="segd"><button class="${S.tab==='md'?'on':''}" onclick="tab('md')">${S.tr?'Retorno hotel':'Modec'}</button><button class="${S.tab==='lo'?'on':''}" onclick="tab('lo')">Locatrans</button></div>`;
 function md(){const C=S.cars=S.cars||[],a=C.flatMap(c=>c.p).filter(p=>p.n),ch=a.filter(p=>p.s===1).length,di=a.filter(p=>p.s===2).length,t=a.length;
  S.modec=modT();const pn=window.PN=[...new Set([...S.modec,...S.ret.map(p=>p.n),...S.ida.map(p=>p.n)])];
@@ -1935,7 +1940,7 @@ if(SYNC_URL){setTimeout(syncNow,1200);setInterval(()=>{if(document.visibilitySta
 /* ══ COMPARTILHAR: abre a folha de compartilhamento do aparelho com o texto pronto ══ */
 async function wa(t){t=String(t||'');try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}cpy(t);toast('Compartilhar indisponível aqui. Texto copiado.')}
 /* ══ APP INSTALÁVEL / OFFLINE (PWA): só funciona quando a página está num endereço https (GitHub Pages). ══ */
-try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js?v=4.59.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js?v=4.59.1',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
 /* ══ SEÇÃO 22 · V-OPS 1.1 · CAMADA VISUAL (menu, cabeçalho, ícones e telas de apoio)
    SÓ apresentação e navegação. Chama funções que já existiam (lista, rst, tab, novo, freeMd, freeLo, rev, theme,
    syncCard, learnedCard). NÃO toca em leitura de manifesto, check-in, status, desembarque, regras, cálculos,
