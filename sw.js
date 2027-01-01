@@ -1,8 +1,8 @@
-/* V-OPS 4.45.1 · Service worker de produção.
+/* V-OPS 4.48.0 · Service worker de produção.
    Service worker: deixa o painel funcionar sem internet.
    Estratégia: tenta a internet primeiro (pega a versão nova); se estiver offline, usa a cópia guardada.
    Para forçar atualização em todos os aparelhos, troque o número SÓ em versao.js (único lugar da versão). */
-importScripts('versao.js?v=4.45.1');
+importScripts('versao.js?v=4.48.0');
 const VERSAO = 'v-ops-' + self.VOPS_VERSAO;
 const CACHE = 'vops-prod-' + VERSAO; // Cache da aplicação operacional (isolado do Beta)
 const ARQUIVOS = ['./', './index.html', './versao.js', './preposto.js', './vops-empresas.js', './vops-diagnostics.js', './v-drops.js', './desembarque-imagem.js', './planilha-operacional.js', './vops-programacao.js', './vops-aero.js', './vops-cadastro.js', './vops-dashboard.js', './vops-uso.js', './vops-contas.js', './vops-cloud.js', './firebase-config.js', './manifest.webmanifest', './assistant/vops-assistant.user.js', './splash-poster.jpg', './splash-bg.jpg', './apple-touch-icon-v2.png', './favicon-64-v2.png', './icon-192-v2.png', './icon-512-v2.png', './icon-maskable-192-v2.png', './icon-maskable-512-v2.png', './vendor/pdfjs/pdf.min.mjs', './vendor/pdfjs/pdf.worker.min.mjs'];
@@ -17,8 +17,24 @@ self.addEventListener('activate', e => {
       .then(() => self.clients.claim())
   );
 });
+/* PDF vindo do menu Compartilhar do celular (share_target do manifest). Fica só neste aparelho, numa caixa à parte,
+   até o index.html abrir o Novo voo; lá ele é lido e apagado na hora. Nada vai para a internet. */
+const CAIXA = 'vops-compartilhado';
+async function recebePdf(r) {
+  let volta = './?compartilhado=erro';
+  try {
+    const fs = (await r.formData()).getAll('pdf').filter(f => f && typeof f !== 'string');
+    if (fs.length) {
+      const c = await caches.open(CAIXA);
+      await c.put('./pdf-compartilhado', new Response(fs[0], { headers: { 'Content-Type': fs[0].type || 'application/pdf', 'X-Nome': encodeURIComponent(fs[0].name || 'manifesto.pdf'), 'X-Total': String(fs.length) } }));
+      volta = './?compartilhado=1';
+    }
+  } catch (x) {}
+  return Response.redirect(new URL(volta, self.registration.scope).href, 303);
+}
 self.addEventListener('fetch', e => {
   const r = e.request;
+  if (r.method === 'POST' && r.url === new URL('./compartilhar', self.registration.scope).href) { e.respondWith(recebePdf(r)); return; }
   if (r.method !== 'GET') return;
   const u = new URL(r.url);
 

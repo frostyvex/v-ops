@@ -16,5 +16,5 @@ t('V-Drops só para equipe que usa; quem ainda não escolheu vê tudo', () => { 
 t('link de planilha só do Apps Script', () => { assert(E.urlOk(URL1)); ['http://script.google.com/macros/s/' + 'a'.repeat(30) + '/exec', 'https://evil.test/exec', URL1 + '?x=1', 'javascript:alert(1)'].forEach(u => assert(!E.urlOk(u), u)); });
 t('vínculo e empresa inválidos são recusados', () => { assert.equal(E.limpaVinculo({ emp: '<b>' }), null); assert.equal(E.limpaEmpresa('../x', { nome: 'X' }), null); });
 t('módulo carregado e guardado para uso sem internet', () => { assert(le('index.html').includes('vops-empresas.js?v=')); assert(le('sw.js').includes("'./vops-empresas.js'")); });
-t('versão das regras na primeira linha', () => assert(/^\/\/ .*REGRAS \d+\.\d+\.\d+/.test(le('firestore.rules'))));
+t('versão das regras: primeira linha igual à que o V-OPS confere', () => { const r = le('firestore.rules'), a = (r.match(/^\/\/ .*REGRAS (\d+\.\d+\.\d+)/) || [])[1], b = (r.match(/allow get: if versao == '(\d+\.\d+\.\d+)';/) || [])[1]; assert(a); assert.equal(a, b); });
 console.log(n + ' testes');
