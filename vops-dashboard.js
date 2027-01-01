@@ -321,7 +321,7 @@ main:has(#vod){max-width:1560px;padding-top:20px}
   var PT = 'https://transporteaereo.petrobras.com.br/A18040_App/Generic?PageUrl=paineldevoos&amp;MenuName=Painel%20de%20voos';
   function dlgColar() {
     var b = A.atual();
-    janela('colar', '<h3>Colar a programação</h3><b>Offvoos</b> <span class="mut">(principal)</span><ol style="padding-left:20px;margin:8px 0"><li>Abra a ' + (emTodos() ? 'página de ' : '<a href="https://offvoos.com.br/' + esc(b.off || '') + '" target="_blank" rel="noopener noreferrer">página de ' + esc(b.cid || b.nome) + '</a> ou a de ') + '<a href="https://offvoos.com.br/voos" target="_blank" rel="noopener noreferrer">todos os voos</a>. O V-OPS separa cada voo no aeroporto certo.</li><li>No computador: Ctrl+A e Ctrl+C. No celular: segure o dedo no texto, "Selecionar tudo", "Copiar".</li><li>Volte aqui e cole.</li></ol><b>Painel da Petrobras</b> <span class="mut">(complemento)</span><p style="margin:4px 0 10px">Abra o <a href="' + PT + '" target="_blank" rel="noopener noreferrer">Painel de voos</a>, espere a lista aparecer na aba <b>Partidas</b>, copie tudo e cole aqui também. Ele confere o Offvoos e acrescenta o que faltar, sem trocar nada.</p><textarea id="vod-tx" placeholder="Cole aqui a página inteira. O V-OPS reconhece de qual site veio." aria-label="Texto da página copiada"></textarea><div id="vod-er" role="alert" style="margin-top:6px"></div><div class="row" style="margin-top:12px">' + btn('lerprog', 'Montar a lista', 'check', 'p') + btn('fechar', 'Cancelar', 'x') + '</div>');
+    janela('colar', '<h3>Colar a programação</h3><b>Offvoos</b> <span class="mut">(principal)</span><ol style="padding-left:20px;margin:8px 0"><li>Abra a ' + (emTodos() ? 'página de ' : '<a href="https://offvoos.com.br/' + esc(b.off || '') + '" target="_blank" rel="noopener noreferrer">página de ' + esc(b.cid || b.nome) + '</a> ou a de ') + '<a href="https://offvoos.com.br/voos" target="_blank" rel="noopener noreferrer">todos os voos</a>. O V-OPS separa cada voo no aeroporto certo.</li><li>No computador: Ctrl+A e Ctrl+C. No celular: segure o dedo no texto, "Selecionar tudo", "Copiar".</li><li>Volte aqui e cole.</li></ol><b>Painel da Petrobras</b> <span class="mut">(complemento)</span><p style="margin:4px 0 10px">Abra o <a href="' + PT + '" target="_blank" rel="noopener noreferrer">Painel de voos</a>, espere a lista aparecer na aba <b>Partidas</b>, copie tudo e cole aqui também. Ele confere o Offvoos e acrescenta o que faltar, sem trocar nada.</p>' + dicaPainel() + '<textarea id="vod-tx" placeholder="Cole aqui a página inteira. O V-OPS reconhece de qual site veio." aria-label="Texto da página copiada"></textarea><div id="vod-er" role="alert" style="margin-top:6px"></div><div class="row" style="margin-top:12px">' + btn('lerprog', 'Montar a lista', 'check', 'p') + btn('fechar', 'Cancelar', 'x') + '</div>');
   }
   function aviso(t) { var e = doc.getElementById('vod-er'); if (e) e.innerHTML = '<div class="w">' + esc(t) + '</div>'; else say(t); }
   function lerProg(t, de) {
@@ -349,13 +349,42 @@ main:has(#vod){max-width:1560px;padding-top:20px}
     e.scrollIntoView({ block: 'nearest' });
   }
 
-  function lerPetro(q) {
-    if (!q.lidos) return aviso(q.fora ? 'Este painel não tem voos dos aeroportos do V-OPS agora.' : 'Reconheci o painel da Petrobras, mas não consegui ler os voos. Espere a lista carregar e copie de novo.');
-    if (P.pareceChegadas(q)) return aviso('Os horários parecem ser da aba Chegadas. No painel da Petrobras, toque em Partidas, copie tudo e cole de novo.');
-    if (!P.gravarPt(q)) return aviso('Não foi possível salvar neste aparelho.');
+  /* Confere e guarda a lista do painel da Petrobras. Serve para o texto colado e para o botão do navegador. */
+  function guardaPetro(q) {
+    var nao = function (m) { return { ok: false, msg: m }; };
+    if (!q.lidos) return nao(q.fora ? 'Este painel não tem voos dos aeroportos do V-OPS agora.' : 'Reconheci o painel da Petrobras, mas não consegui ler os voos. Espere a lista carregar e tente de novo.');
+    if (P.pareceChegadas(q)) return nao('Os horários parecem ser da aba Chegadas. No painel da Petrobras, toque em Partidas e tente de novo.');
+    if (!P.gravarPt(q)) return nao('Não foi possível salvar neste aparelho.');
     var b = A.atual(), td = emTodos(), D = {}, n = 0; (td ? A.bases() : [b]).forEach(function (x) { var y = q.bases[x.icao] || {}; Object.keys(y).forEach(function (k) { D[k] = (D[k] || []).concat(y[k]); }); }); var dias = Object.keys(D).sort(); dias.forEach(function (k) { n += D[k].length; });
-    if (dias.length && !D[st.dia]) st.dia = dias[0]; st.aba = 'prog';
-    fechar(); render(); say('Painel da Petrobras: ' + q.lidos + ' voos lidos, ' + n + ' de ' + (td ? 'todos os aeroportos' : b.nome) + (q.ignorados ? ' · ' + q.ignorados + ' não lidos' : ''));
+    return { ok: true, dias: dias, msg: 'Painel da Petrobras: ' + q.lidos + ' voos lidos, ' + n + ' de ' + (td ? 'todos os aeroportos' : b.nome) + (q.ignorados ? ' · ' + q.ignorados + ' não lidos' : '') };
+  }
+  function lerPetro(q) {
+    var r = guardaPetro(q); if (!r.ok) return aviso(r.msg);
+    if (r.dias.length && r.dias.indexOf(st.dia) < 0) st.dia = r.dias[0]; st.aba = 'prog';
+    fechar(); render(); say(r.msg);
+  }
+  /* Botão "Enviar ao V-OPS" no painel da Petrobras (assistant/vops-painel-petrobras.user.js). Conversa por atributos deste elemento.
+     Quem está no meio de outra coisa não é interrompido: a lista é guardada e a tela só muda se estiver livre. */
+  var ponte = null;
+  function recebePainel(v) {
+    var q = P && A && typeof v.texto === 'string' && v.texto.length < 400000 ? P.parsePetrobras(v.texto) : null;
+    var r = q && q.total ? guardaPetro(q) : { ok: false, msg: 'O V-OPS não reconheceu a lista. Espere ela carregar e tente de novo.' };
+    if (r.ok) { if (st.dlg === 'colar') fechar(); if (livre()) render(); say(r.msg); }
+    return r;
+  }
+  function ligaPonte() {
+    if (!doc.documentElement || !root.MutationObserver) return;
+    ponte = doc.createElement('div'); ponte.id = 'vops-painel-ptbr'; ponte.hidden = true; doc.documentElement.appendChild(ponte);
+    new root.MutationObserver(function () {
+      var v; try { v = JSON.parse(ponte.getAttribute('data-envio')); } catch (e) { return; }
+      if (!v || !v.id) return;
+      var r = recebePainel(v); ponte.setAttribute('data-resposta', JSON.stringify({ id: v.id, ok: r.ok, msg: r.msg }));
+    }).observe(ponte, { attributes: true, attributeFilter: ['data-envio'] });
+  }
+  function dicaPainel() {
+    if (ponte && ponte.getAttribute('data-script')) return '<p style="margin:4px 0 10px;color:var(--vg)">' + ic('check') + ' Botão instalado neste navegador: abra o painel e clique em <b>Enviar ao V-OPS</b>, sem copiar nada.</p>';
+    if (!root.matchMedia || !root.matchMedia('(pointer:fine)').matches) return '';
+    return '<p class="mut" style="margin:4px 0 10px">No computador dá para mandar com um clique: com o <a href="https://www.tampermonkey.net/" target="_blank" rel="noopener noreferrer">Tampermonkey</a> no navegador, <a href="assistant/vops-painel-petrobras.user.js" target="_blank" rel="noopener">instale o botão do painel</a> e recarregue o V-OPS.</p>';
   }
 
   /* ---------- leitura automática e avisos ---------- */
@@ -564,6 +593,7 @@ main:has(#vod){max-width:1560px;padding-top:20px}
     largar: function () { var r = achar(dados()); if (!r || !r.own) return; if (activeId() === r.own.id && root.clr) root.clr(); root.del(r.own.id); render(); }
   };
   if (doc.addEventListener) {
+    ligaPonte();
     doc.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-vod]'); if (!b) { if (e.target.id === 'vod-ov') fechar(); return; } if (acoes[b.dataset.vod]) acoes[b.dataset.vod](b.dataset.arg); });
     doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && st.dlg) fechar(); });
     doc.addEventListener('input', function (e) { if (e.target.id !== 'vod-search') return; st.busca = e.target.value; var p = e.target.selectionStart; render(); var q = doc.getElementById('vod-search'); q.focus(); try { q.setSelectionRange(p, p); } catch (x) {} });
