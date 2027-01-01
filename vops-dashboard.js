@@ -24,7 +24,7 @@ main:has(#vod){max-width:1560px;padding-top:20px}
 #vod h2{margin:0;font-size:clamp(23px,2.4vw,30px)}#vod .vhead p{margin:3px 0 0;color:var(--mu)}
 #vod .vsrc{display:flex;gap:8px;align-items:center}
 #vod .pill{display:flex;align-items:center;gap:10px;border:1px solid var(--vb);border-radius:14px;padding:7px 14px;background:var(--v1)}#vod .pill b,#vod .pill small{display:block}
-@media(max-width:600px){#vod .pill:has(.ja){flex:1 1 100%}}#vod .pill .ja{margin-left:auto;min-height:40px;padding:6px 12px;background:var(--v1);color:var(--tx);white-space:nowrap}
+@media(max-width:600px){#vod .vsrc{flex-wrap:wrap}#vod .vsrc .pill:has(.ja){flex:1 1 100%}}#vod .pill .ja{margin-left:auto;min-height:40px;padding:6px 12px;background:var(--v1);color:var(--tx);white-space:nowrap}
 #vod .pill.ok{border-color:var(--vg);background:var(--vgb)}#vod .pill.ok b{color:var(--vg)}#vod .pill.old b{color:var(--vy)}
 #vod .stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:18px}
 #vod .stat{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,var(--v2),var(--v1));border:1px solid var(--vb);border-radius:14px;padding:12px}
