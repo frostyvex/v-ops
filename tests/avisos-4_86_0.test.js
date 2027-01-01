@@ -23,6 +23,8 @@ const G = {
     fetchAll(Q) { return Q.map(q => { assert(q.payload.every(x => Number.isInteger(x) && x >= -128 && x <= 127)); enviados.push(q); return resp(resposta(q)); }); }
   }
 };
+/* O editor do Google não salva números "1n" (erro real de 2027-01-01) nem sintaxe muito nova. */
+assert(!/(^|[^\w.'"])(0x[0-9a-f]+|\d+)n\b/m.test(fs.readFileSync(path.join(__dirname, '..', 'apps-script-offvoos.gs'), 'utf8').replace(/"1n"/g, '')), 'número 1n no script do Google');
 const mod = { exports: {} }; new Function('module', ...Object.keys(G), fs.readFileSync(path.join(__dirname, '..', 'apps-script-offvoos.gs'), 'utf8'))(mod, ...Object.values(G));
 const S = mod.exports, b64 = b => Buffer.from(b).toString('base64url');
 

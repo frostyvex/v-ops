@@ -228,32 +228,34 @@ function mandar_(L) {
 
 /* ───────── Criptografia do Web Push (RFC 8291 e 8292) ─────────
    O Apps Script não tem curva P-256 nem AES-GCM prontos; por isso estão aqui. Conferido em tests/avisos-4_86_0.test.js. */
-const Pp = (1n << 256n) - (1n << 224n) + (1n << 192n) + (1n << 96n) - 1n, Pn = BigInt('0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551'), Pb = BigInt('0x5ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63bce3c3e27d2604b');
+/* O editor do Google recusa números escritos como "1n" ao salvar. Por isso todos nascem aqui, com BigInt(). */
+const N0 = BigInt(0), N1 = BigInt(1), N2 = BigInt(2), N3 = BigInt(3), N4 = BigInt(4), N8 = BigInt(8), N96 = BigInt(96), N120 = BigInt(120), N127 = BigInt(127), N192 = BigInt(192), N224 = BigInt(224), N225 = BigInt(225), N255 = BigInt(255), N256 = BigInt(256);
+const Pp = (N1 << N256) - (N1 << N224) + (N1 << N192) + (N1 << N96) - N1, Pn = BigInt('0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551'), Pb = BigInt('0x5ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63bce3c3e27d2604b');
 const PG = [BigInt('0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296'), BigInt('0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5')];
-const mod_ = (a, m) => { const r = a % m; return r < 0n ? r + m : r; };
-function inv_(a, m) { let r0 = m, r1 = mod_(a, m), t0 = 0n, t1 = 1n; while (r1) { const q = r0 / r1; [r0, r1] = [r1, r0 - q * r1]; [t0, t1] = [t1, t0 - q * t1]; } return mod_(t0, m); }
+const mod_ = (a, m) => { const r = a % m; return r < N0 ? r + m : r; };
+function inv_(a, m) { let r0 = m, r1 = mod_(a, m), t0 = N0, t1 = N1; while (r1) { const q = r0 / r1; [r0, r1] = [r1, r0 - q * r1]; [t0, t1] = [t1, t0 - q * t1]; } return mod_(t0, m); }
 /* Pontos em coordenadas jacobianas [X, Y, Z]; Z = 0 é o infinito. */
 function dobra_(P) {
   const [X, Y, Z] = P; if (!Z) return P;
-  const d = Z * Z % Pp, g = Y * Y % Pp, b = X * g % Pp, a = mod_(3n * (X - d) * (X + d), Pp), x = mod_(a * a - 8n * b, Pp);
-  return [x, mod_(a * (4n * b - x) - 8n * g * g, Pp), mod_(2n * Y * Z, Pp)];
+  const d = Z * Z % Pp, g = Y * Y % Pp, b = X * g % Pp, a = mod_(N3 * (X - d) * (X + d), Pp), x = mod_(a * a - N8 * b, Pp);
+  return [x, mod_(a * (N4 * b - x) - N8 * g * g, Pp), mod_(N2 * Y * Z, Pp)];
 }
 function soma_(P, Q) {
   if (!P[2]) return Q; if (!Q[2]) return P;
   const z1 = P[2] * P[2] % Pp, z2 = Q[2] * Q[2] % Pp, u1 = P[0] * z2 % Pp, u2 = Q[0] * z1 % Pp, s1 = P[1] * Q[2] * z2 % Pp, s2 = Q[1] * P[2] * z1 % Pp;
-  if (u1 === u2) return s1 === s2 ? dobra_(P) : [1n, 1n, 0n];
-  const h = mod_(u2 - u1, Pp), r = mod_(s2 - s1, Pp), h2 = h * h % Pp, h3 = h * h2 % Pp, v = u1 * h2 % Pp, x = mod_(r * r - h3 - 2n * v, Pp);
+  if (u1 === u2) return s1 === s2 ? dobra_(P) : [N1, N1, N0];
+  const h = mod_(u2 - u1, Pp), r = mod_(s2 - s1, Pp), h2 = h * h % Pp, h3 = h * h2 % Pp, v = u1 * h2 % Pp, x = mod_(r * r - h3 - N2 * v, Pp);
   return [x, mod_(r * (v - x) - s1 * h3, Pp), h * P[2] * Q[2] % Pp];
 }
 function vezes_(k, P) {
-  let R = [1n, 1n, 0n], Q = [P[0], P[1], 1n]; for (; k; k >>= 1n) { if (k & 1n) R = soma_(R, Q); Q = dobra_(Q); }
+  let R = [N1, N1, N0], Q = [P[0], P[1], N1]; for (; k; k >>= N1) { if (k & N1) R = soma_(R, Q); Q = dobra_(Q); }
   const i = inv_(R[2], Pp), i2 = i * i % Pp; return [R[0] * i2 % Pp, R[1] * i2 * i % Pp];
 }
-const num2b_ = (n, t) => { const o = []; for (let i = t - 1; i >= 0; i--) o.push(Number((n >> BigInt(8 * i)) & 255n)); return o; };
-const b2num_ = b => b.reduce((a, x) => (a << 8n) | BigInt(x), 0n);
+const num2b_ = (n, t) => { const o = []; for (let i = t - 1; i >= 0; i--) o.push(Number((n >> BigInt(8 * i)) & N255)); return o; };
+const b2num_ = b => b.reduce((a, x) => (a << N8) | BigInt(x), N0);
 const ponto2b_ = P => [4].concat(num2b_(P[0], 32), num2b_(P[1], 32));
 function b2ponto_(b) {
-  const x = b2num_(b.slice(1, 33)), y = b2num_(b.slice(33)); if (b[0] !== 4 || b.length !== 65 || mod_(y * y - x * x * x + 3n * x - Pb, Pp) !== 0n) throw new Error('ponto inválido');
+  const x = b2num_(b.slice(1, 33)), y = b2num_(b.slice(33)); if (b[0] !== 4 || b.length !== 65 || mod_(y * y - x * x * x + N3 * x - Pb, Pp) !== N0) throw new Error('ponto inválido');
   return [x, y];
 }
 const sem_ = a => a.map(x => x & 255), sinal_ = a => a.map(x => (x > 127 ? x - 256 : x));   // o Google usa bytes de -128 a 127
@@ -263,7 +265,7 @@ const hmac_ = (k, b) => sem_(Utilities.computeHmacSha256Signature(sinal_(b), sin
 const b64_ = b => Utilities.base64EncodeWebSafe(sinal_(b)).replace(/=+$/, '');
 const de64_ = s => { s = String(s).replace(/=+$/, ''); try { return sem_(Utilities.base64DecodeWebSafe(s + '==='.slice((s.length + 3) % 4))); } catch (e) { return []; } };
 const acaso_ = () => sha_(bytes_([1, 2, 3, 4].map(() => Utilities.getUuid()).join('')));   // getUuid é sorteado pelo Google: 488 bits
-const escalar_ = b => mod_(b2num_(b), Pn - 1n) + 1n;
+const escalar_ = b => mod_(b2num_(b), Pn - N1) + N1;
 /* Cria a chave dos avisos uma vez só. Trocar a chave desligaria todos os aparelhos. */
 function chaves_() {
   const p = props_(); let k = p.getProperty('AVISOS');
@@ -303,10 +305,10 @@ function aes_(chave) {
   };
 }
 function gcm_(chave, iv, dados) {
-  const E = aes_(chave), H = b2num_(E(new Array(16).fill(0))), R = 0xe1n << 120n, bloco = n => E(iv.concat(num2b_(BigInt(n), 4)));
-  const mul = x => { let z = 0n, v = H; for (let i = 127n; i >= 0n; i--) { if ((x >> i) & 1n) z ^= v; v = v & 1n ? (v >> 1n) ^ R : v >> 1n; } return z; };
+  const E = aes_(chave), H = b2num_(E(new Array(16).fill(0))), R = N225 << N120, bloco = n => E(iv.concat(num2b_(BigInt(n), 4)));
+  const mul = x => { let z = N0, v = H; for (let i = N127; i >= N0; i--) { if ((x >> i) & N1) z ^= v; v = v & N1 ? (v >> N1) ^ R : v >> N1; } return z; };
   const c = []; for (let i = 0; i < dados.length; i += 16) { const k = bloco(2 + i / 16); dados.slice(i, i + 16).forEach((x, j) => c.push(x ^ k[j])); }
-  let g = 0n; for (let i = 0; i < c.length; i += 16) { const b = c.slice(i, i + 16); while (b.length < 16) b.push(0); g = mul(g ^ b2num_(b)); }
+  let g = N0; for (let i = 0; i < c.length; i += 16) { const b = c.slice(i, i + 16); while (b.length < 16) b.push(0); g = mul(g ^ b2num_(b)); }
   g = mul(g ^ BigInt(c.length * 8));
   const k1 = bloco(1); return c.concat(num2b_(g, 16).map((x, i) => x ^ k1[i]));
 }
