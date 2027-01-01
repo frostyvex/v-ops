@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.84.0)
+# V-OPS · Estado da implementação (4.85.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -292,6 +292,12 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - O botão de colar, que se chamava "Atualizar", agora é "Colar".
 - Corrigido: com os blocos que recolhem abertos (4.59.0 em diante), o Dashboard recebia a leitura nova mas não redesenhava sozinho.
 - `tests/_apoio.py`: o bloqueio de internet não funcionava em máquina com proxy próprio; agora usa um proxy que não existe.
+
+## 4.85.0 · Atualizar script vai direto ao Tampermonkey no Firefox
+- `vops-instalar.js` é o caminho único: pega o clique de qualquer `<a href="….user.js">` e o `VOPSInstalar.abrir(url)`. Nunca usar `window.open` nem `location` para um `.user.js`.
+- Causa: com o Tampermonkey adormecido, o Firefox abre o código como página antes de ele reagir. Pelo ícone da tela inicial é pior: a tela do Tampermonkey nasce na janela normal do Firefox e a pessoa só vê o código.
+- Agora a página do código nunca abre: o endereço da aba vira o do script por 150 ms e volta; o Tampermonkey percebe e abre a tela dele. O Firefox não deixa um site do ícone trocar de janela, então ali aparece o passo a passo.
+- Testes: `tests/instalar-script-4_85_0.test.js` (regra e busca por caminhos antigos) e `tests/manual/firefox-tampermonkey.py` (Firefox e Tampermonkey reais, acordado e adormecido).
 
 ## 4.82.0 · Cabeçalho do tablet e página nova na hora
 - `sw.js`: a página e os módulos sem `?v=` são conferidos com o site a cada abertura (`cache:'no-cache'`). Antes o navegador podia juntar página antiga com `versao.js` novo por até 10 minutos, e "Sobre" mostrava a versão nova sem as novidades.
