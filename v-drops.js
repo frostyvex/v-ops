@@ -126,23 +126,27 @@
  function showFormLink(modal,unit){const url=formUrl(unit),old=modal.querySelector('#vd-form-link');if(old)old.remove();if(!url)return;const a=document.createElement('a');a.id='vd-form-link';a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Abrir formulário do Teams · '+unit;a.style.cssText='display:block;box-sizing:border-box;width:100%;margin-top:8px;background:#26734d;color:#fff;text-align:center;text-decoration:none;border-radius:12px;padding:14px;font:600 16px system-ui';modal.querySelector('#vd-send').insertAdjacentElement('afterend',a)}
  /* Assistant: mostra só o próximo passo (instalar o Tampermonkey, instalar, atualizar) ou confirma que está na última versão. Confere a versão publicada toda vez. */
  const SCRIPT_URL='https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js';
- function assistantInfo(){try{const o=JSON.parse(document.getElementById(BRIDGE).getAttribute('data-vops-userscript-ready')||'null');return o&&o.version?o:null}catch(_){return null}}
+ function assistantInfo(){try{const o=JSON.parse(document.getElementById(BRIDGE).getAttribute('data-vops-userscript-ready')||'null');if(!o||!o.version)return null;o.version=emUso('vdrops',o.version);return o}catch(_){return null}}
+ const INST=()=>typeof window!=='undefined'&&window.VOPSInstalar||null;
+ function emUso(nome,v){const I=INST();return I&&I.versao?I.versao(nome,v):v}
+ async function renova(nome,pub){const I=INST();return !!(I&&I.renova&&await I.renova(nome,pub))}
  function newer(a,b){const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0}return false}
  function extensionLink(ua){ua=String(ua||'');if(/iPhone|iPad|iPod/i.test(ua))return ['Userscripts','https://apps.apple.com/br/app/userscripts/id1463298887'];if(/Firefox\//i.test(ua))return ['Tampermonkey','https://addons.mozilla.org/pt-BR/firefox/addon/tampermonkey/'];if(/Edg\//i.test(ua))return ['Tampermonkey','https://microsoftedge.microsoft.com/addons/detail/iikmkjmpaadaobahmlepeloendndfphd'];if(/OPR\//i.test(ua))return ['Tampermonkey','https://addons.opera.com/en/extensions/details/tampermonkey/'];return ['Tampermonkey','https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo']}
  async function publishedVersion(file){const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);try{const r=await fetch('assistant/'+(file||'vops-assistant.user.js'),{cache:'no-cache',signal:c.signal});return r.ok?((await r.text()).match(/@version\s+([\d.]+)/)||[])[1]||'':''}catch(_){return ''}finally{clearTimeout(t)}}
- function petroInfo(){try{const v=document.getElementById('vops-painel-ptbr').getAttribute('data-script');return v?{version:v}:null}catch(_){return null}}
- const assistantCard=el=>scriptCard(el,{nome:'script do V-Drops',url:SCRIPT_URL,info:assistantInfo,para:'transferir os dados',ext:true});
+ function petroInfo(){try{const v=document.getElementById('vops-painel-ptbr').getAttribute('data-script');return v?{version:emUso('petrobras',v)}:null}catch(_){return null}}
+ const assistantCard=el=>scriptCard(el,{id:'vdrops',nome:'script do V-Drops',url:SCRIPT_URL,info:assistantInfo,para:'transferir os dados',ext:true});
  /* Se o V-Drops aparece logo acima, o passo do Tampermonkey já está lá: aqui fica só um link curto. */
- const petroCard=el=>scriptCard(el,{nome:'script da Petrobras',file:'vops-painel-petrobras.user.js',url:SCRIPT_URL.replace('vops-assistant','vops-painel-petrobras'),info:petroInfo,para:'enviar os voos do painel',ext:document.documentElement.hasAttribute('data-sem-vdrops')});
+ const petroCard=el=>scriptCard(el,{id:'petrobras',nome:'script da Petrobras',file:'vops-painel-petrobras.user.js',url:SCRIPT_URL.replace('vops-assistant','vops-painel-petrobras'),info:petroInfo,para:'enviar os voos do painel',ext:document.documentElement.hasAttribute('data-sem-vdrops')});
  async function scriptCard(el,o){
   const Nome=o.nome[0].toUpperCase()+o.nome.slice(1);
   el.textContent='Conferindo a versão do '+o.nome+'…';
-  const pub=await publishedVersion(o.file),info=o.info();
+  const pub=await publishedVersion(o.file);let info=o.info();
+  if(info&&pub&&newer(pub,info.version)&&await renova(o.id,pub))info=o.info();
   if(!el.isConnected)return;
   const old=info&&pub&&newer(pub,info.version),btn=(href,label,main)=>`<a data-ast="${main?'script':'ext'}" href="${href}" target="_blank" rel="noopener noreferrer" style="display:block;box-sizing:border-box;margin-top:8px;padding:13px;border-radius:12px;text-align:center;text-decoration:none;font:600 15px system-ui;${main?'background:#5426A8;color:#fff':'background:var(--sf);color:var(--tx);border:1px solid var(--bi)'}">${label}</a>`;
-  if(info&&!old){el.innerHTML=pub?`<span style="color:var(--gr);font-weight:600">✓ ${Nome} ${esc(info.version)} ativo, na última versão.</span>`:`${Nome} ${esc(info.version)} ativo. Sem internet, não consegui conferir se é a última versão.`;return}
+  if(info&&!old){el.innerHTML=pub?`<span style="color:var(--gr);font-weight:600">✓ ${Nome} ${esc(info.version)} ativo, na última versão. Ele se atualiza sozinho.</span>`:`${Nome} ${esc(info.version)} ativo. Sem internet, não consegui conferir se é a última versão.`;return}
   const ext=extensionLink(navigator.userAgent);
-  el.innerHTML=old?`<b>Tem versão nova do ${o.nome}: ${esc(pub)}</b> (a sua é ${esc(info.version)}). Atualize para poder ${o.para}: clique abaixo e confirme em Atualizar.`+btn(o.url,'Atualizar '+o.nome,true)
+  el.innerHTML=old?`<b>Tem versão nova do ${o.nome}: ${esc(pub)}</b> (a sua é ${esc(info.version)}). Atualize para poder ${o.para}: clique abaixo e confirme em Atualizar. É só desta vez: depois ele se atualiza sozinho.`+btn(o.url,'Atualizar '+o.nome,true)
    :`<b>O ${o.nome} não está ativo neste navegador.</b><br>`+(o.ext?`Primeira vez? Faça os dois passos. Já tem o ${ext[0]}? Vá direto ao 2.`+btn(ext[1],'1. Instalar o '+ext[0],false)+btn(o.url,'2. Instalar o '+o.nome,true)+(ext[0]==='Tampermonkey'?`<small style="display:block;margin-top:8px;font-size:14px">Instalou e ainda aparece este aviso? No Chrome ou Edge, clique com o botão direito no ícone do Tampermonkey, abra Gerenciar extensão e ligue Permitir scripts do usuário.</small>`:'')
    :(assistantInfo()?'Toque abaixo e confirme a instalação.':`Antes, <a href="${ext[1]}" target="_blank" rel="noopener noreferrer">instale o ${ext[0]}</a>, se ainda não tiver.`)+btn(o.url,'Instalar '+o.nome,true));
   el.querySelector('[data-ast="script"]').addEventListener('click',()=>{if(el.querySelector('[data-ast-reload]'))return;const b=document.createElement('button');b.type='button';b.setAttribute('data-ast-reload','');b.textContent='Já confirmei · recarregar o V-Ops';b.style.cssText='display:block;width:100%;margin-top:8px;padding:13px;border:0;border-radius:12px;background:#26734d;color:#fff;font:600 15px system-ui';b.onclick=()=>location.reload();el.appendChild(b)});
@@ -156,11 +160,11 @@
   const raw=node.getAttribute('data-vops-userscript-ready');
  if(!raw)throw Error('Script do V-Drops não está ativo nesta página. Instale ou atualize o script do V-Drops para a versão 0.3.6 ou superior e habilite-o também no endereço do V-OPS.');
   let info={};try{info=JSON.parse(raw)}catch(_){}
-  const version=String(info.version||'0');
+  const version=emUso('vdrops',String(info.version||'0'));
   const nums=version.split('.').map(x=>parseInt(x,10)||0),need=[0,3,6];
   for(let i=0;i<3;i++){if((nums[i]||0)>need[i])break;if((nums[i]||0)<need[i])throw Error('Script do V-Drops '+version+' detectado. Atualize o userscript para 0.3.6 ou superior e recarregue o V-OPS.')}
   const pub=await publishedVersion();
-  if(pub&&newer(pub,version))throw Error('O seu script do V-Drops é o '+version+' e já existe o '+pub+'. Abra o V-Drops, clique em Atualizar script do V-Drops, confirme no Tampermonkey e recarregue o V-Ops.');
+  if(pub&&newer(pub,version)&&!await renova('vdrops',pub))throw Error('O seu script do V-Drops é o '+version+' e já existe o '+pub+'. Abra o V-Drops, clique em Atualizar script do V-Drops, confirme no Tampermonkey e recarregue o V-Ops.');
   return info;
  }
  function blobToDataUrl(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result||''));r.onerror=()=>reject(Error('Não foi possível preparar a imagem.'));r.readAsDataURL(blob)})}

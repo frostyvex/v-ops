@@ -20,7 +20,7 @@
     var depois = e.iphone ? ' Na página que abrir, toque no ícone de extensões do Safari, em Userscripts, e confirme.' : '';
     if (e.app && e.appPub && novo(e.appPub, e.app)) add('app-' + e.appPub, 'Tem versão nova do V-OPS', 'Você está na ' + e.app + '. A ' + e.appPub + ' já saiu.', 'Atualizar', 'recarregar');
     if (e.vdrops) {
-      if (e.ast && e.astPub && novo(e.astPub, e.ast)) add('ast-' + e.astPub, 'Script do V-Drops desatualizado', 'O seu é o ' + e.ast + ', já saiu o ' + e.astPub + '. Sem ele em dia, o V-Drops não preenche o formulário do Teams.' + depois, 'Atualizar', AST);
+      if (e.ast && e.astPub && novo(e.astPub, e.ast)) add('ast-' + e.astPub, 'Script do V-Drops desatualizado', 'O seu é o ' + e.ast + ', já saiu o ' + e.astPub + '. Sem ele em dia, o V-Drops não preenche o formulário do Teams. É só desta vez: depois ele se atualiza sozinho.' + depois, 'Atualizar', AST);
       else if (!e.ast && e.pronto && e.astVisto) add('ast-parou', 'Script do V-Drops parou de responder', 'Ele já funcionou neste navegador, mas agora não está ativo.', 'Ver como arrumar', '#ast-st');
       else if (!e.ast && e.pronto && e.aceita) add('ast-falta', 'Script do V-Drops não instalado', 'É ele que preenche o formulário do Teams para você neste navegador.', 'Instalar', '#ast-st');
     }
@@ -54,6 +54,11 @@
     em = Date.now(); var US = /@version\s+([\d.]+)/;
     lendo = Promise.all([ver('versao.js?confere=1', /VOPS_VERSAO='([\d.]+)'/), ver(AST, US), ver(PTB, US)]).then(function (v) {
       if (v[0]) pub.app = v[0]; if (v[1]) pub.ast = v[1]; if (v[2]) pub.ptb = v[2]; if (!v[0]) em = Date.now() - 54e4; lendo = null;
+      /* Script com casca se atualiza aqui mesmo, sem aviso; só vira pendência se não conseguir. */
+      var I = root.VOPSInstalar, e = estado(), L = [];
+      if (e.ast && e.astPub && novo(e.astPub, e.ast)) L.push(I.renova('vdrops', e.astPub));
+      if (e.ptb && e.ptbPub && novo(e.ptbPub, e.ptb)) L.push(I.renova('petrobras', e.ptbPub));
+      return Promise.all(L);
     });
     return lendo;
   }
@@ -63,6 +68,7 @@
     var ast = tenta(function () { return JSON.parse(DOC.getElementById('vops-assistant-bridge-v1').getAttribute('data-vops-userscript-ready')).version; }) || '';
     var ptb = tenta(function () { return DOC.getElementById('vops-painel-ptbr').getAttribute('data-script'); }) || '', vi = jget(K_VISTO);
     if (ast && !vi.ast || ptb && !vi.ptb) { if (ast) vi.ast = 1; if (ptb) vi.ptb = 1; jset(K_VISTO, vi); }
+    ast = root.VOPSInstalar.versao('vdrops', ast); ptb = root.VOPSInstalar.versao('petrobras', ptb);
     var C = root.VOPSCloud, s = tenta(function () { return C.state(); }) || {}, adm = tenta(function () { return C.isAdmin(); }) === true;
     /* Falha rápida se resolve sozinha: só avisa depois de 1 minuto seguido. */
     if (s.uid && s.status === 'err' && root.navigator.onLine !== false) errNuvem = errNuvem || Date.now(); else if (s.status !== 'sync') errNuvem = 0;

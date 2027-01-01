@@ -3,7 +3,7 @@
 // @namespace    https://frostyvex.github.io/vops-assistant
 // @updateURL    https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js
 // @downloadURL  https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js
-// @version      0.3.15
+// @version      0.3.16
 // @description  V-OPS Assistant MODEC: preenchimento assistido e anexo; nunca salva o formulário.
 // @match        https://frostyvex.github.io/v-ops/*
 // @match        https://modec.sharepoint.com/*
@@ -18,10 +18,19 @@
 // @grant        GM.setValue
 // @grant        GM.deleteValue
 // ==/UserScript==
+/* ═══ CASCA ═══ Não muda quase nunca; é igual nos dois scripts. Ao abrir o V-OPS, ela baixa de lá este mesmo arquivo e guarda o NÚCLEO novo no gerenciador de scripts.
+   Em qualquer página roda o núcleo mais novo entre o guardado e o que veio neste arquivo. Assim ninguém precisa reinstalar a cada versão.
+   Só o que muda o cabeçalho (@match, @grant) ou a casca exige instalar de novo: aí, e só aí, aumente CASCA nos dois scripts. */
+(async function () {
+  'use strict';
+  const NOME = 'vdrops', ARQUIVO = 'vops-assistant.user.js', MINHA = '0.3.16', CASCA = 1;
+  const SITE = 'https://frostyvex.github.io/v-ops/', GUARDA = 'nucleo-' + NOME, MARCA = 'data-nucleo-' + NOME;
+  const embutido = function (GM, GM_info, GM_getValue, GM_setValue, GM_deleteValue, GM_addValueChangeListener, window) {
+/*NUCLEO>*/
 (async function () {
   'use strict';
 
-  const VERSION = '0.3.15';
+  const VERSION = '0.3.16';
   const STORE_KEY = 'vops-assistant-demo-payload-v1';
   const LIVE_STORE_KEY = 'vops-assistant-live-payload-v1';
   const IMAGE_STORE_KEY = 'vops-assistant-live-image-v1';
@@ -532,7 +541,7 @@
       .zoom{position:fixed;inset:0;z-index:2;background:#090611f2;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px}.zoom-bar{flex:none;display:flex;gap:10px}.zoom-box{min-height:0;max-width:100%;overflow:auto;background:#F2F4F7;border-radius:9px;line-height:0}.zoom canvas{display:block;max-width:100%;max-height:calc(100vh - 90px);max-height:calc(100dvh - 90px);cursor:zoom-in}.zoom.real canvas{max-width:none;max-height:none;cursor:zoom-out}
     </style>
     <div class="panel" role="status" aria-live="polite">
-      <div class="head"><span class="brand">V-Drops</span><span class="beta">V-OPS 0.3.15 · PRODUÇÃO</span></div>
+      <div class="head"><span class="brand">V-Drops</span><span class="beta">V-OPS ${VERSION} · PRODUÇÃO</span></div>
       <div class="body" id="content"><div class="empty">Verificando se há um pacote aguardando…</div></div>
       <div class="foot hidden" id="foot"></div>
     </div>
@@ -2022,5 +2031,40 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
   window.addEventListener('focus', render);
 })();
+/*<NUCLEO*/
+  };
+  const le = async function () { return typeof GM_getValue === 'function' ? GM_getValue(GUARDA, null) : GM.getValue(GUARDA, null); };
+  const grava = async function (v) { return typeof GM_setValue === 'function' ? GM_setValue(GUARDA, v) : GM.setValue(GUARDA, v); };
+  const nova = function (a, b) { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
+  const faz = function (codigo) { return new Function('GM', 'GM_info', 'GM_getValue', 'GM_setValue', 'GM_deleteValue', 'GM_addValueChangeListener', 'window', codigo); };
+  const roda = function (f) {
+    f(typeof GM === 'undefined' ? undefined : GM, typeof GM_info === 'undefined' ? undefined : GM_info, typeof GM_getValue === 'undefined' ? undefined : GM_getValue, typeof GM_setValue === 'undefined' ? undefined : GM_setValue,
+      typeof GM_deleteValue === 'undefined' ? undefined : GM_deleteValue, typeof GM_addValueChangeListener === 'undefined' ? undefined : GM_addValueChangeListener, window);
+  };
+  let guardado = null;
+  const melhor = function () { return guardado && guardado.casca === CASCA && nova(guardado.v, MINHA) ? guardado : null; };
+  try { guardado = await le(); } catch (e) { /* sem armazenamento, roda o que veio no arquivo */ }
 
-
+  if (location.href.startsWith(SITE)) {
+    const mostra = function () { document.documentElement.setAttribute(MARCA, melhor() ? guardado.v : MINHA); };
+    /* O endereço é fixo e o código só entra se for deste script, da mesma casca, mais novo e sem erro de escrita. */
+    const busca = async function () {
+      try {
+        const r = await fetch(SITE + 'assistant/' + ARQUIVO, { cache: 'no-cache' }), t = r.ok ? await r.text() : '';
+        const v = (/@version\s+([\d.]+)/.exec(t) || [])[1], a = t.indexOf('/*NUCLEO>' + '*/'), b = t.lastIndexOf('/*<NUCLEO' + '*/');
+        const dele = (/const NOME = '([\w-]+)', ARQUIVO = '[^']+', MINHA = '[^']+', CASCA = (\d+);/.exec(t) || []);
+        if (v && a > 0 && b > a && dele[1] === NOME && Number(dele[2]) === CASCA && nova(v, melhor() ? guardado.v : MINHA)) {
+          const n = { v: v, casca: CASCA, codigo: t.slice(a + 11, b) };
+          faz(n.codigo); await grava(n); guardado = n;
+        }
+      } catch (e) { /* sem internet ou navegador que não deixa: segue com o que já tem, e o V-OPS mostra o aviso antigo */ }
+      mostra();
+    };
+    mostra();
+    new MutationObserver(busca).observe(document.documentElement, { attributes: true, attributeFilter: ['data-nucleo-pede'] });
+    await Promise.race([busca(), new Promise(function (r) { setTimeout(r, 2500); })]);
+  }
+  const n = melhor(); let f = embutido;
+  if (n) { try { f = faz(n.codigo); } catch (e) { f = embutido; } }
+  roda(f);
+})();

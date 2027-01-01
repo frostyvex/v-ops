@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.88.0)
+# V-OPS · Estado da implementação (4.89.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -292,6 +292,13 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - O botão de colar, que se chamava "Atualizar", agora é "Colar".
 - Corrigido: com os blocos que recolhem abertos (4.59.0 em diante), o Dashboard recebia a leitura nova mas não redesenhava sozinho.
 - `tests/_apoio.py`: o bloqueio de internet não funcionava em máquina com proxy próprio; agora usa um proxy que não existe.
+
+## 4.89.0 · Scripts que se atualizam sozinhos
+- V-Drops 0.3.16 e Petrobras 1.2.0 têm uma casca fixa e um núcleo. Ao abrir o V-OPS, a casca baixa o arquivo publicado e guarda o núcleo novo no gerenciador; o formulário e o painel rodam o mais novo. Ninguém toca em nada.
+- Para publicar versão nova: mudar o miolo e os números (`@version`, `MINHA` e o do núcleo). Mudou `@match`, `@grant` ou a casca: aumentar `CASCA` nos dois; aí a pessoa precisa instalar de novo.
+- O endereço é fixo no script, só vale no V-OPS, e código com erro de escrita é recusado. Se algo falhar, roda o que já tinha e aparece o aviso antigo.
+- Quem tem o 0.3.15 ou anterior instala uma última vez. iPhone (Userscripts) e Chrome ainda sem teste real.
+- Testes: `tests/script-sozinho-4_89_0.test.js` e `tests/manual/firefox-script-sozinho.py` (Firefox e Tampermonkey reais).
 
 ## 4.87.0 · Atualizar script vai direto ao Tampermonkey no Firefox
 - `vops-instalar.js` é o caminho único: pega o clique de qualquer `<a href="….user.js">` e o `VOPSInstalar.abrir(url)`. Nunca usar `window.open` nem `location` para um `.user.js`.
