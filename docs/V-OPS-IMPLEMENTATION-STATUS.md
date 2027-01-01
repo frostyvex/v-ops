@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.59.0)
+# V-OPS · Estado da implementação (4.60.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -202,3 +202,13 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - A colagem da OS e os dados da Locatrans recolhem sozinhos depois de lidos. Com erro ou dado faltando, continuam abertos.
 - O bloco "Imagem do desembarque" é tratado à parte e não usa `bloco`.
 - Teste: `tests/recolher-4_59_0.test.py`.
+
+## Faixa do voo, nome da unidade e mais blocos que recolhem (4.60.0)
+
+- Faixa do voo (`#fb`): abaixo de 1024px os blocos dividem a largura toda com espaço igual, e `fbar` escolhe a maior letra que cabe (11 a 18px no celular, até 20px no tablet). No computador continua centralizada.
+- `unNome(código)` e `tituloVoo(título)`: na tela, a unidade é sempre "MV27 Caraguatatuba". Bacalhau fica só "Bacalhau". A nuvem gravava o código e o aparelho gravava o nome; o dado salvo não muda, só a exibição. Mensagens, Teams e planilha não usam essas funções.
+- Os avisos diziam "FPCA"; agora dizem "MV27 Caraguatatuba".
+- `grupo(chave, título, conteúdo, aberto)`: recolhe um grupo sem cartão. Usado no Início, no Manual, nos dias de Meus voos e Próximos. Em Meus voos, dias antigos começam fechados; na busca, tudo aparece.
+- Check-in: a lista da Ida recolhe, e a "lista curta" esconde Editar, Copiar e Tirar (`@pax`, por aparelho).
+- Dashboard: alertas, condição do aeroporto, aeroportos e comunicação rápida usam `rec()`.
+- Teste: `tests/faixa-nome-4_60_0.test.py`.

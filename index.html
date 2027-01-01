@@ -8,21 +8,21 @@
 ["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(x){x.preventDefault()},{passive:false})});
 document.addEventListener("touchmove",function(x){if(x.touches&&x.touches.length>1)x.preventDefault()},{passive:false});
 document.addEventListener("dblclick",function(x){x.preventDefault()},{passive:false});</script>
-<script src="versao.js?v=4.59.0"></script>
+<script src="versao.js?v=4.60.0"></script>
 <script src="firebase-config.js"></script>
 <script src="preposto.js"></script>
-<script src="vops-empresas.js?v=4.59.0"></script>
-<script src="./vops-diagnostics.js?v=4.59.0" defer></script>
-<script src="./v-drops.js?v=4.59.0" defer></script>
-<script src="desembarque-imagem.js?v=4.59.0"></script>
+<script src="vops-empresas.js?v=4.60.0"></script>
+<script src="./vops-diagnostics.js?v=4.60.0" defer></script>
+<script src="./v-drops.js?v=4.60.0" defer></script>
+<script src="desembarque-imagem.js?v=4.60.0"></script>
 <script src="planilha-operacional.js"></script>
-<script src="vops-programacao.js?v=4.59.0"></script>
-<script src="vops-aero.js?v=4.59.0"></script>
-<script src="vops-tempo.js?v=4.59.0"></script>
-<script src="vops-cadastro.js?v=4.59.0"></script>
-<script src="vops-dashboard.js?v=4.59.0"></script>
-<script src="vops-uso.js?v=4.59.0"></script>
-<script src="vops-contas.js?v=4.59.0"></script>
+<script src="vops-programacao.js?v=4.60.0"></script>
+<script src="vops-aero.js?v=4.60.0"></script>
+<script src="vops-tempo.js?v=4.60.0"></script>
+<script src="vops-cadastro.js?v=4.60.0"></script>
+<script src="vops-dashboard.js?v=4.60.0"></script>
+<script src="vops-uso.js?v=4.60.0"></script>
+<script src="vops-contas.js?v=4.60.0"></script>
 <script>try{if(window.VOPS_FIREBASE&&VOPS_FIREBASE.apiKey)document.documentElement.dataset.vopsGate='1'}catch(e){}</script>
 <style>
 /* ═══ V-OPS 1.1 · IDENTIDADE VISUAL (glassmorphism com moderação) ═══
@@ -240,10 +240,18 @@ span.w{display:inline-flex;align-items:center;padding:2px 10px;margin:0 4px;bord
 #fb .b{flex:0 0 auto;background:var(--cd);color:var(--lk)}
 #fb i,#fb u{display:none}
 @media (max-width:479px){
- #fb{justify-content:space-between;gap:3px;margin:7px 8px 9px;padding:5px 6px;font-size:clamp(10px,3.35vw,13px);letter-spacing:0;border-radius:10px}
- #fb span{padding:3px 4px;border-radius:6px}
- #fb .p{max-width:24%}
- #fb .c{max-width:35%}
+ #fb{margin:6px 12px 10px;padding:5px;letter-spacing:0}
+ #fb span{padding:8px 5px}
+}
+/* Celular e tablet: os blocos dividem a largura toda, com o mesmo espaço entre eles. A letra é a maior que couber (fbar). */
+@media (max-width:1023px){
+ #fb{gap:5px}
+ #fb span,#fb .p,#fb .s,#fb .b{flex:1 0 auto;max-width:none}
+ #fb .c{flex:1 1 auto;max-width:none}
+}
+@media (max-width:339px){
+ #fb{gap:3px;margin:6px 8px 10px;padding:4px}
+ #fb span{padding:8px 2px}
 }
 
 /* ── Menu lateral (computador e tablet) ── */
@@ -520,7 +528,7 @@ animation:vopsSplashOut .01s linear 9s forwards}
 .cm22-act button{flex:1 1 0;min-width:0;min-height:42px;padding:6px 6px;font-size:clamp(12px,3.4vw,14px);gap:5px;white-space:nowrap}
 .cm22-act svg{width:16px;height:16px;flex:none}
 
-/* V-OPS 4.59.0 · editor do modelo mestre de desembarque */
+/* V-OPS 4.60.0 · editor do modelo mestre de desembarque */
 .vops-disemb-image-preview{display:block;width:100%;max-width:620px;height:auto;margin:14px auto 8px;border:1px solid var(--bd);border-radius:14px;background:#F2F4F7;box-shadow:var(--sh2)}
 .vops-disemb-image-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .vops-disemb-image-actions button{flex:1 1 180px}
@@ -682,13 +690,15 @@ button.rm:hover:not(:disabled):not(.cf){background:#B3263E;border-color:transpar
 .acl{display:grid;gap:6px 14px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
 /* Blocos que recolhem: título, resumo à direita e seta. */
 .cd.blk{padding:4px 16px}.cd.blk[open]{padding-bottom:16px}.cd.blk:not([open]){margin:10px 0}
-.blk>summary,.cfg-s>summary{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer;list-style:none}
-.blk>summary::-webkit-details-marker,.cfg-s>summary::-webkit-details-marker{display:none}
+.blk>summary,.cfg-s>summary,.grp>summary{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer;list-style:none}
+.blk>summary::-webkit-details-marker,.cfg-s>summary::-webkit-details-marker,.grp>summary::-webkit-details-marker{display:none}
 .blk-h{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:6px 0}
 .blk-h b{flex:1 1 auto;max-width:100%;font-size:17px;line-height:1.25}
-.blk>summary::after,.cfg-s>summary::after,.blk-t::before{content:"";flex:none;width:9px;height:9px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg);transition:transform .2s}
-.cfg-s>summary::after{margin-left:auto;margin-right:16px}
-.blk[open]>summary::after,.cfg-s[open]>summary::after,.car:not(.fech) .blk-t::before{transform:rotate(-135deg)}
+.blk>summary::after,.cfg-s>summary::after,.grp>summary::after,.blk-t::before{content:"";flex:none;width:9px;height:9px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg);transition:transform .2s}
+.cfg-s>summary::after,.grp>summary::after{margin-left:auto;margin-right:16px;height:9px;background:none}
+.grp>.sec{margin:14px 0 4px}.grp>.dh{margin:16px 0 4px}.grp>.mn-cat{margin:10px 0 4px;font-size:20px;font-weight:700}.dh-n{font-weight:600;text-transform:none;letter-spacing:0}
+.curta .px .ib{display:none}.pxc{margin-top:12px;width:100%;min-height:40px;padding:6px 12px;font-size:15px;box-shadow:none}
+.blk[open]>summary::after,.cfg-s[open]>summary::after,.grp[open]>summary::after,.car:not(.fech) .blk-t::before{transform:rotate(-135deg)}
 .blk-r{flex:0 1 auto;min-width:0;font-size:15px;line-height:1.3;color:var(--mu)}
 .blk-r.ok{color:var(--gr);font-weight:600}.blk-r.ruim{color:var(--rd);font-weight:600}
 .cd.blk.oc[open]{padding-bottom:6px}.blk.oc>summary{min-height:40px}.blk.oc .blk-h{padding:0}
@@ -849,6 +859,10 @@ const IX=()=>{try{const v=JSON.parse(localStorage.getItem('loc6i'));return Array
 const isoOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const dkey=(x,id)=>{if(x&&(x.free||x.fl)&&x.fd)return x.fd;const d=((x&&x.m&&x.m.date)||'').match(/(\d{2})\/(\d{2})\/(\d{4})/);if(d)return d[3]+'-'+d[2]+'-'+d[1];return isoOf(new Date(parseInt(id,36)||Date.now()))};
 const hkey=(x,id)=>{const g=(x&&x.m&&x.m.etd||(x&&x.free&&x.pouso)||'').match(/(\d{1,2}):(\d{2})/);if(g)return pad(+g[1])+':'+g[2];const d=new Date(parseInt(id,36)||Date.now());return pad(d.getHours())+':'+pad(d.getMinutes())};
+/* Nome da unidade na tela: sempre "MV27 Caraguatatuba". Bacalhau ainda não tem código. Só exibição: nada disto vai para o Teams nem para a planilha. */
+const unNome=u=>{const x=UN[u];return !x?String(u||''):u==='BAC'||nz(x[1])===nz(u)?x[1]:x[0]+' '+x[1]};
+/* Título salvo na lista pode começar com o código (veio da nuvem) ou com o nome (salvo aqui): mostra igual nos dois casos. */
+const tituloVoo=t=>{const p=String(t||'').split(' · '),i=p[0]==='TREINO'?1:0,k=UN[p[i]]?p[i]:Object.keys(UN).find(c=>UN[c][1]===p[i]);if(k)p[i]=unNome(k);return p.join(' · ')};
 const lbl=()=>{const m=S.m||{},fd=S.fd?S.fd.split('-').reverse().join('/'):'';
  if(S.free)return ['Desembarque livre Modec',S.fu,m.prefix,fd].filter(Boolean).join(' · ');
  if(S.fl)return ['Desembarque Locatrans livre',S.lo&&S.lo.un,S.lo&&S.lo.pf,fd].filter(Boolean).join(' · ');
@@ -876,9 +890,9 @@ function rel(id){const d=relData(id),canPlanilha=!!opPlanilhaRecord(id),ov=docum
    lv() agrupa por dia, ordena por horário e põe os desembarques livres no fim · busca() filtra ·
    lista() desenha a tela · novo()/del() criam/apagam voo · theme() claro/escuro. ══ */
 function ixFull(){const ix=IX();let ch=0;ix.forEach(x=>{if(!x.d||x.h==null||x.f==null){let z=null;try{z=JSON.parse(localStorage.getItem('loc6_'+x.id))}catch(e){}x.d=x.d||dkey(z,x.id);x.a=x.a||(z&&z.m&&z.m.atend)||'';x.h=hkey(z,x.id);x.f=(z&&(z.free||z.fl))?1:0;ch=1}});if(ch)try{localStorage.setItem('loc6i',JSON.stringify(ix))}catch(e){}return ix}
-function lv(){const q=nz(S0.q||''),ix=ixFull().filter(x=>!q||nz(x.t+' '+(x.a||'')).includes(q)),G={};ix.forEach(x=>(G[x.d]=G[x.d]||[]).push(x));
- const DW=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
- return Object.keys(G).sort().reverse().map(d=>{const p=d.split('-'),dt=new Date(+p[0],+p[1]-1,+p[2]);return `<div class="dh">${p[2]}/${p[1]}/${p[0]} · ${DW[dt.getDay()]}</div>`+G[d].sort((a,b)=>(a.f||0)-(b.f||0)||(a.h||'').localeCompare(b.h||'')||parseInt(a.id,36)-parseInt(b.id,36)).map(x=>`<div class="cd"${x.f?' style="margin-left:22px;border-left:3px solid #a78bfa"':''}><b>${E(x.t)}</b>${x.f?'<div class="sm">Desembarque livre · sem relatório</div>':''}${x.z?'<div class="sm">🔒 Finalizado</div>':''}${x.a?`<div class="sm">${E(x.a)}</div>`:''}<div class="vrow"><button class="p" onclick="abrirVoo('${x.id}')">Abrir</button>${x.f?'':`${opPlanilhaRecord(x.id)?`<button type="button" class="op-planilha-quick" title="Copiar linha para a planilha" aria-label="Copiar linha para a planilha do atendimento ${E(x.a||x.t)}" onclick="opPlanilhaCopyById('${x.id}')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M9 3v18M15 3v18M3 9h18M3 15h18"></path></svg></button>`:''}<button onclick="rel('${x.id}')">Relatório</button>`}<button onclick="if(this.dataset.c){del('${x.id}')}else{this.dataset.c=1;this.textContent='Confirmar?'}">Apagar</button></div></div>`).join('')}).join('')||`<div class="sm">${q?'Nenhum voo encontrado.':'Nenhum voo ainda.'}</div>`}
+function lv(){const q=nz(S0.q||''),ix=ixFull().filter(x=>!q||nz(x.t+' '+tituloVoo(x.t)+' '+(x.a||'')).includes(q)),G={};ix.forEach(x=>(G[x.d]=G[x.d]||[]).push(x));
+ const DW=['domingo','segunda','terça','quarta','quinta','sexta','sábado'],ontem=isoOf(new Date(Date.now()-864e5));
+ return Object.keys(G).sort().reverse().map((d,i)=>{const p=d.split('-'),dt=new Date(+p[0],+p[1]-1,+p[2]);const n=G[d].length,rec=q?(h=>`<div class="dh">${p[2]}/${p[1]}/${p[0]} · ${DW[dt.getDay()]}</div>`+h):(h=>grupo('d-'+d,`${p[2]}/${p[1]}/${p[0]} · ${DW[dt.getDay()]} <span class="dh-n">${n} voo${n===1?'':'s'}</span>`,h,d>=ontem||i<2,'dh'));return rec(G[d].sort((a,b)=>(a.f||0)-(b.f||0)||(a.h||'').localeCompare(b.h||'')||parseInt(a.id,36)-parseInt(b.id,36)).map(x=>`<div class="cd"${x.f?' style="margin-left:22px;border-left:3px solid #a78bfa"':''}><b>${E(tituloVoo(x.t))}</b>${x.f?'<div class="sm">Desembarque livre · sem relatório</div>':''}${x.z?'<div class="sm">🔒 Finalizado</div>':''}${x.a?`<div class="sm">${E(x.a)}</div>`:''}<div class="vrow"><button class="p" onclick="abrirVoo('${x.id}')">Abrir</button>${x.f?'':`${opPlanilhaRecord(x.id)?`<button type="button" class="op-planilha-quick" title="Copiar linha para a planilha" aria-label="Copiar linha para a planilha do atendimento ${E(x.a||tituloVoo(x.t))}" onclick="opPlanilhaCopyById('${x.id}')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M9 3v18M15 3v18M3 9h18M3 15h18"></path></svg></button>`:''}<button onclick="rel('${x.id}')">Relatório</button>`}<button onclick="if(this.dataset.c){del('${x.id}')}else{this.dataset.c=1;this.textContent='Confirmar?'}">Apagar</button></div></div>`).join(''))}).join('')||`<div class="sm">${q?'Nenhum voo encontrado.':'Nenhum voo ainda.'}</div>`}
 const S0={q:''};
 function busca(v){S0.q=v;$('#lv').innerHTML=lv()}
 /* Volta da lista para o voo guardando a posição; ao voltar, a lista reabre onde estava. */
@@ -984,10 +998,10 @@ const DIA=(()=>{
   t=t||Date.now();const br=isoHoje(t).split('-').reverse().join('/'),iso=isoHoje(t),out=[];
   IX().forEach(x=>{let f=null;try{f=JSON.parse(localStorage.getItem('loc6_'+x.id)||'null')}catch(e){}
    if(!f||!f.m||f.free||f.fl||f.m.date!==br)return;
-   out.push({k:'op',id:x.id,ident:String(f.m.unit||f.m.atend||x.id).trim(),etd:f.m.etd||'',m:f.m,f});
+   out.push({k:'op',id:x.id,ident:String(f.m.unit?unNome(f.m.unit):f.m.atend||x.id).trim(),etd:f.m.etd||'',m:f.m,f});
   });
   pvGet().forEach(v=>{if(v.op!==iso)return;if(v.opId&&localStorage.getItem('loc6_'+v.opId))return;
-   const u=pvUnit(v);out.push({k:'pv',id:v.id,ident:String(v.voo||u||'—').trim(),etd:v.etd||'',m:{unit:u,cia:v.cia||'',atend:v.voo||'',prefix:v.ac||'',etd:v.etd||'',tipo:''},f:null,sit:v.sit});
+   const u=pvUnit(v);out.push({k:'pv',id:v.id,ident:tituloVoo(String(v.voo||unNome(u)||'—').trim()),etd:v.etd||'',m:{unit:u,cia:v.cia||'',atend:v.voo||'',prefix:v.ac||'',etd:v.etd||'',tipo:''},f:null,sit:v.sit});
   });
   return out.sort((a,b)=>(hmMin(a.etd)==null?9e4:hmMin(a.etd))-(hmMin(b.etd)==null?9e4:hmMin(b.etd)));
  };
@@ -1022,10 +1036,9 @@ const DIA=(()=>{
   const ac=e.k==='op'?(isCur?'':`onclick="DIA.abrir('${e.id}')" role="button" tabindex="0"`):'';
   const extra=e.k==='pv'?`<span class="tag">programado</span> <button class="dia-b" onclick="pvOpenOp('${e.id}')">Abrir operação</button>`:(isCur?'<span class="tag">este voo</span>':'');
   return `<div class="dia-l ${isCur?'cur':''} dia-${fz.k}" ${ac}><b>${E(e.ident)}${e.etd?' '+E(e.etd):''}</b> - ${E(fz.txt)} ${extra}</div>`};
- const cardLista=(titulo,itens,cur,vazio)=>`<div class="cd dia"><b>${E(titulo)}</b>${itens.length?itens.map(x=>linha(x,cur)).join(''):`<div class="sm" style="margin-top:6px">${E(vazio)}</div>`}</div>`;
  const cardBloco=(k,f,t,vazio)=>{const L=f();return bloco(k,t,()=>{const n=f().length,p=f().filter(x=>x.fz.k==='dec-pend').length;return p?[p+' sem decolagem registrada','ruim']:[n?n+(n===1?' voo':' voos'):'Nenhum','']},L.length?L.map(x=>linha(x,ID)).join(''):`<div class="sm">${E(vazio)}</div>`,1,{cls:'dia'})};
  const cardStatus=()=>cardBloco('dia',lista,'Situação dos voos de hoje','Nenhum voo de hoje em aberto.');
- const cardProx=()=>cardLista('Hoje · voos em aberto para atender',lista(),'','Nenhum voo de hoje em aberto.');
+ const cardProx=()=>cardBloco('@hoje',lista,'Hoje · voos em aberto para atender','Nenhum voo de hoje em aberto.');
  const cardCheckin=()=>cardBloco('diack',()=>lista().filter(x=>x.fz.k==='ci-antes'||x.fz.k==='ci-and'),'Voos de hoje com check-in em aberto','Nenhum voo de hoje com check-in pendente.');
  const abrir=id=>{try{abrirVoo(id)}catch(e){}};
  return {todos,fase,aberto,lista,cardStatus,cardProx,cardCheckin,abrir,fmt};
@@ -1033,10 +1046,10 @@ const DIA=(()=>{
 function prox(soLista){const q=PVCore.norm(PV_STATE.q||''),all=PVCore.sort(pvGet()),flt=all.filter(x=>!q||PVCore.norm([x.voo,x.cia,x.dest,x.ac].join(' ')).includes(q));
  const G={};flt.forEach(x=>{const d=PVCore.isoOk(x.op)?x.op:'0000-00-00';(G[d]=G[d]||[]).push(x)});
  const body=Object.keys(G).sort().map(d=>{const sc=pvEscList(G[d].map(x=>x.esc).filter(x=>x&&x!==d));const extra=sc.length?`<span class="sm">Escala: ${sc.join(' · ')}</span>`:'';
-  return `<div class="dh"><span>${PVCore.br(d)||'Sem data'} · ${PVCore.dname(d)||'sem dia'}</span>${extra}</div>`+G[d].map(v=>`<div class="cd"><div class="pv-head"><b>${E(v.voo||'—')}</b>${pvTag(v.sit)}</div><div class="sm">${E(v.cia||'—')} · ${E(v.dest||'—')}</div><div class="sm">ETD ${E(v.etd||'—')} · Aeronave ${E(v.ac||'—')}</div>${v.obs?`<div class="sm" style="margin-top:6px">Obs: ${E(v.obs)}</div>`:''}<div class="row" style="margin-top:8px"><button class="p" onclick="pvOpenOp('${v.id}')">Abrir operação</button><button onclick="pvOpen('${v.id}')">Editar</button><button onclick="pvDelete('${v.id}')">Excluir</button></div></div>`).join('')
+  return grupo('dp-'+d,`<span>${PVCore.br(d)||'Sem data'} · ${PVCore.dname(d)||'sem dia'}</span>${extra}`,G[d].map(v=>`<div class="cd"><div class="pv-head"><b>${E(tituloVoo(v.voo)||'—')}</b>${pvTag(v.sit)}</div><div class="sm">${E(v.cia||'—')} · ${E(v.dest||'—')}</div><div class="sm">ETD ${E(v.etd||'—')} · Aeronave ${E(v.ac||'—')}</div>${v.obs?`<div class="sm" style="margin-top:6px">Obs: ${E(v.obs)}</div>`:''}<div class="row" style="margin-top:8px"><button class="p" onclick="pvOpenOp('${v.id}')">Abrir operação</button><button onclick="pvOpen('${v.id}')">Editar</button><button onclick="pvDelete('${v.id}')">Excluir</button></div></div>`).join(''),1,'dh')
  }).join('')||`<div class="cd"><b>Nenhum voo programado</b><div class="sm" style="margin-top:6px">Cadastre os próximos voos para planejar com antecedência. Eles ficam separados dos voos operacionais.</div></div>`;
  if(soLista===1&&document.getElementById('pvlist')){document.getElementById('pvlist').innerHTML=body;return}
- scr('prox',`<h2>Próximos Voos</h2><div class="row"><button class="p" onclick="pvOpen()">+ Novo voo programado</button><button onclick="rst()">Ver voos operacionais</button></div>${tile('clock','Prioridade operacional','Lembretes e prioridades do atendimento','agora21()')}${DIA.cardProx()}<input style="margin-top:10px" placeholder="Buscar por identificação, empresa, destino ou aeronave" value="${E(PV_STATE.q||'')}" oninput="PV_STATE.q=this.value;prox(1)"><div id="pvlist">${body}</div>`,'prox')}
+ scr('prox',`<h2>Próximos Voos</h2><div class="row"><button class="p" onclick="pvOpen()">+ Novo voo programado</button><button onclick="rst()">Ver voos operacionais</button></div><div style="height:12px"></div>${tile('clock','Prioridade operacional','Lembretes e prioridades do atendimento','agora21()')}${DIA.cardProx()}<input style="margin-top:10px" placeholder="Buscar por identificação, empresa, destino ou aeronave" value="${E(PV_STATE.q||'')}" oninput="PV_STATE.q=this.value;prox(1)"><div id="pvlist">${body}</div>`,'prox')}
 addEventListener('hashchange',()=>{ID=hashId();S=load()||{};if(!ID)lista();else if(!S.m)home();else S.ok?app():rev()});
 /* Tamanho da interface: escala TUDO (letras, botões, cartões, ícones). 100% = como o navegador/aparelho já mostra. Salvo neste aparelho. */
 const ZMIN=.6,ZMAX=1.6;
@@ -1336,9 +1349,12 @@ const tipMd=()=>tip('Como usar o Desembarque','<b>1.</b> Cole o texto das OS (3M
    Aberto ou fechado fica só neste aparelho, por voo ('vops_blk'); chave com @ vale para o app todo. O que já foi copiado fica no voo (S.cop). */
 const BLR={},blkLS=()=>{try{return JSON.parse(localStorage.getItem('vops_blk'))||{}}catch(e){return {}}},blkDe=k=>k[0]==='@'?'app':ID;
 const blkAberto=(k,def)=>{const o=blkLS()[blkDe(k)];return o&&k in o?!!o[k]:!!def};
-function blkPoe(k,v){const a=blkLS(),d=blkDe(k),o=a[d]||{};if(v==null)delete o[k];else o[k]=v?1:0;delete a[d];a[d]=o;Object.keys(a).filter(x=>x!=='app').slice(0,-60).forEach(x=>delete a[x]);try{localStorage.setItem('vops_blk',JSON.stringify(a))}catch(e){}}
+function blkPoe(k,v){const a=blkLS(),d=blkDe(k),o=a[d]||{};if(v==null)delete o[k];else o[k]=v?1:0;const gd=Object.keys(o).filter(x=>x.startsWith('@d-'));gd.slice(0,-60).forEach(x=>delete o[x]);delete a[d];a[d]=o;Object.keys(a).filter(x=>x!=='app').slice(0,-60).forEach(x=>delete a[x]);try{localStorage.setItem('vops_blk',JSON.stringify(a))}catch(e){}}
 const blkRes=k=>{try{return BLR[k]()||['','']}catch(e){return ['','']}};
 const bloco=(k,t,res,h,def,o)=>{BLR[k]=res;const x=blkRes(k);o=o||{};return `<details class="cd blk ${o.cls||''}" data-b="${E(k)}"${o.id?` id="${o.id}"`:''}${blkAberto(k,def)?' open':''}><summary onclick="blkTap(this)"><span class="blk-h"><b>${E(t)}</b><span class="blk-r ${x[1]}">${E(x[0])}</span></span></summary><div class="blk-c">${h}</div></details>`};
+/* Grupo com título simples (sem cartão) que recolhe. */
+const grupo=(k,t,h,def,cls)=>`<details class="grp"${blkAberto('@'+k,def)?' open':''}><summary class="${cls||'sec'}" onclick="grpTap(this,'${k}')">${t}</summary>${h}</details>`;
+function grpTap(el,k){const d=el.parentNode;setTimeout(()=>blkPoe('@'+k,d.open),0)}
 function blkTap(el){const d=el.parentNode;setTimeout(()=>{blkPoe(d.dataset.b,d.open);blkPinta()},0)}
 function blkPinta(){document.querySelectorAll('[data-b]').forEach(d=>{const e=d.querySelector('.blk-r');if(!e||!BLR[d.dataset.b])return;const x=blkRes(d.dataset.b);if(e.textContent!==x[0])e.textContent=x[0];e.className='blk-r '+x[1]})}
 let BLKT=0;function blkLogo(){clearTimeout(BLKT);BLKT=setTimeout(blkPinta,150)}
@@ -1407,7 +1423,7 @@ function descartar(){const id=ID;ID='';S={};history.replaceState(null,'',locatio
 /* ══ FINALIZAR VOO (somente leitura) ══
    Voo finalizado: dá para VER e COPIAR (copiar, WhatsApp, trocar de aba, gerar texto), mas campos e botões de edição ficam
    desligados (lockFin). "Reabrir para edição" pede confirmação simples (toca duas vezes). ══ */
-const OK_RX=/\b(cpy|cpyB|blkCar|cp|cr|wa|tab|rel|pv)\(|rst\(\)/;
+const OK_RX=/\b(cpy|cpyB|blkCar|curtaT|cp|cr|wa|tab|rel|pv)\(|rst\(\)/;
 /* Cadeado na barra de abas: 🔓 finaliza com um toque (com Desfazer) · 🔒 reabre com um toque. */
 function lockBtn(){return S.fin
  ?`<button class="lk on" onclick="reabrir()" title="Voo finalizado · toque para reabrir" aria-label="Voo finalizado. Reabrir para edição">${IC('lock')}</button>`
@@ -1513,10 +1529,13 @@ function rrPrev(){const P=S.rrP;if(!P)return '';const nw=P.out.filter(x=>!x.dup)
 const rdBox=()=>fold('Colar lista do rádio no Retorno',`<div class="sm">Cole a lista crua (NOME, FUNÇÃO, EMPRESA). Entram todos, de qualquer empresa.</div><textarea id="rr" style="min-height:90px" oninput="S.rrTx=this.value;save()">${E(S.rrTx||'')}</textarea><div class="row" style="margin-top:6px"><button onclick="dict('#rr',this)">🎤 Ditar</button><button class="p" onclick="rrX()">Ler lista</button></div>${rrPrev()}`,0);
 /* ══ ETAPA 1 · CHECK-IN (ck): abas Ida (com checkbox e progresso) e Retorno (só visualização), botões copiar/lápis/✕. ══ */
 /* Voo sem passageiros (assumido na programação ou aberto pelo planejamento): mostra o caminho para completar. */
+function curtaT(){blkPoe('@pax',curta()?1:0);ck()}
+/* Lista curta: esconde Editar, Copiar e Tirar de cada passageiro. Escolha por aparelho. */
+const curta=()=>!blkAberto('@pax',1),curtaBtn=()=>`<button type="button" class="pxc" aria-pressed="${curta()}" onclick="curtaT()">${curta()?'Mostrar editar, copiar e tirar':'Esconder editar, copiar e tirar'}</button>`;
 const mfCard=()=>S.fin?'':(S.ida.length||S.ret.length)?`<div class="row" style="margin-bottom:8px"><button onclick="mgAbrir()">Atualizar com manifesto</button></div>`:`<div class="cd"><b>Este voo ainda não tem passageiros</b><div class="sm" style="margin-top:6px">Cole o manifesto ou anexe o PDF. Se preferir, adicione um por um mais abaixo.</div><div class="row" style="margin-top:8px"><button class="p" onclick="mgAbrir()">Importar manifesto</button></div></div>`;
 function ck(){const n=S.ida.filter(p=>p.k).length,t=S.ida.length,v=S.ck2||'ida';
- const ida=`<div class="cd"><div class="hdl"><div><b>Check-in: <span>${n}/${t}</span></b> <span class="sm">${t-n} ${t-n===1?'pendente':'pendentes'}</span></div><button onclick="dupla(this,()=>{S.ida.forEach(p=>p.k=0);save();ck()})">Limpar</button></div><div class="bar"><i style="width:${t?n/t*100:0}%"></i></div></div><div class="cd">${S.ida.map((p,i)=>`<div class="px${p.ed?' ped':''}"${manSt(p)}><input type=checkbox ${p.k?'checked':''} onchange="S.ida[${i}].k=this.checked?1:0;save();ck()"><label>${pxLine('ida',i,p)}${telLn(p)}</label><button class="ib" aria-label="Editar" onclick="ed('ida',${i})">✏️<small>Editar</small></button><button class="ib" aria-label="Copiar" onclick="cp(${i})">⧉<small>Copiar</small></button>${xBtn('ida',i)}</div>`).join('')}</div>`;
- const ret=bloco('ret','Retorno (só visualização)',()=>{const s=S.ret.filter(p=>p.e==='Empresa não informada').length;return s?[s+' sem empresa','ruim']:[S.ret.length+' passageiros','']},`${S.ret.map((p,i)=>`<div class="px${p.ed?' ped':''}"${manSt(p)}><label>${pxLine('ret',i,p)}${telLn(p)}</label><button class="ib" aria-label="Editar" onclick="ed('ret',${i})">✏️<small>Editar</small></button><button class="ib" aria-label="Copiar" onclick="cr(${i})">⧉<small>Copiar</small></button>${xBtn('ret',i)}</div>`).join('')}`,1);
+ const ida=`<div class="cd"><div class="hdl"><div><b>Check-in: <span>${n}/${t}</span></b> <span class="sm">${t-n} ${t-n===1?'pendente':'pendentes'}</span></div><button onclick="dupla(this,()=>{S.ida.forEach(p=>p.k=0);save();ck()})">Limpar</button></div><div class="bar"><i style="width:${t?n/t*100:0}%"></i></div>${t?curtaBtn():''}</div>${bloco('ida','Passageiros da Ida',()=>{const f=S.ida.filter(p=>!p.k).length;return !S.ida.length?['Nenhum','']:f?[f+(f===1?' pendente':' pendentes'),'']:['Todos chegaram ✓','ok']},`${S.ida.map((p,i)=>`<div class="px${p.ed?' ped':''}"${manSt(p)}><input type=checkbox ${p.k?'checked':''} onchange="S.ida[${i}].k=this.checked?1:0;save();ck()"><label>${pxLine('ida',i,p)}${telLn(p)}</label><button class="ib" aria-label="Editar" onclick="ed('ida',${i})">✏️<small>Editar</small></button><button class="ib" aria-label="Copiar" onclick="cp(${i})">⧉<small>Copiar</small></button>${xBtn('ida',i)}</div>`).join('')}`,1,{cls:curta()?'curta':''})}`;
+ const ret=`${S.ret.length?`<div style="margin:12px 0">${curtaBtn()}</div>`:''}`+bloco('ret','Retorno (só visualização)',()=>{const s=S.ret.filter(p=>p.e==='Empresa não informada').length;return s?[s+' sem empresa','ruim']:[S.ret.length+' passageiros','']},`${S.ret.map((p,i)=>`<div class="px${p.ed?' ped':''}"${manSt(p)}><label>${pxLine('ret',i,p)}${telLn(p)}</label><button class="ib" aria-label="Editar" onclick="ed('ret',${i})">✏️<small>Editar</small></button><button class="ib" aria-label="Copiar" onclick="cr(${i})">⧉<small>Copiar</small></button>${xBtn('ret',i)}</div>`).join('')}`,1,{cls:curta()?'curta':''});
  $('#v').innerHTML=`${tipCk()}${mfCard()}${DIA.cardCheckin()}<datalist id="dl-c">${COMP.map(x=>`<option value="${E(x)}">`).join('')}</datalist><datalist id="dl-g">${CARGOS.map(x=>`<option value="${E(x)}">`).join('')}</datalist><div class="row" style="margin-bottom:8px"><button class="${v==='ida'?'on':''}" onclick="S.ck2='ida';ck()">Ida (${t})</button><button class="${v==='ret'?'on':''}" onclick="S.ck2='ret';ck()">Retorno (${S.ret.length})</button></div>`+(v==='ida'?ida+manForm('ida'):rdUI()+ret+manForm('ret')+rdBox())+`<button class="p" style="width:100%" onclick="tab('st')">Continuar para Status do Voo</button>`}
 function fixAC(){const m=S.m;if(m&&m.nmod&&!AC[m.prefix])AC[m.prefix]=[m.nmod,m.ncia||'']}
 function nAC(k,v){v=v.trim();S.m[k]=v;if(k==='ncia'&&v&&!S.m.cia){S.m.cia=v;S.m.ciaSrc='digitado'}fixAC();save();st()}
@@ -1546,7 +1565,7 @@ function opPlanilhaPreviewHTML(items){const api=window.VOPSPlanilhaOperacional;i
 function opPlanilhaWarningsHTML(items){items=items||opPlanilhaRows();const all=[];items.forEach((x,i)=>x.row.warnings.forEach(w=>all.push((items.length>1?'Registro '+(i+1)+': ':'')+w)));return all.length?`<div class="op-planilha-warnings" role="status"><b>Confira antes de copiar:</b><br>${all.map(E).join('<br>')}<br>Os campos ausentes permanecerão em branco; nenhum dado será inventado.</div>`:''}
 function opPlanilhaObsState(data){const text=String(data&&data.opPlanilhaObs||'');return {on:data&&typeof data.opPlanilhaObsOn==='boolean'?data.opPlanilhaObsOn:!!text.trim(),text:text};}
 function opPlanilhaObservationEditorsHTML(items){return `<div class="op-planilha-observations" id="op-planilha-observations"><b>Observação por atendimento</b>${items.map(x=>{const o=opPlanilhaObsState(x.data),m=x.data.m||{},label=[m.atend||x.id,m.prefix||''].filter(Boolean).join(' · ');return `<div class="op-planilha-observation-item"><div class="ocr"><span class="ocl">${E(label)}</span><div class="seg2"><button type="button" class="${o.on?'on':''}" aria-pressed="${o.on?'true':'false'}" onclick="opPlanilhaObservationToggle('${E(x.id)}',true)">Sim</button><button type="button" class="${o.on?'':'on'}" aria-pressed="${o.on?'false':'true'}" onclick="opPlanilhaObservationToggle('${E(x.id)}',false)">Não</button></div></div>${o.on?`<div class="ocx"><textarea rows="2" placeholder="Escreva a observação que deverá aparecer na planilha..." oninput="opPlanilhaObservationText('${E(x.id)}',this.value)" onblur="opPlanilhaRefreshPreview()">${E(o.text)}</textarea></div>`:''}</div>`}).join('')}</div>`;}
-function opPlanilhaCard(){const api=window.VOPSPlanilhaOperacional;if(!api)return '';const candidates=opPlanilhaCandidates(),selected=opPlanilhaSelectedIds(),items=opPlanilhaRows(),extra=selected.length,records=items.length;return bloco('pl','Planilha operacional',opPlanilhaResumo,`<p class="sm op-planilha-intro">Confira e ajuste antes de copiar. O que você mudar aqui vale só para a planilha, não muda o voo.</p><div class="op-planilha-meta"><span class="op-planilha-pill">${records} voo${records===1?'':'s'} nesta cópia</span></div>${candidates.length?`<details style="margin-top:10px"><summary class="sm" style="cursor:pointer;font-weight:700">Incluir outros atendimentos salvos (${candidates.length} disponíveis)</summary><p class="sm" style="margin:8px 0">Selecione os atendimentos que deseja copiar junto com o atual. Cada atendimento selecionado será uma nova linha.</p><div class="op-planilha-source-list">${candidates.map(x=>{const m=x.data.m||{},label=[m.atend||'Sem atendimento',m.date||'Sem data',m.unit==='BAC'?'Bacalhau':(m.unit||''),m.prefix||'Sem aeronave',m.etd||''].filter(Boolean).join(' · ');return `<label class="op-planilha-source"><input type="checkbox" value="${E(x.id)}" ${selected.includes(x.id)?'checked':''} onchange="opPlanilhaToggle('${E(x.id)}',this.checked)"><span>${E(label)}</span></label>`}).join('')}</div></details>`:'<p class="sm" style="margin-top:8px">Não há outros atendimentos operacionais salvos neste aparelho para adicionar.</p>'}<div class="sm" style="margin-top:12px"><b>Conferência dos dados</b><br>Toque em um campo para corrigir.</div><div id="op-planilha-observation-editor">${opPlanilhaObservationEditorsHTML(items)}</div><div id="op-planilha-table-wrap" class="op-planilha-preview" tabindex="0" aria-label="Tabela editável com 14 colunas">${opPlanilhaPreviewHTML(items)}</div><div id="op-planilha-warnings">${opPlanilhaWarningsHTML(items)}</div><div class="op-planilha-actions"><button type="button" class="p" onclick="opPlanilhaCopy(false)">Copiar linha deste atendimento</button>${extra?`<button type="button" onclick="opPlanilhaCopy(true)">Copiar ${records} registros em sequência</button>`:''}</div><p class="op-planilha-copy-note">Cole no Excel ou no Google Planilhas: cada informação cai na coluna certa.</p><div id="op-planilha-feedback" class="sm" role="status" aria-live="polite"></div>`,0,{id:'op-planilha-card'});}
+function opPlanilhaCard(){const api=window.VOPSPlanilhaOperacional;if(!api)return '';const candidates=opPlanilhaCandidates(),selected=opPlanilhaSelectedIds(),items=opPlanilhaRows(),extra=selected.length,records=items.length;return bloco('pl','Planilha operacional',opPlanilhaResumo,`<p class="sm op-planilha-intro">Confira e ajuste antes de copiar. O que você mudar aqui vale só para a planilha, não muda o voo.</p><div class="op-planilha-meta"><span class="op-planilha-pill">${records} voo${records===1?'':'s'} nesta cópia</span></div>${candidates.length?`<details style="margin-top:10px"><summary class="sm" style="cursor:pointer;font-weight:700">Incluir outros atendimentos salvos (${candidates.length} disponíveis)</summary><p class="sm" style="margin:8px 0">Selecione os atendimentos que deseja copiar junto com o atual. Cada atendimento selecionado será uma nova linha.</p><div class="op-planilha-source-list">${candidates.map(x=>{const m=x.data.m||{},label=[m.atend||'Sem atendimento',m.date||'Sem data',unNome(m.unit),m.prefix||'Sem aeronave',m.etd||''].filter(Boolean).join(' · ');return `<label class="op-planilha-source"><input type="checkbox" value="${E(x.id)}" ${selected.includes(x.id)?'checked':''} onchange="opPlanilhaToggle('${E(x.id)}',this.checked)"><span>${E(label)}</span></label>`}).join('')}</div></details>`:'<p class="sm" style="margin-top:8px">Não há outros atendimentos operacionais salvos neste aparelho para adicionar.</p>'}<div class="sm" style="margin-top:12px"><b>Conferência dos dados</b><br>Toque em um campo para corrigir.</div><div id="op-planilha-observation-editor">${opPlanilhaObservationEditorsHTML(items)}</div><div id="op-planilha-table-wrap" class="op-planilha-preview" tabindex="0" aria-label="Tabela editável com 14 colunas">${opPlanilhaPreviewHTML(items)}</div><div id="op-planilha-warnings">${opPlanilhaWarningsHTML(items)}</div><div class="op-planilha-actions"><button type="button" class="p" onclick="opPlanilhaCopy(false)">Copiar linha deste atendimento</button>${extra?`<button type="button" onclick="opPlanilhaCopy(true)">Copiar ${records} registros em sequência</button>`:''}</div><p class="op-planilha-copy-note">Cole no Excel ou no Google Planilhas: cada informação cai na coluna certa.</p><div id="op-planilha-feedback" class="sm" role="status" aria-live="polite"></div>`,0,{id:'op-planilha-card'});}
 function opPlanilhaResumo(){const api=window.VOPSPlanilhaOperacional,L=opPlanilhaRows().map(x=>x.row),n=L.reduce((a,x)=>a+x.warnings.length,0),c=copR('pl',api.toTSV(L),api.toTSV(L.slice(0,1)));return n?[(S.cop&&S.cop.pl?c[0]+' · ':'')+n+(n===1?' item':' itens')+' para conferir','ruim']:c}
 function opPlanilhaPersistRecord(id,mutator){id=String(id);let data;if(id===String(ID)){data=S}else{try{data=JSON.parse(localStorage.getItem('loc6_'+id)||'null')}catch(e){data=null}}if(!data||!data.m)return false;mutator(data);if(id===String(ID)){S=data;save()}else{try{localStorage.setItem('loc6_'+id,JSON.stringify(data))}catch(e){toast('Não foi possível salvar a edição neste aparelho.');return false}}return true;}
 function opPlanilhaEditCell(id,index,value){const api=window.VOPSPlanilhaOperacional;index=Number(index);if(!api||!Number.isInteger(index)||index<0||index>12)return;let v=String(value==null?'':value).trim();if(index===1&&v){const n=api.dateBR(v);if(!n){toast('Data inválida. Use DD/MM/AAAA.');opPlanilhaRefreshPreview();return}v=n}else if(index===6&&v){const n=api.trocaNNxNN(v);if(!n){toast('Troca inválida. Use NNxNN, por exemplo 09x11.');opPlanilhaRefreshPreview();return}v=n}else if((index===7||index===8||index===9)&&v){const n=api.time24(v);if(!n){toast('Horário inválido. Use HH:MM.');opPlanilhaRefreshPreview();return}v=n}else if(index===10||index===11){const n=v.toLocaleLowerCase('pt-BR');if(v&&n!=='sim'&&n!=='não'&&n!=='nao'){toast('Selecione Sim, Não ou Sem confirmação.');opPlanilhaRefreshPreview();return}v=!v?'':(n==='sim'?'Sim':'Não')}const ok=opPlanilhaPersistRecord(id,d=>{if(!d.opPlanilhaOverrides||typeof d.opPlanilhaOverrides!=='object')d.opPlanilhaOverrides={};d.opPlanilhaOverrides[String(index)]=v});if(ok)opPlanilhaRefreshPreview();}
@@ -1612,7 +1631,7 @@ function ns(i){const a=S.man.ns.sel,k=a.indexOf(i);k<0?a.push(i):a.splice(k,1);s
 /* Avisos antes de gerar: só informam o que falta, NUNCA impedem de gerar. Atualizam ao tocar em Gerar. */
 function warnPre(){const m=S.m,w=[];if(!m.atend)w.push('Sem atendimento');if(!m.prefix)w.push('Sem prefixo da aeronave');if(!m.cia)w.push('Companhia aérea não identificada');if(!m.unit)w.push('Unidade do voo não identificada (sem previsão de retorno)');if(!m.etd)w.push('Sem horário de saída');if(!S.man.troca)w.push('Troca vazia');
  const ne=S.ret.filter(p=>p.e==='Empresa não informada').length;if(ne)w.push(ne+' passageiro(s) do retorno sem empresa');if(!ML().length)w.push('Nenhum colaborador Modec no retorno. Se tiver a lista do rádio, cole no Retorno do Check-in.');
- return (w.length?`<div class="cd"><b>Antes de gerar</b><div class="sm">Você pode gerar mesmo assim.</div>${w.map(x=>`<div class="w">⚠️ ${E(x)}</div>`).join('')}</div>`:'')}
+ return (w.length?bloco('av','Antes de gerar',()=>[w.length+(w.length===1?' aviso':' avisos'),'ruim'],`<div class="sm">Você pode gerar mesmo assim.</div>${w.map(x=>`<div class="w">⚠️ ${E(x)}</div>`).join('')}`,1):'')}
 function refreshWarn(){const e=document.querySelector('#pwb');if(e)e.innerHTML=warnPre()}
 function pv(g){if(g){S.gen=1;save()}if(!S.gen)return;try{refreshWarn()}catch(e){}const m=S.m,M=S.man,u=UN[m.unit]||['','',''],mo=(fixAC(),AC[m.prefix]),nm=[...M.ns.sel.slice().sort((a,b)=>a-b).map(i=>S.ida[i].n),...M.ns.tx.split('\n').map(s=>s.trim()).filter(Boolean)];
  const mod=ML().map((n,i)=>`${i+1}. ${n}`).join('\n')||'Nenhum colaborador Modec identificado no manifesto de desembarque.';
@@ -1698,7 +1717,7 @@ function pDict(l,all,rows,W){const m=l.match(/carro\s*(\d{2,3})/i);let s=l.slice
  const parts=s.split(/\b(?:para|pra|pro|at[eé]|destino)\b/i),ds=[],NM=[parts[0]];
  for(let i=1;i<parts.length;i++){const q=parts[i].split(/\b(?:e\s+)?(?:depois|em seguida|a seguir)\b/i);ds.push(q[0].trim().replace(/\s+e\s*$/i,''));NM.push(q[1]||'')}
  ds.forEach((d,i)=>{(NM[i]||'').replace(/\b(?:leva|levando|vai|v[aã]o|com)\b/ig,' ').split(/\s+e\s+|,/i).map(x=>x.replace(/^\s*(?:o|a|os|as)\s+/i,'').trim()).filter(Boolean).forEach(x=>{const w=nz(x).split(/\s+/),c=all.filter(n=>{const nw=nz(n).split(/\s+/);return w.every(t=>nw.some(u=>u===t||(t.length>2&&u.startsWith(t))))}),r={c:m[1],d:fdest(d)||fd(d),n:c.length===1?c[0]:T(x),u:c.length===0};if(c.length>1){r.o=c;r.n=''}rows.push(r)})})}
-function ppUI(){const P=S.pp;if(!P)return '';return `<div class="cd"><b>Prévia das OS (confira antes de montar os cartões)</b>${P.rows.map((r,i)=>`<div class="px" style="display:block"><div class="row"><input class="big" style="max-width:80px" inputmode="numeric" placeholder="Carro" value="${E(r.c)}" onchange="S.pp.rows[${i}].c=this.value.trim();save()">${r.o?`<select class="big" onchange="S.pp.rows[${i}].n=this.value;S.pp.rows[${i}].o=null;save();md()"><option value="">Escolha o nome…</option>${r.o.map(x=>`<option>${E(x)}</option>`).join('')}</select>`:`<input class="big" value="${E(r.n)}" onchange="S.pp.rows[${i}].n=T(this.value.trim());save()">`}<button style="flex:none" onclick="dupla(this,()=>delPpRow(${i}))">✕</button></div><input class="big" placeholder="Destino" value="${E(r.d)}" onchange="S.pp.rows[${i}].d=fdest(this.value)||fd(this.value);learnDest(S.pp.rows[${i}].d);save()">${r.u?'<div class="w">não consta na lista Modec, conferir</div>':''}</div>`).join('')}<div class="row"><button onclick="S.pp=null;save();md()">Descartar</button><button class="g" onclick="okOS()">Confirmar e montar cartões</button></div></div>`}
+function ppUI(){const P=S.pp;if(!P)return '';return bloco('pp','Prévia das OS (confira antes de montar os cartões)',()=>{const n=S.pp?S.pp.rows.length:0;return [n+(n===1?' passageiro':' passageiros')+' para confirmar','ruim']},`${P.rows.map((r,i)=>`<div class="px" style="display:block"><div class="row"><input class="big" style="max-width:80px" inputmode="numeric" placeholder="Carro" value="${E(r.c)}" onchange="S.pp.rows[${i}].c=this.value.trim();save()">${r.o?`<select class="big" onchange="S.pp.rows[${i}].n=this.value;S.pp.rows[${i}].o=null;save();md()"><option value="">Escolha o nome…</option>${r.o.map(x=>`<option>${E(x)}</option>`).join('')}</select>`:`<input class="big" value="${E(r.n)}" onchange="S.pp.rows[${i}].n=T(this.value.trim());save()">`}<button style="flex:none" onclick="dupla(this,()=>delPpRow(${i}))">✕</button></div><input class="big" placeholder="Destino" value="${E(r.d)}" onchange="S.pp.rows[${i}].d=fdest(this.value)||fd(this.value);learnDest(S.pp.rows[${i}].d);save()">${r.u?'<div class="w">não consta na lista Modec, conferir</div>':''}</div>`).join('')}<div class="row"><button onclick="S.pp=null;save();md()">Descartar</button><button class="g" onclick="okOS()">Confirmar e montar cartões</button></div>`,1)}
 function s2(c,p,v){const q=S.cars[c].p[p];q.s=q.s===v?0:v;save();md()}
 const lc=m=>{const l=local(m);return !l?'':/^Sagu/.test(l)?'saguão principal Petrobras':'hangar da '+(m.unit==='MV27'?'Omni':m.cia)};
 const oo=(a,v,ph)=>`<option value="">${ph}</option>`+a.map(x=>`<option ${x===v?'selected':''}>${E(x)}</option>`).join('')+`<option value="__o" ${v&&!a.includes(v)?'selected':''}>✏️ Outro (digitar)</option>`;
@@ -1820,7 +1839,7 @@ async function carregarApiVDrops(){
  if(window.__vopsVDropsLoading)return window.__vopsVDropsLoading;
  window.__vopsVDropsLoading=new Promise((resolve,reject)=>{
   const base=new URL('./',location.href);
-  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.59.0');src.searchParams.set('retry',String(Date.now()));
+  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.60.0');src.searchParams.set('retry',String(Date.now()));
   const script=document.createElement('script');script.src=src.href;script.async=true;
   window.VOPSDiagnostics?.log('INFO','V-DROPS','Tentando carregar o módulo de integração.',{file:src.pathname});
   script.onload=()=>{if(window.VDrops&&typeof window.VDrops.sendImage==='function'){window.VOPSDiagnostics?.log('SUCCESS','V-DROPS','Módulo carregado sob demanda.',{version:window.VDrops.version||'unknown'});resolve(window.VDrops)}else{const error='O arquivo v-drops.js foi carregado, mas não registrou a API. Verifique se o arquivo corresponde à versão do index.html.';window.VOPSDiagnostics?.log('ERROR','V-DROPS',error,{file:src.pathname});reject(new Error(error))}};
@@ -1935,7 +1954,7 @@ if(SYNC_URL){setTimeout(syncNow,1200);setInterval(()=>{if(document.visibilitySta
 /* ══ COMPARTILHAR: abre a folha de compartilhamento do aparelho com o texto pronto ══ */
 async function wa(t){t=String(t||'');try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}cpy(t);toast('Compartilhar indisponível aqui. Texto copiado.')}
 /* ══ APP INSTALÁVEL / OFFLINE (PWA): só funciona quando a página está num endereço https (GitHub Pages). ══ */
-try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js?v=4.59.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js?v=4.60.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
 /* ══ SEÇÃO 22 · V-OPS 1.1 · CAMADA VISUAL (menu, cabeçalho, ícones e telas de apoio)
    SÓ apresentação e navegação. Chama funções que já existiam (lista, rst, tab, novo, freeMd, freeLo, rev, theme,
    syncCard, learnedCard). NÃO toca em leitura de manifesto, check-in, status, desembarque, regras, cálculos,
@@ -1963,15 +1982,15 @@ function abrirVDrops(){
  window.VDrops.open();
 }
 function inicio(){const n=IX().length;
- const bloco=(t,h)=>`<h3 class="sec">${t}</h3><div class="acts">${h}</div>`;
+ const gr=(t,h)=>grupo('ini-'+nz(t),t,`<div class="acts">${h}</div>`,1);
  scr('inicio',`<section class="hero"><img class="logo-l" src="icon-192-v2.png" alt="" width="60" height="60"><div><h1>V-OPS</h1><p>Flight &amp; Ground Operations</p><p class="hero-ver">Versão ${window.VOPS_VERSAO||''}. Desenvolvido por <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></p></div></section><h2 class="q">O que você quer fazer?</h2>`
- +bloco('Seus voos',tile('plus','Novo voo','Colar o manifesto e começar','clr();novo()')
+ +gr('Seus voos',tile('plus','Novo voo','Colar o manifesto e começar','clr();novo()')
   +tile('heli','Meus voos',n?n+(n===1?' voo salvo':' voos salvos')+' neste aparelho':'Nenhum voo salvo ainda','rst()')
   +tile('grid','Dashboard','Programação do aeroporto e alertas','VOPSDashboard.open()')
   +tile('clock','Próximos voos','Planejar os voos programados','prox()'))
- +bloco('Desembarque sem manifesto',tile('down','Desembarque Modec','Uso livre','clr();freeMd()')
+ +gr('Desembarque sem manifesto',tile('down','Desembarque Modec','Uso livre','clr();freeMd()')
   +tile('car','Desembarque Locatrans','Uso livre','clr();freeLo()'))
- +bloco('Apoio',(window.VOPSEmpresas&&!VOPSEmpresas.usaVDrops()?'':tile('send','V-Drops','Preencher o formulário do Teams','abrirVDrops()'))
+ +gr('Apoio',(window.VOPSEmpresas&&!VOPSEmpresas.usaVDrops()?'':tile('send','V-Drops','Preencher o formulário do Teams','abrirVDrops()'))
   +tile('file','Manual de Atendimento','Procedimentos passo a passo','manualAtend()')
   +tile('ship','Unidades','Quem atende cada unidade',"nav('unid')")
   +tile('sliders','Configurações','Perfil, aparência e preferências','cfg()')))}
@@ -2023,14 +2042,14 @@ const MANUAL=(()=>{
   if(k==='passos')h=`<ol class="mn-passos">${v.map(x=>typeof x==='object'&&x?`<li><b>${E(txt(x.titulo))}</b>${txt(x.texto)?`<div class="sm">${E(txt(x.texto))}</div>`:''}</li>`:`<li>${E(txt(x))}</li>`).join('')}</ol>`;
   else if(k==='mensagens'){MSGS=MSGS.concat(v.map(m=>txt(m.texto)));const base=MSGS.length-v.length;h=v.map((m,i)=>`<div class="mn-msg"><b>${E(txt(m.titulo))}</b><div class="cm22-preview">${E(txt(m.texto))}</div><div class="row" style="margin-top:8px"><button class="p" onclick="MANUAL.copiar(${base+i},this)">${IC('copy')}<span>Copiar</span></button></div></div>`).join('')}
   else h=ul(v);
-  return `<div class="cd"><b>${E(l)}</b><div style="margin-top:8px">${h}</div></div>`;
+  return bloco('@mn-'+k,l,()=>['',''],h,1);
  };
  const telaLista=async(soCat)=>{
   scr('manual','<h2>Manual de Atendimento</h2><p class="sm">Carregando…</p>');
   await carregar();
   if(IDX.erro){scr('manual',`<h2>Manual de Atendimento</h2><div class="w">Não consegui carregar o manual agora. Verifique a conexão e tente de novo. Se o aparelho já abriu o manual antes, ele funciona offline.</div><div class="row"><button class="p" onclick="MANUAL.recarregar().then(()=>manualAtend())">Tentar de novo</button></div>`);return}
   const cats=(IDX.categorias||[]).filter(c=>!soCat||c.id===soCat);
-  const h=cats.map(c=>`<h3 class="mn-cat">${E(c.nome)}</h3><div class="acts">${(c.procedimentos||[]).map(id=>{const p=PROC[id],ok=p&&p.av.ok;return tile(ok?'file':'clock',E(titulo(id)),ok?'Procedimento aprovado':'Em elaboração · conteúdo oficial pendente',`manualProc(${E(JSON.stringify(id))})`,false)}).join('')}</div>`).join('');
+  const h=cats.map(c=>grupo('man-'+c.id,E(c.nome),`<div class="acts">${(c.procedimentos||[]).map(id=>{const p=PROC[id],ok=p&&p.av.ok;return tile(ok?'file':'clock',E(titulo(id)),ok?'Procedimento aprovado':'Em elaboração · conteúdo oficial pendente',`manualProc(${E(JSON.stringify(id))})`,false)}).join('')}</div>`,1,'mn-cat')).join('');
   scr('manual',`<h2>Manual de Atendimento</h2>${PREVIA?'<div class="w"><b>MODO PRÉVIA:</b> rascunhos aparecem com faixa vermelha e NÃO são procedimentos aprovados.</div>':''}${(VIVO()&&S.tab)?`<div class="row" style="margin-bottom:10px"><button onclick="tab(S.tab)">${IC('heli')}<span>Voltar ao voo</span></button></div>`:''}${soCat?`<div class="row" style="margin-bottom:10px"><button onclick="manualAtend()">${IC('back')}<span>Todas as categorias</span></button></div>`:''}${h||'<div class="sm">Nenhum procedimento cadastrado.</div>'}`);
  };
  const telaProc=async id=>{
@@ -2161,7 +2180,7 @@ const VOPS21=(()=>{const COMPANY_RULES=[
  const mkTs=(dateBR,hm)=>{if(!dateBR||!hmOk(hm))return null;const [h,m]=hm.split(':').map(Number);return new Date(dateBR.y,dateBR.m-1,dateBR.d,h,m,0,0).getTime()};
  const fmtHM=ts=>{const d=new Date(ts);return pad(d.getHours())+':'+pad(d.getMinutes())};
  const detectRule=f=>{const m=f&&f.m||{},un=(typeof UN!=='undefined'&&UN[m.unit])||[],txt=norm([m.cia,m.atend,m.unit,m.tipo,un[1]].filter(Boolean).join(' '));for(const r of COMPANY_RULES){if(r.id==='default')continue;if(r.match.some(k=>txt.includes(norm(k))))return r}return COMPANY_RULES[COMPANY_RULES.length-1]};
- const flightIdent=(id,f)=>{const m=f&&f.m||{},fp=(typeof FP!=='undefined'&&Object.keys(FP).find(k=>FP[k]===m.unit))||'',nome=String(fp||m.unit||m.atend||id||'VOO').trim(),hr=String(m.etd||'').trim();return hr?nome+' '+hr:nome};
+ const flightIdent=(id,f)=>{const m=f&&f.m||{},fp=(typeof FP!=='undefined'&&Object.keys(FP).find(k=>FP[k]===m.unit))||'',nome=String(typeof unNome==='function'&&m.unit?unNome(m.unit):fp||m.unit||m.atend||id||'VOO').trim(),hr=String(m.etd||'').trim();return hr?nome+' '+hr:nome};
  const paxDone=f=>{if(!f||!Array.isArray(f.cars))return false;const a=f.cars.flatMap(c=>Array.isArray(c&&c.p)?c.p:[]).filter(p=>p&&p.n);if(!a.length)return false;return a.every(p=>p.s===1||p.s===2)};
  const statusDone=f=>!!(f&&f.gen);
  const depReal=f=>{const v=f&&f.op21&&f.op21.depReal;return hmOk(v)?v:''};
@@ -2520,10 +2539,11 @@ if(ID&&S.m){S.ok?app():rev()}else if(ID)home();else inicio();
 function fbar(){const f=$('#fb'),t=$('#hd');if(!f||!t)return;const m=S.m||{};let g=[];
  if(S.free)g=[['p','Desembarque livre'],['c',S.fu],['b',m.prefix],['s',S.pouso]];
  else if(S.fl)g=[['p','Locatrans livre'],['c',S.lo&&S.lo.un],['b',S.lo&&S.lo.pf]];
- else if(m.unit||m.prefix||m.etd)g=[['p',m.unit],['c',m.unit&&UN[m.unit]&&UN[m.unit][1]!==m.unit?UN[m.unit][1]:''],['s',m.etd],['b',m.prefix]];
+ else if(m.unit||m.prefix||m.etd)g=[['p',m.unit==='BAC'?'Bacalhau':m.unit],['c',m.unit&&m.unit!=='BAC'&&UN[m.unit]&&nz(UN[m.unit][1])!==nz(m.unit)?UN[m.unit][1]:''],['s',m.etd],['b',m.prefix]];
  g=g.filter(x=>x[1]);const on=!!g.length;
  f.style.display=on?'flex':'none';f.innerHTML=g.map(x=>`<span class="${x[0]}" title="${E(x[1])}">${E(x[1])}</span>`).join('');
  f.setAttribute('aria-label',on?'Identificação do voo: '+g.map(x=>x[1]).join(', '):'');
+ if(on){f.style.fontSize='';if(innerWidth<1024){const c=f.querySelector('.c'),cabe=()=>f.scrollWidth<=f.clientWidth&&(!c||c.scrollWidth<=c.clientWidth);for(let z=innerWidth<768?18:20;z>=11;z-=.5){f.style.fontSize=z+'px';if(cabe())break}}}
  document.title=on?g.map(x=>x[1]).join(' · ')+' — V-OPS':'V-OPS';
  document.body.style.paddingTop=t.offsetHeight+'px'}
 try{new MutationObserver(lockFin).observe($('#app'),{childList:true,subtree:true});new MutationObserver(fbar).observe($('#app'),{childList:true});addEventListener('resize',fbar);fbar()}catch(e){}

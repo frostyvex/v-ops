@@ -117,6 +117,8 @@
     return { id: id, t: t, d: d, a: (m.atend) || '', h: h, f: (data && (data.free || data.fl)) ? 1 : 0, z: (data && data.fin) ? 1 : 0 };
   }
 
+  /* Na tela, a unidade aparece sempre como "MV27 Caraguatatuba" (index.html). */
+  function tit(t) { try { return tituloVoo(t); } catch (e) { return t; } } /* eslint-disable-line no-undef */
   function pad(n) { return String(n).padStart(2, '0'); }
 
   /* ID do voo aberto. No index.html ele é "let" (não vira window.ID), por isso vem pela ponte. */
@@ -1786,7 +1788,7 @@
     host.innerHTML = '<div class="cd" style="border-left:3px solid #f59e0b"><b>Voo alterado em dois aparelhos</b>' +
       '<div class="sm">Nada foi perdido: as duas versões estão guardadas. Escolha qual manter.</div>' +
       st.conflicts.slice(-3).map(function (c) {
-        return '<div class="sm" style="margin-top:8px">' + esc(c.title || c.id) + '</div>' +
+        return '<div class="sm" style="margin-top:8px">' + esc(tit(c.title) || c.id) + '</div>' +
           '<div class="row" style="margin-top:4px"><button class="p" onclick="VOPSCloud.openConflict(\'' + esc(c.copyId) + '\')">Escolher versão</button>' +
           '<button onclick="location.hash=\'' + esc(c.copyId) + '\'">Abrir cópia</button>' +
           '<button onclick="VOPSCloud.dismissConflict(\'' + esc(c.copyId) + '\')">Dispensar</button></div>';
@@ -1854,7 +1856,7 @@
     ov.className = 'vops-ov';
     ov.innerHTML = '<div class="cd vops-modal" role="dialog" aria-modal="true" aria-label="Escolher a versão do voo">' +
       '<b>Este voo foi alterado em dois aparelhos</b>' +
-      '<div class="sm" style="margin-top:4px">' + esc(c.title || c.id) + '</div>' +
+      '<div class="sm" style="margin-top:4px">' + esc(tit(c.title) || c.id) + '</div>' +
       '<div class="sm" style="margin-top:6px">Nada foi perdido. A versão com mais trabalho feito ficou como principal e a outra foi guardada como cópia. Escolha qual manter.</div>' + difsHTML(c) +
       '<div class="vc-grid">' + card('Deste aparelho', c.local, '', 'local') + card('Da nuvem (outro aparelho)', c.remote, when, 'remote') + '</div>' +
       '<div class="row" style="margin-top:10px"><button onclick="VOPSCloud.resolveConflict(' + q + ',\'both\')">Decidir depois (manter as duas)</button></div>' +
@@ -1887,7 +1889,7 @@
     var linhas = d.itens.map(function (x) {
       var na = !!cid[x.id];
       return '<tr><td><input type="checkbox" data-id="' + esc(x.id) + '"' + (na ? ' disabled' : ' checked') + '></td>' +
-        '<td>' + esc(x.d.split('-').reverse().join('/')) + '</td><td>' + esc(x.h) + '</td><td>' + esc(x.t) + '</td>' +
+        '<td>' + esc(x.d.split('-').reverse().join('/')) + '</td><td>' + esc(x.h) + '</td><td>' + esc(tit(x.t)) + '</td>' +
         '<td>' + (na ? 'já na conta' : '') + '</td></tr>';
     }).join('');
     ov.innerHTML = '<div class="cd vops-modal" role="dialog" aria-modal="true" aria-label="Escolher voos para importar">' +

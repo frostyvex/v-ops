@@ -30,7 +30,7 @@ main:has(#vod){max-width:1560px;padding-top:20px}
 #vod .stat i{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--p2);color:#fff;flex:none}
 #vod .stat.g i{background:#17876A}#vod .stat b{display:block;font-size:23px;line-height:1.1}#vod .stat small{color:var(--mu);font-size:13px}
 #vod .lay{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,372px);gap:18px;align-items:start}
-#vod .card{background:var(--v1);border:1px solid var(--vb);border-radius:16px;overflow:hidden;min-width:0}#vod .pad{padding:16px}
+#vod .vrec{padding:2px 16px}#vod .vrec[open]{padding-bottom:16px}#vod .card{background:var(--v1);border:1px solid var(--vb);border-radius:16px;overflow:hidden;min-width:0}#vod .pad{padding:16px}
 #vod aside{display:grid;gap:14px;min-width:0}#vod h3{margin:0 0 10px;font-size:16px}
 #vod .tabs{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:8px 8px 0;border-bottom:1px solid var(--vb)}
 #vod .tabs button{border:0;background:transparent;box-shadow:none;border-radius:10px 10px 0 0;padding:10px 11px;color:var(--tx)}
@@ -93,6 +93,9 @@ main:has(#vod){max-width:1560px;padding-top:20px}
       return { id: String(x.id), f: f, m: f.m, fase: fase };
     }).filter(Boolean);
   }
+  function unTela(u) { try { return unNome(u); } catch (e) { return u || ''; } } /* eslint-disable-line no-undef */
+  /* Cartão que recolhe, igual aos do resto do app (bloco, no index.html). */
+  function rec(k, t, res, h) { try { return bloco('@vod-' + k, t, function () { return res; }, h, 1, { cls: 'card vrec' }).replace('class="cd blk', 'class="blk'); } catch (e) { return '<section class="card pad"><h3>' + t + '</h3>' + h + '</section>'; } } /* eslint-disable-line no-undef */
   function nomeUn(u) { try { var x = UN[u]; return x ? x[1] : ''; } catch (e) { return ''; } } /* eslint-disable-line no-undef */
   function lead(m) { try { return VOPS21.detectRule({ m: m }).checkinLead; } catch (e) { return null; } } /* eslint-disable-line no-undef */
   function modelo(m, f) { try { return (AC[m.prefix] || [])[0] || m.nmod || ''; } catch (e) { return m.nmod || ''; } } /* eslint-disable-line no-undef */
@@ -166,6 +169,10 @@ main:has(#vod){max-width:1560px;padding-top:20px}
   }
   function nomeDest(v) { return v.dests.map(function (d) { return d.c; }).join(' + '); }
   function subDest(v) { var u = v.unit && v.dests.every(function (d) { return d.c !== v.unit; }) ? v.unit : ''; return [u, v.dests.map(function (d) { return d.n; }).filter(Boolean).join(' + ')].filter(Boolean).join(' · '); }
+  /* Na tela: "MV27 Caraguatatuba". O código da fonte (FPCA) continua na linha de baixo e na busca. */
+  function umaUn(v) { var n = unTela(v.unit); return v.unit && v.dests.length === 1 && n !== v.unit ? n : ''; }
+  function titDest(v) { return umaUn(v) || v.dests.map(function (d) { return unTela(d.c); }).join(' + '); }
+  function infDest(v) { var t = umaUn(v), d = v.dests[0]; return t ? [d.c !== v.unit ? d.c : '', d.n && t.toLowerCase().indexOf(String(d.n).toLowerCase()) < 0 ? d.n : ''].filter(Boolean).join(' · ') : subDest(v); }
   function achar(d) { return d.prog.concat(d.mine).filter(function (r) { return r.key === st.sel; })[0] || null; }
 
   /* ---------- telas ---------- */
@@ -208,14 +215,14 @@ main:has(#vod){max-width:1560px;padding-top:20px}
   }
   function item(r) {
     var v = r.v, on = r.key === st.sel;
-    return '<button type="button" class="ln fl' + (on ? ' on' : '') + (r.off ? ' off' : '') + '" data-vod="sel" data-arg="' + esc(r.key) + '" aria-pressed="' + on + '"><span class="bx">' + (on ? ic('check') : '') + '</span><b class="hr">' + esc(r.etd || '—') + '</b><span><b>' + esc(nomeDest(v)) + (r.own ? ' <span class="tag me">Seu</span>' : '') + (v.soPt ? ' <span class="tag pt">Petrobras</span>' : '') + '</b><small>' + esc(subDest(v)) + '</small>' + (r.base && emTodos() ? '<small class="ap">' + esc(r.base.nome) + '</small>' : '') + '</span><span><b>' + esc(v.prefix || '—') + '</b><small>' + esc(v.model) + '</small></span><span>' + esc(v.cia || '—') + '</span><span><span class="ch ' + r.cor + '">' + ic(r.ico) + esc(r.txt) + '</span></span><span' + (r.tc ? ' style="color:var(--v' + r.tc + ')"' : '') + '>' + esc(r.tempo) + (r.risco ? '<small style="color:var(--vy)">aeronave: risco</small>' : '') + (r.dif && r.dif.length ? '<small style="color:var(--vy)">Petrobras difere</small>' : '') + '</span></button>';
+    return '<button type="button" class="ln fl' + (on ? ' on' : '') + (r.off ? ' off' : '') + '" data-vod="sel" data-arg="' + esc(r.key) + '" aria-pressed="' + on + '"><span class="bx">' + (on ? ic('check') : '') + '</span><b class="hr">' + esc(r.etd || '—') + '</b><span><b>' + esc(titDest(v)) + (r.own ? ' <span class="tag me">Seu</span>' : '') + (v.soPt ? ' <span class="tag pt">Petrobras</span>' : '') + '</b><small>' + esc(infDest(v)) + '</small>' + (r.base && emTodos() ? '<small class="ap">' + esc(r.base.nome) + '</small>' : '') + '</span><span><b>' + esc(v.prefix || '—') + '</b><small>' + esc(v.model) + '</small></span><span>' + esc(v.cia || '—') + '</span><span><span class="ch ' + r.cor + '">' + ic(r.ico) + esc(r.txt) + '</span></span><span' + (r.tc ? ' style="color:var(--v' + r.tc + ')"' : '') + '>' + esc(r.tempo) + (r.risco ? '<small style="color:var(--vy)">aeronave: risco</small>' : '') + (r.dif && r.dif.length ? '<small style="color:var(--vy)">Petrobras difere</small>' : '') + '</span></button>';
   }
   function visiveis(d) {
     var q = P ? st.busca.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim() : '';
     return (st.aba === 'meus' ? d.mine : d.prog).filter(function (r) {
       if (st.filtro !== 'all' && r.grupo !== st.filtro) return false;
       if (!q) return true; var v = r.v;
-      return [r.base && emTodos() ? [r.base.nome, r.base.cid, r.base.icao].join(' ') : '', v.num, v.prefix, v.model, v.cia, v.unit, nomeDest(v), subDest(v), r.txt].join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().indexOf(q) >= 0;
+      return [r.base && emTodos() ? [r.base.nome, r.base.cid, r.base.icao].join(' ') : '', v.num, v.prefix, v.model, v.cia, v.unit, titDest(v), nomeDest(v), subDest(v), r.txt].join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().indexOf(q) >= 0;
     });
   }
   function lista(d) {
@@ -239,7 +246,7 @@ main:has(#vod){max-width:1560px;padding-top:20px}
     if (!r) return '<section class="card pad"><h3>Voo selecionado</h3><div class="mut">Toque em um voo da lista para ver os detalhes e assumir.</div></section>';
     var v = r.v, o = r.own, m = o ? o.m : { unit: v.unit, cia: v.cia, atend: v.num, tipo: v.num ? 'PE' : '' }, etd = P.min(r.etd), ld = lead(m), ci = o && o.f.man && o.f.man.ci || '';
     var k = o && o.fase ? o.fase.k : '', dec = !!r.dep || r.s === 'voando' || r.s === 'pousou', pou = r.s === 'pousou', fim = dec || ['ckfim', 'embarque', 'acionamento'].indexOf(r.s) >= 0 || (o && o.f.gen), abre = fim || r.s === 'checkin' || !!ci || k === 'ci-and';
-    var h = '<section class="card pad sel"><div class="tt"><h3 style="margin:0">Voo selecionado</h3><span><span class="tag ' + (r.grupo === 'SBM' ? 'sbm' : '') + '">' + r.grupo + '</span>' + (o ? ' <span class="tag me">Seu</span>' : '') + '</span></div><div class="un">' + esc([nomeDest(v), subDest(v)].filter(Boolean).join(' · ')) + '</div>'
+    var h = '<section class="card pad sel"><div class="tt"><h3 style="margin:0">Voo selecionado</h3><span><span class="tag ' + (r.grupo === 'SBM' ? 'sbm' : '') + '">' + r.grupo + '</span>' + (o ? ' <span class="tag me">Seu</span>' : '') + '</span></div><div class="un">' + esc([titDest(v), infDest(v)].filter(Boolean).join(' · ')) + '</div>'
       + (d.todos && r.base ? '<div class="rw mut">' + ic('home') + '<span>Sai de <b>' + esc(r.base.nome) + '</b> · ' + esc(r.base.icao) + '</span></div>' : '') + '<div class="rw mut">' + ic('clock') + '<span>' + P.br(st.dia) + ' · Saída <b>' + esc(r.etd || '—') + '</b>' + (ci ? ' · Check-in <b>' + esc(ci) + '</b>' : etd != null && ld ? ' · Check-in previsto <b>' + P.hm(etd - ld) + ' às ' + P.hm(etd - 40) + '</b>' : '') + '</span></div>' + (v.num ? '<div class="rw mut">' + ic('file') + '<span>Atendimento ' + esc(v.num) + '</span></div>' : '')
       + (v.soPt ? '<div class="rw mut">' + ic('alert') + '<span>Este voo está só no painel da Petrobras' + (r.fg ? ', não no Offvoos' : '') + '. ' + (v.sitPt ? 'Situação lá: ' + esc(v.sitPt) + '. ' : '') + 'O painel copiado não informa o prefixo da aeronave.</span></div>' : '')
       + (r.dif ? r.dif.length ? '<div class="rw" style="color:var(--vy);align-items:flex-start">' + ic('alert') + '<span>O painel da Petrobras das ' + hm(r.fp.ts) + ' mostra ' + esc(r.dif.join('; ')) + '. Confirme com a companhia.</span></div>' : '<div class="rw" style="color:var(--vg)">' + ic('check') + '<span>Confere com o painel da Petrobras das ' + hm(r.fp.ts) + '.</span></div>' : '')
@@ -268,34 +275,35 @@ main:has(#vod){max-width:1560px;padding-top:20px}
     if (k === 'update') return 'Atenção: confirme a programação do voo ' + p + ' (' + u + '). ETD atual: ' + e + '.';
     return 'Equipe do voo ' + p + ' (' + u + '), favor confirmar o transporte e o ponto de encontro para ETD ' + e + '.';
   }
-  function mensagens(o) { return '<section class="card pad"><h3>Comunicação rápida</h3>' + [['confirm', 'Confirmação de equipe'], ['update', 'Atualização de programação'], ['transport', 'Confirmação de transporte']].map(function (x) { return '<div class="avs"><div class="rw" style="justify-content:space-between;margin:0"><b>' + x[1] + '</b>' + btn('copiar', 'Copiar', 'copy', '', false, x[0]) + '</div><div class="mut" style="margin-top:6px">' + esc(msgText(x[0], o)) + '</div></div>'; }).join('') + '</section>'; }
+  function mensagens(o) { return rec('com', 'Comunicação rápida', ['', ''], [['confirm', 'Confirmação de equipe'], ['update', 'Atualização de programação'], ['transport', 'Confirmação de transporte']].map(function (x) { return '<div class="avs"><div class="rw" style="justify-content:space-between;margin:0"><b>' + x[1] + '</b>' + btn('copiar', 'Copiar', 'copy', '', false, x[0]) + '</div><div class="mut" style="margin-top:6px">' + esc(msgText(x[0], o)) + '</div></div>'; }).join('')); }
   function alertas(d) {
     var a = [], eh = st.dia === hoje(), nv = [];
-    if (eh) d.mine.forEach(function (r) { avisos(r.own.id).forEach(function (x) { nv.push([hm(x.ts) + ' · ' + [r.own.m.unit, r.v.prefix].filter(Boolean).join(' · '), x.t, 'sel', r.key, x.n, x.ts]); }); });
+    if (eh) d.mine.forEach(function (r) { avisos(r.own.id).forEach(function (x) { nv.push([hm(x.ts) + ' · ' + [unTela(r.own.m.unit), r.v.prefix].filter(Boolean).join(' · '), x.t, 'sel', r.key, x.n, x.ts]); }); });
     nv.sort(function (x, y) { return y[5] - x[5]; });
     if (eh) { try { AG21.lista().slice(0, 4).forEach(function (t) { a.push([t.voo, t.texto, 'tarefa', t.id, t.severidade === 'agora' || t.severidade === 'urgente' ? 'y' : '']); }); } catch (e) {} } /* eslint-disable-line no-undef */
     d.mine.forEach(function (r) {
-      var n = [r.v.prefix, nomeDest(r.v)].filter(Boolean).join(' · ');
+      var n = [r.v.prefix, titDest(r.v)].filter(Boolean).join(' · ');
       if (r.off && !r.own.f.tr && !r.own.f.fin) a.unshift([n, (r.v.soPt ? 'O painel da Petrobras' : 'O Offvoos') + ' mostra este voo como ' + r.txt.toLowerCase() + '. Confirme com a companhia.', 'sel', r.key, 'r']);
       else if (r.risco && r.s !== 'fim') a.unshift([n, 'Aeronave: ' + r.aer.txt.charAt(0).toLowerCase() + r.aer.txt.slice(1) + ' ' + (r.aer.k === 'apertado' ? 'Tempo apertado.' : 'Risco de atraso.'), 'sel', r.key, 'y']);
     });
-    return '<section class="card pad"><h3>Alertas dos seus voos</h3>' + (a.concat(nv).length ? a.slice(0, 5).concat(nv.slice(0, 6)).map(function (x) { return '<div class="avs"><div class="rw" style="margin:0;align-items:flex-start"><span style="color:var(--v' + (x[4] || 'g') + ')">' + ic(x[4] === 'y' || x[4] === 'r' ? 'alert' : 'bell') + '</span><span style="flex:1"><b>' + esc(x[0]) + '</b><br><span class="mut">' + esc(x[1]) + '</span></span>' + btn(x[2], 'Ver', '', '', false, x[3]) + '</div></div>'; }).join('') : '<div class="mut">Nada pendente nos seus voos agora.</div>') + '</section>';
+    var nA = Math.min(a.length, 5) + Math.min(nv.length, 6), gr = a.slice(0, 5).concat(nv.slice(0, 6)).some(function (x) { return x[4] === 'y' || x[4] === 'r'; });
+    return rec('ale', 'Alertas dos seus voos', [nA ? nA + (nA === 1 ? ' alerta' : ' alertas') : 'Nenhum', gr ? 'ruim' : ''], (a.concat(nv).length ? a.slice(0, 5).concat(nv.slice(0, 6)).map(function (x) { return '<div class="avs"><div class="rw" style="margin:0;align-items:flex-start"><span style="color:var(--v' + (x[4] || 'g') + ')">' + ic(x[4] === 'y' || x[4] === 'r' ? 'alert' : 'bell') + '</span><span style="flex:1"><b>' + esc(x[0]) + '</b><br><span class="mut">' + esc(x[1]) + '</span></span>' + btn(x[2], 'Ver', '', '', false, x[3]) + '</div></div>'; }).join('') : '<div class="mut">Nada pendente nos seus voos agora.</div>'));
   }
   function aeroportos(d) {
-    return '<section class="card pad"><h3>Aeroportos</h3>' + d.todos.map(function (x) {
+    return rec('aps', 'Aeroportos', [String(d.todos.length), ''], d.todos.map(function (x) {
       var a = A.dados(x.base.icao), m = a.metar ? A.metar(a.metar) : null, n = x.prog.filter(function (r) { return !r.off; }).length;
       return '<div class="avs"><div class="rw" style="margin:0;justify-content:space-between"><span><b>' + esc(x.base.nome) + '</b> <span class="mut">' + x.base.icao + '</span><br><span class="mut">' + (x.prog.length ? n + (n === 1 ? ' voo' : ' voos') + (x.g ? ' · Offvoos ' + (P.iso(new Date(x.g.ts)) === hoje() ? 'das ' + hm(x.g.ts) : 'de ' + P.br(P.iso(new Date(x.g.ts)))) : ' · sem Offvoos') : x.g ? 'Nenhum voo na leitura das ' + hm(x.g.ts) : 'Programação não carregada') + (m ? '<br>' + esc(m.tipo) + ' ' + hm(m.ts) + (A.velho(m) ? ' (vencido)' : ': ' + esc(A.resumo(m))) : '') + '</span></span>' + btn('soeste', 'Ver', '', '', false, x.base.icao) + '</div></div>';
-    }).join('') + '<div class="mut" style="margin-top:8px">Toque em Ver para abrir só aquele aeroporto, com METAR, TAF e NOTAM.</div></section>';
+    }).join('') + '<div class="mut" style="margin-top:8px">Toque em Ver para abrir só aquele aeroporto, com METAR, TAF e NOTAM.</div>');
   }
   function aeroporto(d) {
     if (d.todos) return aeroportos(d);
     var i = d.base.icao, a = A.dados(i), k = A.chaves(), m = a.metar ? A.metar(a.metar) : null, t = a.taf ? A.taf(a.taf) : null, ns = a.notams, e = A.estado(ns || [], i), vig = (ns || []).filter(function (n) { return n.loc === i && A.vigente(n, Date.now()); });
     var dh = function (x) { return x ? String(new Date(x).getDate()).padStart(2, '0') + '/' + String(new Date(x).getMonth() + 1).padStart(2, '0') + ' ' + hm(x) : '—'; };
-    return '<section class="card pad"><div class="rw" style="margin:0 0 8px;justify-content:space-between"><h3 style="margin:0">Condição do aeroporto</h3><span class="ch ' + (e.k === 'fech' ? 'r' : e.k === 'restr' ? 'y' : '') + '">' + esc(e.txt) + '</span></div><div class="mut">' + esc(e.motivo) + '</div>'
+    return rec('con', 'Condição do aeroporto', [e.txt, e.k === 'fech' || e.k === 'restr' ? 'ruim' : ''], '<span class="ch ' + (e.k === 'fech' ? 'r' : e.k === 'restr' ? 'y' : '') + '">' + esc(e.txt) + '</span><div style="margin-top:8px" class="mut">' + esc(e.motivo) + '</div>'
       + '<div style="margin-top:12px">' + (m ? '<b>' + esc(m.tipo) + ' ' + i + ' · ' + dh(m.ts) + '</b>' + (A.velho(m) ? ' <span class="ch y">vencido</span>' : '') + '<div>' + esc(A.resumo(m)) + '</div><code>' + esc(m.raw) + '</code><div class="mut" style="margin-top:4px">Fonte: ' + (a.metSrc === 'colado' ? 'colado por você' : 'REDEMET') + '</div>' : '<span class="mut">Sem METAR. ' + (k.redemet ? '' : 'Falta a chave da REDEMET em Configurações, ou cole a mensagem.') + '</span>') + (a.metErr ? '<div style="color:var(--vy)">' + esc(a.metErr) + '</div>' : '') + '</div>'
       + (t ? '<details><summary>TAF · ' + dh(t.de) + ' até ' + dh(t.ate) + (t.ate < Date.now() ? ' (vencido)' : '') + '</summary>' + t.partes.map(function (p) { return '<div style="margin-bottom:6px"><b>' + esc(p.titulo) + '</b> <span class="mut">' + dh(p.de) + (p.ate ? ' a ' + dh(p.ate) : '') + '</span><br>' + esc(A.resumo(p)) + '</div>'; }).join('') + '<code>' + esc(t.raw) + '</code></details>' : '')
       + (ns ? '<details><summary>NOTAM em vigor (' + vig.length + ')</summary>' + (vig.map(function (n) { return '<div style="margin-bottom:8px"><b>' + esc(n.n) + '</b> <span class="mut">até ' + (n.ate >= 4102444800000 ? 'permanente' : dh(n.ate) + (n.est ? ' (estimado)' : '')) + '</span><code>' + esc(n.e) + '</code></div>'; }).join('') || '<div class="mut">Nenhum em vigor na última consulta. Isso não confirma aeroporto aberto.</div>') + '</details>' : '<div class="mut" style="margin-top:8px">NOTAM: ' + (k.aisKey ? 'ainda não consultado.' : 'falta a chave do AISWEB em Configurações.') + '</div>') + (a.notErr ? '<div style="color:var(--vy)">' + esc(a.notErr) + '</div>' : '')
-      + '<div class="row" style="margin-top:12px">' + btn('metar', 'Colar METAR/TAF', 'copy') + (k.redemet || k.aisKey ? btn('tempo', 'Atualizar', 'refresh') : btn('cfg', 'Configurar chaves', 'sliders')) + '</div></section>';
+      + '<div class="row" style="margin-top:12px">' + btn('metar', 'Colar METAR/TAF', 'copy') + (k.redemet || k.aisKey ? btn('tempo', 'Atualizar', 'refresh') : btn('cfg', 'Configurar chaves', 'sliders')) + '</div>');
   }
   function render() {
     var host = doc.getElementById('app'); if (!host) return;
@@ -362,7 +370,7 @@ main:has(#vod){max-width:1560px;padding-top:20px}
     meus(dia).forEach(function (o) {
       if (o.f.fin) return;
       var b = novo.flights.filter(function (v) { return P.mesmo(v, dia, o.m, o.f.orig); })[0], a = b && velho.flights.filter(function (v) { return v.num === b.num; })[0];
-      P.mudancas(a, b, velho.flights, novo.flights).forEach(function (x) { x.ts = novo.ts; (A0[o.id] = A0[o.id] || []).push(x); chegou.push([[o.m.unit, o.m.prefix].filter(Boolean).join(' · '), x.t]); });
+      P.mudancas(a, b, velho.flights, novo.flights).forEach(function (x) { x.ts = novo.ts; (A0[o.id] = A0[o.id] || []).push(x); chegou.push([[unTela(o.m.unit), o.m.prefix].filter(Boolean).join(' · '), x.t]); });
     });
     try { root.localStorage.setItem(K_AV, JSON.stringify(A0)); } catch (e) {}
     chegou.forEach(function (x) { avisar(x[0], x[1]); });

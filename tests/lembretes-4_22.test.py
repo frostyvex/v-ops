@@ -39,8 +39,8 @@ try:
         ok(f'{tag} nada estoura a largura e o botão principal é o maior',all(x['cabe'] and x['gw']>x['sw']>x['xw'] for x in m),f"abrir={m[0]['gw']:.0f} adiar={m[0]['sw']:.0f} x={m[0]['xw']:.0f}")
         ok(f'{tag} os botões não quebram em 2 linhas (altura ≤ 48 px)',all(max(x['hs'])<=48 for x in m),str([x['hs'] for x in m]))
         tit=[x['titulo'] for x in m]
-        ok(f'{tag} título no formato "UNIDADE HH:MM"',all(re.fullmatch(r'[A-Z0-9]+ \d\d:\d\d',t or '') for t in tit),str(tit))
-        ok(f'{tag} voo MV30/10:00 aparece como "FPCR 10:00" e MV22/10:30 como "FPAR 10:30"',set(tit)=={'FPCR 10:00','FPAR 10:30'},str(tit))
+        ok(f'{tag} título no formato "UNIDADE HH:MM"',all(re.fullmatch(r'MV\d\d [A-Z].* \d\d:\d\d',t or '') for t in tit),str(tit))
+        ok(f'{tag} voo MV30/10:00 aparece como "MV30 Carioca 10:00" e MV22/10:30 como "MV22 Angra dos Reis 10:30"',set(tit)=={'MV30 Carioca 10:00','MV22 Angra dos Reis 10:30'},str(tit))
         pg.evaluate("closeSheet()") if nome=='sininho' else pg.evaluate("rst()")
       if W==390:
         # comportamento: Abrir voo abre o voo, Adiar adia, X limpa
@@ -56,7 +56,7 @@ try:
         ok('X continua limpando (grava o lembrete como dispensado)',pg.evaluate("Object.keys(JSON.parse(localStorage.getItem('loc6_r21_dis')||'{}')).length")>=1)
         # texto da decolagem sem horário repetido
         txt=pg.evaluate("VOPS21.build({a:JSON.parse(localStorage.getItem('loc6_a'))},{now:new Date('2026-12-03T10:05:00').getTime(),unitMinutesMap:{},snooze:{},dismissed:{}}).map(t=>t.texto).join(' | ')")
-        ok('texto da decolagem não repete o horário: "…do voo FPCR 10:00 já decolou"','do voo FPCR 10:00 já decolou' in txt and 'FPCR 10:00 10:00' not in txt,txt[:200])
+        ok('texto da decolagem não repete o horário: "…do voo MV30 Carioca 10:00 já decolou"','do voo MV30 Carioca 10:00 já decolou' in txt and 'MV30 Carioca 10:00 10:00' not in txt,txt[:200])
       pg.context.close()
     ok('Sem erros de JavaScript',not errs,str(errs))
     b.close()
