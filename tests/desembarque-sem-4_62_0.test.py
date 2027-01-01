@@ -1,5 +1,5 @@
-"""Voo sem desembarque MODEC (4.60.0): pergunta antes de começar, arte própria para o Não e volta ao Sim sem perder nada.
-Uso: python3 tests/desembarque-sem-4_60_0.test.py <pasta-do-app> [porta]   Capturas em /tmp/sem_*.png"""
+"""Voo sem desembarque MODEC (4.62.0): pergunta antes de começar, arte própria para o Não e volta ao Sim sem perder nada.
+Uso: python3 tests/desembarque-sem-4_62_0.test.py <pasta-do-app> [porta]   Capturas em /tmp/sem_*.png"""
 import sys,subprocess,time
 from playwright.sync_api import sync_playwright
 import _apoio  # bloqueia a rede externa e salva um preposto fictício

@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.61.0)
+# V-OPS · Estado da implementação (4.62.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -183,12 +183,12 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Quem está sem OS aparece na faixa amarela e entra no total, com a contagem ao lado.
 - Teste: `tests/desembarque-arte-v3.test.js`.
 
-## Imagem do desembarque guardada (4.60.0)
+## Imagem do desembarque guardada (4.62.0)
 - `S.dImg` no voo: assinatura dos dados (`s`), hora em que gerou (`g`), copiou (`c`), salvou (`v`) e enviou ao V-Drops (`e`). Vai para a conta junto com o voo.
 - A imagem em si não é guardada: ao reabrir o voo, neste ou em outro aparelho, `vopsImgVolta` a refaz dos mesmos dados.
 - Dados mudaram depois: a imagem some e um aviso diz que ela está desatualizada, inclusive a cópia já mandada.
 - Gerar recolhe a edição. O cartão inteiro também recolhe.
-- Teste: `tests/desembarque-guardada-4_60_0.test.py`.
+- Teste: `tests/desembarque-guardada-4_62_0.test.py`.
 
 ## Sincronização dos voos e monitor (4.58.0)
 
@@ -211,9 +211,16 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - O bloco "Imagem do desembarque" é tratado à parte e não usa `bloco`.
 - Teste: `tests/recolher-4_59_0.test.py`.
 
-## Voo sem desembarque MODEC (4.60.0)
+## Voo sem desembarque MODEC (4.62.0)
 - `S.desModec` = `sim` ou `nao`; ausente se ninguém respondeu. Ler por `window.vopsDesembarque(voo)`: `transferido`, `nao`, `sim` ou vazio. Voo antigo com carro, OS lida ou relatório colado conta como `sim`.
 - No Não, a aba mostra só a pergunta, o pouso, a arte própria (`noDisembark`) e o texto. Carros e edição continuam guardados. A situação da imagem do Não fica em `S.dImg.n`.
 - A imagem do Não não é oferecida ao V-Drops: no formulário vai só a observação.
 - Locatrans tem pergunta própria: `S.desLoc`, lida por `window.vopsDesembarqueLoc(voo)`. Sem resposta vale `nao`, a menos que já haja dados da Locatrans no voo. Não vira pendência.
-- Teste: `tests/desembarque-sem-4_60_0.test.py`.
+- Teste: `tests/desembarque-sem-4_62_0.test.py`.
+
+## Transferido e sem desembarque no formulário do Teams (4.61.0 · V-Drops 0.1.12 · Assistant 0.3.13)
+
+- Transferido sai do voo: transferência usada (`S.tr`) = Sim; desembarque feito ou dispensado (`S.desModec` ou carro/relatório, via `window.vopsDesembarque`) = Não. Os dois sinais juntos, ou nenhum: o V-Drops pergunta.
+- O que a pessoa responde no V-Drops fica no voo, em `S.vd`, e vale mais que o automático. Ligar ou desfazer a transferência apaga só a resposta antiga sobre isso.
+- Transferido: Desembarque e Observações falam do retorno ao hotel no anexo, com aviso se a imagem ainda não foi enviada. Sem desembarque: os dois campos levam a frase, e o Assistant não oferece imagem.
+- Os botões "Limpar dados recebidos" e "Ocultar" ficam fixos embaixo da janela do Assistant.
