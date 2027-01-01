@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.101.0)
+# V-OPS · Estado da implementação (4.102.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -303,6 +303,9 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 ## 4.93.0 · Scripts no iPhone
 - Conexões explica a instalação pelo Userscripts (extensão no Safari, página de código, ícone ao lado do endereço). Pelo ícone da tela de início, manda abrir no Safari, porque ali o iPhone não roda scripts.
 - O Userscripts roda o código com `Function()`, como a casca, e só entrega `GM.*`. Teste imitado no Chromium: `tests/scripts-iphone-4_93_0.test.py`.
+
+## 4.102.0 · MV31, MV32 e MV33 com o tempo do Offvoos
+- `UN` passou a 1:46, 1:55 e 1:08, a pedido do Caio; `UN_OFF` guarda o aeroporto e o tempo antigo, e faz a tela avisar que é aproximado. O V-OPS não sabe de onde o voo sai: se for do Aerojac, o pouso é ajustado à mão. MV18 sai de São Tomé (nome do formulário do Teams dela).
 
 ## 4.101.0 · Tempo aproximado e Victory
 - `TEMPO` em `vops-cadastro.js`: mediana de decolagem até pouso nos voos de destino único do Offvoos (25/12/2026 a 01/01/2027), só para unidades sem tempo em `UN`. A tela diz "aproximado". O campo `tempo` do registro vale mais. Não entra na previsão de pouso.

@@ -9,8 +9,8 @@ const expected = {
   BAC: ['Bacalhau', '2:40'], MV15: ['Macaé', '1:10'], MV18: ['Niterói', '0:40'],
   MV20: ['Santos', '1:33'], MV22: ['Angra dos Reis', '2:38'], MV23: ['São Paulo', '2:40'],
   MV24: ['Mangaratiba', '2:13'], MV26: ['Itaguaí', '2:10'], MV27: ['Caraguatatuba', '2:30'],
-  MV29: ['Campos dos Goytacazes', '1:20'], MV30: ['Carioca', '2:30'], MV31: ['Guanabara', '2:10'],
-  MV32: ['Almirante Barroso', '2:10'], MV33: ['Anita Garibaldi', '2:50'], TEMIS: ['Temis', '2:40']
+  MV29: ['Campos dos Goytacazes', '1:20'], MV30: ['Carioca', '2:30'], MV31: ['Guanabara', '1:46'],
+  MV32: ['Almirante Barroso', '1:55'], MV33: ['Anita Garibaldi', '1:08'], TEMIS: ['Temis', '2:40']
 };
 for (const [code, [name, duration]] of Object.entries(expected)) {
   assert.deepStrictEqual(units[code], [code, name, duration], `${code} unit name and duration`);

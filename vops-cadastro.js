@@ -23,7 +23,7 @@
     ['Maricá', 'AKSA ATLA MV32 FPAT NS28 NS32 NS38 NS40 NS43 NS44 NS56 NS58 NS62 P-74 P-75 P-76 P-77 P-78 P-79 P-80 P-82 SEOC UMAC UMPT UMTJ'],
     ['Macaé', 'MV29 NS52 P-09 PGP1 PNA1 PNA2 RESA SARU SATO SECR SESU SKNT SKRE SKVI SRIO SS73 SS81 SS92 SAON'],
     ['Cabo Frio', 'FPAD FPDC MV31 FPPL FPSE SADI SAES SEME SKBU SKOL UMCP UMPA WAVE SAJA SATO SECR'],
-    ['São Tomé', 'MV15 MV33 FPAN NS51 NS60 NS63 P-18 P-19 P-20 P-25 P-31 P-38 P-40 P-43 P-47 P-48 P-51 P-52 P-53 P-54 P-55 P-56 P-62 PRA-1 SS75 SS83 UMLI UMMA UMPC UMVT UMVV'],
+    ['São Tomé', 'MV15 MV18 MV33 FPAN NS51 NS60 NS63 P-18 P-19 P-20 P-25 P-31 P-38 P-40 P-43 P-47 P-48 P-51 P-52 P-53 P-54 P-55 P-56 P-62 PRA-1 SS75 SS83 UMLI UMMA UMPC UMVT UMVV'],
     ['Vitória', 'CDAN FPMQ MOP1 NS31 P-57 P-58 UMGR'], ['Aracaju', 'BAE1 PA38 PA39 PCM-9'], ['Fortaleza', 'NS42 PAT-03 PCR-01 PXA-01'], ['Salvador', 'PMNT1']]
     .forEach(function (x) { x[1].split(' ').forEach(function (k) { SAI[k] = SAI[k] ? SAI[k] + ' ou ' + x[0] : x[0]; }); });
   SAI['WEST SATURN'] = SAI['NORTH OCEAN'] = 'Jacarepaguá';
@@ -118,7 +118,7 @@
     var h = '<h2>Unidades e empresas</h2><p class="sm">Toque em uma unidade para ver quem contrata, quem opera e quem atende. À direita aparece o aeroporto de onde ela normalmente sai; voo VIP ou comitiva pode sair de outro.</p>' + (adm ? '<div class="row"><button class="p" onclick="VOPSCadastro.editar()">Cadastrar unidade</button><button onclick="VOPSCadastro.varias()">Classificar várias</button></div>' : '<p class="sm">Só a conta administrativa edita este cadastro.</p>') + '<input id="vcd-q" type="search" placeholder="Procurar unidade ou empresa" aria-label="Procurar unidade ou empresa" autocomplete="off" style="margin-top:10px" oninput="VOPSCadastro.procurar(this.value)">';
     var cartao = function (k) {
       var r = vigente(l, k, hoje), ant = l.filter(function (x) { return x.ativo === k && x !== r; }), u = un[k], nm = u ? (u[1] !== k ? u[1] : '') : nomes[k] || '';
-      return '<details class="und" data-q="' + esc(junto([k, nm].concat(CAMPOS.map(function (c) { return r ? r[c[0]] : ''; }), tipoVoo(r), saiDe(k, r)).join(' '))) + '"><summary><b>' + esc(nomeTela(k, u)) + (nm ? ' · ' + esc(nm) : '') + '</b><span>' + esc([r && r.certeza === 'pendente' ? 'a confirmar' : '', saiDe(k, r) && 'sai de ' + saiDe(k, r)].filter(Boolean).join(' · ')) + '</span></summary>' + (u && u[2] ? '<div class="sm">Tempo de voo: <b>' + esc(u[2]) + '</b></div>' : '') + (r ? linhas(r) : linhaSai(k) + '<div class="sm">Empresas ainda não cadastradas.</div>')
+      return '<details class="und" data-q="' + esc(junto([k, nm].concat(CAMPOS.map(function (c) { return r ? r[c[0]] : ''; }), tipoVoo(r), saiDe(k, r)).join(' '))) + '"><summary><b>' + esc(nomeTela(k, u)) + (nm ? ' · ' + esc(nm) : '') + '</b><span>' + esc([r && r.certeza === 'pendente' ? 'a confirmar' : '', saiDe(k, r) && 'sai de ' + saiDe(k, r)].filter(Boolean).join(' · ')) + '</span></summary>' + (u && u[2] ? tempoUn(k, u) : '') + (r ? linhas(r) : linhaSai(k) + '<div class="sm">Empresas ainda não cadastradas.</div>')
         + (ant.length ? '<details><summary class="sm">Histórico (' + ant.length + ')</summary>' + ant.map(linhas).join('<hr>') + '</details>' : '') + (adm ? '<div class="row" style="margin-top:8px"><button onclick="VOPSCadastro.editar(\'' + esc(k).replace(/&#39;/g, '') + '\')">Editar</button></div>' : '') + '</details>';
     }, grade = function (a) { return '<div class="unl">' + a.map(cartao).join('') + '</div>'; }, foi = at.filter(function (k) { return SAIRAM.indexOf(k) >= 0; });
     var fica = at.filter(function (k) { return SAIRAM.indexOf(k) < 0; });
@@ -153,6 +153,8 @@
   }
   function opVoo(v) { return '<label class="sm" for="vcd-voo">Tipo de voo</label><select id="vcd-voo">' + [['', 'Pelo dono do poço'], ['Regular', 'Regular'], ['Fretado', 'Fretado']].map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === (v || '') ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>'; }
   /* Marca várias unidades sem empresa e registra todas de uma vez. */
+  function tempoUn(k, u) { var o = null; try { o = UN_OFF[k]; } catch (e) {} /* eslint-disable-line no-undef */
+    return '<div class="sm">Tempo de voo' + (o ? ' aproximado' : '') + ': <b>' + esc(u[2]) + '</b>' + (o ? ' (ida e volta, medido no Offvoos, a confirmar). Saindo do Aerojac, perto de <b>' + esc(o[1]) + '</b>' : '') + '</div>'; }
   function temUn(k) { try { return !!UN[k]; } catch (e) { return false; } } /* eslint-disable-line no-undef */
   function varias() {
     if (!admin()) { root.toast('Somente o administrador pode editar o cadastro.'); return; }

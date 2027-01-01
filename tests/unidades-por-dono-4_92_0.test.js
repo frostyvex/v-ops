@@ -27,7 +27,7 @@ assert.deepStrictEqual(C.porDono(['NS47', 'SKBU'], fixas, D, g).map(d => [d.k, d
 assert.deepStrictEqual(['MV20', 'BAC', 'MV27', 'WEST SATURN', 'P-51'].map(u => C.tipoVoo(v(fixas, u))), ['Regular', 'Fretado', 'Fretado', 'Fretado', 'Regular']);
 assert.strictEqual(C.tipoVoo(C.limpar([{ ativo: 'NS47', contratante: 'Petrobras', voo: 'Fretado' }])[0]), 'Fretado');
 // aeroporto de costume: do Offvoos, ou o que o administrador registrou; sem informação, vazio
-assert.deepStrictEqual(['MV20', 'P-51', 'NS47', 'SATO', 'MV18'].map(k => C.saiDe(k)), ['Jacarepaguá', 'São Tomé', 'Jacarepaguá', 'Macaé ou Cabo Frio', '']);
+assert.deepStrictEqual(['MV20', 'P-51', 'NS47', 'SATO', 'MV18'].map(k => C.saiDe(k)), ['Jacarepaguá', 'São Tomé', 'Jacarepaguá', 'Macaé ou Cabo Frio', 'São Tomé']);
 assert.deepStrictEqual(Object.keys(C.OFF).filter(k => !C.saiDe(k)), []);
 assert.strictEqual(C.saiDe('P-51', C.limpar([{ ativo: 'P-51', base: 'Macaé' }])[0]), 'Macaé');
 // tempo aproximado do Offvoos; o registrado vale mais; sem dado, nada; unidade com tempo no V-OPS não entra

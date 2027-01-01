@@ -8,26 +8,26 @@
 ["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(x){x.preventDefault()},{passive:false})});
 document.addEventListener("touchmove",function(x){if(x.touches&&x.touches.length>1)x.preventDefault()},{passive:false});
 document.addEventListener("dblclick",function(x){x.preventDefault()},{passive:false});</script>
-<script src="versao.js?v=4.101.0"></script>
+<script src="versao.js?v=4.102.0"></script>
 <script src="firebase-config.js"></script>
 <script src="preposto.js"></script>
-<script src="vops-empresas.js?v=4.101.0"></script>
-<script src="./vops-diagnostics.js?v=4.101.0" defer></script>
-<script src="./v-drops.js?v=4.101.0" defer></script>
-<script src="desembarque-imagem.js?v=4.101.0"></script>
+<script src="vops-empresas.js?v=4.102.0"></script>
+<script src="./vops-diagnostics.js?v=4.102.0" defer></script>
+<script src="./v-drops.js?v=4.102.0" defer></script>
+<script src="desembarque-imagem.js?v=4.102.0"></script>
 <script src="planilha-operacional.js"></script>
-<script src="vops-programacao.js?v=4.101.0"></script>
-<script src="vops-aero.js?v=4.101.0"></script>
-<script src="vops-tempo.js?v=4.101.0"></script>
-<script src="vops-texto.js?v=4.101.0"></script>
-<script src="vops-cadastro.js?v=4.101.0"></script>
-<script src="vops-dashboard.js?v=4.101.0"></script>
-<script src="vops-uso.js?v=4.101.0"></script>
-<script src="vops-perfil.js?v=4.101.0"></script>
-<script src="vops-contas.js?v=4.101.0"></script>
-<script src="vops-instalar.js?v=4.101.0"></script>
-<script src="vops-pendencias.js?v=4.101.0"></script>
-<script src="vops-avisos.js?v=4.101.0"></script>
+<script src="vops-programacao.js?v=4.102.0"></script>
+<script src="vops-aero.js?v=4.102.0"></script>
+<script src="vops-tempo.js?v=4.102.0"></script>
+<script src="vops-texto.js?v=4.102.0"></script>
+<script src="vops-cadastro.js?v=4.102.0"></script>
+<script src="vops-dashboard.js?v=4.102.0"></script>
+<script src="vops-uso.js?v=4.102.0"></script>
+<script src="vops-perfil.js?v=4.102.0"></script>
+<script src="vops-contas.js?v=4.102.0"></script>
+<script src="vops-instalar.js?v=4.102.0"></script>
+<script src="vops-pendencias.js?v=4.102.0"></script>
+<script src="vops-avisos.js?v=4.102.0"></script>
 <script>try{if(window.VOPS_FIREBASE&&VOPS_FIREBASE.apiKey)document.documentElement.dataset.vopsGate='1'}catch(e){}</script>
 <style>
 /* ═══ V-OPS 1.1 · IDENTIDADE VISUAL (glassmorphism com moderação) ═══
@@ -527,7 +527,7 @@ animation:vopsSplashOut .01s linear 9s forwards}
 .cm22-act button{flex:1 1 0;min-width:0;min-height:42px;padding:6px 6px;font-size:clamp(12px,3.4vw,14px);gap:5px;white-space:nowrap}
 .cm22-act svg{width:16px;height:16px;flex:none}
 
-/* V-OPS 4.101.0 · editor do modelo mestre de desembarque */
+/* V-OPS 4.102.0 · editor do modelo mestre de desembarque */
 .vops-disemb-image-preview{display:block;width:100%;max-width:620px;height:auto;margin:14px auto 8px;border:1px solid var(--bd);border-radius:14px;background:#F2F4F7;box-shadow:var(--sh2)}
 .vops-disemb-image-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .vops-disemb-image-actions button{flex:1 1 180px}
@@ -853,7 +853,9 @@ const AC_LEGADA={'PR-JAW':['S92-A','Líder'],'PS-VGM':['S92-A','CHC'],'PR-BGM':[
 const AC={};
 const AERONAVES_INICIAIS=Object.entries(AC_LEGADA).map(([prefix,v])=>({prefix,modelo:v[0],cia:v[1]})).concat([{prefix:'PR-CGO',modelo:'AW139',cia:'Omni'}]);
 function aplicarAeronavesCompartilhadas(lista){Object.keys(AC).forEach(k=>delete AC[k]);(Array.isArray(lista)?lista:[]).forEach(x=>{if(!x||typeof x!=='object')return;const prefix=String(x.prefix||'').trim().toUpperCase(),modelo=String(x.modelo||'').trim(),cia=String(x.cia||'').trim();if(/^[A-Z]{2}-[A-Z]{3}$/.test(prefix)&&modelo.length>=2&&cia.length>=2)AC[prefix]=[modelo,cia]})}
-const UN={BAC:['BAC','Bacalhau','2:40'],MV15:['MV15','Macaé','1:10'],MV18:['MV18','Niterói','0:40'],MV20:['MV20','Santos','1:33'],MV22:['MV22','Angra dos Reis','2:38'],MV23:['MV23','São Paulo','2:40'],MV24:['MV24','Mangaratiba','2:13'],MV26:['MV26','Itaguaí','2:10'],MV27:['MV27','Caraguatatuba','2:30'],MV29:['MV29','Campos dos Goytacazes','1:20'],MV30:['MV30','Carioca','2:30'],MV31:['MV31','Guanabara','2:10'],MV32:['MV32','Almirante Barroso','2:10'],MV33:['MV33','Anita Garibaldi','2:50'],TEMIS:['TEMIS','Temis','2:40'],FPIB:['FPIB','Ilhabela','2:40'],FPMR:['FPMR','Maricá','2:37'],FPPA:['FPPA','Paraty','2:30'],FPSA:['FPSA','Saquarema','2:35']};
+const UN={BAC:['BAC','Bacalhau','2:40'],MV15:['MV15','Macaé','1:10'],MV18:['MV18','Niterói','0:40'],MV20:['MV20','Santos','1:33'],MV22:['MV22','Angra dos Reis','2:38'],MV23:['MV23','São Paulo','2:40'],MV24:['MV24','Mangaratiba','2:13'],MV26:['MV26','Itaguaí','2:10'],MV27:['MV27','Caraguatatuba','2:30'],MV29:['MV29','Campos dos Goytacazes','1:20'],MV30:['MV30','Carioca','2:30'],MV31:['MV31','Guanabara','1:46'],MV32:['MV32','Almirante Barroso','1:55'],MV33:['MV33','Anita Garibaldi','1:08'],TEMIS:['TEMIS','Temis','2:40'],FPIB:['FPIB','Ilhabela','2:40'],FPMR:['FPMR','Maricá','2:37'],FPPA:['FPPA','Paraty','2:30'],FPSA:['FPSA','Saquarema','2:35']};
+/* Tempos medidos no Offvoos, a confirmar (Caio, 01/01/2027): de onde a unidade sai e o tempo antigo, que deve ser do Aerojac. Confirmou? Tirar a unidade daqui. */
+const UN_OFF={MV31:['Cabo Frio','2:10'],MV32:['Maricá','2:10'],MV33:['São Tomé','2:50']};
 const EQ={MV15:['Tatiana Freitas','',''],MV18:['Giovanna Azevedo','',''],MV20:['Carolina Cabussu','Anderson Mota',''],MV22:['Ana Lima','Gabrielle Magalhães','CAR'],MV23:['Lethicia Santos','Cinthia Avelino','CSP'],MV24:['Lethicia Santos','Cinthia Avelino',''],MV26:['Fabiana Mattos','Sophia Barbosa',''],MV27:['Fabiana Mattos','Olivia Pereira',''],MV29:['Tatiana Freitas','',''],MV30:['Ana Barcelos','Olivia Pereira',''],MV31:['Ana Barcelos','',''],MV32:['Carolina Cabussu','',''],MV33:['Ana Lima','',''],BAC:['Giovanna Azevedo','Andressa Marques','']};
 /* ══ SEÇÃO 2 · VOO TRANSFERIDO
    EQ = equipe por unidade [analista, planejamento, rádio]. team() junta com o que você editou (salvo no navegador).
@@ -1792,7 +1794,7 @@ const hmOkV=v=>/^\d{1,2}:\d{2}$/.test(String(v||'').trim());
 const hmNorm=v=>{const [a,b]=String(v).trim().split(':').map(Number);return pad(a)+':'+pad(b)};
 function unTempo(){const m=S.m||{};let u=m.unit&&UN[m.unit];if(!u&&S.fu)u=Object.values(UN).find(x=>x[1]===S.fu);return u&&u[2]?u:null}
 function decMsg(){const m=S.m||{},dep=(S.op21&&S.op21.depReal)||'',id=m.unit||S.fu||'';return (id&&m.etd?`Voo ${id} de ${m.etd}\n`:'')+`🛫 Decolagem da aeronave: ${m.prefix||'[prefixo]'}\nÀs: ${hmOkV(dep)?hmNorm(dep):'[hora]'}`}
-function decHint(){const dep=(S.op21&&S.op21.depReal)||'';if(!hmOkV(dep))return 'Informe a decolagem real: o pouso é calculado na hora.';const u=unTempo();if(!u)return 'Sem tempo de voo cadastrado para esta unidade: ajuste o pouso à mão.';return `Pouso calculado: ${pouso()} (decolagem ${hmNorm(dep)} + ${u[2]} de voo)`}
+function decHint(){const dep=(S.op21&&S.op21.depReal)||'';if(!hmOkV(dep))return 'Informe a decolagem real: o pouso é calculado na hora.';const u=unTempo();if(!u)return 'Sem tempo de voo cadastrado para esta unidade: ajuste o pouso à mão.';return `Pouso calculado: ${pouso()} (decolagem ${hmNorm(dep)} + ${u[2]} de voo)${UN_OFF[u[0]]?`. Tempo aproximado, saindo de ${UN_OFF[u[0]][0]}. Se este voo saiu do Aerojac, o tempo é perto de ${UN_OFF[u[0]][1]}: ajuste o pouso à mão.`:''}`}
 function prevRet(){const m=S.m,u=UN[m.unit];if(S.free||S.tr||!u)return '';const mod=ML().map((n,i)=>`${i+1}. ${n}`).join('\n')||'Nenhum colaborador Modec identificado no manifesto de desembarque.';return `Previsão de retorno:\n\n🔮 ${u[1]} - ${pouso()}\n🛩 ${m.prefix}\n📍${local(m)}\n\nColaboradores Modec:\n\n${mod}`}
 function decPrev(){const a=document.getElementById('dmsg'),b=document.getElementById('dhint');if(a)a.textContent=decMsg();if(b)b.textContent=decHint();const p=document.getElementById('prevret-pre');if(p)p.textContent=prevRet()}
 function decApply(v,full){S.op21=S.op21||{};v=String(v||'').trim();S.op21.depReal=hmOkV(v)?hmNorm(v):v;if(hmOkV(v)){const u=unTempo();if(u){const t=hm(S.op21.depReal)+hm(u[2]);S.pouso=pad(Math.floor(t/60)%24)+':'+pad(t%60)}}save();full?refresh():decPrev()}
@@ -2053,7 +2055,7 @@ async function carregarApiVDrops(){
  if(window.__vopsVDropsLoading)return window.__vopsVDropsLoading;
  window.__vopsVDropsLoading=new Promise((resolve,reject)=>{
   const base=new URL('./',location.href);
-  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.101.0');src.searchParams.set('retry',String(Date.now()));
+  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.102.0');src.searchParams.set('retry',String(Date.now()));
   const script=document.createElement('script');script.src=src.href;script.async=true;
   window.VOPSDiagnostics?.log('INFO','V-DROPS','Tentando carregar o módulo de integração.',{file:src.pathname});
   script.onload=()=>{if(window.VDrops&&typeof window.VDrops.sendImage==='function'){window.VOPSDiagnostics?.log('SUCCESS','V-DROPS','Módulo carregado sob demanda.',{version:window.VDrops.version||'unknown'});resolve(window.VDrops)}else{const error='O arquivo v-drops.js foi carregado, mas não registrou a API. Verifique se o arquivo corresponde à versão do index.html.';window.VOPSDiagnostics?.log('ERROR','V-DROPS',error,{file:src.pathname});reject(new Error(error))}};
@@ -2192,7 +2194,7 @@ if(SYNC_URL){setTimeout(syncNow,1200);setInterval(()=>{if(document.visibilitySta
 /* ══ COMPARTILHAR: abre a folha de compartilhamento do aparelho com o texto pronto ══ */
 async function wa(t){t=String(t||'');try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}cpy(t);toast('Compartilhar indisponível aqui. Texto copiado.')}
 /* ══ APP INSTALÁVEL / OFFLINE (PWA): só funciona quando a página está num endereço https (GitHub Pages). ══ */
-try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js?v=4.101.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js?v=4.102.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
 /* ══ SEÇÃO 22 · V-OPS 1.1 · CAMADA VISUAL (menu, cabeçalho, ícones e telas de apoio)
    SÓ apresentação e navegação. Chama funções que já existiam (lista, rst, tab, novo, freeMd, freeLo, rev, theme,
    syncCard). NÃO toca em leitura de manifesto, check-in, status, desembarque, regras, cálculos,
