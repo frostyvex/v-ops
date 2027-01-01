@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.105.0)
+# V-OPS · Estado da implementação (4.106.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -459,3 +459,10 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 
 ## 4.98.0 · Voltar do Teams pelo ícone do Firefox (V-Drops 0.3.20)
 - O V-OPS manda no pacote `meta.janelaComX` (Firefox pelo ícone). Nesse caso o script não tenta fechar nem abre o V-OPS na janela do Teams: diz para tocar no X, e o V-OPS original está atrás. Nos outros casos, o botão segue igual.
+
+## 4.106.0 · Decolagem e pouso com a hora do voo no formulário do Teams (V-Drops 0.3.21)
+- Caso real (MV27, 01/01/2027): o relatório ficou com a hora do preenchimento em Decolagem e Pouso. O formulário novo já abre com a hora atual nesses dois campos (padrão `[today]` em 14 das 15 listas; só a MV33 não tem), e o script tratava isso como algo digitado pela pessoa e não trocava. "Data e Horário do Voo" abre vazio e sempre saiu certo.
+- `automaticDates`: em formulário novo, a data que não mudou desde antes do primeiro toque da pessoa, ou decolagem igual ao pouso, é automática e recebe a hora do voo. O que a pessoa digitou continua preservado. Em registro já salvo, nada é trocado sem pedir.
+- No fim, o script relê as datas; se alguma não ficou com a hora do voo, avisa para conferir. Sem horário no V-OPS, avisa que o formulário pôs a hora de agora.
+- O campo de data do Teams guarda o texto assim que ele muda (lido no código da página); não precisa de foco nem de Enter.
+- Teste: `tests/vdrops-horarios-4_106_0.test.py`.

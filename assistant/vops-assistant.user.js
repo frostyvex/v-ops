@@ -3,7 +3,7 @@
 // @namespace    https://frostyvex.github.io/vops-assistant
 // @updateURL    https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js
 // @downloadURL  https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js
-// @version      0.3.20
+// @version      0.3.21
 // @description  V-OPS Assistant MODEC: preenchimento assistido e anexo; nunca salva o formulário.
 // @match        https://frostyvex.github.io/v-ops/*
 // @match        https://modec.sharepoint.com/*
@@ -23,14 +23,14 @@
    Só o que muda o cabeçalho (@match, @grant) ou a casca exige instalar de novo: aí, e só aí, aumente CASCA nos dois scripts. */
 (async function () {
   'use strict';
-  const NOME = 'vdrops', ARQUIVO = 'vops-assistant.user.js', MINHA = '0.3.20', CASCA = 1;
+  const NOME = 'vdrops', ARQUIVO = 'vops-assistant.user.js', MINHA = '0.3.21', CASCA = 1;
   const SITE = 'https://frostyvex.github.io/v-ops/', GUARDA = 'nucleo-' + NOME, MARCA = 'data-nucleo-' + NOME;
   const embutido = function (GM, GM_info, GM_getValue, GM_setValue, GM_deleteValue, GM_addValueChangeListener, window) {
 /*NUCLEO>*/
 (async function () {
   'use strict';
 
-  const VERSION = '0.3.20';
+  const VERSION = '0.3.21';
   const STORE_KEY = 'vops-assistant-demo-payload-v1';
   const LIVE_STORE_KEY = 'vops-assistant-live-payload-v1';
   const IMAGE_STORE_KEY = 'vops-assistant-live-image-v1';
@@ -802,6 +802,38 @@
     return current;
   }
 
+  // O formulário novo já abre com a hora atual em Decolagem e Pouso ([today] na lista do Teams). Isso não foi digitado
+  // por ninguém: guarda o que havia nas datas antes do primeiro toque ou tecla da pessoa, para saber o que pode trocar.
+  const DATE_FIELD_LABELS = ['Data e Horário do Voo', 'Horário Decolagem', 'Horário Pouso'];
+  const datesBeforeTouch = new Map();
+
+  function rememberDateDefaults(event) {
+    if (!event.isTrusted || datesBeforeTouch.size === DATE_FIELD_LABELS.length) return;
+    for (const label of DATE_FIELD_LABELS) {
+      if (datesBeforeTouch.has(label)) continue;
+      const control = getLabelledControl(label);
+      if (control) datesBeforeTouch.set(label, readFieldValue(control));
+    }
+  }
+
+  function automaticDates() {
+    const automatic = new Set();
+    // Só em registro novo: num registro já salvo, o valor que está lá é de verdade.
+    if (!/\/NewForm\.aspx$/i.test(location.pathname) && !/[?&]PageType=8(&|$)/i.test(location.search)) return automatic;
+    const current = {};
+    for (const label of DATE_FIELD_LABELS) {
+      const control = getLabelledControl(label);
+      current[label] = control ? readFieldValue(control) : '';
+      if (!datesBeforeTouch.has(label) || datesBeforeTouch.get(label) === current[label]) automatic.add(label);
+    }
+    // Nenhum voo pousa no minuto em que decola: iguais, são a hora automática.
+    if (current['Horário Decolagem'] && current['Horário Decolagem'] === current['Horário Pouso']) automatic.add('Horário Decolagem').add('Horário Pouso');
+    return automatic;
+  }
+
+  document.addEventListener('pointerdown', rememberDateDefaults, true);
+  document.addEventListener('keydown', rememberDateDefaults, true);
+
   function selectedPersonText(control) {
     let parent = control.parentElement;
     for (let depth = 0; parent && depth < 5; depth++, parent = parent.parentElement) {
@@ -1185,11 +1217,13 @@
       { label: 'Horário Decolagem', key: 'decolagem' },
       { label: 'Horário Pouso', key: 'pouso' }
     ];
+    const automatic = automaticDates();
+    const datesWritten = [];
     for (const mapping of dateMappings) {
       const value = fields && fields[mapping.key];
       const control = getLabelledControl(mapping.label);
       if (!value) {
-        missing.push(`${mapping.label} (sem dado)`);
+        missing.push(`${mapping.label} (sem dado${control && readFieldValue(control) && automatic.has(mapping.label) ? '; o formulário pôs a hora de agora, corrija antes de salvar' : ''})`);
         diagnostic('WARN', 'CAMPO', `Campo sem dado: ${mapping.label}.`);
         continue;
       }
@@ -1203,8 +1237,9 @@
         diagnostic('WARN', 'CAMPO', `Tipo de controle não reconhecido: ${mapping.label}.`);
         continue;
       }
-      if (keepExisting(mapping.label, control, textForControl(control, String(value)))) continue;
+      if (!automatic.has(mapping.label) && keepExisting(mapping.label, control, textForControl(control, String(value)))) continue;
       setTextControlValue(control, String(value));
+      datesWritten.push({ label: mapping.label, wanted: textForControl(control, String(value)) });
       filled.push(mapping.label);
       diagnostic('SUCCESS', 'CAMPO', `Campo preenchido: ${mapping.label}.`);
     }
@@ -1263,6 +1298,12 @@
       filled: filled.length, missing: missing.length, manual: manual.length, preserved: preserved.length
     });
     await recommitTextFields();
+    for (const { label, wanted } of datesWritten) {
+      const control = getLabelledControl(label);
+      if (control && normalizeLabel(readFieldValue(control)) === normalizeLabel(wanted)) continue;
+      filled.splice(filled.indexOf(label), 1);
+      manual.push(`${label}: o formulário não ficou com o horário do voo (${wanted}); confira antes de salvar`);
+    }
     // Preencher os outros campos pode fazer o aviso de "em branco" voltar no preposto: confirma de novo no fim.
     if (person.ok && !personToken) {
       const last = getLabelledControl('Preposto Responsável 1');
