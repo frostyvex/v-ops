@@ -247,9 +247,9 @@
     if (v && typeof v === 'object') { var o = {}; Object.keys(v).sort().forEach(function (k) { var y = semVazio(v[k]); if (y !== undefined && !((k === 'k' || k === 'fin') && !y) && !(Array.isArray(y) && !y.length)) o[k] = y; }); return Object.keys(o).length ? o : undefined; }
     return v === '' || v == null ? undefined : v;
   }
-  /* Para a pergunta de conflito: campo vazio e campo que não existe são a mesma coisa, e a hora de finalizar sozinha não conta. */
+  /* Para a pergunta de conflito: campo vazio e campo que não existe são a mesma coisa, e a hora de finalizar e as marcas da imagem do desembarque (dImg) sozinhas não contam. */
   function parecidos(a, b) {
-    var t = function (d) { var o = semTela(d); if (o && typeof o === 'object') { o = Object.assign({}, o); delete o.finAt; } return JSON.stringify(semVazio(o)) || ''; };
+    var t = function (d) { var o = semTela(d); if (o && typeof o === 'object') { o = Object.assign({}, o); delete o.finAt; delete o.dImg; } return JSON.stringify(semVazio(o)) || ''; };
     return t(a) === t(b);
   }
   /* Guarda a hora e a assinatura do conteúdo que este aparelho e a nuvem tinham em comum. Grava na hora: envio e recebimento correm juntos. */
@@ -1822,7 +1822,7 @@
       });
       if (out.length === antes && S(a[l[0]]) !== S(b[l[0]])) { var ord = function (L) { return (L || []).map(function (p) { return p && p.n; }).join(); }; if (ord(a[l[0]]) !== ord(b[l[0]])) poe('Ordem da lista de ' + l[1], 'diferente', 'diferente'); }
     });
-    chaves(semTela(a), semTela(b)).forEach(function (k) { if (/^(m|ida|ret|finAt)$/.test(k)) return; var t = ROT_S[k] || 'Outros ajustes do voo'; poe(t, k === 'fin' ? (a.fin ? 'sim' : 'não') : val(a[k]), k === 'fin' ? (b.fin ? 'sim' : 'não') : val(b[k])); });
+    chaves(semTela(a), semTela(b)).forEach(function (k) { if (/^(m|ida|ret|finAt|dImg)$/.test(k)) return; var t = ROT_S[k] || 'Outros ajustes do voo'; poe(t, k === 'fin' ? (a.fin ? 'sim' : 'não') : val(a[k]), k === 'fin' ? (b.fin ? 'sim' : 'não') : val(b[k])); });
     return out;
   }
   function difsHTML(c) {

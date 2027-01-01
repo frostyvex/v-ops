@@ -1,5 +1,5 @@
-"""V-OPS 4.57.0 no navegador: iPhone e Android na mesma conta. Nuvem de mentira que devolve os campos em ordem alfabética, como o Firestore. Nomes fictícios.
-Uso: python3 tests/sync-4_57_0.test.py <pasta-do-app> [porta] [pasta-das-imagens]"""
+"""V-OPS 4.58.0 no navegador: iPhone e Android na mesma conta. Nuvem de mentira que devolve os campos em ordem alfabética, como o Firestore. Nomes fictícios.
+Uso: python3 tests/sync-4_58_0.test.py <pasta-do-app> [porta] [pasta-das-imagens]"""
 import sys,subprocess,time,json
 import _apoio
 from playwright.sync_api import sync_playwright
@@ -61,7 +61,7 @@ try:
     if FOTO: P.screenshot(path=FOTO+'/1-o-que-mudou.png')
     M=P.evaluate("JSON.parse(localStorage.getItem('vops_uso_v1'))"); ok('o monitor contou',any(d['telas'].get('sConf')==1 for d in M['vi'].values()),M)
     # monitor do administrador
-    D=time.strftime('%Y-%m-%d'); uso={str(i):dict(uid='vi',dev=d,dia=D,versao='4.57.0',nav='x',so=so,apar=ap,telas=t,voos=[],erros=[],ult=1) for i,(d,so,ap,t) in enumerate([('a','iOS 18','iPhone',dict(checkin=9,sEnv=31,sVolta=3,sIgual=6,sPerda=1)),('b','Android 16','celular',dict(checkin=7,sEnv=40,sIgual=9)),('c','Windows 11','computador',dict(dash=8,sEnv=12,sConf=1))])}
+    D=time.strftime('%Y-%m-%d'); uso={str(i):dict(uid='vi',dev=d,dia=D,versao='4.58.0',nav='x',so=so,apar=ap,telas=t,voos=[],erros=[],ult=1) for i,(d,so,ap,t) in enumerate([('a','iOS 18','iPhone',dict(checkin=9,sEnv=31,sVolta=3,sIgual=6,sPerda=1)),('b','Android 16','celular',dict(checkin=7,sEnv=40,sIgual=9)),('c','Windows 11','computador',dict(dash=8,sEnv=12,sConf=1))])}
     C=abre(AND,"window.CHEFE=1;window.LISTAS="+json.dumps({'contas':{'vi':{'email':'vi@zaun.test','nome':'Vi de Piltover','visto':1}},'uso':uso})); C.evaluate("VOPSContas.verUso('');nav('contas')"); passa(C,3)
     s=C.locator('#ct-sync'); ok('administrador vê os três tipos, com perda em destaque',s.count()==1 and all(x in s.inner_text() for x in ['iPhone e iPad','Android','Computador','1 possível perda','média 31,0']),s.inner_text() if s.count() else C.locator('#app').inner_text()[:500])
     C.evaluate("VOPSContas.periodo('mes')"); passa(C,1); ok('período de 30 dias abre',C.locator('#ct-sync').count()==1)

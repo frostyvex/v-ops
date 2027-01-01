@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.57.0)
+# V-OPS · Estado da implementação (4.58.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -182,7 +182,7 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Quem está sem OS aparece na faixa amarela e entra no total, com a contagem ao lado.
 - Teste: `tests/desembarque-arte-v3.test.js`.
 
-## Sincronização dos voos e monitor (4.57.0)
+## Sincronização dos voos e monitor (4.58.0)
 
 - Causa dos avisos falsos de "voo alterado em dois aparelhos": o Firestore devolve os campos em ordem alfabética e o app comparava o texto cru. Voos idênticos pareciam diferentes, e cada aparelho reenviava os voos a cada 15 s. Comparar sempre com `assina` (conteúdo) ou `parecidos` (ignora campo vazio e hora de finalizar), nunca com `hash` direto.
 - `loc6u_{uid}_h` guarda a assinatura da última versão igual nos dois lados. Só um lado mudou: vale ele, sem perguntar. Os dois mudaram: principal + cópia e a pergunta, com a lista do que é diferente (`difs`).
@@ -191,4 +191,4 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Frequência: mudança sobe em 900 ms e ao sair do app; o que falhou é tentado a cada 15 s; conferência completa a cada 1 min no iPhone e iPad e 15 min no Android e no computador. Sem nada pendente, os 15 s não usam a internet.
 - Ao sair do app, o campo que está sendo digitado é salvo (`guardaDigitando`).
 - Monitor: contagens por aparelho e dia dentro de `telas` em `/uso` (chaves `s…`), sem regra nova do Firestore. Em Contas, Uso: soma e média por iPhone, Android e computador; período de 30 dias, que é o tempo que os resumos ficam guardados. Não guarda texto, nome nem voo.
-- Testes: `tests/sync-4_57_0.test.js` e `tests/sync-4_57_0.test.py`. Só Chromium; iPhone e Android reais dependem de teste manual.
+- Testes: `tests/sync-4_58_0.test.js` e `tests/sync-4_58_0.test.py`. Só Chromium; iPhone e Android reais dependem de teste manual.
