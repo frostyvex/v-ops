@@ -41,6 +41,10 @@
     }
   }
 
+  /* Nome já confirmado nesta conta. Conta nova no aparelho começa com o nome de quem usou antes, só como sugestão: esse não vale. */
+  function daConta() { var p = readProfile(); return p && (p.updatedAt > 0 || p.syncedAt) ? get() : ''; }
+  function avisa() { try { if (root.VOPSCloud && root.VOPSCloud.perfilMudou) root.VOPSCloud.perfilMudou(); } catch (e) {} }
+
   /* Campos opcionais do perfil: função, empresa e aeroporto em que a pessoa trabalha. */
   function extras(p) { p = p || {}; return { funcao: normalize(p.funcao).slice(0, 40), empresa: normalize(p.empresa).slice(0, 60), base: /^S[A-Z]{3}$/.test(p.base || '') ? p.base : '' }; }
   function perfil() { var p = readProfile() || {}, e = extras(p); e.name = get(); return e; }
@@ -60,6 +64,7 @@
       if (antes && antes.syncedAt) profile.syncedAt = antes.syncedAt;
       root.localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
       if (profile.syncedAt) syncToCloud(profile); else syncCloud();   /* aparelho que ainda não leu a conta: lê antes de gravar, para não apagar o que já está lá */
+      avisa();
       return { ok: true, name: name };
     } catch (e) {
       return { ok: false, error: 'Não foi possível salvar neste aparelho. Verifique o armazenamento do navegador e tente novamente.' };
@@ -67,7 +72,7 @@
   }
 
   function readProfile() { try { var p=JSON.parse(root.localStorage.getItem(PROFILE_KEY)||'null'); if(p&&isValid(p.name))return p; } catch(e) {} var n=get(); return n?{name:n,updatedAt:0}:null; }
-  function syncToCloud(profile) { try { var C=root.VOPSCloud; if(C&&typeof C.savePrepostoProfile==='function') C.savePrepostoProfile(profile).then(function(r){ if(r&&r.ok){ var f=readProfile(); if(f&&f.name===profile.name&&f.updatedAt===profile.updatedAt){f.syncedAt=Date.now();root.localStorage.setItem(PROFILE_KEY,JSON.stringify(f));} } }); } catch(e) {} }
+  function syncToCloud(profile) { try { var C=root.VOPSCloud; if(C&&typeof C.savePrepostoProfile==='function') C.savePrepostoProfile(profile).then(function(r){ if(r&&r.ok){ var f=readProfile(); if(f&&f.name===profile.name&&f.updatedAt===profile.updatedAt){f.syncedAt=Date.now();root.localStorage.setItem(PROFILE_KEY,JSON.stringify(f));avisa();} } }); } catch(e) {} }
   function syncCloud() { var C=root.VOPSCloud; if(!C||typeof C.getPrepostoProfile!=='function')return Promise.resolve({ok:false}); return C.getPrepostoProfile().then(juntaNuvem).catch(function(){return {ok:false,localOnly:true};}); }
   /* Vale o perfil salvo por último. Num aparelho que nunca leu a conta, os campos vazios são completados com os da nuvem. */
   function juntaNuvem(remote) {
@@ -76,12 +81,12 @@
     if (!local || !isValid(local.name)) return { ok: false };
     if (r && !local.syncedAt) { x = extras(r); ['funcao', 'empresa', 'base'].forEach(function (k) { if (!local[k] && x[k]) local[k] = x[k]; }); root.localStorage.setItem(PROFILE_KEY, JSON.stringify(local)); }
     if (!r || (Number(local.updatedAt) || 0) > (Number(r.updatedAt) || 0)) syncToCloud(local);
-    else if (!local.syncedAt) { local.syncedAt = Date.now(); root.localStorage.setItem(PROFILE_KEY, JSON.stringify(local)); }
+    else if (!local.syncedAt) { local.syncedAt = Date.now(); root.localStorage.setItem(PROFILE_KEY, JSON.stringify(local)); avisa(); }
     return { ok: true, source: 'local' };
   }
   function guardaDaNuvem(r, antes) {
     var p = Object.assign(extras(r), { name: normalize(r.name), updatedAt: Number(r.updatedAt) || 0, syncedAt: Date.now() }), velho = Object.assign(extras(antes), { name: antes ? antes.name : '' });
-    root.localStorage.setItem(KEY, p.name); root.localStorage.setItem(PROFILE_KEY, JSON.stringify(p));
+    root.localStorage.setItem(KEY, p.name); root.localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); avisa();
     if (p.base && p.base !== velho.base) { try { root.VOPSAero.escolher(p.base); } catch (e) {} }
     /* Configurações aberta: mostra o que chegou, sem mexer em campo que a pessoa está mudando. */
     if (!root.document) return;
@@ -170,7 +175,7 @@
   var api = {
     key: KEY,
     get: get,
-    getName: get,
+    getName: get, daConta: daConta,
     perfil: perfil, extras: extras,
     set: set,
     isValid: isValid,

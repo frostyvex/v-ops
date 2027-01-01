@@ -47,10 +47,10 @@
   function montar(o, ctx) {
     var c = o.contas || {}, agora = ctx.agora;
     return Object.keys(c).map(function (uid) {
-      var x = c[uid] || {}, a = (o.acesso || {})[uid], email = String(x.email || ''), adm = !!ctx.principal(email) || Object.prototype.hasOwnProperty.call(o.admins || {}, email.toLowerCase());
+      var x = c[uid] || {}, pf = (o.perfis || {})[uid] || null, a = (o.acesso || {})[uid], email = String(x.email || ''), adm = !!ctx.principal(email) || Object.prototype.hasOwnProperty.call(o.admins || {}, email.toLowerCase());
       var bl = adm ? '' : a && a.estado === 'banido' ? 'banido' : a && a.estado === 'castigo' && a.ate > agora ? 'castigo' : !a && o.aprovar ? 'espera' : '';
       var q = (o.etiquetas || {})[uid] || {}, vi = (o.vinculos || {})[uid] || null, emp = String(q.empresa || (vi && vi.nome) || ''), eqd = (o.equipe || {})[email], porEmp = !adm && q.paga === 'empresa' && !!slug(emp), mens = (o.mensalidade || {})[porEmp ? 'emp-' + slug(emp) : uid] || null;
-      return { uid: uid, vinc: vi, escolheu: vi && q.empresa && slug(vi.nome) !== slug(q.empresa) ? String(vi.nome || '') : '', equipeEmp: eqd ? String(eqd.emp || 'locatrans') : '', empresa: slug(emp) ? emp : '', porEmp: porEmp, email: email, equipe: Object.prototype.hasOwnProperty.call(o.equipe || {}, email), nome: String(x.nome || '') || email.split('@')[0], adm: adm, eu: uid === ctx.eu, bloqueio: bl, ate: bl === 'castigo' ? a.ate : 0,
+      return { uid: uid, perfil: pf, cargo: String((pf && pf.cargo) || ''), vinc: vi, escolheu: vi && q.empresa && slug(vi.nome) !== slug(q.empresa) ? String(vi.nome || '') : '', equipeEmp: eqd ? String(eqd.emp || 'locatrans') : '', empresa: slug(emp) ? emp : '', porEmp: porEmp, email: email, equipe: Object.prototype.hasOwnProperty.call(o.equipe || {}, email), nome: String(x.nome || '') || email.split('@')[0], adm: adm, eu: uid === ctx.eu, bloqueio: bl, ate: bl === 'castigo' ? a.ate : 0,
         online: !bl && x.on !== false && agora - (x.visto || 0) < ONLINE_MS, visto: x.visto || 0, criado: x.criado || 0, mens: mens, et: adm ? null : etiqueta(mens, new Date(agora)) };
     }).sort(function (a, b) { return (b.online - a.online) || (b.visto - a.visto); });
   }
@@ -82,7 +82,7 @@
 
   /* ───────── desenho ───────── */
   var CSS = '.ct-side{margin-top:10px;padding-top:12px;border-top:1px solid var(--bd)}.ct-side .ni{min-height:48px}.ct-side .ni small{display:block;font-size:13px;font-weight:600;opacity:.85}.ct-side .ni span{text-align:left}' +
-    '.ct-mini{display:flex;align-items:center;gap:9px;padding:4px 16px;font-size:15px;min-width:0}.ct-mini span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ct-mini.off{color:var(--mu)}' +
+    'button.ct-mini{display:flex;width:100%;justify-content:flex-start;text-align:left;min-height:40px;border:0;background:none;box-shadow:none;font-weight:500;align-items:center;gap:9px;padding:4px 14px;font-size:15px;min-width:0}.ct-av{position:relative;flex:none;display:inline-flex}.ct h3 .ct-av{overflow:visible}.ct-av .ct-d{position:absolute;right:-2px;bottom:-2px;width:12px;height:12px;border:2px solid var(--cd);opacity:1;box-shadow:none}button.ct-abre{justify-content:flex-start;text-align:left;width:100%;min-height:44px;padding:0;border:0;background:none;box-shadow:none;gap:12px;font-size:18px;font-weight:700}.ct-abre>span:last-child{overflow:hidden;text-overflow:ellipsis;text-decoration:underline;text-decoration-color:var(--bd);text-underline-offset:4px}.ct-lin{display:grid;grid-template-columns:118px minmax(0,1fr);gap:4px 10px;align-items:center;padding:7px 0;border-top:1px solid var(--bd)}.ct-lin:first-child{border-top:0}.ct-lin>div{display:flex;flex-wrap:wrap;gap:6px}button.ct-t{min-height:40px;padding:5px 14px;box-shadow:none;gap:8px;font-size:15px;text-align:left}button.ct-t svg.i{width:15px;height:15px;opacity:.75}.ct-mini span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ct-mini.off{color:var(--mu)}' +
     '.ct-d{width:10px;height:10px;border-radius:50%;flex:none;background:var(--mu);opacity:.55}.ct-d.on{background:#1fae7a;opacity:1;box-shadow:0 0 0 3px rgba(31,174,122,.22)}' +
     '.ct{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center}.ct h3{margin:0;font-size:18px;display:flex;align-items:center;gap:9px;min-width:0}.ct h3 span{overflow:hidden;text-overflow:ellipsis}.ct .sm{overflow-wrap:anywhere}' +
     '.ct-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ct-t{font-size:14px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--bd);background:var(--sf)}.ct-t.ok{border-color:#1fae7a}.ct-t.perto{border-color:#d98a00;background:rgba(245,158,11,.16)}.ct-t.ruim{border-color:#d43a4a;background:rgba(212,58,74,.14)}' +
@@ -95,17 +95,19 @@
     e._h = h; e.innerHTML = h; [].forEach.call(e.querySelectorAll('details'), function (d) { if (ab.indexOf(ch(d)) >= 0) d.open = true; });
   }
   function ponto(x) { return '<i class="ct-d' + (x.online ? ' on' : '') + '" aria-hidden="true"></i>'; }
+  function rosto(x, t) { return '<span class="ct-av">' + (root.VOPSPerfil ? root.VOPSPerfil.avatar(x.nome, x.perfil, t) : '') + ponto(x) + '</span>'; }
   function botaoMenu(r) { return '<button class="ni" data-n="contas" onclick="nav(\'contas\')"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-user"/></svg><span>Contas<small>' + esc(r.t) + '</small></span></button>'; }
   function pinta() {
     if (!DOC.body) return;
     estilo();
     var ok = admin(), L = ok ? lista() : [], r = resumo(L);
     put('vsn-contas', ok ? '<div class="ct-side">' + botaoMenu(r) + L.filter(function (x) { return !x.bloqueio; }).slice(0, 6).map(function (x) {
-      return '<div class="ct-mini' + (x.online ? '' : ' off') + '" title="' + esc(x.email) + '">' + ponto(x) + '<span>' + esc(x.nome) + (x.online ? '' : ' · ' + esc(visto(x.visto, Date.now()))) + '</span></div>';
+      return '<button class="ct-mini' + (x.online ? '' : ' off') + '" title="' + esc(x.email) + '" onclick="VOPSContas.perfil(\'' + esc(x.uid) + '\')">' + rosto(x, 'p') + '<span>' + esc(x.nome) + (x.online ? '' : ' · ' + esc(visto(x.visto, Date.now()))) + '</span></button>';
     }).join('') + '</div>' : '');
     put('vsh-contas', ok ? botaoMenu(r) : '');
     put('vops-contas-cfg', cartao());
     put('vops-regras-cfg', ok ? cartaoRegras() : '');
+    if (voltar && DOC.getElementById('ct-perfil')) put('ct-perfil', perfilHTML(L.filter(function (x) { return x.uid === voltar; })[0]));
     if (DOC.getElementById('ct-tela')) put('ct-tela', ok ? tela(L, r) : '<div class="cd">Só o administrador vê esta tela.</div>');
   }
   function cartao() { return admin() ? '<div class="cd"><b>Contas</b><p class="sm" style="margin-top:6px">Quem já entrou, quem está online, bloqueio, mensalidade, empresa, uso e erros. Agora: ' + esc(resumo(lista()).t) + '.</p><button class="p" onclick="nav(\'contas\')">Abrir contas</button></div>' : ''; }
@@ -133,7 +135,7 @@
         (x.bloqueio ? '<button class="p" onclick="VOPSContas.liberar(' + u + ')">' + (x.bloqueio === 'espera' ? 'Liberar' : 'Desbloquear') + '</button>' : '') +
         (x.bloqueio === 'banido' ? '' : '<button' + (x.et.k === 'ruim' && !x.bloqueio ? ' class="ct-perigo"' : '') + ' onclick="VOPSContas.bloquear(' + u + ')">' + (x.bloqueio === 'castigo' ? 'Mudar castigo' : 'Bloquear') + '</button>');
     }
-    return '<div class="cd ct"><div><h3>' + ponto(x) + '<span>' + esc(x.nome) + '</span></h3><div class="sm">' + esc(x.email) + '</div><div class="sm">' + (x.online ? '<b>Online agora</b>' : 'Visto ' + esc(visto(x.visto, Date.now()))) + (x.criado ? ' · na lista desde ' + esc(hora(x.criado).slice(0, 5)) : '') + '</div><div class="ct-tags">' + tags.map(function (t) { return '<span class="ct-t ' + t[0] + '">' + esc(t[1]) + '</span>'; }).join('') + '</div></div><div class="ct-b">' + b + '</div></div>';
+    return '<div class="cd ct"><div><h3><button class="ct-abre" title="Abrir o perfil" onclick="VOPSContas.perfil(' + u + ')">' + rosto(x, '') + '<span>' + esc(x.nome) + '</span></button></h3><div class="sm">' + esc((x.cargo ? x.cargo + ' · ' : '') + x.email) + '</div><div class="sm">' + (x.online ? '<b>Online agora</b>' : 'Visto ' + esc(visto(x.visto, Date.now()))) + (x.criado ? ' · na lista desde ' + esc(hora(x.criado).slice(0, 5)) : '') + '</div><div class="ct-tags">' + tags.map(function (t) { return '<span class="ct-t ' + t[0] + '">' + esc(t[1]) + '</span>'; }).join('') + '</div></div><div class="ct-b">' + b + '</div></div>';
   }
   function tela(L, r) {
     if (semRegra) return '<div class="cd w">Falta publicar as regras novas no console do Firebase. Até lá, esta lista fica vazia e nada é bloqueado.</div>';
@@ -245,13 +247,46 @@
 
   /* ───────── ações ───────── */
   function toast(t) { if (root.toast) root.toast(t); }
-  function fecha() { var e = DOC.getElementById('ct-modal'); if (e) e.remove(); }
-  function modal(titulo, h) {
-    fecha(); var o = DOC.createElement('div'); o.id = 'ct-modal'; o.className = 'vops-ov';
-    o.innerHTML = '<div class="cd vops-modal" role="dialog" aria-modal="true" aria-label="' + esc(titulo) + '"><h3 style="margin-top:0">' + esc(titulo) + '</h3>' + h + '<button style="width:100%;margin-top:14px" onclick="VOPSContas.fecha()">Cancelar</button></div>';
+  var voltar = '';   /* perfil aberto: as janelas abertas a partir dele voltam para ele */
+  function tira() { var e = DOC.getElementById('ct-modal'); if (e) e.remove(); }
+  function fecha() { var p = DOC.getElementById('ct-perfil'); tira(); if (voltar && !p) perfil(voltar); else voltar = ''; }
+  function modal(titulo, h, sai) {
+    tira(); var o = DOC.createElement('div'); o.id = 'ct-modal'; o.className = 'vops-ov';
+    o.innerHTML = '<div class="cd vops-modal" role="dialog" aria-modal="true" aria-label="' + esc(titulo) + '"><h3 style="margin-top:0">' + esc(titulo) + '</h3>' + h + '<button style="width:100%;margin-top:14px" onclick="VOPSContas.fecha()">' + (sai || 'Cancelar') + '</button></div>';
     o.addEventListener('click', function (e) { if (e.target === o) fecha(); }); DOC.body.appendChild(o);
   }
   function faz(pr, t) { return pr.then(function () { fecha(); toast(t); }, function () { toast('Não salvei. Confira a internet e se as regras do Firebase estão publicadas.'); }); }
+  /* ── perfil de uma pessoa: cada etiqueta abre a edição dela e depois volta para cá ── */
+  function perfil(uid) {
+    var x = acha(uid); if (!x) { voltar = ''; return; }
+    voltar = uid; modal('Perfil', '<div id="ct-perfil"></div>', 'Fechar'); DOC.querySelector('#ct-modal .cd').classList.add('pf-m'); ligaUso();   /* voos de hoje vêm do resumo de uso */
+    if (root.closeSheet) root.closeSheet();
+    put('ct-perfil', perfilHTML(x));
+  }
+  function perfilHTML(x) {
+    if (!x) return '<p>Esta conta saiu da lista.</p>';
+    var u = "'" + esc(x.uid) + "'", EM = root.VOPSEmpresas, L = naLista(x.empresa), eq = EM && x.vinc && !x.escolheu ? EM.nomes(x.vinc) : [];
+    function et(k, t, f) { return '<button class="ct-t ' + k + '" onclick="VOPSContas.' + f + '(' + u + ')">' + esc(t) + '<svg class="i" aria-hidden="true"><use href="#i-pencil"/></svg></button>'; }
+    function lin(t, h) { return '<div class="ct-lin"><span class="sm">' + t + '</span><div>' + h + '</div></div>'; }
+    var mens = x.et && (x.et.k === 'nada' ? 'Marcar pagamento' : x.et.t + (x.porEmp ? ' (a empresa paga)' : ''));
+    var ac = x.bloqueio === 'banido' ? ['ruim', 'Banida'] : x.bloqueio === 'castigo' ? ['ruim', 'Castigo até ' + hora(x.ate)] : x.bloqueio === 'espera' ? ['perto', 'Esperando você liberar'] : ['ok', 'Liberado'];
+    var outra = x.equipe && x.empresa && idEmp(x.empresa) !== x.equipeEmp;
+    var hj = diaMenos(0), voos = uso ? U.voosDe(Object.keys(uso).map(function (k) { return uso[k]; }).filter(function (y) { return y && y.uid === x.uid && y.dia === hj; })).length : null;
+    return root.VOPSPerfil.banner({ nome: x.nome, email: x.email, tags: [x.cargo], d: x.perfil, voos: voos,
+      extra: '<div class="sm" style="display:flex;align-items:center;gap:8px;margin-top:4px">' + ponto(x) + '<span>' + (x.online ? '<b>Online agora</b>' : 'Visto ' + esc(visto(x.visto, Date.now()))) + (x.eu ? ' · Você' : '') + (x.adm ? ' · Administrador' : '') + '</span></div>' }) +
+      '<div class="pf-i" style="padding-bottom:0"><div>' + lin('Empresa', et(x.empresa ? 'emp' : '', x.empresa || 'Adicionar empresa', 'empresa') + (x.escolheu ? '<span class="ct-t perto">Escolheu: ' + esc(x.escolheu) + '</span>' : '')) +
+      (L && L.equipes.length ? lin('Equipe', eq.length ? eq.map(function (n) { return et('', n, 'empresa'); }).join('') : et('', 'Adicionar equipe', 'empresa')) : '') +
+      (x.et ? lin('Mensalidade', et(x.et.k, mens, 'mensalidade')) + lin('Acesso', et(ac[0], ac[1], 'acesso')) : lin('Mensalidade', '<span class="sm">Administrador não paga</span>')) +
+      lin('Cadastro de passageiros', et(outra ? 'ruim' : x.equipe ? 'ok' : '', x.equipe ? 'Vê o da ' + nomeEmp(x.equipeEmp) : 'Não vê', 'equipe')) + '</div>' +
+      '<button style="width:100%;margin-top:10px" onclick="VOPSContas.irUso(' + u + ')">Ver uso e voos</button></div>';
+  }
+  function acesso(uid) {
+    var x = acha(uid); if (!x || x.adm || x.eu) return;
+    if (!x.bloqueio) return bloquear(uid);
+    var u = "'" + esc(uid) + "'";
+    modal('Acesso de ' + x.nome, '<button class="p" style="width:100%" onclick="VOPSContas.liberar(' + u + ')">Liberar o acesso</button>' + (x.bloqueio === 'banido' ? '' : '<button style="width:100%;margin-top:8px" onclick="VOPSContas.bloquear(' + u + ')">' + (x.bloqueio === 'castigo' ? 'Mudar castigo ou banir' : 'Bloquear') + '</button>'));
+  }
+  function irUso(uid) { tira(); voltar = ''; root.nav('contas'); verUso(uid); }
   function bloquear(uid) {
     var x = acha(uid); if (!x || x.adm || x.eu) return;
     var u = "'" + esc(uid) + "'";
@@ -291,19 +326,20 @@
     return faz(C().empresa(uid, ja ? ja.nome : n, p).then(function () { return mudou ? root.VOPSCloud.vinculo.gravarDe(uid, { emp: L.id, nome: L.nome, equipes: eq, em: Math.max(Date.now(), (Number(v && v.em) || 0) + 1) }) : null; })
       .then(function () { return n && x && x.equipe && x.equipeEmp !== idEmp(n) ? C().equipe(x.email, true, idEmp(n)) : null; }), n ? 'Empresa salva.' : 'Etiqueta de empresa retirada.');
   }
-  function mensEmpresa(s) {
+  function mensEmpresa(s, libera) {
     var e = emps(lista()).filter(function (x) { return x.slug === s; })[0]; if (!e || !e.et) return;
-    modalMens('emp-' + s, e.nome, e, 'Vale para ' + pl(e.pagas, 'pessoa', 'pessoas') + ' desta empresa.');
+    modalMens('emp-' + s, e.nome, e, 'Vale para ' + pl(e.pagas, 'pessoa', 'pessoas') + ' desta empresa.', libera);
   }
   function mensalidade(uid) {
     var x = acha(uid); if (!x) return;
-    if (x.porEmp) return mensEmpresa(slug(x.empresa));
-    modalMens(uid, x.nome, x, '');
+    if (x.porEmp) return mensEmpresa(slug(x.empresa), x);
+    modalMens(uid, x.nome, x, '', x);
   }
-  function modalMens(uid, nome, x, nota) {
-    var u = "'" + esc(uid) + "'", ate = proximo(x.mens, new Date());
+  function modalMens(uid, nome, x, nota, pessoa) {
+    var u = "'" + esc(uid) + "'", ate = proximo(x.mens, new Date()), lib = pessoa && pessoa.bloqueio ? pessoa : null;   /* conta bloqueada: pagar e liberar num toque só */
     modal('Mensalidade de ' + nome, '<p class="sm">' + (nota ? esc(nota) + ' ' : '') + 'Agora: <b>' + esc(x.et.t) + '</b>. O vencimento é todo dia ' + DIA_VENC + '. A etiqueta só avisa: quem bloqueia é você.</p>' +
-      '<button class="p" style="width:100%" onclick="VOPSContas.marcar(' + u + ',\'pago\',\'' + ate + '\')">Pagou: vale até ' + curta(ate, 1) + '</button>' +
+      (lib ? '<button class="p" style="width:100%;margin-bottom:8px" onclick="VOPSContas.marcar(' + u + ',\'pago\',\'' + ate + '\',\'' + esc(lib.uid) + '\')">Pagou, e liberar o acesso' + (nota ? ' de ' + esc(lib.nome) : '') + '</button>' : '') +
+      '<button' + (lib ? '' : ' class="p"') + ' style="width:100%" onclick="VOPSContas.marcar(' + u + ',\'pago\',\'' + ate + '\')">Pagou: vale até ' + curta(ate, 1) + (lib ? ', sem liberar' : '') + '</button>' +
       '<button style="width:100%;margin-top:8px" onclick="VOPSContas.marcar(' + u + ',\'isento\')">Isento, não paga mensalidade</button>' +
       '<button style="width:100%;margin-top:8px" onclick="VOPSContas.marcar(' + u + ',\'aberto\')">Não pagou</button>');
   }
@@ -320,5 +356,6 @@
   return { slug: slug, empresas: empresas, aba: mudaAba, verUso: verUso, filtrar: function (s) { filtro = s; pinta(); }, periodo: function (p) { periodo = p; ligaUso(); pinta(); }, confereRegras: confereRegras, copiarRegras: copiarRegras, abrirFirebase: abrirFirebase, modal: modal, faz: faz, eqEmpresa: eqEmpresa, empresa: empresa, salvarEmpresa: salvarEmpresa, mensEmpresa: mensEmpresa, baixarErros: baixarErros, copiarErros: copiarErros, textoErros: textoErros,
     proximo: proximo, etiqueta: etiqueta, montar: montar, visto: visto, liga: liga, pinta: pinta, abrir: abrir, cartao: cartao, fecha: fecha, bloquear: bloquear, castigar: castigar, mensalidade: mensalidade, aprovar: aprovar, equipe: equipe, poeEquipe: poeEquipe,
     banir: function (u) { return faz(C().banir(u), 'Conta banida.'); }, liberar: function (u) { return faz(C().liberar(u), 'Conta liberada.'); },
-    marcar: function (u, t, ate) { return faz(C().mensalidade(u, t, ate), t === 'pago' ? 'Paga até ' + curta(ate, 1) + '.' : 'Etiqueta salva.'); } };
+    marcar: function (u, t, ate, lib) { return faz(C().mensalidade(u, t, ate).then(function () { return lib ? C().liberar(lib) : null; }), t === 'pago' ? 'Paga até ' + curta(ate, 1) + (lib ? ' e acesso liberado.' : '.') : 'Etiqueta salva.'); },
+    perfil: perfil, acesso: acesso, irUso: irUso };
 });

@@ -1,4 +1,4 @@
-// V-OPS · REGRAS 4.46.0 (se a primeira linha publicada for diferente desta, troque tudo)
+// V-OPS · REGRAS 4.74.0 (se a primeira linha publicada for diferente desta, troque tudo)
 rules_version = '2';
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -78,7 +78,7 @@ service cloud.firestore {
     /* Versão destas regras, para o V-OPS mostrar se as publicadas estão em dia. Só responde à própria versão; não guarda dado nenhum.
        Ao mudar qualquer regra, troque o número aqui e na primeira linha (os dois têm de ser iguais). */
     match /regras/{versao} {
-      allow get: if versao == '4.46.0';
+      allow get: if versao == '4.74.0';
     }
 
     /* Lista da equipe: cada pessoa vê o próprio documento; administradores veem a lista, incluem e tiram pela tela Contas. */
@@ -159,6 +159,29 @@ service cloud.firestore {
         && request.resource.data.upd == request.time
         && request.resource.data.empresa is string && request.resource.data.empresa.size() <= 60
         && request.resource.data.paga in ['pessoa', 'empresa'];
+      allow delete: if false;
+    }
+
+    /* Foto, capa (imagem ou nome de um desenho do app), cargo e endereço da foto do e-mail. Cada conta grava só o próprio; ela e os administradores veem. */
+    match /perfis/{uid} {
+      allow get: if dono(uid) || admin();
+      allow list: if admin();
+      allow create, update: if dono(uid)
+        && request.resource.data.keys().hasOnly(['schema', 'foto', 'capa', 'google', 'cargo', 'upd'])
+        && request.resource.data.schema == 1
+        && request.resource.data.upd == request.time
+        && request.resource.data.foto is string
+        && (request.resource.data.foto == ''
+          || (request.resource.data.foto.size() > 23 && request.resource.data.foto.size() <= 60000
+            && request.resource.data.foto[0:23] == 'data:image/jpeg;base64,'))
+        && request.resource.data.capa is string
+        && (request.resource.data.capa == ''
+          || (request.resource.data.capa.size() <= 20 && request.resource.data.capa.matches('^[a-z]+$'))
+          || (request.resource.data.capa.size() > 23 && request.resource.data.capa.size() <= 90000
+            && request.resource.data.capa[0:23] == 'data:image/jpeg;base64,'))
+        && request.resource.data.google is string && request.resource.data.google.size() <= 500
+        && (request.resource.data.google == '' || request.resource.data.google.matches('^https://[a-z0-9-]+[.]googleusercontent[.]com/.*$'))
+        && request.resource.data.cargo is string && request.resource.data.cargo.size() <= 40;
       allow delete: if false;
     }
 

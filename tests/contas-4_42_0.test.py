@@ -8,7 +8,7 @@ srv=subprocess.Popen(['python3','-m','http.server',PORT],cwd=ROOT,stdout=subproc
 NUVEM="""eu=>{const a=Date.now(),mi=60000,di=864e5,c=(email,nome,v,on)=>({email,nome,visto:a-v,criado:a-9*di,on:on!==false,versao:'4.42.0'});
  const iso=x=>{const d=new Date(a+x*di);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
  const B=window.B={contas:{chefe:c('frostyvex@gmail.com','Geralt de Rivia',0),jinx:c('jinx@zaun.test','Jinx de Zaun',mi),astarion:c('astarion@baldur.test','Astarion',2*mi),chen:c('chen@exo.test','<i data-furo></i>Chen D\\'EXO',50*mi),silco:c('silco@zaun.test','Silco',5*di)},
-  acesso:{silco:{estado:'banido'}},mensalidade:{astarion:{tipo:'pago',ate:iso(20)},chen:{tipo:'pago',ate:iso(-2)},jinx:{tipo:'isento'}},admins:{},equipe:{'jinx@zaun.test':{}},vinculos:{},config:{}},W=[];
+  acesso:{silco:{estado:'banido'}},mensalidade:{astarion:{tipo:'pago',ate:iso(20)},chen:{tipo:'pago',ate:iso(-2)},jinx:{tipo:'isento'}},admins:{},equipe:{'jinx@zaun.test':{}},vinculos:{},perfis:{},config:{}},W=[];
  const avisa=()=>W.forEach(w=>w());
  VOPSCloud._adapter({watchVoos:()=>()=>{},listVoos:async()=>[],getPrefs:async()=>null,setPrefs:async()=>{},getVoo:async()=>({exists:false}),setVoo:async()=>{},getAdmin:async()=>false,marcaConta:async()=>{},
   watchUm:(col,id,cb)=>{const f=()=>cb(B[col][id]||null);W.push(f);setTimeout(f,5);return()=>W.splice(W.indexOf(f),1)},watchLista:(col,cb)=>{const f=()=>cb(B[col]);W.push(f);setTimeout(f,5);return()=>W.splice(W.indexOf(f),1)},
@@ -29,7 +29,7 @@ try:
         if FOTOS: pg.wait_for_timeout(3500); pg.screenshot(path=f'{FOTOS}/{n}.png')
     pg=abre(1280,900,'chefe',2); lat=pg.locator('#vsn-contas')
     ok('menu lateral mostra online e vencida','3 online' in lat.inner_text() and '1 mensalidade vencida' in lat.inner_text(),lat.inner_text())
-    lat.locator('button').click(); pg.wait_for_timeout(200); T=pg.locator('#ct-tela')
+    lat.locator('button.ni').click(); pg.wait_for_timeout(200); T=pg.locator('#ct-tela')
     ok('lista as cinco contas',T.locator('.ct').count()==5); ok('nome com código vira texto',pg.locator('i[data-furo]').count()==0)
     ok('administrador sem botão de bloquear',T.locator('.ct',has_text='Geralt').get_by_text('Bloquear').count()==0)
     ok('não existe botão flutuante cobrindo os botões',pg.locator('#v-drops-launch').count()==0)

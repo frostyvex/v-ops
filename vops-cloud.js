@@ -371,9 +371,9 @@
       watchOffvoos: function (id, cb, onErr) { return onSnapshot(doc(db, 'offvoos', id), function (s) { if (!(s.metadata && s.metadata.hasPendingWrites)) cb(s.exists() ? s.data() : null); }, onErr); },
       setOffvoos: function (id, data) { return setDoc(doc(db, 'offvoos', id), data); },
       /* Contas: presença, bloqueio e etiqueta de mensalidade. A hora é sempre a do servidor. */
-      marcaConta: function (uid, d) {
+      marcaConta: function (uid, d, reserva) {   /* sem o nome de preposto, fica o que já estava; conta nova usa o do e-mail */
         var ref = doc(db, 'contas', uid);
-        return getDoc(ref).then(function (s) { return setDoc(ref, Object.assign({ schema: SCHEMA, criado: s.exists() ? s.data().criado : agora(), visto: agora() }, d)); });
+        return getDoc(ref).then(function (s) { var v = s.exists() ? s.data() : null; return setDoc(ref, Object.assign({ schema: SCHEMA, criado: v ? v.criado : agora(), visto: agora() }, d, { nome: d.nome || (v && v.nome) || reserva || '' })); });
       },
       watchUm: function (col, id, cb, onErr) {
         return onSnapshot(doc(db, col, id), function (s) {
@@ -1331,13 +1331,20 @@
   }
 
   /* ── presença: um sinal a cada 2 minutos com a tela aberta ── */
-  var BATE_MS = 120000, bateAt = 0;
+  var BATE_MS = 120000, bateAt = 0, bateNome = '';
+  /* O nome que a pessoa pôs como preposto. Só vale para a conta aberta: bloqueada ou em troca, não se sabe de quem é o nome do aparelho. */
+  function nomePreposto(u) { try { return st.uid && st.uid === u.uid && root.VOPSPreposto && root.VOPSPreposto.daConta ? root.VOPSPreposto.daConta().slice(0, 100) : ''; } catch (e) { return ''; } }
+  function perfilMudou() {
+    paintChip();
+    try { if (root.VOPSPerfil) root.VOPSPerfil.mudou(); } catch (e) {}
+    if (ac.user && st.uid === ac.user.uid && nomePreposto(ac.user) !== bateNome) bate(true);
+  }
   function bate(on) {
     var u = ac.user;
     if (!u || !u.email || !st.adapter || !st.adapter.marcaConta) return Promise.resolve();
     if (root && root.navigator && root.navigator.onLine === false) return Promise.resolve();
-    bateAt = clock();
-    return st.adapter.marcaConta(u.uid, { email: u.email, nome: String(u.displayName || '').slice(0, 100), versao: String((root && root.VOPS_VERSAO) || '').slice(0, 20), on: on !== false }).catch(function () {});
+    bateAt = clock(); bateNome = nomePreposto(u);
+    return st.adapter.marcaConta(u.uid, { email: u.email, nome: bateNome, versao: String((root && root.VOPS_VERSAO) || '').slice(0, 20), on: on !== false }, String(u.displayName || '').slice(0, 100)).catch(function () {});
   }
   function bateSePreciso() { if (st.uid && clock() - bateAt >= BATE_MS - 5000) bate(true); }
 
@@ -1348,11 +1355,12 @@
     principal: function (e) { return ADMIN_EMAILS.indexOf(String(e || '').toLowerCase()) >= 0; },
     observar: function (cb, onErr) {
       if (!isAdmin() || !st.adapter || !st.adapter.watchLista) return function () {};
-      var o = { contas: null, acesso: {}, mensalidade: {}, admins: {}, equipe: {}, etiquetas: {}, vinculos: {}, aprovar: false }, uns = ['contas', 'acesso', 'mensalidade', 'admins', 'equipe'].map(function (n) {
+      var o = { contas: null, acesso: {}, mensalidade: {}, admins: {}, equipe: {}, etiquetas: {}, vinculos: {}, perfis: {}, aprovar: false }, uns = ['contas', 'acesso', 'mensalidade', 'admins', 'equipe'].map(function (n) {
         return st.adapter.watchLista(n, function (v) { o[n] = v; cb(o); }, onErr);
       });
       uns.push(st.adapter.watchLista('etiquetas', function (v) { o.etiquetas = v; o.semEtiquetas = false; cb(o); }, function () { o.semEtiquetas = true; cb(o); }));   /* regra da 4.43.0: sem ela, o resto da tela continua */
       uns.push(st.adapter.watchLista('vinculos', function (v) { o.vinculos = v || {}; cb(o); }, function () { /* regra da 4.45.0 ainda não publicada */ }));
+      uns.push(st.adapter.watchLista('perfis', function (v) { o.perfis = v || {}; cb(o); }, function () { /* regra da 4.74.0 ainda não publicada: sem foto nem cargo */ }));
       uns.push(st.adapter.watchUm('config', 'acesso', function (d) { o.aprovar = !!(d && d.aprovar === true); cb(o); }, onErr));
       return function () { uns.forEach(function (u) { try { u && u(); } catch (e) {} }); };
     },
@@ -1378,6 +1386,12 @@
     gravar: function (v) { return st.uid && st.adapter && st.adapter.setDocHora ? st.adapter.setDocHora('vinculos', st.uid, v) : Promise.reject(new Error('sem conta')); },
     gravarDe: function (uid, v) { return admGrava('vinculos', uid, v); }
   };
+  /* Foto e cargo da própria conta (tela em vops-perfil.js). */
+  var perfil = {
+    observar: function (cb, onErr) { if (!st.uid || !st.adapter || !st.adapter.watchUm) { onErr(); return; } st.unsub.push(st.adapter.watchUm('perfis', st.uid, cb, onErr)); },
+    gravar: function (d) { return st.uid && st.adapter && st.adapter.setDocHora ? st.adapter.setDocHora('perfis', st.uid, d) : Promise.reject(new Error('sem conta')); }
+  };
+  function telaPerfil(f) { try { if (root && root.VOPSPerfil) root.VOPSPerfil[f](); } catch (e) {} }
   function telaEmpresas(f) { try { if (root && root.VOPSEmpresas) root.VOPSEmpresas[f](); } catch (e) {} }
 
   function onSignedIn(user) {
@@ -1413,6 +1427,7 @@
     paintChip();
     startWatch();
     telaEmpresas('entrou');
+    telaPerfil('entrou');
     setStatus('sync');
     flush();
     setTimeout(function () { reconcile(); }, 1200);
@@ -1676,7 +1691,7 @@
       '<div class="gate-card">' +
       (st.bloq ? bloqueioHTML(st.bloq) + '</div></div>' :
       '<h2>Entrar na sua conta</h2>' +
-      '<p class="sm">O acesso serve para guardar seus voos na nuvem e abrir os mesmos registros em outros aparelhos. Cada conta Google tem o seu próprio espaço. O V-OPS registra uso, voos assumidos e erros para melhorar, sem nomes de passageiros.</p>' +
+      '<p class="sm">O acesso serve para guardar seus voos na nuvem e abrir os mesmos registros em outros aparelhos. Cada conta Google tem o seu próprio espaço. O V-OPS registra nome, foto, uso, voos assumidos e erros para melhorar, sem nomes de passageiros.</p>' +
       (pend
         ? '<div class="w" style="margin-top:12px">A configuração do Firebase ainda não foi preenchida neste site. Enquanto isso, o V-OPS funciona somente neste aparelho.</div>' +
           '<button class="p" style="width:100%;margin-top:12px" disabled>Entrar com Google</button>' +
@@ -1704,6 +1719,7 @@
       DOC.body.appendChild(g);
     }
     telaEmpresas('saiu');
+    telaPerfil('saiu');
     g.innerHTML = gateHTML();
     g.hidden = false;
     DOC.documentElement.dataset.vopsGate = '1';
@@ -1744,12 +1760,13 @@
     if (!DOC) return;
     var host = DOC.getElementById('vops-user');
     if (!host) return;
-    if (!st.user) { host.innerHTML = ''; host.hidden = true; return; }
+    if (!st.user) { host._h = ''; host.innerHTML = ''; host.hidden = true; return; }
     host.hidden = false;
     var u = st.user;
-    var foto = u.photoURL ? '<img src="' + esc(u.photoURL) + '" alt="" width="28" height="28" referrerpolicy="no-referrer">' : '<span class="av">' + esc((u.displayName || u.email || '?').slice(0, 1).toUpperCase()) + '</span>';
-    host.innerHTML = '<button class="uchip" onclick="VOPSCloud.openAccount()" aria-haspopup="dialog" title="' + esc(u.email || '') + '">' + foto +
-      '<span class="un">' + esc((u.displayName || (u.email || '').split('@')[0])) + '</span></button>';
+    var PF = root.VOPSPerfil, nm = PF ? PF.nome() : u.displayName || (u.email || '').split('@')[0], h;
+    h = '<button class="uchip" onclick="VOPSCloud.openAccount()" aria-haspopup="dialog" title="' + esc(u.email || '') + '">' + (PF ? PF.avatar(nm, PF.meu(), 'p') : '') +
+      '<span class="un">' + esc(nm) + '</span></button>';
+    if (host._h !== h) { host._h = h; host.innerHTML = h; }
   }
 
   function openAccount() {
@@ -1759,20 +1776,18 @@
     var ov = DOC.createElement('div');
     ov.id = 'vops-acc';
     ov.className = 'vops-ov';
-    ov.innerHTML = '<div class="cd vops-modal" role="dialog" aria-modal="true" aria-label="Sua conta">' +
-      '<b>Sua conta</b>' +
-      '<div class="acc-h">' + (u.photoURL ? '<img src="' + esc(u.photoURL) + '" alt="" width="44" height="44" referrerpolicy="no-referrer">' : '') +
-      '<div><div>' + esc(u.displayName || '') + '</div><div class="sm">' + esc(u.email || '') + '</div></div></div>' +
-      '<div class="sm" style="margin-top:8px">Estado: <b>' + esc(statusLabel()) + '</b></div>' +
+    ov.innerHTML = '<div class="cd vops-modal pf-m" role="dialog" aria-modal="true" aria-label="Sua conta">' +
+      (root.VOPSPerfil ? root.VOPSPerfil.cartao() : '<div class="pf-i">' + esc(u.email || '') + '</div>') +
+      '<div class="pf-i"><div class="sm" style="border-top:1px solid var(--bd);padding-top:12px">Estado: <b>' + esc(statusLabel()) + '</b></div>' +
       (st.msg ? '<div class="sm">' + esc(st.msg) + '</div>' : '') +
-      '<div class="row" style="margin-top:12px;flex-wrap:wrap">' +
+      '<div class="pf-b">' +
       '<button class="p" onclick="VOPSCloud.flushNow()">Sincronizar agora</button>' +
       '<button onclick="VOPSCloud.exportBackup()">Exportar meus dados</button>' +
       '<button onclick="VOPSCloud.importPick()">Importar backup</button>' +
       '<button onclick="VOPSCloud.askSignOut()">Sair da conta</button>' +
       '</div>' +
       '<button style="width:100%;margin-top:10px" onclick="VOPSCloud.closeAccount()">Fechar</button>' +
-      '</div>';
+      '</div></div>';
     ov.addEventListener('click', function (e) { if (e.target === ov) closeAccount(); });
     DOC.body.appendChild(ov);
   }
@@ -2367,7 +2382,7 @@
     isAdmin: isAdmin, listas: listasLocal, saveListas: saveListas, loadListas: loadListas, limpaAeronaves: limpaAeronaves,
     boot: boot,
     signIn: signIn,
-    contas: contas, empresas: empresas, vinculo: vinculo,
+    contas: contas, empresas: empresas, vinculo: vinculo, perfil: perfil, perfilMudou: perfilMudou, pintaChip: paintChip,
     /* Resumo de uso e erros da própria conta (vops-uso.js). Conta bloqueada não tem st.uid e não envia. */
     uso: { eu: function () { return st.uid || ''; }, dev: deviceId, enviar: function (r) { return st.uid && r.uid === st.uid && st.adapter && st.adapter.setDocHora ? st.adapter.setDocHora('uso', r.uid + '_' + r.dev + '_' + r.dia, r) : Promise.reject(new Error('sem conta')); } },
     offvoos: { estado: function () { return { ligado: ofv.ligado, semRegra: ofv.semRegra }; }, ligar: ofvLigar, enviar: ofvEnviar, observar: ofvObservar },
