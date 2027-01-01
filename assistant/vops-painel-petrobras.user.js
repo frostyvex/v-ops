@@ -3,7 +3,7 @@
 // @namespace    https://frostyvex.github.io/v-ops-painel-petrobras
 // @updateURL    https://frostyvex.github.io/v-ops/assistant/vops-painel-petrobras.user.js
 // @downloadURL  https://frostyvex.github.io/v-ops/assistant/vops-painel-petrobras.user.js
-// @version      1.3.0
+// @version      1.3.1
 // @description  Botão no Painel de voos da Petrobras que manda a lista da tela para o V-OPS. Só lê quando a pessoa clica.
 // @match        https://transporteaereo.petrobras.com.br/*
 // @match        https://frostyvex.github.io/v-ops/*
@@ -22,7 +22,7 @@
    Só o que muda o cabeçalho (@match, @grant) ou a casca exige instalar de novo: aí, e só aí, aumente CASCA nos dois scripts. */
 (async function () {
   'use strict';
-  const NOME = 'petrobras', ARQUIVO = 'vops-painel-petrobras.user.js', MINHA = '1.3.0', CASCA = 1;
+  const NOME = 'petrobras', ARQUIVO = 'vops-painel-petrobras.user.js', MINHA = '1.3.1', CASCA = 1;
   const SITE = 'https://frostyvex.github.io/v-ops/', GUARDA = 'nucleo-' + NOME, MARCA = 'data-nucleo-' + NOME;
   const embutido = function (GM, GM_info, GM_getValue, GM_setValue, GM_deleteValue, GM_addValueChangeListener, window) {
 /*NUCLEO>*/
@@ -31,7 +31,7 @@
    Computador e Android: Tampermonkey. iPhone: Userscripts, que só tem as funções GM.* e não avisa mudanças; por isso o V-OPS também confere ao voltar para a tela. */
 (async function () {
   'use strict';
-  const VERSAO = '1.3.0', ENVIO = 'painel-envio', RESPOSTA = 'painel-resposta', VISTO = 'vops-visto', ABRIU = 'vops-abriu', VALE = 15 * 60 * 1000;
+  const VERSAO = '1.3.1', ENVIO = 'painel-envio', RESPOSTA = 'painel-resposta', VISTO = 'vops-visto', ABRIU = 'vops-abriu', VALE = 15 * 60 * 1000;
   const VOPS = 'https://frostyvex.github.io/v-ops/';
   const le = async function (k, d) { const v = typeof GM_getValue === 'function' ? GM_getValue(k, d) : await GM.getValue(k, d); return v === undefined ? d : v; };
   const grava = async function (k, v) { return typeof GM_setValue === 'function' ? GM_setValue(k, v) : GM.setValue(k, v); };
