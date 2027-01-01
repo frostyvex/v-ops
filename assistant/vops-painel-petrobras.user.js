@@ -3,7 +3,7 @@
 // @namespace    https://frostyvex.github.io/v-ops-painel-petrobras
 // @updateURL    https://frostyvex.github.io/v-ops/assistant/vops-painel-petrobras.user.js
 // @downloadURL  https://frostyvex.github.io/v-ops/assistant/vops-painel-petrobras.user.js
-// @version      1.3.1
+// @version      1.3.2
 // @description  Botão no Painel de voos da Petrobras que manda a lista da tela para o V-OPS. Só lê quando a pessoa clica.
 // @match        https://transporteaereo.petrobras.com.br/*
 // @match        https://frostyvex.github.io/v-ops/*
@@ -22,7 +22,7 @@
    Só o que muda o cabeçalho (@match, @grant) ou a casca exige instalar de novo: aí, e só aí, aumente CASCA nos dois scripts. */
 (async function () {
   'use strict';
-  const NOME = 'petrobras', ARQUIVO = 'vops-painel-petrobras.user.js', MINHA = '1.3.1', CASCA = 1;
+  const NOME = 'petrobras', ARQUIVO = 'vops-painel-petrobras.user.js', MINHA = '1.3.2', CASCA = 1;
   const SITE = 'https://frostyvex.github.io/v-ops/', GUARDA = 'nucleo-' + NOME, MARCA = 'data-nucleo-' + NOME;
   const embutido = function (GM, GM_info, GM_getValue, GM_setValue, GM_deleteValue, GM_addValueChangeListener, window) {
 /*NUCLEO>*/
@@ -31,7 +31,7 @@
    Computador e Android: Tampermonkey. iPhone: Userscripts, que só tem as funções GM.* e não avisa mudanças; por isso o V-OPS também confere ao voltar para a tela. */
 (async function () {
   'use strict';
-  const VERSAO = '1.3.1', ENVIO = 'painel-envio', RESPOSTA = 'painel-resposta', VISTO = 'vops-visto', ABRIU = 'vops-abriu', VALE = 15 * 60 * 1000;
+  const VERSAO = '1.3.2', ENVIO = 'painel-envio', RESPOSTA = 'painel-resposta', VISTO = 'vops-visto', ABRIU = 'vops-abriu', AQUI = 'vops-mesma-janela', VALE = 15 * 60 * 1000;
   const VOPS = 'https://frostyvex.github.io/v-ops/';
   const le = async function (k, d) { const v = typeof GM_getValue === 'function' ? GM_getValue(k, d) : await GM.getValue(k, d); return v === undefined ? d : v; };
   const grava = async function (k, v) { return typeof GM_setValue === 'function' ? GM_setValue(k, v) : GM.setValue(k, v); };
@@ -53,7 +53,11 @@
     new MutationObserver(function () {
       try { const r = JSON.parse(no.getAttribute('data-resposta')); if (r && r.id) grava(RESPOSTA, { id: String(r.id), ok: !!r.ok, msg: String(r.msg || '').slice(0, 300) }); } catch (e) { /* resposta ilegível: o painel avisa que o V-OPS não respondeu */ }
     }).observe(no, { attributes: true, attributeFilter: ['data-resposta'] });
-    new MutationObserver(function () { grava(ABRIU, Date.now()); }).observe(no, { attributes: true, attributeFilter: ['data-abriu'] });
+    new MutationObserver(async function () {
+      const aqui = /^aqui/.test(no.getAttribute('data-abriu') || '');   /* o painel vai abrir na própria janela do V-OPS */
+      await grava(ABRIU, Date.now()); await grava(AQUI, aqui ? Date.now() : 0);
+      if (aqui) no.setAttribute('data-aqui', '1');
+    }).observe(no, { attributes: true, attributeFilter: ['data-abriu'] });
     no.setAttribute('data-script', VERSAO);
     ouve(ENVIO, confere);
     document.addEventListener('visibilitychange', function () { if (document.hidden) grava(VISTO, Date.now()); else confere(); });
@@ -100,7 +104,9 @@
   }
 
   let caixa = null, fala = null, botao = null, espera = 0, atual = '', lendo = false;
+  const naMesma = async function () { return Date.now() - (await le(AQUI, 0)) < 12 * 3600 * 1000; };   /* sem outra janela: fechar esta fecharia o V-OPS */
   async function voltar() {
+    if (await naMesma()) { location.href = VOPS; return; }
     const aberto = Date.now() - (await le(VISTO, 0)) < 20 * 60 * 1000;   /* V-OPS aberto em outra aba: basta fechar esta */
     if (aberto) { try { if (typeof GM !== 'undefined' && typeof GM.closeTab === 'function') await GM.closeTab(); else window.close(); } catch (e) { /* o navegador não deixou fechar */ } await pausa(700); }
     location.href = VOPS;
@@ -124,6 +130,7 @@
       atual = Date.now() + '-' + Math.random().toString(36).slice(2, 8);
       espera = setTimeout(function () { fim(); diz(n + ' voos guardados. Volte ao V-OPS: ele recebe sozinho.', '#86efac', true); }, 2500);
       await grava(ENVIO, { id: atual, ts: Date.now(), texto: tx });
+      if (await naMesma()) { fim(); diz(n + ' voos prontos. Volte ao V-OPS para ele receber.', '#86efac', true); }
     } catch (e) { fim(); diz('Não consegui enviar. Recarregue esta página e tente de novo.', '#fde68a'); }
   }
   async function resposta() {

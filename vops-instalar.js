@@ -66,6 +66,9 @@
   puro.safari = function () {
     return '<a href="x-safari-' + root.location.origin + root.location.pathname + '" style="display:inline-block;box-sizing:border-box;padding:12px 18px;border-radius:12px;background:#5426A8;color:#fff;font:600 15px system-ui;text-align:center;text-decoration:none">Abrir no Safari</a>';
   };
+  /* V-OPS aberto pelo ícone no Firefox: link com target=_blank abre uma janela à parte, que o Firefox não deixa o site fechar (CustomTabWindowFeature
+     ignora o pedido), e "Voltar" abriria um segundo V-OPS dentro dela. Por isso, ali, o Teams e a Petrobras abrem nesta mesma janela. */
+  puro.mesmaJanela = function () { return /Firefox\//i.test(root.navigator.userAgent) && icone(); };
   puro.abrir = abrir; puro.versao = versao; puro.renova = renova;
   return puro;
 });

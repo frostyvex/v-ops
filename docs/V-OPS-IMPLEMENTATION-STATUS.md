@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.95.0)
+# V-OPS · Estado da implementação (4.96.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -396,6 +396,12 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Às vezes o site ignora o endereço do painel e para na página inicial dele (visto pelo Caio no tablet; não reproduzido aqui). A seta do Dashboard marca `data-abriu` na ponte; por até 60 segundos, se a página inicial aparecer, o script toca uma vez no ícone "Painel de Voos" dela. Sem a marca, não leva ninguém.
 - Tablet em pé: o site não mostra Partidas e Chegadas, e o botão Enviar não aparecia. Agora aparece também quando há cartões de voo no endereço do painel.
 - Só o núcleo mudou: quem tem o script 1.2.0 recebe sozinho ao abrir o V-OPS.
+
+## 4.96.0 · Voltar ao V-Ops original pelo ícone do Firefox
+- Caso real (tablet, Firefox, ícone): "Voltar ao V-OPS" abria um segundo V-Ops na janela à parte do Teams. O Firefox do Android ignora `window.close()` ali (código-fonte: `CustomTabWindowFeature`, só trata OPEN).
+- Agora, só no Firefox e só pelo ícone (`VOPSInstalar.mesmaJanela`), o formulário do Teams e o painel da Petrobras abrem na própria janela do V-Ops; voltar ao endereço do site esconde a barra com o X (`WebAppHideToolbarFeature`). Nos outros casos, nada muda.
+- Petrobras 1.3.2: nesse modo não tenta fechar a janela nem espera a resposta do V-Ops, que só recebe na volta, já no Dashboard.
+- Teste: `tests/mesma-janela-4_96_0.test.py`. Falta conferir no tablet.
 
 ## 4.95.0 · "O formulário foi salvo corretamente?" (V-Drops 0.3.19)
 - Pedido do Caio: 3 segundos depois de preencher e anexar, o script pergunta se o formulário foi salvo. Também pergunta 3 segundos depois do toque em Salvar e na página que o Teams abrir em seguida (`PENDING_KEY`, até 1 hora). Se a imagem ficou de fora, não pergunta sozinho antes disso. O script continua sem clicar em Salvar.

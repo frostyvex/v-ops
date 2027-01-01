@@ -385,9 +385,23 @@ main:has(#vod){max-width:1560px;padding-top:20px}
   }
   function temBotao() { return !!(ponte && ponte.getAttribute('data-script')); }
   function dicaPainel() { return '<div style="margin:8px 0">' + btn('ptabre', temBotao() ? 'Abrir o painel e enviar' : 'Enviar com um toque', 'refresh') + '</div>'; }
+  /* Pelo ícone do Firefox: abre nesta janela. Só sai depois que o script confirma que sabe disso, senão o "Voltar" dele fecharia o V-OPS. */
+  function painelAqui() {
+    var ate = Date.now() + 2000; ponte.removeAttribute('data-aqui'); ponte.setAttribute('data-abriu', 'aqui ' + Date.now());
+    (function olha() {
+      if (!ponte.getAttribute('data-aqui')) { if (Date.now() < ate) return setTimeout(olha, 50); ponte.setAttribute('data-abriu', String(Date.now())); root.open(PT, '_blank', 'noopener'); return; }
+      try { root.sessionStorage.setItem(K_VOLTA, String(Date.now())); } catch (e) {}
+      root.location.href = PT;
+    })();
+  }
+  /* Na volta do painel, a página abre do zero: mostra de novo o Dashboard, de onde a pessoa saiu. */
+  function volta() {
+    var t = 0; try { t = Number(root.sessionStorage.getItem(K_VOLTA)); root.sessionStorage.removeItem(K_VOLTA); } catch (e) {}
+    if (t && Date.now() - t < 36e5 && !root.location.hash) root.nav('dash');
+  }
   /* Seta da Petrobras: com o script instalado, abre o painel; sem ele, mostra como instalar neste aparelho. */
   function abrePainel() {
-    if (temBotao()) { if (st.dlg === 'colar') fechar(); ponte.setAttribute('data-abriu', String(Date.now())); root.open(PT, '_blank', 'noopener'); return; }
+    if (temBotao()) { if (st.dlg === 'colar') fechar(); if (root.VOPSInstalar.mesmaJanela()) return painelAqui(); ponte.setAttribute('data-abriu', String(Date.now())); root.open(PT, '_blank', 'noopener'); return; }
     var ua = root.navigator.userAgent, ip = /iPhone|iPad|iPod/i.test(ua) || /Macintosh/i.test(ua) && root.navigator.maxTouchPoints > 1, an = /Android/i.test(ua), ff = /Firefox\//i.test(ua), app = root.navigator.standalone === true || !!(root.matchMedia && root.matchMedia('(display-mode: standalone)').matches);
     var A1 = function (u, t) { return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + t + '</a>'; }, ext = ip ? 'Userscripts' : 'Tampermonkey';
     /* Ícone da tela de início do iPhone: scripts não rodam ali, então nada de passos de instalação. */
@@ -403,7 +417,7 @@ main:has(#vod){max-width:1560px;padding-top:20px}
   }
 
   /* ---------- leitura automática e avisos ---------- */
-  var K_LINK = 'vops_offvoos_link', K_AV = 'vops_avisos_v1', auto = { ts: 0, erro: '', on: false };
+  var K_VOLTA = 'vops_volta_dash', K_LINK = 'vops_offvoos_link', K_AV = 'vops_avisos_v1', auto = { ts: 0, erro: '', on: false };
   function link() { try { var u = root.localStorage.getItem(K_LINK) || ''; return linkOk(u) ? u : ''; } catch (e) { return ''; } }
   function linkOk(u) { return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec\?k=\w{16,}$/.test(u || ''); }
   function avisos(id) { var a = readJson(K_AV, {})[id]; return Array.isArray(a) ? a : []; }
@@ -608,7 +622,7 @@ main:has(#vod){max-width:1560px;padding-top:20px}
     largar: function () { var r = achar(dados()); if (!r || !r.own) return; if (activeId() === r.own.id && root.clr) root.clr(); root.del(r.own.id); render(); }
   };
   if (doc.addEventListener) {
-    ligaPonte();
+    ligaPonte(); root.addEventListener('load', volta);
     doc.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-vod]'); if (!b) { if (e.target.id === 'vod-ov') fechar(); return; } if (acoes[b.dataset.vod]) acoes[b.dataset.vod](b.dataset.arg); });
     doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && st.dlg) fechar(); });
     doc.addEventListener('input', function (e) { if (e.target.id !== 'vod-search') return; st.busca = e.target.value; var p = e.target.selectionStart; render(); var q = doc.getElementById('vod-search'); q.focus(); try { q.setSelectionRange(p, p); } catch (x) {} });
