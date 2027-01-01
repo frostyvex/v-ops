@@ -3,7 +3,7 @@
 // @namespace    https://frostyvex.github.io/vops-assistant
 // @updateURL    https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js
 // @downloadURL  https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js
-// @version      0.3.14
+// @version      0.3.15
 // @description  V-OPS Assistant MODEC: preenchimento assistido e anexo; nunca salva o formulário.
 // @match        https://frostyvex.github.io/v-ops/*
 // @match        https://modec.sharepoint.com/*
@@ -21,7 +21,7 @@
 (async function () {
   'use strict';
 
-  const VERSION = '0.3.14';
+  const VERSION = '0.3.15';
   const STORE_KEY = 'vops-assistant-demo-payload-v1';
   const LIVE_STORE_KEY = 'vops-assistant-live-payload-v1';
   const IMAGE_STORE_KEY = 'vops-assistant-live-image-v1';
@@ -464,7 +464,7 @@
     host.style.cssText = 'position:fixed;z-index:2147483647;right:12px;bottom:12px;width:min(370px,calc(100vw - 24px));';
     const box = host.attachShadow({ mode: 'open' });
     box.innerHTML = `<style>div{background:#211A2E;color:#fff;border:1px solid #A78BFA;border-radius:16px;padding:14px;font:14px/1.45 system-ui,sans-serif;box-shadow:0 12px 36px #0005}p{margin:6px 0 12px}button{min-height:44px;border:0;border-radius:10px;padding:10px 14px;margin-right:8px;font:700 14px system-ui,sans-serif;background:#65DCC0;color:#211A2E}#x{background:#493c59;color:#fff}</style>
-      <div role="status"><b>V-OPS Assistant ${VERSION}</b><p></p><button id="c" type="button">Copiar diagnóstico</button><button id="x" type="button">Fechar</button></div>`;
+      <div role="status"><b>V-Drops ${VERSION}</b><p></p><button id="c" type="button">Copiar diagnóstico</button><button id="x" type="button">Fechar</button></div>`;
     box.querySelector('p').textContent = `Os dados${unit ? ' da ' + unit : ''} chegaram, mas não reconheci esta página como o formulário dela. Se este é o formulário certo, copie o diagnóstico e envie para o suporte do V-OPS.`;
     diagnostic('WARN', 'PÁGINA DO TEAMS', 'Há dados do V-Drops esperando, mas a página não foi reconhecida.', { unit, ...pageAddressInfo() });
     box.getElementById('c').addEventListener('click', async event => {
@@ -532,11 +532,11 @@
       .zoom{position:fixed;inset:0;z-index:2;background:#090611f2;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px}.zoom-bar{flex:none;display:flex;gap:10px}.zoom-box{min-height:0;max-width:100%;overflow:auto;background:#F2F4F7;border-radius:9px;line-height:0}.zoom canvas{display:block;max-width:100%;max-height:calc(100vh - 90px);max-height:calc(100dvh - 90px);cursor:zoom-in}.zoom.real canvas{max-width:none;max-height:none;cursor:zoom-out}
     </style>
     <div class="panel" role="status" aria-live="polite">
-      <div class="head"><span class="brand">V-OPS Assistant</span><span class="beta">V-OPS 0.3.14 · PRODUÇÃO</span></div>
+      <div class="head"><span class="brand">V-Drops</span><span class="beta">V-OPS 0.3.15 · PRODUÇÃO</span></div>
       <div class="body" id="content"><div class="empty">Verificando se há um pacote aguardando…</div></div>
       <div class="foot hidden" id="foot"></div>
     </div>
-    <div class="reopen-wrap hidden" id="reopen-wrap"><button class="reopen" id="reopen" type="button" aria-label="Reexibir V-OPS Assistant">Reexibir</button></div>`;
+    <div class="reopen-wrap hidden" id="reopen-wrap"><button class="reopen" id="reopen" type="button" aria-label="Reexibir V-Drops">Reexibir</button></div>`;
 
   function esc(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({
@@ -700,19 +700,64 @@
   const TEXT_FIELD_LABELS = ['Aeronave', 'Nº Atendimento do Voo', 'Cia Aérea', 'Tipo de Aeronave e Modelo', 'Troca de Passageiros',
     'Descrição do Malote', 'Descrição do No Show', 'Descrição do Material', 'Desembarque', 'Observações'];
 
+  // Enquanto o V-Drops preenche, entrar num campo não pode abrir o teclado do celular ou do tablet: ele ficava
+  // abrindo e fechando a cada campo. inputmode="none" vale para todos os campos da página, também os que o
+  // formulário criar ou trocar no meio do caminho, e volta ao que era no fim.
+  const EDITABLE_SELECTOR = 'input, textarea, [contenteditable]:not([contenteditable="false"])';
+  let keyboardHolds = 0;
+  let releaseKeyboard = null;
+
+  function holdKeyboard() {
+    const previous = new Map();
+    const quiet = element => {
+      if (!element || !element.matches || !element.matches(EDITABLE_SELECTOR)) return;
+      const mode = element.getAttribute('inputmode');
+      if (mode === 'none') return;
+      if (!previous.has(element)) previous.set(element, mode);
+      element.setAttribute('inputmode', 'none');
+    };
+    const quietAll = () => document.querySelectorAll(EDITABLE_SELECTOR).forEach(quiet);
+    const onFocus = event => quiet(event.target);
+    const observer = new MutationObserver(quietAll);
+    // Se o teclado já estava aberto, fecha uma vez só, aqui.
+    const active = document.activeElement;
+    if (active && active.matches(EDITABLE_SELECTOR)) active.blur();
+    quietAll();
+    document.addEventListener('focus', onFocus, true);
+    observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['contenteditable', 'inputmode'] });
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('focus', onFocus, true);
+      // Sai do último campo antes de devolver o teclado; senão ele abriria sozinho no fim.
+      const last = document.activeElement;
+      if (last && previous.has(last)) last.blur();
+      previous.forEach((mode, element) => {
+        if (element.getAttribute('inputmode') !== 'none') return;
+        if (mode == null) element.removeAttribute('inputmode');
+        else element.setAttribute('inputmode', mode);
+      });
+    };
+  }
+
+  async function withoutKeyboard(task) {
+    if (++keyboardHolds === 1) releaseKeyboard = holdKeyboard();
+    try { return await task(); }
+    finally {
+      if (--keyboardHolds === 0) { releaseKeyboard(); releaseKeyboard = null; }
+    }
+  }
+
   // O formulário só guarda o texto quando a pessoa entra no campo e sai dele. Sem isso o texto aparece,
   // mas ao salvar o campo conta como vazio. Aqui fazemos o mesmo gesto; com value, escreve com o campo aberto.
   // Um campo por vez: dois gestos juntos tirariam o foco um do outro.
   let textFieldQueue = Promise.resolve();
   function commitTextField(labelText, control, value) {
-    const run = textFieldQueue.then(() => commitTextFieldNow(labelText, control, value));
+    const run = textFieldQueue.then(() => withoutKeyboard(() => commitTextFieldNow(labelText, control, value)));
     textFieldQueue = run.catch(() => {});
     return run;
   }
 
   async function commitTextFieldNow(labelText, control, value) {
-    const previousMode = control.getAttribute('inputmode');
-    control.setAttribute('inputmode', 'none'); // não abre o teclado do tablet a cada campo
     let current = control, entered = false, left = false;
     const onIn = () => { entered = true; }, onOut = () => { left = true; };
     try {
@@ -736,8 +781,6 @@
     } finally {
       control.removeEventListener('focusin', onIn);
       current.removeEventListener('focusout', onOut);
-      if (previousMode == null) control.removeAttribute('inputmode');
-      else control.setAttribute('inputmode', previousMode);
     }
   }
 
@@ -959,7 +1002,11 @@
   }
 
   // Sem replaceExisting, um campo que já tem outro valor fica como está e entra em "preserved".
-  async function fillAllRequiredFields(fields, replaceExisting = false) {
+  function fillAllRequiredFields(fields, replaceExisting = false) {
+    return withoutKeyboard(() => fillAllRequiredFieldsNow(fields, replaceExisting));
+  }
+
+  async function fillAllRequiredFieldsNow(fields, replaceExisting) {
     const preserved = [];
     const keepExisting = (label, control, wanted) => {
       if (replaceExisting) return false;
@@ -1697,7 +1744,7 @@
 
   function diagnosticText() {
     const header = [
-      `V-OPS Assistant ${VERSION}`,
+      `V-Drops ${VERSION}`,
       `Navegador: ${runtimeBrowser()}`,
       `Dispositivo: ${runtimeDeviceInfo().formFactor}`,
       `Sistema operacional: ${runtimeDeviceInfo().os}`,
@@ -1770,7 +1817,7 @@
     if (!payload) {
       box.innerHTML = `
         <div class="empty">Nenhum pacote V-Drops ou DEMO disponível, ou o pacote expirou. Volte ao V-OPS, abra V-Drops e transfira os dados; para testes, use o V-OPS Beta.</div>
-        <section class="diag" aria-label="Diagnóstico do V-OPS Assistant">
+        <section class="diag" aria-label="Diagnóstico do V-Drops">
           <div class="diag-head"><span>Log de diagnóstico</span><span class="diag-count" id="diag-count">0 eventos</span></div>
           <pre class="diag-log" id="diag-output">Consultando pacote…</pre>
           <div class="diag-actions"><button class="btn secondary" id="copy-log">Copiar log</button><button class="btn secondary" id="clear-log">Limpar log</button></div>
@@ -1801,7 +1848,7 @@
       ? '<div class="actions"><button class="btn secondary" id="capture">Capturar tela do computador</button></div>'
       : '';
     const captureHint = isMobileDevice
-      ? 'No celular: faça a captura de tela pelos botões do aparelho, volte ao formulário e escolha o print em Fotos/Galeria/Arquivos. Depois recorte a parte do desembarque dentro do V-OPS Assistant.'
+      ? 'No celular: faça a captura de tela pelos botões do aparelho, volte ao formulário e escolha o print em Fotos/Galeria/Arquivos. Depois recorte a parte do desembarque dentro do V-Drops.'
       : 'No computador: use “Capturar tela do computador” ou escolha um print salvo. Depois recorte a área do desembarque.';
 
     box.innerHTML = `
@@ -1825,7 +1872,7 @@
       <div class="actions"><button class="btn secondary hidden" id="download-prepared">Baixar PNG para anexar manualmente</button></div>
       <div class="fill-result" id="attach-result">Nenhum print anexado nesta sessão.</div>
       </div>
-      <section class="diag" aria-label="Diagnóstico do V-OPS Assistant">
+      <section class="diag" aria-label="Diagnóstico do V-Drops">
         <div class="diag-head"><span>Log de diagnóstico</span><span class="diag-count" id="diag-count">0 eventos</span></div>
         <pre class="diag-log" id="diag-output">Inicializando diagnóstico…</pre>
         <div class="diag-actions"><button class="btn secondary" id="copy-log">Copiar log</button><button class="btn secondary" id="clear-log">Limpar log</button></div>
@@ -1945,7 +1992,7 @@
       diagnostic('SUCCESS', 'PACOTE', 'Pacote removido do armazenamento.');
       renderedPackage = 'none';
       root.getElementById('clear').classList.add('hidden');
-      box.innerHTML = `<div class="empty">${isLive ? 'Dados do V-OPS removidos do Assistant.' : 'Pacote fictício removido.'} Nenhuma informação foi enviada.</div>`;
+      box.innerHTML = `<div class="empty">${isLive ? 'Dados do V-OPS removidos do V-Drops.' : 'Pacote fictício removido.'} Nenhuma informação foi enviada.</div>`;
     });
     root.getElementById('hide').addEventListener('click', () => {
       root.querySelector('.panel').classList.add('hidden');
@@ -1959,7 +2006,7 @@
     });
   }
 
-  diagnostic('INFO', 'INICIALIZAÇÃO', 'V-OPS Assistant iniciado no formulário do Teams.', {
+  diagnostic('INFO', 'INICIALIZAÇÃO', 'V-Drops iniciado no formulário do Teams.', {
     version: VERSION, manager: handlerName(), browser: runtimeBrowser()
   });
   window.addEventListener('error', event => {

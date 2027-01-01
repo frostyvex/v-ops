@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.84.0)
+# V-OPS · Estado da implementação (4.85.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -332,3 +332,10 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Confere as versões publicadas ao abrir, ao voltar para o app e no máximo a cada 10 minutos.
 - Aviso novo: um `add(...)` em `montar`, com o destino do botão (`#id` de um cartão das Configurações, um `.user.js` ou `recarregar`).
 - Testado em Chromium com os scripts simulados; falta Tampermonkey real, Firefox no Android e iPhone.
+
+## 4.85.0 · O teclado não pisca mais no preenchimento (Assistant 0.3.15)
+- Antes só parte dos campos entrava sem abrir o teclado. Escapavam o preposto, as listas e os campos que o formulário troca por outro ao ganhar foco.
+- `withoutKeyboard`: durante o preenchimento, `inputmode="none"` em todos os campos da página, inclusive os que aparecem no meio. No fim sai do último campo e devolve o que era. O gesto de entrar e sair do campo continua igual; é ele que faz o formulário guardar o texto.
+- Código novo que põe foco em campo do formulário deve passar por `withoutKeyboard`.
+- O painel dentro do formulário passou a se chamar V-Drops. `@name` e `@namespace` ficam iguais, para o Tampermonkey não criar segunda cópia.
+- Teste: `tests/vdrops-teclado-4_85_0.test.py` (Chromium, formulário simulado); falta o teclado real no tablet com Firefox e no celular.
