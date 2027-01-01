@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.65.0)
+# V-OPS · Estado da implementação (4.67.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -241,3 +241,10 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 ## Link do Offvoos automático em dois campos (4.65.0)
 - `ScriptApp.getService().getUrl()`, usado pelo antigo `meuLink`, às vezes devolve um endereço que não abre quando é executado pelo editor do Google. O script agora mostra só a chave (`instalar` ou `minhaChave`), e o URL vem da tela Implantar.
 - O cartão tem um campo para o URL e outro para a chave. O link inteiro, com `?k=`, continua aceito. O que fica salvo não mudou (`vops_offvoos_link`).
+
+## Ver a imagem do desembarque no V-Drops e no formulário (4.67.0 · V-Drops 0.1.13 · Assistant 0.3.14)
+- O V-Drops mostra a imagem do voo num bloco que recolhe, com hora de envio, prazo e toque para ampliar. Ao abrir, ele pergunta ao Assistant (`vops-assistant-get-image`) e mostra a imagem que está mesmo guardada, só se for do voo aberto.
+- No formulário, o painel do Assistant mostra a imagem que está esperando e, depois de anexar, lê de volta o arquivo do campo de anexos e mostra esse arquivo. Desenha em canvas, sem depender de endereço de imagem.
+- Depois de anexar, a imagem continua sendo apagada do Assistant; fica só o voo e a hora (`vops-assistant-live-image-done-v1`, vale 12 horas) para o V-Drops dizer que já foi anexada.
+- Anexada não quer dizer salva: quem salva é a pessoa.
+- Teste: `tests/vdrops-ver-imagem-4_67_0.test.py` (app e formulário falsos, sem rede).
