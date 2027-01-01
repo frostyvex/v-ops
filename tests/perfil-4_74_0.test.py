@@ -49,6 +49,7 @@ try:
     ok('foto nova aparece no topo',pg.locator('#vops-user img[src^="data:image/jpeg"]').count()==1); foto(pg,'1-sua-conta')
     antes=pg.evaluate("B.perfis.chefe.foto"); troca(pg,{'name':'x.png','mimeType':'image/png','buffer':b'isto nao e imagem'}); ok('arquivo que não é imagem é recusado',pg.evaluate("B.perfis.chefe.foto")==antes)
     pg.get_by_text('Editar perfil').click(); pg.fill('#pf-cargo','Rascunho'); pg.locator('[aria-label="Capa Noite"]').click(); pg.wait_for_timeout(200); ok('capa pronta salva sem perder o que foi digitado',pg.evaluate("B.perfis.chefe.capa==='noite'&&B.perfis.chefe.foto!==''") and pg.input_value('#pf-cargo')=='Rascunho')
+    ok('diz o tamanho indicado da capa','900 x 260 pixels' in m.inner_text())
     with pg.expect_file_chooser() as fc: pg.get_by_text('Capa com imagem minha').click()
     fc.value.set_files(IMG); pg.wait_for_timeout(500); ok('capa com imagem própria',pg.evaluate("/^data:image.jpeg/.test(B.perfis.chefe.capa)&&B.perfis.chefe.capa.length<=90000")); pg.locator('[aria-label="Capa Roxo V-Ops"]').click(); pg.wait_for_timeout(200); foto(pg,'1b-editar')
     pg.fill('#pf-nome','Geralt'); m.get_by_text('Salvar',exact=True).click(); ok('pede nome e sobrenome','dois nomes' in pg.locator('#pf-erro').inner_text())
