@@ -377,8 +377,8 @@ body:has(#vod) #v-drops-launch{display:none!important}
   function salvarLink() {
     var u = doc.getElementById('ofv-link').value.trim(), e = doc.getElementById('ofv-st');
     if (u && !linkOk(u)) { e.textContent = 'Esse não é o link completo. Ele termina em /exec?k= e uma chave.'; return Promise.resolve(false); }
-    try { if (u) root.localStorage.setItem(K_LINK, u); else root.localStorage.removeItem(K_LINK); } catch (x) { e.textContent = 'Não foi possível salvar neste aparelho.'; return Promise.resolve(false); }
-    auto.erro = ''; if (!u) { e.textContent = 'Leitura automática desligada neste aparelho.'; return Promise.resolve(true); }
+    try { if (u) root.localStorage.setItem(K_LINK, u); else root.localStorage.setItem(K_LINK, ''); } catch (x) { e.textContent = 'Não foi possível salvar neste aparelho.'; return Promise.resolve(false); }
+    auto.erro = ''; if (!u) { e.textContent = 'Leitura automática desligada na sua conta.'; return Promise.resolve(true); }
     e.textContent = 'Testando…'; return puxar(true).then(function (ok) { var g = P.ler(A.atual().icao, hoje()); e.textContent = ok ? 'Funcionando.' + (g ? ' ' + g.flights.length + ' voos de hoje, lidos às ' + hm(g.ts) + '.' : '') : auto.erro || 'Não deu para testar agora.'; return ok; });
   }
 

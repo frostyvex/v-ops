@@ -49,7 +49,7 @@ try:
     ok('sem atalho de pular para quem não é administrador',pg.get_by_text('Entrar sem a senha').count()==0)
     foto(pg,'1-primeiro-acesso'); pg.fill('#vops-emp-senha','errada'); enviar(pg); ok('senha errada não entra','Senha incorreta' in aviso(pg) and not LS(pg,'loc6_key') and pg.locator(G).is_visible())
     pg.fill('#vops-emp-senha','titan'); enviar(pg); ok('senha certa salva',LS(pg,'loc6_key')=='titan' and LS(pg,'vops_chave_emp')=='locatrans')
-    ok('duas equipes gravadas na nuvem',pg.evaluate("B.vinculos.jinx.equipes.join()")=='modec,sbm'); ok('senha não vai para a nuvem','titan' not in pg.evaluate('JSON.stringify(B)'))
+    ok('duas equipes gravadas na nuvem',pg.evaluate("B.vinculos.jinx.equipes.join()")=='modec,sbm'); ok('senha não vai para nada que o administrador lê','titan' not in pg.evaluate('JSON.stringify(B)'))
     ok('quem atende MODEC vê o passo do V-Drops','Tampermonkey' in pg.inner_text('#vops-emp-passo2')); foto(pg,'2-passo-do-v-drops')
     pg.get_by_text('Entrar no V-OPS').click(); ok('entra',not pg.locator(G).is_visible() and pg.locator('#v-drops-launch').is_visible())
     pg.evaluate("nav('cfg')"); ok('Configurações mostra empresa e equipes','Locatrans · MODEC, SBM' in pg.inner_text('#vops-emp-perfil'))

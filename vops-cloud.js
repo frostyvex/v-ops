@@ -905,7 +905,7 @@
   function ajLocal() { return ajLimpa({ destinos: jget(K_CD, []), equipes: jget(K_EQ, {}), aeroportos: jget(K_AEX, []) }); }
   function ajJunta(base, l, r) {
     var eq = Object.assign({}, l.equipes, r.equipes);
-    if (base) Object.keys(l.equipes).forEach(function (u) { if (chash(l.equipes[u]) !== chash((base.equipes || {})[u])) eq[u] = l.equipes[u]; });
+    if (base) Object.keys(l.equipes).forEach(function (u) { if (chash(l.equipes[u]) !== chash((base.equipes || {})[u] || null)) eq[u] = l.equipes[u]; });
     return ajLimpa({ destinos: r.destinos.concat(l.destinos), equipes: eq, aeroportos: r.aeroportos.concat(l.aeroportos) });
   }
   function ajGrava(m) {
@@ -929,10 +929,63 @@
     }).then(function () { metaBusy.aj = false; if (m && st.uid === uid) { ajGrava(ajJunta(m, ajLocal(), m)); jset(ajKey(uid), m); } }).catch(function (e) { metaBusy.aj = false; handleError(e); });
   }
 
+  /* Senhas da conta (/users/{uid}/meta/senhas), que só a própria pessoa lê: senha da planilha da empresa, link do Offvoos e chaves do DECEA.
+     Aqui fica só a marca (hash) do último valor sincronizado, para saber quem mudou. A da planilha só sobe depois que a planilha a aceita. */
+  var K_OFV = 'vops_offvoos_link', K_AERO = 'vops_aero_keys', segEntrada = false;
+  function segKey(uid) { return 'loc6u_' + uid + '_seg'; }
+  function segTexto(v, n) { return typeof v === 'string' ? v.slice(0, n) : null; }
+  function segLimpa(o) {
+    o = o || {}; var p = o.planilha, a = o.aero, r = {};
+    if (p && typeof p.v === 'string' && p.v && /^[a-z0-9][a-z0-9-]{0,39}$/.test(p.emp)) r.planilha = { emp: p.emp, v: p.v.slice(0, 200) };
+    if (segTexto(o.offvoos, 400) != null) r.offvoos = segTexto(o.offvoos, 400);
+    if (a && typeof a === 'object') r.aero = { redemet: segTexto(a.redemet, 200) || '', aisKey: segTexto(a.aisKey, 200) || '', aisPass: segTexto(a.aisPass, 200) || '' };
+    return r;
+  }
+  function segLocal() { var k = store.get('loc6_key'), l = store.get(K_OFV); return segLimpa({ planilha: k ? { emp: store.get('vops_chave_emp') || 'locatrans', v: k } : null, offvoos: l, aero: jget(K_AERO, null) }); }
+  /* Traz da nuvem o que falta aqui ou o que mudou lá. Um valor trocado neste aparelho e ainda não enviado não é tocado. */
+  function applySeg(remote) {
+    if (!st.uid || !remote) return;
+    var r = segLimpa(remote), l = segLocal(), b = jget(segKey(st.uid), {}) || {}, v = jget('vops_vinculo_v1', null), nova = false;
+    ['offvoos', 'aero'].forEach(function (k) {
+      if (r[k] == null || (l[k] != null && chash(l[k]) !== b[k] && chash(l[k]) !== chash(r[k]))) return;
+      if (l[k] == null || chash(l[k]) !== chash(r[k])) store.set(k === 'aero' ? K_AERO : K_OFV, k === 'aero' ? JSON.stringify(r.aero) : r.offvoos);
+      b[k] = chash(r[k]);
+    });
+    var p = r.planilha, h = p && chash(p);
+    /* Sem senha aqui e a da nuvem é a mesma já conhecida: a pessoa tocou em "Trocar chave"; só volta na próxima entrada. */
+    if (p && !(v && v.emp !== p.emp) && (l.planilha ? chash(l.planilha) === b.planilha || chash(l.planilha) === h : segEntrada || b.planilha !== h)) {
+      if (!l.planilha || chash(l.planilha) !== h) { store.set('loc6_key', p.v); store.set('vops_chave_emp', p.emp); store.del('loc6_since'); store.del('vops_sem_senha'); nova = true; }
+      b.planilha = h;
+    }
+    jset(segKey(st.uid), b);
+    if (nova) try { root.VOPSEmpresas.avaliar(); root.syncNow(); } catch (e) {}
+  }
+  function enviaSeg(campos) {
+    var uid = st.uid;
+    if (!uid || !st.adapter || !st.adapter.updateMeta) return Promise.resolve();
+    return st.adapter.updateMeta(uid, 'senhas', function (remote) {
+      return st.uid !== uid ? null : Object.assign({ schema: SCHEMA, upd: clock(), dev: deviceId() }, segLimpa(remote), campos);
+    }).then(function () { if (st.uid !== uid) return; var b = jget(segKey(uid), {}) || {}; Object.keys(campos).forEach(function (k) { b[k] = chash(campos[k]); }); jset(segKey(uid), b); }).catch(handleError);
+  }
+  function syncSeg() {
+    if (!st.uid) return Promise.resolve();
+    var l = segLocal(), b = jget(segKey(st.uid), {}) || {}, c = {};
+    ['offvoos', 'aero'].forEach(function (k) { if (l[k] != null && chash(l[k]) !== b[k]) c[k] = l[k]; });
+    return Object.keys(c).length ? enviaSeg(c) : Promise.resolve();
+  }
+  /* A planilha respondeu que a senha está certa. */
+  function senhaAceita() { var p = segLocal().planilha; return st.uid && p && chash(p) !== (jget(segKey(st.uid), {}) || {}).planilha ? enviaSeg({ planilha: p }) : Promise.resolve(); }
+  /* No primeiro acesso: busca antes de perguntar. */
+  function trazSenhas() {
+    var uid = st.uid; if (!uid || !st.adapter || !st.adapter.getMeta) return Promise.resolve();
+    return st.adapter.getMeta(uid, 'senhas').then(function (r) { if (st.uid === uid) applySeg(r); }).catch(function () { /* sem internet: segue com o que está no aparelho */ });
+  }
+
   function syncMeta() {
     if (!st.uid || !st.adapter) return Promise.resolve();
+    segEntrada = false;
     var a = pvDirty() ? pushPv() : Promise.resolve();
-    return a.then(function () { return syncCm(); }).then(function () { return syncAj(); });
+    return a.then(function () { return syncCm(); }).then(function () { return syncAj(); }).then(function () { return syncSeg(); });
   }
   var metaTimer = null;
   function scheduleMeta() {
@@ -1036,6 +1089,7 @@
       st.unsub.push(st.adapter.watchMeta(st.uid, 'pv', function (r, pending) { if (!pending && r) applyPvRemote(r); }, handleError));
       st.unsub.push(st.adapter.watchMeta(st.uid, 'cm', function (r, pending) { if (!pending && r) applyCmRemote(r); }, handleError));
       st.unsub.push(st.adapter.watchMeta(st.uid, 'ajustes', function (r, pending) { if (!pending && r) applyAjRemote(r); }, handleError));
+      st.unsub.push(st.adapter.watchMeta(st.uid, 'senhas', function (r, pending) { if (!pending && r) applySeg(r); }, handleError));
       st.unsub.push(st.adapter.watchMeta(st.uid, 'preposto', function (r, pending) { if (!pending && r && r.profile) { try { root.VOPSPreposto.recebe(r.profile); } catch (e) {} } }, handleError));
     }
     startShared();
@@ -1048,7 +1102,7 @@
   }
 
   /* Dados do aparelho que também são de cada conta. Ao entrar outra conta, os da anterior ficam guardados e voltam com ela. */
-  var K_CONTA = ['loc6_key', 'loc6_since', 'vops_avisos_v1', 'vops_preposto_nome', 'vops_preposto_profile_v1', 'vops_vinculo_v1', 'vops_chave_emp', 'vops_sem_senha', 'loc6_cd', 'loc6_eq', 'vops_aero_extra'];
+  var K_CONTA = ['loc6_key', 'loc6_since', 'vops_avisos_v1', 'vops_preposto_nome', 'vops_preposto_profile_v1', 'vops_vinculo_v1', 'vops_chave_emp', 'vops_sem_senha', 'loc6_cd', 'loc6_eq', 'vops_aero_extra', 'vops_offvoos_link', 'vops_aero_keys'];
   function contaKey(uid) { return 'loc6u_' + uid + '_ap'; }
   function dadosConta() { var o = {}; K_CONTA.forEach(function (k) { var v = store.get(k); if (v != null) o[k] = v; }); return o; }
   function trocaConta(uid) {
@@ -1243,7 +1297,7 @@
     trocaConta(uid);
     st.admin = false;
     st.user = user;
-    st.uid = uid;
+    st.uid = uid; segEntrada = true;
     store.set('loc6u_last', uid);
     if (last && last !== uid) wipeLocal();          /* nunca misturar contas */
     hydrateFromMirror(uid);
@@ -2003,7 +2057,7 @@
             if (!internalWrite && st.uid && this === root.localStorage) {
               if (isFlightKey(key)) touch(key.slice(K_FLIGHT.length));
               else if (key === K_PM || key === K_PMD || key === K_CE || key === K_CG) schedulePrefs();
-              else if (key === K_PV || key === K_CM || key === K_CD || key === K_EQ || key === K_AEX) scheduleMeta();
+              else if (key === K_PV || key === K_CM || key === K_CD || key === K_EQ || key === K_AEX || key === K_OFV || key === K_AERO) scheduleMeta();
             }
           } catch (e) {}
           return r;
@@ -2143,6 +2197,7 @@
 
   var api = {
     versao: APP_VER,
+    senhaAceita: senhaAceita, trazSenhas: trazSenhas,
     getPrepostoProfile: getPrepostoProfile, savePrepostoProfile: savePrepostoProfile,
     isConfigured: isConfigured,
     isAdmin: isAdmin, listas: listasLocal, saveListas: saveListas, loadListas: loadListas, limpaAeronaves: limpaAeronaves,

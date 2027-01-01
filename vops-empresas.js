@@ -1,6 +1,6 @@
 /* V-OPS 4.45.0 · Primeiro acesso: empresa, equipe(s) dentro dela e senha da planilha da empresa.
    A lista vem do Firestore (/empresas) e é editada pelo administrador; aqui só existe a empresa de partida.
-   Senha nunca vai para a nuvem nem para o código: fica no aparelho (loc6_key) e quem confere é a planilha da empresa. */
+   A senha nunca vai para o código. Fica no aparelho (loc6_key) e na área da própria pessoa na nuvem; quem confere é a planilha da empresa. */
 (function (root, factory) {
   var api = factory(root);
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -112,14 +112,14 @@
       if (respondeu) avaliar(); else parte();
       redesenha();
     }, function () { if (eu !== seq) return; semRegra = true; l = true; parte(); redesenha(); });
-    var nome = P() && P().syncCloud ? P().syncCloud() : Promise.resolve();
+    var nome = P() && P().syncCloud ? P().syncCloud() : Promise.resolve(), senhas = function () { return n.trazSenhas ? n.trazSenhas() : Promise.resolve(); };
     n.vinculo.observar(function (d) {
       if (eu !== seq) return;
       var r = limpaVinculo(d), v = vinculo(), pr = Promise.resolve();
       /* Espera o perfil da conta: gravar antes faria o nome antigo deste aparelho passar por cima do novo. */
       if (r && (!v || r.em > v.em)) pr = nome.then(function () { if (eu === seq) return gravaLocal(r); }); else if (v && v.em > 0 && (!r || v.em > r.em)) sobe(v);
-      Promise.all([pr, nome]).then(function () { if (eu !== seq) return; m = true; if (respondeu) avaliar(); else parte(); });
-    }, function () { if (eu !== seq) return; nome.then(function () { m = true; parte(); }); });
+      Promise.all([pr.then(senhas), nome]).then(function () { if (eu !== seq) return; m = true; if (respondeu) avaliar(); else parte(); });
+    }, function () { if (eu !== seq) return; nome.then(senhas).then(function () { m = true; parte(); }); });
     setTimeout(fim, 6000);   /* rede lenta: segue com o que está no aparelho */
   }
   function saiu() { seq++; respondeu = false; editando = false; fecha(); }
@@ -156,8 +156,8 @@
     if (R.emp === FORA) h += '<label class="sm" for="vops-emp-outra">Nome da empresa</label><input id="vops-emp-outra" maxlength="60" autocomplete="organization" value="' + esc(R.outra) + '" oninput="VOPSEmpresas.outra(this.value)"><p class="sm">Você já pode usar o V-OPS. A planilha da equipe só funciona depois que o administrador cadastrar a empresa.</p>';
     if (e && e.equipes.length) h += '<fieldset class="emp-eq"><legend class="sm">Quais equipes você atende? Pode marcar mais de uma.</legend>' + e.equipes.map(function (q) { return '<label><input type="checkbox" value="' + q.id + '"' + (R.equipes.indexOf(q.id) >= 0 ? ' checked' : '') + ' onchange="VOPSEmpresas.marca(this.value,this.checked)"><span>' + esc(q.nome) + '</span></label>'; }).join('') + '</fieldset>';
     if (url) {
-      if (ler(K_CHAVE) && chaveEmp() === e.id) h += '<p class="sm">A senha da planilha da ' + esc(e.nome) + ' já está salva neste aparelho.</p>';
-      else h += '<label class="sm" for="vops-emp-senha">Senha da planilha da ' + esc(e.nome) + '</label><input id="vops-emp-senha" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="sm">Peça a senha ao responsável da sua empresa. Só precisa uma vez neste aparelho.</p>' + (admin() ? '<button type="button" onclick="VOPSEmpresas.semSenha()">Entrar sem a senha (só administrador)</button>' : '');
+      if (ler(K_CHAVE) && chaveEmp() === e.id) h += '<p class="sm">A senha da planilha da ' + esc(e.nome) + ' já está salva.</p>';
+      else h += '<label class="sm" for="vops-emp-senha">Senha da planilha da ' + esc(e.nome) + '</label><input id="vops-emp-senha" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="sm">Peça a senha ao responsável da sua empresa. Só precisa uma vez: ela fica guardada na sua conta.</p>' + (admin() ? '<button type="button" onclick="VOPSEmpresas.semSenha()">Entrar sem a senha (só administrador)</button>' : '');
     }
     if (editando) h += '<button type="button" onclick="VOPSEmpresas.cancela()">Voltar sem mudar</button>';
     g('vops-emp-campos').innerHTML = h;
