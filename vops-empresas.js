@@ -192,23 +192,23 @@
         if (r === 'ok') { por(K_CHAVE, senha); por('loc6_since', ''); marcaChave(); } else if (sem) por(K_SEM, v.emp);
         sobe(v); aplica(); aviso(''); if (r === 'ok' && root.syncNow) root.syncNow();
         editando = false;
-        if (usaVDrops(v, lista()) && !assistente()) passo2(); else pronto();
+        if (usaVDrops(v, lista()) && !assistente()) passo2(r === 'ok'); else pronto(r === 'ok');
         return true;
       });
     }).then(function (x) { ocupado = false; b.disabled = false; return x; }, function () { ocupado = false; b.disabled = false; return erro('Não consegui salvar. Tente de novo.'); });
   }
   function assistente() { try { return !!JSON.parse(g('vops-assistant-bridge-v1').getAttribute('data-vops-userscript-ready')).version; } catch (e) { return false; } }
   /* Só para quem preenche o formulário do Teams pelo V-Drops. */
-  function passo2() {
+  function passo2(senhaOk) {
     var cel = /Android|iPhone|iPad|iPod/i.test(root.navigator.userAgent), h = g('vops-emp-passo2');
     g('vops-preposto-gate-title').textContent = 'Preparar o V-Drops'; g('vops-preposto-gate-form').hidden = true; g('vops-preposto-gate-description').hidden = true;
-    h.innerHTML = '<p class="sm">Sua equipe usa o V-Drops, que preenche o formulário do Teams para você.</p>' + (cel ? '<p>Isso é feito no computador. Quando abrir o V-OPS lá, os botões de instalar ficam em <b>Configurações</b>.</p>' : '<div id="vops-emp-ast"></div>') +
+    h.innerHTML = (senhaOk ? '<p role="status" style="margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#dcfce7;color:#14532d"><b>Senha correta ✓</b> Ficou salva na sua conta.</p>' : '') + '<p class="sm">Sua equipe usa o V-Drops, que preenche o formulário do Teams para você.</p>' + (cel ? '<p>Isso é feito no computador. Quando abrir o V-OPS lá, os botões de instalar ficam em <b>Configurações</b>.</p>' : '<div id="vops-emp-ast"></div>') +
       '<button type="button" class="p" onclick="VOPSEmpresas.pronto()">' + (cel ? 'Entendi' : 'Entrar no V-OPS') + '</button>' + (cel ? '' : '<p class="sm">Pode instalar depois: os botões ficam em Configurações.</p>');
     var a = g('vops-emp-ast'); if (!a) return;
     if (root.VDrops && root.VDrops.assistantCard) root.VDrops.assistantCard(a, true);
     else a.innerHTML = '<ol class="emp-passos"><li><a href="https://www.tampermonkey.net/" target="_blank" rel="noopener noreferrer">Instale o Tampermonkey</a> no seu navegador.</li><li><a href="https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js" target="_blank" rel="noopener noreferrer">Instale o V-OPS Assistant</a> e confirme no Tampermonkey.</li></ol>';
   }
-  function pronto() { fecha(); if (root.toast) root.toast('Tudo certo. Bom trabalho!'); }
+  function pronto(senhaOk) { fecha(); if (root.toast) root.toast(senhaOk === true ? 'Senha correta ✓ Bom trabalho!' : 'Tudo certo. Bom trabalho!'); }
 
   /* ───────── Configurações ───────── */
   function resumo() {

@@ -50,6 +50,7 @@ try:
     foto(pg,'1-primeiro-acesso'); pg.fill('#vops-emp-senha','errada'); enviar(pg); ok('senha errada não entra','Senha incorreta' in aviso(pg) and not LS(pg,'loc6_key') and pg.locator(G).is_visible())
     pg.fill('#vops-emp-senha','titan'); enviar(pg); ok('senha certa salva',LS(pg,'loc6_key')=='titan' and LS(pg,'vops_chave_emp')=='locatrans')
     ok('duas equipes gravadas na nuvem',pg.evaluate("B.vinculos.jinx.equipes.join()")=='modec,sbm'); ok('senha não vai para nada que o administrador lê','titan' not in pg.evaluate('JSON.stringify(B)'))
+    ok('avisa que a senha está correta','Senha correta ✓' in pg.inner_text('#vops-emp-passo2'))
     ok('quem atende MODEC vê o passo do V-Drops','Tampermonkey' in pg.inner_text('#vops-emp-passo2')); foto(pg,'2-passo-do-v-drops')
     pg.get_by_text('Entrar no V-OPS').click(); ok('entra',not pg.locator(G).is_visible() and pg.locator('#vsn [data-n=vdrops]').is_visible())
     pg.evaluate("nav('cfg')"); ok('Configurações mostra empresa e equipes','Locatrans · MODEC, SBM' in pg.inner_text('#vops-emp-perfil'))
@@ -61,6 +62,7 @@ try:
 
     pg=abre(390,844,'vi','vi@piltover.test',banco(equipe={'vi@piltover.test':{'emp':'hextech'}}),{'loc6_pm':json.dumps({'ekko':{'n':'Ekko','e':'Zaun','u':5}})})
     pg.fill('#vops-preposto-gate-name','Vi de Zaun'); pg.select_option('#vops-emp-sel','locatrans'); pg.get_by_text('SBM',exact=True).click(); pg.fill('#vops-emp-senha','titan'); foto(pg,'3-celular'); enviar(pg)
+    ok('sem o passo do V-Drops, o aviso da senha aparece ao entrar','Senha correta ✓' in pg.inner_text('body'))
     ok('só SBM: sem passo do V-Drops, no celular',not pg.locator(G).is_visible() and pg.locator('#vsheet [data-n=vdrops]').evaluate("e=>getComputedStyle(e).display")=='none'); pg.wait_for_timeout(3000)
     ok('equipe de outra empresa lê só o cadastro dela e não recebe o que já estava no aparelho',pg.evaluate('PAX.join()')=='le:hextech',pg.evaluate('PAX.join()')); pg.context.close()
 
