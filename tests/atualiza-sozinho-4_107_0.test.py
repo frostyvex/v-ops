@@ -1,5 +1,5 @@
-"""V-OPS 4.106.0: aba em versão velha recarrega quando a nova chega ao navegador; a nova se atualiza sozinha quando ninguém usa. Nada salvo se perde.
-Uso: python3 tests/atualiza-sozinho-4_106_0.test.py <pasta-do-app> [porta] [pasta-de-uma-versao-antiga-de-verdade]"""
+"""V-OPS 4.107.0: aba em versão velha recarrega quando a nova chega ao navegador; a nova se atualiza sozinha quando ninguém usa. Nada salvo se perde.
+Uso: python3 tests/atualiza-sozinho-4_107_0.test.py <pasta-do-app> [porta] [pasta-de-uma-versao-antiga-de-verdade]"""
 import sys,threading,re
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
@@ -40,7 +40,9 @@ with sync_playwright() as pw:
             C.clock.run_for(30000); C.wait_for_timeout(60)
     passa(660,True); C.wait_for_timeout(500); ok('usando o app, não recarrega',ver(C)==V)
     C.evaluate("()=>{const d=document.createElement('div');d.id='v-drops-modal';d.textContent='Ult do Yasuo';document.body.appendChild(d)}"); passa(240); ok('com janela aberta, não recarrega',ver(C)==V)
-    C.evaluate("document.getElementById('v-drops-modal').remove()"); passa(30)
+    C.evaluate("document.getElementById('v-drops-modal').remove()")
+    try: passa(30)
+    except Exception: pass   # recarregou no meio da espera
     try: C.wait_for_function("window.VOPS_VERSAO==='99.0.0'",timeout=8000,polling=200)
     except Exception: pass
     C.wait_for_timeout(300); ok('parado 3 min, atualiza sozinho',ver(C)=='99.0.0',ver(C)); ok('e a fila continua lá',C.evaluate(G)==antes)

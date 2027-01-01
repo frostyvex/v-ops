@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.106.0)
+# V-OPS · Estado da implementação (4.107.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -304,10 +304,10 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Conexões explica a instalação pelo Userscripts (extensão no Safari, página de código, ícone ao lado do endereço). Pelo ícone da tela de início, manda abrir no Safari, porque ali o iPhone não roda scripts.
 - O Userscripts roda o código com `Function()`, como a casca, e só entrega `GM.*`. Teste imitado no Chromium: `tests/scripts-iphone-4_93_0.test.py`.
 
-## 4.106.0 · Atualização sozinha
-- Ao entrar, o sw.js novo pergunta a versão a cada aba aberta do navegador; a que não responde é anterior à 4.106.0 e recarrega (`renovaAntigas`). Aparelho em que só há aba velha aberta muda quando o navegador conferir o sw.js (ao abrir o V-OPS, ou em até cerca de um dia).
+## 4.107.0 · Atualização sozinha
+- Ao entrar, o sw.js novo pergunta a versão a cada aba aberta do navegador; a que não responde é anterior à 4.107.0 e recarrega (`renovaAntigas`). Aparelho em que só há aba velha aberta muda quando o navegador conferir o sw.js (ao abrir o V-OPS, ou em até cerca de um dia).
 - Daí em diante a página se atualiza sozinha (`autoAtualiza`, vops-pendencias.js): versão nova publicada, sem uso por 3 min ou 1 min fora da tela, sem janela aberta; volta para a mesma tela.
-- Recarregar não sai da conta nem mexe na fila de envio. Teste: `tests/atualiza-sozinho-4_106_0.test.py`.
+- Recarregar não sai da conta nem mexe na fila de envio. Teste: `tests/atualiza-sozinho-4_107_0.test.py`.
 
 ## 4.105.0 · Menos leituras e gravações no Firebase
 - Voos: o aparelho guarda até quando já viu (`loc6u_{uid}_v`) e escuta só `upd >` esse momento menos 2 h. Lê todos na primeira vez, uma vez por semana e quando falta algum que já tinha vindo. Antes, cada abertura depois de 30 min parado lia todos os voos. `listVoos` tem de usar a mesma consulta da escuta: assim a conferência não gasta leitura. Na consulta parcial, `removed` não é exclusão.
@@ -464,3 +464,10 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 
 ## 4.98.0 · Voltar do Teams pelo ícone do Firefox (V-Drops 0.3.20)
 - O V-OPS manda no pacote `meta.janelaComX` (Firefox pelo ícone). Nesse caso o script não tenta fechar nem abre o V-OPS na janela do Teams: diz para tocar no X, e o V-OPS original está atrás. Nos outros casos, o botão segue igual.
+
+## 4.106.0 · Decolagem e pouso com a hora do voo no formulário do Teams (V-Drops 0.3.21)
+- Caso real (MV27, 01/01/2027): o relatório ficou com a hora do preenchimento em Decolagem e Pouso. O formulário novo já abre com a hora atual nesses dois campos (padrão `[today]` em 14 das 15 listas; só a MV33 não tem), e o script tratava isso como algo digitado pela pessoa e não trocava. "Data e Horário do Voo" abre vazio e sempre saiu certo.
+- `automaticDates`: em formulário novo, a data que não mudou desde antes do primeiro toque da pessoa, ou decolagem igual ao pouso, é automática e recebe a hora do voo. O que a pessoa digitou continua preservado. Em registro já salvo, nada é trocado sem pedir.
+- No fim, o script relê as datas; se alguma não ficou com a hora do voo, avisa para conferir. Sem horário no V-OPS, avisa que o formulário pôs a hora de agora.
+- O campo de data do Teams guarda o texto assim que ele muda (lido no código da página); não precisa de foco nem de Enter.
+- Teste: `tests/vdrops-horarios-4_106_0.test.py`.
