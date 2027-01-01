@@ -9,7 +9,7 @@ Documento central do que o prompt unificado pediu. Atualize a cada versão.
 | Offvoos | PARCIAL | Colar a página (todos) ou leitura automática por `apps-script-offvoos.gs` na conta Google do dono (uso pessoal). Para a equipe, depende do Offvoos (termos: "Para integrações em produção, entre em contato"). |
 | Avisos do Offvoos nos voos assumidos | PRONTO | `VOPSProgramacao.mudancas`. Só com o app aberto; compara cada leitura com a anterior. |
 | Perfil da pessoa | PRONTO | `preposto.js`: nome (obrigatório), função, empresa e aeroporto. |
-| Painel Petrobras | PRONTO | Complemento do Offvoos: colar a página ou, no computador, um clique no botão do Tampermonkey (4.73.0). Sem leitura automática: falta autorização da Petrobras. |
+| Painel Petrobras | PRONTO | Complemento do Offvoos: colar a página ou um toque no botão do script, no computador e no celular (4.75.0). Sem leitura automática: falta autorização da Petrobras. |
 | METAR/TAF (REDEMET) | PARCIAL | Código pronto pela documentação; **não testado com chave real**. Dá para colar a mensagem. |
 | NOTAM (AISWEB) | PARCIAL | Idem: falta chave e senha. |
 | Situação da aeronave e risco de atraso | PRONTO | Usa a programação colada; 30 a 40 min em solo após o pouso. |
@@ -296,3 +296,9 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Ponte: elemento `#vops-painel-ptbr` (`data-envio`, `data-resposta`, `data-script`) em `vops-dashboard.js`. A leitura é a mesma do texto colado (`parsePetrobras`): confere e completa, nunca troca o Offvoos.
 - A aba Chegadas é recusada. Instalar: Dashboard, Colar, "instale o botão do painel".
 - Testado em Chromium com o gerenciador de scripts simulado; falta o Tampermonkey real.
+
+## 4.75.0 · Painel da Petrobras também no celular
+- Seta "Petrobras" no Dashboard: com o script, abre o painel; sem ele, mostra a instalação do aparelho (Tampermonkey no computador e no Firefox do Android; Userscripts no Safari do iPhone).
+- No celular o site mostra uma versão sem o aeroporto e com parte dos voos; copiar e colar não serve. No toque em "Enviar", o script troca a marca `phone` por `desktop` no `body`, o próprio site busca a lista mais uma vez e desenha a tabela completa. Não desfaz, para o site não buscar de novo.
+- iPhone não avisa mudanças no armazenamento: o V-OPS confere ao voltar para a tela. "Voltar ao V-OPS" fecha a aba do painel quando o V-OPS está em outra.
+- Testado em Chromium imitando celular, com o painel real; falta Firefox no Android e Safari no iPhone de verdade.
