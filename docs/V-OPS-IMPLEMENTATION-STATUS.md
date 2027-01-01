@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.54.0)
+# V-OPS · Estado da implementação (4.55.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -157,3 +157,11 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Início, menu lateral e Configurações em blocos com título. Unidades em linhas que abrem. Um só seletor Modec | Locatrans (`.segd`).
 - V-Drops e colar imagem seguem o modo claro ou escuro; campos com nome legível (`ROTULO` em `v-drops.js`). Os nomes técnicos enviados ao Assistant não mudaram.
 - Teste: `tests/visual-4_54_0.test.py`. Só Chromium; Safari, Firefox e aparelho real dependem de teste manual.
+
+## Fechar tocando fora (4.55.0)
+
+- Um só lugar no `index.html` fecha qualquer janela quando a pessoa toca fora da caixa. Usa o botão Fechar ou Cancelar da própria janela.
+- Não fecha se algo foi digitado ou marcado e se perderia: mostra um aviso. No V-Drops não há essa trava, porque lá nada é digitado.
+- Janela nova: classe `vops-ov` ou atributo `data-fora`. As telas de entrada e de preposto não fecham assim, de propósito.
+- Na escolha entre duas versões de um voo, tocar fora não decide nada; o aviso continua na tela.
+- Teste: `tests/fechar-fora-4_55_0.test.py`.

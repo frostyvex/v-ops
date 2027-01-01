@@ -8,21 +8,21 @@
 ["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(x){x.preventDefault()},{passive:false})});
 document.addEventListener("touchmove",function(x){if(x.touches&&x.touches.length>1)x.preventDefault()},{passive:false});
 document.addEventListener("dblclick",function(x){x.preventDefault()},{passive:false});</script>
-<script src="versao.js?v=4.54.0"></script>
+<script src="versao.js?v=4.55.0"></script>
 <script src="firebase-config.js"></script>
 <script src="preposto.js"></script>
-<script src="vops-empresas.js?v=4.54.0"></script>
-<script src="./vops-diagnostics.js?v=4.54.0" defer></script>
-<script src="./v-drops.js?v=4.54.0" defer></script>
+<script src="vops-empresas.js?v=4.55.0"></script>
+<script src="./vops-diagnostics.js?v=4.55.0" defer></script>
+<script src="./v-drops.js?v=4.55.0" defer></script>
 <script src="desembarque-imagem.js"></script>
 <script src="planilha-operacional.js"></script>
-<script src="vops-programacao.js?v=4.54.0"></script>
-<script src="vops-aero.js?v=4.54.0"></script>
-<script src="vops-tempo.js?v=4.54.0"></script>
-<script src="vops-cadastro.js?v=4.54.0"></script>
-<script src="vops-dashboard.js?v=4.54.0"></script>
-<script src="vops-uso.js?v=4.54.0"></script>
-<script src="vops-contas.js?v=4.54.0"></script>
+<script src="vops-programacao.js?v=4.55.0"></script>
+<script src="vops-aero.js?v=4.55.0"></script>
+<script src="vops-tempo.js?v=4.55.0"></script>
+<script src="vops-cadastro.js?v=4.55.0"></script>
+<script src="vops-dashboard.js?v=4.55.0"></script>
+<script src="vops-uso.js?v=4.55.0"></script>
+<script src="vops-contas.js?v=4.55.0"></script>
 <script>try{if(window.VOPS_FIREBASE&&VOPS_FIREBASE.apiKey)document.documentElement.dataset.vopsGate='1'}catch(e){}</script>
 <style>
 /* ═══ V-OPS 1.1 · IDENTIDADE VISUAL (glassmorphism com moderação) ═══
@@ -520,7 +520,7 @@ animation:vopsSplashOut .01s linear 9s forwards}
 .cm22-act button{flex:1 1 0;min-width:0;min-height:42px;padding:6px 6px;font-size:clamp(12px,3.4vw,14px);gap:5px;white-space:nowrap}
 .cm22-act svg{width:16px;height:16px;flex:none}
 
-/* V-OPS 4.54.0 · editor do modelo mestre de desembarque */
+/* V-OPS 4.55.0 · editor do modelo mestre de desembarque */
 .vops-disemb-image-preview{display:block;width:100%;max-width:620px;height:auto;margin:14px auto 8px;border:1px solid var(--bd);border-radius:14px;background:#F2F4F7;box-shadow:var(--sh2)}
 .vops-disemb-image-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .vops-disemb-image-actions button{flex:1 1 180px}
@@ -848,10 +848,10 @@ const hhmm=x=>{x=((x%1440)+1440)%1440;return pad(Math.floor(x/60))+':'+pad(x%60)
 function b1t(){const m=S.m,M=S.man,u=UN[m.unit]||['','',''],mo=(fixAC(),AC[m.prefix]),nm=[...M.ns.sel.slice().sort((a,b)=>a-b).map(i=>S.ida[i].n),...M.ns.tx.split('\n').map(x=>x.trim()).filter(Boolean)];
  return `Detalhes do voo ${u[0]}${u[1]?' - '+u[1]:''}\n\nVoo de: ${voo(m)}\nAtendimento: ${m.atend}\nCia aérea: ${m.cia}\nAeronave: ${m.prefix}\nModelo: ${mo?mo[0]:'S92-A / AW189 / AW139 / H175'}\nCheck-in: ${M.ci}\nTroca: ${M.troca}\nNo-show: ${M.ns.on?'Sim':'Não'}${M.ns.on&&nm.length?'\n'+nm.join('\n'):''}\nMaterial RT: ${M.rt.on?'Sim':'Não'}${M.rt.on&&M.rt.tx.trim()?'\n'+M.rt.tx.trim():''}\nMalote: ${M.ml.on?'Sim':'Não'}${M.ml.on&&M.ml.tx.trim()?'\n'+M.ml.tx.trim():''}`}
 function relData(id){const o=S;try{S=JSON.parse(localStorage.getItem('loc6_'+id));S.modec=modT();window.RP='';rp();const u=UN[S.m.unit],p=pouso();return {s:S.man?b1t():'',r:window.RP||'',d:u&&u[2]&&p?hhmm(hm(p)-hm(u[2])):''}}catch(e){return {s:'',r:'',d:''}}finally{S=o}}
-function rel(id){const d=relData(id),canPlanilha=!!opPlanilhaRecord(id),ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99;display:flex;align-items:center;justify-content:center;padding:12px';
+function rel(id){const d=relData(id),canPlanilha=!!opPlanilhaRecord(id),ov=document.createElement('div');ov.dataset.fora='';ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99;display:flex;align-items:center;justify-content:center;padding:12px';
  const planilhaBtn=canPlanilha?'<button type="button" class="op-planilha-quick" id="op-planilha-copy-report" title="Copiar linha para a planilha" aria-label="Copiar linha para a planilha"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M9 3v18M15 3v18M3 9h18M3 15h18"></path></svg></button>':'';
  ov.innerHTML=`<div class="cd" style="max-width:640px;width:100%;max-height:calc(90vh / var(--z,1));overflow:auto"><div class="op-planilha-report-head"><b>Relatório do voo</b>${planilhaBtn}</div>${canPlanilha?'<div class="sm" style="margin:6px 0">O botão quadrado copia os dados deste atendimento nas 14 colunas da planilha operacional.</div>':''}<div class="sm" style="margin:6px 0">Horário de decolagem do voo (calculado a partir do pouso; corrija se precisar)</div><input id="dc" class="big" type="time" value="${E(tv(d.d))}" placeholder="HH:MM"><pre id="rt"></pre>${canPlanilha?opPlanilhaReportCard(id):''}<div class="row"><button class="p" id="cb">Copiar relatório</button><button id="xb">Fechar</button></div><button id="fb2" style="width:100%;margin-top:8px"></button></div>`;
- document.body.appendChild(ov);const up=()=>{$('#rt').textContent=`Decolagem: ${$('#dc').value}\n\n${d.s}${d.r?'\n\n'+d.r:''}`};up();$('#dc').oninput=up;$('#cb').onclick=()=>cpy($('#rt').textContent);$('#xb').onclick=()=>ov.remove();const q=ov.querySelector('#op-planilha-copy-report');if(q)q.onclick=()=>opPlanilhaCopyById(id);
+ document.body.appendChild(ov);const up=()=>{$('#rt').textContent=`Decolagem: ${$('#dc').value}\n\n${d.s}${d.r?'\n\n'+d.r:''}`};up();$('#dc').oninput=up;$('#cb').onclick=()=>{cpy($('#rt').textContent);$('#dc').defaultValue=$('#dc').value};$('#xb').onclick=()=>ov.remove();const q=ov.querySelector('#op-planilha-copy-report');if(q)q.onclick=()=>opPlanilhaCopyById(id);
  const isFin=()=>{try{return !!(JSON.parse(localStorage.getItem('loc6_'+id))||{}).fin}catch(e){return false}};
  const paintFb=()=>{const f=isFin();$('#fb2').textContent=f?'🔓 Reabrir este voo':'🔒 Finalizar este voo';$('#fb2').className=f?'':'p'};
  paintFb();$('#fb2').onclick=()=>{toggleFinById(id);paintFb()}}
@@ -1486,7 +1486,7 @@ function fixAC(){const m=S.m;if(m&&m.nmod&&!AC[m.prefix])AC[m.prefix]=[m.nmod,m.
 function nAC(k,v){v=v.trim();S.m[k]=v;if(k==='ncia'&&v&&!S.m.cia){S.m.cia=v;S.m.ciaSrc='digitado'}fixAC();save();st()}
 function toast(m){if(window.VOPSUso)VOPSUso.aviso(m);let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;z-index:200;opacity:0;transition:opacity .2s;max-width:90%;text-align:center';document.body.appendChild(t)}t.textContent=m;t.style.opacity=1;clearTimeout(t._t);t._t=setTimeout(()=>{t.style.opacity=0},2200)}
 function legacy(s){try{const a=document.createElement('textarea');a.value=s;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;width:2em;height:2em;min-height:0;padding:0;border:0;opacity:0;font-size:16px';document.body.appendChild(a);a.focus({preventScroll:true});a.select();a.setSelectionRange(0,s.length);const ok=document.execCommand('copy');a.remove();return ok}catch(e){return false}}
-function manual(s){const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:150;display:flex;align-items:center;justify-content:center;padding:12px';
+function manual(s){const ov=document.createElement('div');ov.dataset.fora='';ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:150;display:flex;align-items:center;justify-content:center;padding:12px';
 ov.innerHTML='<div class="cd" style="max-width:640px;width:100%"><b>Copiar texto</b><div class="sm" style="margin:6px 0">O navegador bloqueou a cópia automática. Toque em Copiar ou em Compartilhar e escolha "Copiar".</div><textarea id="mx" readonly style="min-height:200px;font-size:16px"></textarea><div class="row" style="margin-top:8px"><button class="p" id="m1">Copiar</button><button id="m2">Compartilhar</button><button id="m3">Fechar</button></div></div>';
 document.body.appendChild(ov);const x=ov.querySelector('#mx');x.value=s;x.focus();x.select();
 ov.querySelector('#m1').onclick=()=>{x.focus();x.select();x.setSelectionRange(0,s.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}ok?(toast('Copiado ✓'),ov.remove()):toast('Não copiou. Use Compartilhar ou segure no texto.')};
@@ -1775,7 +1775,7 @@ async function carregarApiVDrops(){
  if(window.__vopsVDropsLoading)return window.__vopsVDropsLoading;
  window.__vopsVDropsLoading=new Promise((resolve,reject)=>{
   const base=new URL('./',location.href);
-  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.54.0');src.searchParams.set('retry',String(Date.now()));
+  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.55.0');src.searchParams.set('retry',String(Date.now()));
   const script=document.createElement('script');script.src=src.href;script.async=true;
   window.VOPSDiagnostics?.log('INFO','V-DROPS','Tentando carregar o módulo de integração.',{file:src.pathname});
   script.onload=()=>{if(window.VDrops&&typeof window.VDrops.sendImage==='function'){window.VOPSDiagnostics?.log('SUCCESS','V-DROPS','Módulo carregado sob demanda.',{version:window.VDrops.version||'unknown'});resolve(window.VDrops)}else{const error='O arquivo v-drops.js foi carregado, mas não registrou a API. Verifique se o arquivo corresponde à versão do index.html.';window.VOPSDiagnostics?.log('ERROR','V-DROPS',error,{file:src.pathname});reject(new Error(error))}};
@@ -1889,7 +1889,7 @@ if(SYNC_URL){setTimeout(syncNow,1200);setInterval(()=>{if(document.visibilitySta
 /* ══ COMPARTILHAR: abre a folha de compartilhamento do aparelho com o texto pronto ══ */
 async function wa(t){t=String(t||'');try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}cpy(t);toast('Compartilhar indisponível aqui. Texto copiado.')}
 /* ══ APP INSTALÁVEL / OFFLINE (PWA): só funciona quando a página está num endereço https (GitHub Pages). ══ */
-try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js?v=4.54.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js?v=4.55.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
 /* ══ SEÇÃO 22 · V-OPS 1.1 · CAMADA VISUAL (menu, cabeçalho, ícones e telas de apoio)
    SÓ apresentação e navegação. Chama funções que já existiam (lista, rst, tab, novo, freeMd, freeLo, rev, theme,
    syncCard, learnedCard). NÃO toca em leitura de manifesto, check-in, status, desembarque, regras, cálculos,
@@ -2087,6 +2087,15 @@ function decorate(){document.querySelectorAll('button').forEach(decBtn);
 const refreshUI=()=>{try{decorate();navSync()}catch(e){}};
 buildNav();themeUI();zoomUI();tick();net();setInterval(tick,15000);addEventListener('online',net);addEventListener('offline',net);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+/* Tocar fora da caixa fecha qualquer janela, pelo mesmo caminho do botão Fechar ou Cancelar dela. Se a pessoa digitou algo que se perderia, não fecha e avisa.
+   O toque precisa começar e terminar fora: arrastar para selecionar texto não fecha. Janela nova: usar a classe vops-ov ou o atributo data-fora. Telas de entrada e de preposto ficam de propósito sem isso. */
+(function(){const J='.vops-ov,.vod-ov,#v-drops-modal,#v-drops-paste-modal,#vops-diag-panel,[data-fora]';let ini=null;
+ const mudou=o=>!o.matches('#v-drops-modal')&&[...o.querySelectorAll('input,textarea,select')].some(e=>!e.readOnly&&!e.disabled&&(e.tagName==='SELECT'?[...e.options].some(x=>x.defaultSelected)&&!e.selectedOptions[0]?.defaultSelected:/^(checkbox|radio)$/.test(e.type)?e.checked!==e.defaultChecked:e.value!==e.defaultValue));
+ document.addEventListener('pointerdown',e=>{ini=e.target},true);
+ document.addEventListener('click',e=>{const o=e.target;if(!o.matches||!o.matches(J))return;e.stopImmediatePropagation();if(ini!==o)return;
+  if(mudou(o)){toast('Você mudou algo aqui. Salve ou toque em Fechar ou Cancelar.');return}
+  if(o.id==='vops-cf'){VOPSCloud.closeConflict();return}
+  const b=[...o.querySelectorAll('button')].find(x=>/^(Fechar|Cancelar|Agora não|Entendi)$/.test(x.textContent.trim()));if(b)b.click()},true)})();
 try{new MutationObserver(refreshUI).observe(document.body,{childList:true,subtree:true})}catch(e){}
 /* Estado "carregando" da sincronização (só visual: liga/desliga um atributo enquanto o envio acontece). */
 (function(){const o=syncNow;syncNow=async function(){document.documentElement.dataset.sync='1';try{return await o.apply(this,arguments)}finally{delete document.documentElement.dataset.sync}}})();
