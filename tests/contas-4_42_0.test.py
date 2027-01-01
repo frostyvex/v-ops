@@ -29,7 +29,7 @@ try:
         if FOTOS: pg.wait_for_timeout(3500); pg.screenshot(path=f'{FOTOS}/{n}.png')
     pg=abre(1280,900,'chefe',2); lat=pg.locator('#vsn-contas')
     ok('menu lateral mostra online e vencida','3 online' in lat.inner_text() and '1 mensalidade vencida' in lat.inner_text(),lat.inner_text())
-    lat.locator('button').click(); pg.wait_for_timeout(200); T=pg.locator('#ct-tela')
+    lat.locator('button.ni').click(); pg.wait_for_timeout(200); T=pg.locator('#ct-tela')
     ok('lista as cinco contas',T.locator('.ct').count()==5); ok('nome com código vira texto',pg.locator('i[data-furo]').count()==0)
     ok('administrador sem botão de bloquear',T.locator('.ct',has_text='Geralt').get_by_text('Bloquear').count()==0)
     ok('não existe botão flutuante cobrindo os botões',pg.locator('#v-drops-launch').count()==0)

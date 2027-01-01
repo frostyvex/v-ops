@@ -30,7 +30,7 @@ try:
     j=abre(390,844,'jinx',escala=2)
     ok('sem aviso do administrador ao entrar','administrador vê' not in j.locator('body').inner_text())
     e=b.new_context(viewport={'width':390,'height':844},service_workers='block',device_scale_factor=2).new_page(); e.route('**/*',lambda r:r.continue_() if '//localhost' in r.request.url else r.abort()); e.goto(f'http://localhost:{PORT}/index.html'); e.wait_for_timeout(1500); e.evaluate("document.getElementById('vops-splash')?.remove();VOPSCloud.renderGate&&VOPSCloud.renderGate()")
-    ok('a tela de entrada diz que há registro de uso, voos assumidos e erros','registra uso, voos assumidos e erros' in e.evaluate("document.getElementById('vops-gate')?.textContent||''"),e.evaluate("document.body.innerText.slice(0,300)")); foto(e,'1-entrada'); e.close()
+    ok('a tela de entrada diz que há registro de uso, voos assumidos e erros','registra nome, foto, uso, voos assumidos e erros' in e.evaluate("document.getElementById('vops-gate')?.textContent||''"),e.evaluate("document.body.innerText.slice(0,300)")); foto(e,'1-entrada'); e.close()
     j.evaluate("""()=>{const d=new Date(),br=[String(d.getDate()).padStart(2,'0'),String(d.getMonth()+1).padStart(2,'0'),d.getFullYear()].join('/');
       const m={unit:'MV27',prefix:'PR-JAX',date:br,etd:'10:30',cia:'OMNI',atend:'1234567'},f=JSON.parse(JSON.stringify(S));Object.assign(f,{m:Object.assign({},f.m,m),ok:true,tab:'ck',al:[],ida:[{n:'VI DE ZAUN',e:'MMS',d:'123-45',tel:'21999990000'},{n:'EKKO FIRELIGHT',e:'ASA'}],ret:[{n:'SILCO UNDERCITY',e:'MMS'}]});
       localStorage.setItem('loc6_abc1',JSON.stringify(f));localStorage.setItem('loc6i',JSON.stringify([{id:'abc1',u:'MV27',d:br}]))}""")
