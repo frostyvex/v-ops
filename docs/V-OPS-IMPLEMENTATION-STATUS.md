@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.60.0)
+# V-OPS · Estado da implementação (4.62.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -203,7 +203,7 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - O bloco "Imagem do desembarque" é tratado à parte e não usa `bloco`.
 - Teste: `tests/recolher-4_59_0.test.py`.
 
-## Faixa do voo, nome da unidade e mais blocos que recolhem (4.60.0)
+## Faixa do voo, nome da unidade e mais blocos que recolhem (4.62.0)
 
 - Faixa do voo (`#fb`): abaixo de 1024px os blocos dividem a largura toda com espaço igual, e `fbar` escolhe a maior letra que cabe (11 a 18px no celular, até 20px no tablet). No computador continua centralizada.
 - `unNome(código)` e `tituloVoo(título)`: na tela, a unidade é sempre "MV27 Caraguatatuba". Bacalhau fica só "Bacalhau". A nuvem gravava o código e o aparelho gravava o nome; o dado salvo não muda, só a exibição. Mensagens, Teams e planilha não usam essas funções.
@@ -213,4 +213,11 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Check-in: a lista da Ida recolhe, e a "lista curta" esconde Editar, Copiar e Tirar (`@pax`, por aparelho).
 - Dashboard: alertas, condição do aeroporto, aeroportos e comunicação rápida usam `rec()`.
 - Tablet em pé (768 a 899px): o botão de tema mostra só o ícone, para não cobrir o relógio.
-- Teste: `tests/faixa-nome-4_60_0.test.py`.
+- Teste: `tests/faixa-nome-4_62_0.test.py`.
+
+## Transferido e sem desembarque no formulário do Teams (4.61.0 · V-Drops 0.1.12 · Assistant 0.3.13)
+
+- Transferido sai do voo: transferência usada (`S.tr`) = Sim; desembarque feito ou dispensado (`S.desModec` ou carro/relatório, via `window.vopsDesembarque`) = Não. Os dois sinais juntos, ou nenhum: o V-Drops pergunta.
+- O que a pessoa responde no V-Drops fica no voo, em `S.vd`, e vale mais que o automático. Ligar ou desfazer a transferência apaga só a resposta antiga sobre isso.
+- Transferido: Desembarque e Observações falam do retorno ao hotel no anexo, com aviso se a imagem ainda não foi enviada. Sem desembarque: os dois campos levam a frase, e o Assistant não oferece imagem.
+- Os botões "Limpar dados recebidos" e "Ocultar" ficam fixos embaixo da janela do Assistant.

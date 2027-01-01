@@ -3,7 +3,7 @@
 // @namespace    https://frostyvex.github.io/vops-assistant
 // @updateURL    https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js
 // @downloadURL  https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js
-// @version      0.3.12
+// @version      0.3.13
 // @description  V-OPS Assistant MODEC: preenchimento assistido e anexo; nunca salva o formulário.
 // @match        https://frostyvex.github.io/v-ops/*
 // @match        https://modec.sharepoint.com/*
@@ -21,7 +21,7 @@
 (async function () {
   'use strict';
 
-  const VERSION = '0.3.12';
+  const VERSION = '0.3.13';
   const STORE_KEY = 'vops-assistant-demo-payload-v1';
   const LIVE_STORE_KEY = 'vops-assistant-live-payload-v1';
   const IMAGE_STORE_KEY = 'vops-assistant-live-image-v1';
@@ -505,14 +505,15 @@
       *{box-sizing:border-box}.panel{background:#211A2E;color:#fff;border:1px solid #A78BFA;border-radius:16px;box-shadow:0 12px 36px #0005;overflow:hidden;font-size:14px;display:flex;flex-direction:column;max-height:var(--vops-h,80vh)}
       .head{padding:12px 14px;background:linear-gradient(110deg,#5426A8,#7041C6);display:flex;align-items:center;justify-content:space-between;gap:8px}
       .brand{font-weight:800;font-size:14px}.beta{font-size:10px;border:1px solid #ffffff80;border-radius:999px;padding:3px 7px}
-      .head{flex:none}.body{padding:13px 14px;overflow:auto;min-height:0;overscroll-behavior:contain}.dados{margin-top:10px}.dados summary{cursor:pointer;padding:10px 0;font-weight:700}.warning{background:#513d1d;color:#ffe5b5;border:1px solid #97713a;padding:8px 9px;border-radius:9px;font-weight:800;font-size:11px;letter-spacing:.02em}
+      .head,.foot{flex:none}.foot{display:flex;gap:8px;padding:10px 14px;border-top:1px solid #514064;background:#211A2E}.foot .btn{flex:1}.body{padding:13px 14px;overflow:auto;min-height:0;overscroll-behavior:contain}.dados{margin-top:10px}.dados summary{cursor:pointer;padding:10px 0;font-weight:700}.warning{background:#513d1d;color:#ffe5b5;border:1px solid #97713a;padding:8px 9px;border-radius:9px;font-weight:800;font-size:11px;letter-spacing:.02em}
       .muted{color:#d1c6e1;font-size:11px;margin:8px 0}.rows{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.item{background:#342747;border:1px solid #514064;border-radius:8px;padding:7px;min-width:0}.k{color:#c0afd9;font-size:10px}.v{font-weight:700;overflow-wrap:anywhere;font-size:12px;margin-top:2px}
       .result{margin-top:10px;background:#173b32;color:#c7f6e8;border-radius:8px;padding:8px;font-size:11px}.actions{display:flex;gap:8px;margin-top:10px}.btn{border:0;border-radius:9px;padding:10px 12px;min-height:44px;font-weight:800;cursor:pointer;font-size:14px}.btn:disabled{opacity:.55;cursor:wait}.fill{background:#65DCC0;color:#211A2E;width:100%}.attach{background:#a78bfa;color:#211A2E;width:100%}.secondary{background:#493c59;color:#fff;width:100%}.hint{font-size:10px;color:#cfc4dc;line-height:1.45;margin-top:7px}.clear{background:#A78BFA;color:#211A2E}.close{background:#493c59;color:#fff}.fill-result{margin-top:8px;background:#30233e;border:1px solid #514064;border-radius:8px;padding:8px;color:#e8def6;font-size:13px;line-height:1.45}.preflight{margin-top:8px;border:1px solid #514064;border-radius:8px;padding:9px;font-size:13px;line-height:1.5;white-space:pre-line;color:#e8def6;background:#241c30}.preflight-ready{border-color:#65DCC0;background:#173b32;color:#c7f6e8}.preflight-blocked{border-color:#d9a441;background:#3b2d18;color:#ffe3a8}.empty{padding:14px;color:#e1d9ec}.hidden{display:none!important}.reopen-wrap{display:flex;justify-content:flex-end}.reopen{background:#5426A8;color:#fff;border:1px solid #A78BFA;border-radius:10px;padding:11px 15px;font-weight:800;font-size:12px;box-shadow:0 8px 24px #0005;cursor:pointer;min-width:104px;min-height:42px}.reopen:focus-visible{outline:3px solid #65DCC0;outline-offset:2px}
       .diag{margin-top:10px;border:1px solid #514064;border-radius:9px;background:#191322;padding:8px}.diag-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:11px}.diag-count{color:#c0afd9;font-weight:500}.diag-log{margin:7px 0 0;max-height:135px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:10px/1.45 ui-monospace,Consolas,monospace;color:#ddd2eb}.diag-actions{display:flex;gap:6px;margin-top:7px}.diag-actions .btn{flex:1;font-size:10px;padding:7px 5px}
     </style>
     <div class="panel" role="status" aria-live="polite">
-      <div class="head"><span class="brand">V-OPS Assistant</span><span class="beta">V-OPS 0.3.12 · PRODUÇÃO</span></div>
+      <div class="head"><span class="brand">V-OPS Assistant</span><span class="beta">V-OPS 0.3.13 · PRODUÇÃO</span></div>
       <div class="body" id="content"><div class="empty">Verificando se há um pacote aguardando…</div></div>
+      <div class="foot hidden" id="foot"></div>
     </div>
     <div class="reopen-wrap hidden" id="reopen-wrap"><button class="reopen" id="reopen" type="button" aria-label="Reexibir V-OPS Assistant">Reexibir</button></div>`;
 
@@ -1107,6 +1108,9 @@
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
 
+  // Texto do campo Desembarque depois do anexo: no voo transferido, mantém o do retorno ao hotel.
+  let textAfterAttach = 'Anexado, demais informações no print';
+
   async function attachImageFile(file, downloadIfUnavailable = false) {
     diagnostic('INFO', 'ANEXO', 'Iniciando transferência do arquivo para Attachments.', {
       fileName: file?.name || 'sem nome', type: file?.type || 'desconhecido',
@@ -1142,7 +1146,7 @@
     const visibleOnForm = (document.body.innerText || '').includes(file.name);
     const desembarqueControl = getLabelledControl('Desembarque');
     if (desembarqueControl && isWritableTextControl(desembarqueControl)) {
-      await commitTextField('Desembarque', desembarqueControl, 'Anexado, demais informações no print');
+      await commitTextField('Desembarque', desembarqueControl, textAfterAttach);
       await recommitTextFields();
     }
     return { name: file.name, size: file.size, visibleOnForm };
@@ -1512,7 +1516,7 @@
     const desembarqueValue = readFieldValue(desembarqueControl);
     const attachment = detectAttachmentOnForm();
 
-    if (/anexad/i.test(desembarqueValue) && !attachment.present) {
+    if (/anex(o|ad)/i.test(desembarqueValue) && !attachment.present) {
       const item = {
         label: 'Anexo do desembarque',
         status: 'warning',
@@ -1585,7 +1589,7 @@
       `Data/hora: ${new Date().toISOString()}`,
       'Observação: os logs não incluem valores dos campos do voo.'
     ];
-    return header.concat(diagnosticLog.map(formatDiagnosticEntry)).join('\\n');
+    return header.concat(diagnosticLog.map(formatDiagnosticEntry)).join('\n');
   }
 
   function renderDiagnosticPanel() {
@@ -1594,7 +1598,7 @@
     if (!output || !count) return;
     const visible = diagnosticLog.slice(-18);
     output.textContent = visible.length
-      ? visible.map(formatDiagnosticEntry).join('\\n')
+      ? visible.map(formatDiagnosticEntry).join('\n')
       : 'Nenhum evento registrado ainda.';
     count.textContent = `${diagnosticLog.length} eventos`;
     output.scrollTop = output.scrollHeight;
@@ -1636,6 +1640,11 @@
     if (packageKey === renderedPackage) return;
     renderedPackage = packageKey;
     const isLive = !!payload && payload.mode === 'LIVE';
+    const kind = payload?.meta?.disembarkKind || '';
+    const noImage = kind === 'nao';
+    textAfterAttach = kind === 'hotel' && payload.fields?.desembarque ? String(payload.fields.desembarque) : 'Anexado, demais informações no print';
+    const foot = root.getElementById('foot');
+    foot.classList.toggle('hidden', !payload);
 
     if (!payload) {
       box.innerHTML = `
@@ -1684,6 +1693,8 @@
       <div class="actions"><button class="btn secondary hidden" id="replace-existing" ${match ? '' : 'disabled'}>Substituir os campos mantidos pelos dados do V-OPS</button></div>
       <div class="actions"><button class="btn secondary" id="preflight" ${match ? '' : 'disabled'}>Conferir formulário antes de salvar</button></div>
       <div class="preflight" id="preflight-result">A conferência verifica os 19 campos obrigatórios, mensagens de validação e a consistência do anexo de desembarque. Não salva o formulário.</div>
+      ${noImage ? '<div class="fill-result">Voo sem desembarque MODEC: não precisa anexar imagem.</div>' : ''}
+      <div class="${noImage ? 'hidden' : ''}">
       <div class="actions"><button class="btn attach" id="pick-image" ${match ? '' : 'disabled'}>Selecionar print do aparelho/computador e recortar</button></div>
       <div class="actions"><button class="btn secondary" id="attach-vdrops-image" ${match ? '' : 'disabled'}>Anexar imagem recebida do V-Drops</button></div>
       ${captureAction}
@@ -1691,12 +1702,14 @@
       <div class="actions"><button class="btn secondary hidden" id="retry-attach">Tentar anexar print preparado</button></div>
       <div class="actions"><button class="btn secondary hidden" id="download-prepared">Baixar PNG para anexar manualmente</button></div>
       <div class="fill-result" id="attach-result">Nenhum print anexado nesta sessão.</div>
+      </div>
       <section class="diag" aria-label="Diagnóstico do V-OPS Assistant">
         <div class="diag-head"><span>Log de diagnóstico</span><span class="diag-count" id="diag-count">0 eventos</span></div>
         <pre class="diag-log" id="diag-output">Inicializando diagnóstico…</pre>
         <div class="diag-actions"><button class="btn secondary" id="copy-log">Copiar log</button><button class="btn secondary" id="clear-log">Limpar log</button></div>
-      </section>
-      <div class="actions"><button class="btn clear" id="clear">${isLive ? 'Limpar dados recebidos' : 'Limpar dados de teste'}</button><button class="btn close" id="hide">Ocultar</button></div>`;
+      </section>`;
+    // Fora da parte que rola, para os dois botões ficarem sempre à vista.
+    foot.innerHTML = `<button class="btn clear" id="clear">${isLive ? 'Limpar dados recebidos' : 'Limpar dados de teste'}</button><button class="btn close" id="hide">Ocultar</button>`;
 
     bindDiagnosticPanel();
     const replaceButton = root.getElementById('replace-existing');
@@ -1822,6 +1835,7 @@
       await gmDelete(isLive ? LIVE_STORE_KEY : STORE_KEY);
       diagnostic('SUCCESS', 'PACOTE', 'Pacote removido do armazenamento.');
       renderedPackage = 'none';
+      root.getElementById('clear').classList.add('hidden');
       box.innerHTML = `<div class="empty">${isLive ? 'Dados do V-OPS removidos do Assistant.' : 'Pacote fictício removido.'} Nenhuma informação foi enviada.</div>`;
     });
     root.getElementById('hide').addEventListener('click', () => {
