@@ -2334,7 +2334,7 @@
     return out.slice(0, 500);
   }
   /* Relações por unidade (contratante, operadora, prepostos). Ausente = ainda não editado; o cadastro usa os dados iniciais. */
-  function limpaRelacoes(a) { return root && root.VOPSCadastro ? root.VOPSCadastro.limpar(a) : (Array.isArray(a) ? a : []).slice(0, 300); }
+  function limpaRelacoes(a) { return root && root.VOPSCadastro ? root.VOPSCadastro.limpar(a) : (Array.isArray(a) ? a : []).slice(0, 600); }
   function listasLocal() {
     var o = jget(K_CL, null) || {}, r = { upd: o.upd || 0 };
     LISTAS_KEYS.forEach(function (k) { r[k] = Array.isArray(o[k]) ? o[k] : []; });

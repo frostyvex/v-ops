@@ -304,6 +304,13 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Conexões explica a instalação pelo Userscripts (extensão no Safari, página de código, ícone ao lado do endereço). Pelo ícone da tela de início, manda abrir no Safari, porque ali o iPhone não roda scripts.
 - O Userscripts roda o código com `Function()`, como a casca, e só entrega `GM.*`. Teste imitado no Chromium: `tests/scripts-iphone-4_93_0.test.py`.
 
+## 4.98.0 · Todas as unidades do Offvoos
+- `OFF` em `vops-cadastro.js`: unidades da rotina pública do Offvoos (nove semanas até 01/01/2027), menos as MODEC e SBM. As `P-NN` entram como Petrobras nos dois papéis; o resto aparece em "Outros, para classificar", sem dono presumido. Código novo na programação do aparelho entra lá sozinho (`VOPSProgramacao.vistos`).
+- "Classificar várias": uma empresa para muitas unidades. Procurar por unidade ou empresa. Sugestão dos nomes já usados nos campos.
+- `voo` (Regular ou Fretado) é opcional; vazio vale pelo dono do poço (`tipoVoo`). Não muda a sugestão do V-Drops.
+- Registrar de novo com a mesma data corrige o registro daquele dia. Limite de relações: 600.
+- Teste: `tests/unidades-outros-4_98_0.test.py`.
+
 ## 4.92.0 · Unidades por dono do poço
 - A tela Unidades agrupa por dono do poço (Petrobras, Equinor, TotalEnergies, depois os outros em ordem alfabética) e, dentro, por empresa: MODEC e SBM pela operadora; nas demais, quem atende (`porDono` em `vops-cadastro.js`). Dono novo no cadastro vira grupo sozinho.
 - Campo novo `logistica2`, a segunda opção de transporte terrestre: Locatrans na MODEC (padrão 3Marc). North Ocean fica com a MMS, a confirmar.

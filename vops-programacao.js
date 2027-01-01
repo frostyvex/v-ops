@@ -238,6 +238,12 @@
     o[base + '|' + dia] = dados;
     try { store().setItem(KEY, JSON.stringify(o)); return true; } catch (e) { return false; }
   }
+  /* Destinos sem unidade do V-OPS que apareceram na programação guardada neste aparelho. */
+  function vistos() {
+    var o = {}, t = tudo();
+    Object.keys(t).forEach(function (k) { (t[k] && Array.isArray(t[k].flights) ? t[k].flights : []).forEach(function (v) { (v.dests || []).forEach(function (d) { var c = semAcento(d && d.c); if (/^[A-Z][A-Z0-9-]{2,7}$/.test(c) && !/^SB[A-Z]{2}$/.test(c) && !unidade(c, d.n)) o[c] = o[c] || String(d.n || '').slice(0, 60); }); }); });
+    return Object.keys(o).map(function (c) { return { c: c, n: o[c] }; });
+  }
   function apagar(base, dia) { var o = tudo(); delete o[base + '|' + dia]; try { store().setItem(KEY, JSON.stringify(o)); return true; } catch (e) { return false; } }
 
   /* Mesmo voo? Primeiro o número; sem número igual, só data + aeronave + saída idênticas. */
@@ -355,5 +361,5 @@
     return { s: 'ok', t: noite ? 'O script descansa das 20h às 5h e volta a ler sozinho.' : 'Última leitura às ' + hh(ult) + '.', itens: [] };
   }
 
-  return { situacaoOffvoos: situacaoOffvoos, porBase: porBase, parsePetrobras: parsePetrobras, lerPt: lerPt, gravarPt: gravarPt, parPt: parPt, difPt: difPt, pareceChegadas: pareceChegadas, KEY_PT: KEY_PT, FORA: FORA, doServidor: doServidor, daEquipe: daEquipe, mudancas: mudancas, SOLO: SOLO, aeronave: aeronave, juntar: juntar, hm: hm, ATIVO: ATIVO, MODEC: MODEC, SBM: SBM, SITTXT: SITTXT, unidade: unidade, unidadeDoVoo: unidadeDoVoo, grupo: grupo, parseOffvoos: parseOffvoos, ler: ler, gravar: gravar, apagar: apagar, mesmo: mesmo, anterior: anterior, min: min, iso: iso, br: br, brIso: brIso, KEY: KEY };
+  return { vistos: vistos, situacaoOffvoos: situacaoOffvoos, porBase: porBase, parsePetrobras: parsePetrobras, lerPt: lerPt, gravarPt: gravarPt, parPt: parPt, difPt: difPt, pareceChegadas: pareceChegadas, KEY_PT: KEY_PT, FORA: FORA, doServidor: doServidor, daEquipe: daEquipe, mudancas: mudancas, SOLO: SOLO, aeronave: aeronave, juntar: juntar, hm: hm, ATIVO: ATIVO, MODEC: MODEC, SBM: SBM, SITTXT: SITTXT, unidade: unidade, unidadeDoVoo: unidadeDoVoo, grupo: grupo, parseOffvoos: parseOffvoos, ler: ler, gravar: gravar, apagar: apagar, mesmo: mesmo, anterior: anterior, min: min, iso: iso, br: br, brIso: brIso, KEY: KEY };
 });
