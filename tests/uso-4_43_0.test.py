@@ -27,9 +27,10 @@ try:
         pg.goto(f'http://localhost:{PORT}/index.html'); pg.wait_for_timeout(900); pg.evaluate("document.getElementById('vops-splash')&&document.getElementById('vops-splash').remove()"); pg.evaluate(NUVEM,[eu,uso,sem]); pg.wait_for_timeout(1800); return pg
     def foto(pg,n):
         if FOTOS: pg.wait_for_timeout(2600); pg.screenshot(path=f'{FOTOS}/{n}.png')
-    j=abre(390,844,'jinx',escala=2); av=j.locator('#uso-aviso')
-    ok('a pessoa é avisada do que o administrador vê',av.is_visible() and 'O administrador do V-OPS vê' in av.inner_text()); foto(j,'1-aviso')
-    av.get_by_text('Entendi').click(); ok('Entendi fecha e não volta',j.evaluate("VOPSUso.inicia(),!document.getElementById('uso-aviso')"))
+    j=abre(390,844,'jinx',escala=2)
+    ok('sem aviso do administrador ao entrar','administrador vê' not in j.locator('body').inner_text())
+    e=b.new_context(viewport={'width':390,'height':844},service_workers='block',device_scale_factor=2).new_page(); e.route('**/*',lambda r:r.continue_() if '//localhost' in r.request.url else r.abort()); e.goto(f'http://localhost:{PORT}/index.html'); e.wait_for_timeout(1500); e.evaluate("document.getElementById('vops-splash')?.remove();VOPSCloud.renderGate&&VOPSCloud.renderGate()")
+    ok('a tela de entrada diz que há registro de uso e erros','registra uso e erros' in e.evaluate("document.getElementById('vops-gate')?.textContent||''"),e.evaluate("document.body.innerText.slice(0,300)")); foto(e,'1-entrada'); e.close()
     j.evaluate("""()=>{const d=new Date(),br=[String(d.getDate()).padStart(2,'0'),String(d.getMonth()+1).padStart(2,'0'),d.getFullYear()].join('/');
       const m={unit:'MV27',prefix:'PR-JAX',date:br,etd:'10:30',cia:'OMNI',atend:'1234567'},f=JSON.parse(JSON.stringify(S));Object.assign(f,{m:Object.assign({},f.m,m),ok:true,tab:'ck',al:[],ida:[{n:'VI DE ZAUN',e:'MMS',d:'123-45',tel:'21999990000'},{n:'EKKO FIRELIGHT',e:'ASA'}],ret:[{n:'SILCO UNDERCITY',e:'MMS'}]});
       localStorage.setItem('loc6_abc1',JSON.stringify(f));localStorage.setItem('loc6i',JSON.stringify([{id:'abc1',u:'MV27',d:br}]))}""")
@@ -39,14 +40,14 @@ try:
     j.evaluate("VOPSUso.envia(true)"); j.wait_for_timeout(200); uso=j.evaluate("B.uso"); ks=list(uso); ok('um documento por conta, aparelho e dia',len(ks)==1 and ks[0].startswith('jinx_d'),ks)
     r=uso[ks[0]]; s=json.dumps(r,ensure_ascii=False); ok('nenhum dado de passageiro sai do aparelho',not any(x in s for x in ['ZAUN','EKKO','SILCO','123-45','99999']),s)
     ok('só os campos que as regras aceitam',set(r)=={'uid','dev','dia','versao','nav','so','apar','ast','base','emp','telas','voos','erros','ult'},r.keys())
-    ok('voo assumido vai com unidade, horário e quantidades',len(r['voos'])==1 and r['voos'][0]['etd']=='10:30' and r['voos'][0]['ida']==2 and r['voos'][0]['ret']==1 and 'MV27' in r['voos'][0]['un'],r['voos'])
+    ok('voo assumido não sai do aparelho',r['voos']==[] and 'PR-JAX' not in s and '1234567' not in s,s)
     ok('telas contadas',r['telas'].get('dash')==2 and r['telas'].get('voos')==1,r['telas'])
     ok('erro repetido em uma linha com três vezes',any(e['n']==3 and 'JSON' in e['m'] for e in r['erros']),r['erros']); ok('falha vista na tela também conta',any(e['a']=='TELA' for e in r['erros']),r['erros'])
     n=j.evaluate("(async()=>{let q=0;const a=VOPSCloud.uso.enviar;VOPSCloud.uso.enviar=x=>{q++;return a(x)};await VOPSUso.envia(true);await VOPSUso.envia(true);return q})()"); ok('sem novidade, não grava de novo',n==0,n)
-    j.evaluate("nav('cfg')"); ok('a pessoa vê o próprio resumo em Configurações',j.locator('#uso-cfg details').count()==1); ok('conta comum não abre Uso nem Erros',j.evaluate("nav('contas'),VOPSContas.aba('erros'),document.getElementById('ct-tela').textContent.includes('Só o administrador')"))
+    j.evaluate("nav('cfg')"); ok('Configurações sem o cartão do administrador','administrador vê' not in j.locator('#app').inner_text()); ok('conta comum não abre Uso nem Erros',j.evaluate("nav('contas'),VOPSContas.aba('erros'),document.getElementById('ct-tela').textContent.includes('Só o administrador')"))
     # um segundo usuário, com versão velha, e um texto malicioso
     v=json.loads(json.dumps(r)); v.update(uid='astarion',dev='dx',versao='4.41.0',ast='0.3.1',apar='computador',so='Windows 11',nav='Edge 140',emp='Locatrans',voos=[{'id':'z','num':'7654321','un':'P-74','ac':'PR-VEN','cia':'CHC','etd':'09:10','sit':'Voando','ida':12,'ret':11}]); v['erros'].append({'a':'<img src=x data-furo>','m':'<i data-furo></i> tela travou','d':'','n':4,'de':r['ult'],'ate':r['ult'],'tela':'vdrops','v':'4.41.0'}); uso['astarion_dx_'+r['dia']]=v
-    pg=abre(1280,900,'chefe',uso,escala=2); pg.evaluate("VOPSUso.entendi();nav('contas')"); pg.wait_for_timeout(200); T=pg.locator('#ct-tela')
+    pg=abre(1280,900,'chefe',uso,escala=2); pg.evaluate("nav('contas')"); pg.wait_for_timeout(200); T=pg.locator('#ct-tela')
     def empresa(nome,emp,paga):
         T.locator('.ct',has_text=nome).get_by_text('Empresa',exact=True).click(); pg.locator('#ct-modal .row').get_by_text(emp,exact=True).click(); pg.select_option('#ct-paga',paga)
         if nome=='Jinx': foto(pg,'2-empresa')
@@ -56,7 +57,7 @@ try:
     T.locator('.ct-emp',has_text='MMS').get_by_text('Mensalidade',exact=True).click(); ok('mensalidade da empresa vale para as duas',"2 pessoas" in pg.locator('#ct-modal').inner_text()); pg.get_by_text('Não pagou').click(); pg.wait_for_timeout(150)
     ok('empresa atrasada conta uma vez',pg.evaluate("B.mensalidade['emp-mms'].tipo")=='aberto' and '1 mensalidade vencida' in pg.locator('#vsn-contas').inner_text(),pg.locator('#vsn-contas').inner_text()); foto(pg,'3-contas')
     T.locator('.ct-emp',has_text='MMS').get_by_text('Ver só esta').click(); ok('filtra por empresa',T.locator('.ct').count()==2); T.get_by_text('Ver todas').click()
-    T.get_by_role('button',name='Uso',exact=True).click(); pg.wait_for_timeout(200); t=T.inner_text(); ok('uso mostra telas, voos, situação e versões',all(x in t for x in ['Telas mais abertas','Dashboard','P-74','Voando','12 ida, 11 retorno','V-OPS 4.41.0 (desatualizado)','MV27']),t); foto(pg,'4-uso')
+    T.get_by_role('button',name='Uso',exact=True).click(); pg.wait_for_timeout(200); t=T.inner_text(); ok('uso mostra telas e versões, sem voos nem os de versão antiga',all(x in t for x in ['Telas mais abertas','Dashboard','V-OPS 4.41.0 (desatualizado)']) and not any(x in t for x in ['P-74','PR-VEN','12 ida','Voos assumidos']),t); foto(pg,'4-uso')
     T.get_by_role('button',name='Erros',exact=True).click(); pg.wait_for_timeout(300); t=T.inner_text(); ok('erros juntos por pessoa',"2 pessoas" in t and '6 vezes' in t,t); ok('texto malicioso não vira código',pg.locator('[data-furo]').count()==0)
     T.locator('details summary').first.click(); ok('compara o Assistant com o publicado','Assistant 0.3.1 (desatualizado' in T.inner_text(),T.inner_text()); pg.evaluate("B.uso.novo=Object.assign({},Object.values(B.uso)[0],{uid:'chen',dev:'dn'});VOPSContas.pinta();VOPSContas.periodo('hoje')"); ok('lista aberta continua aberta',T.locator('details[open]').count()==1); foto(pg,'5-erros')
     with pg.expect_download() as d: T.get_by_text('Baixar TXT').click()

@@ -1,13 +1,13 @@
-/* V-OPS 4.43.0 · Uso e erros: junta, no aparelho, as telas abertas, os voos assumidos (sem passageiros) e os erros do dia,
+/* V-OPS 4.66.0 · Uso e erros: junta, no aparelho, as telas abertas e os erros do dia,
    e envia um resumo por conta, aparelho e dia para /uso. Só administradores leem. A tela deles fica em vops-contas.js.
-   Nunca entram: nome, telefone ou documento de passageiro, texto digitado, chaves e links completos. */
+   Nunca entram: voos (o campo `voos` vai sempre vazio, porque as regras do Firestore pedem uma lista), nome, telefone ou documento de passageiro, texto digitado, chaves e links completos. */
 (function (root, factory) {
   var api = factory(root);
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.VOPSUso = api;
 })(typeof window !== 'undefined' ? window : null, function (root) {
   'use strict';
-  var DOC = root && root.document, K = 'vops_uso_v1', K_AV = 'vops_uso_aviso_v1', MAX_ERR = 40, DIAS = 3, ESPERA = 110000;
+  var DOC = root && root.document, K = 'vops_uso_v1', MAX_ERR = 40, DIAS = 3, ESPERA = 110000;
   var TELAS = { dash: 'Dashboard', inicio: 'Início', novo: 'Novo voo', vdrops: 'V-Drops', unid: 'Unidades', voos: 'Voos', prox: 'Próximos voos', cfg: 'Configurações', contas: 'Contas', manual: 'Atendimento manual', comm: 'Comunicações', checkin: 'Check-in', status: 'Status', desemb: 'Desembarque' };
 
   /* Monitor de sincronização: só contagens, guardadas junto com as telas (campo `telas`), para não exigir regra nova do Firestore. */
@@ -99,11 +99,6 @@
     docs.forEach(function (x) { var t = x.telas && typeof x.telas === 'object' ? x.telas : {}; Object.keys(TELAS).forEach(function (k) { if (num(t[k])) { T[k] = T[k] || { k: k, t: TELAS[k], n: 0, ids: {} }; T[k].n += num(t[k]); T[k].ids[x.uid] = 1; } }); });
     return Object.keys(T).map(function (k) { T[k].pessoas = Object.keys(T[k].ids).length; return T[k]; }).sort(function (a, b) { return b.n - a.n; });
   }
-  function voosDe(docs) {
-    var V = {};
-    docs.slice().sort(function (a, b) { return num(a.ult) - num(b.ult); }).forEach(function (x) { (Array.isArray(x.voos) ? x.voos : []).slice(0, 30).forEach(function (v) { if (v && typeof v === 'object') V[linha1(v.id, 40)] = { num: linha1(v.num, 20), un: linha1(v.un, 40), ac: linha1(v.ac, 20), cia: linha1(v.cia, 40), etd: linha1(v.etd, 5), sit: linha1(v.sit, 40), ida: num(v.ida), ret: num(v.ret) }; }); });
-    return Object.keys(V).map(function (k) { return V[k]; }).sort(function (a, b) { return a.etd.localeCompare(b.etd); });
-  }
   function astTxt(v, pub) { return v ? 'Assistant ' + v + (pub ? versaoMenor(v, pub) ? ' (desatualizado, o certo é ' + pub + ')' : ' (em dia)' : '') : 'Assistant não detectado'; }
   function appTxt(v, pub) { return 'V-OPS ' + (v || '?') + (pub && versaoMenor(v, pub) ? ' (desatualizado)' : ''); }
   function relatorio(docs, gente, o) {
@@ -121,7 +116,7 @@
     var Y = sincronia(docs); if (Y.length) L.push('------------------------------------------------------------', 'SALVAR E SINCRONIZAR, POR TIPO DE APARELHO', Y.map(function (y) { return '   ' + y.tipo + ' (' + y.aparelhos + (y.aparelhos === 1 ? ' aparelho' : ' aparelhos') + ')\n' + y.linhas.map(function (l) { return '     - ' + l.t + ': ' + l.n + ' (média ' + l.media + ' por aparelho, por dia)'; }).join('\n'); }).join('\n'));
     return L.join('\n') + '\n';
   }
-  var pura = { TELAS: TELAS, sincronia: sincronia, limpa: limpa, caminho: caminho, detalhe: detalhe, aparelho: aparelho, versaoMenor: versaoMenor, soma: soma, serve: serve, grupos: grupos, telasUsadas: telasUsadas, voosDe: voosDe, relatorio: relatorio, astTxt: astTxt, appTxt: appTxt, iso: iso, hm: hm, br: br };
+  var pura = { TELAS: TELAS, sincronia: sincronia, limpa: limpa, caminho: caminho, detalhe: detalhe, aparelho: aparelho, versaoMenor: versaoMenor, soma: soma, serve: serve, grupos: grupos, telasUsadas: telasUsadas, relatorio: relatorio, astTxt: astTxt, appTxt: appTxt, iso: iso, hm: hm, br: br };
   if (!root || !DOC) return pura;
 
   /* ───────── coleta no aparelho ───────── */
@@ -134,7 +129,7 @@
     try {
       var tudo = ler(K, {}), u = eu() || '_', dia = iso(new Date()), lim = iso(new Date(Date.now() - DIAS * 864e5));
       Object.keys(tudo).forEach(function (q) { Object.keys(tudo[q] || {}).forEach(function (d) { if (d < lim) delete tudo[q][d]; }); if (!Object.keys(tudo[q] || {}).length) delete tudo[q]; });
-      var m = tudo[u] || (tudo[u] = {}), h = m[dia] || (m[dia] = { telas: {}, erros: [], voos: [], ult: 0 }); f(h, tudo); grava(K, tudo);
+      var m = tudo[u] || (tudo[u] = {}), h = m[dia] || (m[dia] = { telas: {}, erros: [], ult: 0 }); f(h, tudo); grava(K, tudo);
     } catch (e) { /* a coleta nunca atrapalha o app */ }
   }
   function tela(n) {
@@ -149,51 +144,34 @@
   /* Aviso de falha que a pessoa viu na tela também conta: é o que ela costuma não saber explicar. */
   function aviso(t) { if (/n[ãa]o (consegui|foi poss|salv|carreg|deu|abri)|falh|\berro\b|inv[áa]lid|incorret|sem espaço/i.test(String(t))) registra({ level: 'WARN', area: 'TELA', message: String(t), time: Date.now() }); }
   function assistant() { try { var b = DOC.getElementById('vops-assistant-bridge-v1'), o = JSON.parse(b.getAttribute('data-vops-userscript-ready') || 'null'); return /^[\d.]{1,20}$/.test(o.version) ? o.version : ''; } catch (e) { return ''; } }
-  function voos() { try { return root.VOPSDashboard.usoHoje().slice(0, 30); } catch (e) { return null; } }
 
   function resumo(dia, h) {
     var a = aparelho(root.navigator.userAgent, Object.assign({ toque: root.navigator.maxTouchPoints, app: root.matchMedia && root.matchMedia('(display-mode: standalone)').matches }, extra)), base = '', p = ler('vops_preposto_profile_v1', {});
     try { base = root.VOPSAero.atual().icao; } catch (e) { /* sem aeroporto */ }
-    return { uid: eu(), dev: N().dev(), dia: dia, versao: String(root.VOPS_VERSAO || '').slice(0, 20), nav: a.nav, so: a.so, apar: a.apar, ast: assistant(), base: String(base || '').slice(0, 4), emp: String(p.empresa || '').slice(0, 60), telas: h.telas || {}, voos: h.voos || [], erros: (h.erros || []).slice(0, MAX_ERR), ult: h.ult || 0 };
+    return { uid: eu(), dev: N().dev(), dia: dia, versao: String(root.VOPS_VERSAO || '').slice(0, 20), nav: a.nav, so: a.so, apar: a.apar, ast: assistant(), base: String(base || '').slice(0, 4), emp: String(p.empresa || '').slice(0, 60), telas: h.telas || {}, voos: [], erros: (h.erros || []).slice(0, MAX_ERR), ult: h.ult || 0 };
   }
   function envia(ja) {
-    var u = eu(), t = Date.now(); if (!u || !ler(K_AV, {})[u] || root.navigator.onLine === false || t < parado || !ja && t - tentou < ESPERA) return Promise.resolve();
+    var u = eu(), t = Date.now(); if (!u || root.navigator.onLine === false || t < parado || !ja && t - tentou < ESPERA) return Promise.resolve();
     tentou = t;
-    var vs = voos(), tudo;
+    var tudo;
     noDia(function (h, x) {
-      if (vs) h.voos = vs;
-      var antes = x._; if (antes) { Object.keys(antes).forEach(function (d) { var alvo = x[u][d] || (x[u][d] = { telas: {}, erros: [], voos: [], ult: 0 }), a = antes[d]; Object.keys(a.telas || {}).forEach(function (k) { alvo.telas[k] = (alvo.telas[k] || 0) + a.telas[k]; }); alvo.erros = alvo.erros.concat(a.erros || []).slice(-MAX_ERR); alvo.ult = Math.max(alvo.ult, a.ult || 0); }); delete x._; }
+      var antes = x._; if (antes) { Object.keys(antes).forEach(function (d) { var alvo = x[u][d] || (x[u][d] = { telas: {}, erros: [], ult: 0 }), a = antes[d]; Object.keys(a.telas || {}).forEach(function (k) { alvo.telas[k] = (alvo.telas[k] || 0) + a.telas[k]; }); alvo.erros = alvo.erros.concat(a.erros || []).slice(-MAX_ERR); alvo.ult = Math.max(alvo.ult, a.ult || 0); }); delete x._; }
       tudo = x[u];
     });
     return Promise.all(Object.keys(tudo || {}).map(function (d) {
       var r = resumo(d, tudo[d]), s = JSON.stringify(r), k = u + d; if (enviado[k] === s) return null;
       return N().enviar(r).then(function () { enviado[k] = s; }, function () { parado = Date.now() + 1800000; });   /* regra ainda não publicada: tenta de novo em 30 min */
-    })).then(pinta);
+    }));
   }
 
-  /* ───────── aviso à pessoa ───────── */
-  var TXT = 'O administrador do V-OPS vê quando você está online, as telas que você abre, os voos que você assume (número, unidade, aeronave, horário, situação e quantidade de passageiros), a empresa do seu perfil, seu aparelho e navegador, os erros que acontecem e quantas vezes o app salvou, enviou ou pode ter perdido uma mudança (só a contagem). Serve para corrigir e melhorar o app. Este resumo não leva nome, telefone nem documento de passageiros, e é apagado depois de 30 dias.';
+  /* A pessoa lê a linha sobre uso e erros na tela de entrada (vops-cloud.js). O aviso grande saiu na 4.66.0, a pedido do dono. */
   function inicia() {
-    var u = eu(), av = ler(K_AV, {}), e = DOC.getElementById('uso-aviso'); if (!u) { if (e) e.remove(); return; }
-    if (e && (av[u] === 2 || e.dataset.u !== u)) e.remove();
-    if (av[u] !== 2 && !DOC.getElementById('uso-aviso')) {
-      var app = DOC.getElementById('app'); if (!app) return;
-      e = DOC.createElement('div'); e.id = 'uso-aviso'; e.className = 'cd'; e.dataset.u = u; e.setAttribute('role', 'note'); e.style.margin = '12px 16px';
-      e.innerHTML = '<b>O que o administrador vê</b><p class="sm" style="margin-top:6px">' + TXT + '</p><button class="p" onclick="VOPSUso.entendi()">Entendi</button>';
-      app.parentNode.insertBefore(e, app); av[u] = 1; grava(K_AV, av);
-    }
+    if (!eu()) return;
+    try { root.localStorage.removeItem('vops_uso_aviso_v1'); } catch (e) { /* sobra da versão antiga */ }
     setTimeout(function () { envia(); }, 8000);
   }
-  function entendi() { var av = ler(K_AV, {}), e = DOC.getElementById('uso-aviso'); if (eu()) { av[eu()] = 2; grava(K_AV, av); } if (e) e.remove(); }
-  function cartaoH() {
-    if (!eu()) return '';
-    var h = (ler(K, {})[eu()] || {})[iso(new Date())] || {}, r = resumo(iso(new Date()), h), T = telasUsadas([r]), li = function (t, v) { return '<div class="sm"><b>' + t + ':</b> ' + String(v).replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) + '</div>'; };
-    return '<div class="cd"><b>O que o administrador vê</b><p class="sm" style="margin-top:6px">' + TXT + '</p><details><summary>Ver o meu resumo de hoje</summary><div style="margin-top:8px">' + li('Aparelho', [r.apar, r.so, r.nav].join(', ')) + li('Assistant', r.ast || 'não detectado') + li('Aeroporto', r.base || 'nenhum') +
-      li('Telas', T.map(function (t) { return t.t + ' (' + t.n + ')'; }).join(', ') || 'nenhuma') + li('Salvar e sincronizar', (sincronia([r])[0] || {}).txt || 'nada a contar') + li('Voos', voosDe([r]).map(function (v) { return [v.etd, v.un, v.ac, v.sit].filter(Boolean).join(' '); }).join('; ') || 'nenhum') + li('Erros', r.erros.map(function (x) { return x.m + ' (' + x.n + ')'; }).join('; ') || 'nenhum') + '</div></details></div>';
-  }
-  function pinta() { var e = DOC.getElementById('uso-cfg'); if (e && !e.querySelector('details[open]')) e.innerHTML = cartaoH(); }
 
   try { if (root.navigator.userAgentData && root.navigator.userAgentData.getHighEntropyValues) root.navigator.userAgentData.getHighEntropyValues(['model', 'platformVersion']).then(function (x) { extra = { modelo: x.model || '', so: x.platformVersion ? String(parseInt(x.platformVersion, 10)) : '' }; }, function () {}); } catch (e) { /* navegador sem essa informação */ }
   setInterval(function () { if (!DOC.hidden) envia(); }, 60000);
-  return Object.assign(pura, { tela: tela, conta: conta, registra: registra, aviso: aviso, inicia: inicia, entendi: entendi, envia: envia, cartao: cartaoH, assistant: assistant });
+  return Object.assign(pura, { tela: tela, conta: conta, registra: registra, aviso: aviso, inicia: inicia, envia: envia, assistant: assistant });
 });
