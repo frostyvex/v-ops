@@ -1,5 +1,5 @@
-"""V-OPS 4.69.0 no navegador: botão Atualizar do Offvoos no Dashboard. Script de mentira.
-Uso: python3 tests/offvoos-na-hora-4_69_0.test.py <pasta-do-app> [porta] [pasta-das-fotos]"""
+"""V-OPS 4.70.0 no navegador: botão Atualizar do Offvoos no Dashboard. Script de mentira.
+Uso: python3 tests/offvoos-na-hora-4_70_0.test.py <pasta-do-app> [porta] [pasta-das-fotos]"""
 import sys,subprocess,time,json,datetime
 from playwright.sync_api import sync_playwright
 import _apoio  # bloqueia a rede externa e salva um preposto fictício
