@@ -27,7 +27,7 @@ try:
         pg.click('#vbell'); pg.wait_for_timeout(150); pg.evaluate("closeSheet()"); pg.click('#vbn [data-n=mais]'); pg.wait_for_timeout(150)
         ok(tag+'Mais mostra o menu mesmo depois de abrir o sininho','Mais opções' in pg.inner_text('#vsheet') and pg.locator('#vsheet .ni').count()==8,pg.inner_text('#vsheet')[:80]); pg.evaluate("closeSheet()")
       else: ok(tag+'menu lateral mostra Configurações sem rolar',pg.evaluate("document.querySelector('#vsn [data-n=cfg]').getBoundingClientRect().bottom<=innerHeight"))
-      pg.evaluate("nav('unid')"); u=pg.locator('.und').first; h=u.bounding_box()['height']; u.locator('summary').click(); ok(tag+'unidade abre ao tocar',u.bounding_box()['height']>h+60 and 'prepostos' in u.inner_text())
+      pg.evaluate("nav('unid');document.querySelectorAll('.grp').forEach(d=>d.open=true)"); u=pg.locator('.und').first; h=u.bounding_box()['height']; u.locator('summary').click(); ok(tag+'unidade abre ao tocar',u.bounding_box()['height']>h+60 and 'prepostos' in u.inner_text())
       pg.evaluate("abrirVoo('a')"); pg.wait_for_timeout(450)
       for a in ['ck','st','cm','md','lo']:
         pg.evaluate("a=>tab(a)",a); pg.wait_for_timeout(150); ok(tag+'aba '+a+' sem rolagem lateral',pg.evaluate(LARG))

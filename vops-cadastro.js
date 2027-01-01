@@ -17,6 +17,17 @@
   /* Unidades que apareceram na rotina pública do Offvoos (https://offvoos.com.br/rotina, nove semanas até 01/01/2027), menos as MODEC e SBM. Nome só quando o Offvoos traz. */
   var OFF = 'AKSA|ATLA|BAE1|CDAN:FPSO Cidade de Anchieta|FPAD:FPSO Alexandre de Gusmão|FPAN:FPSO Anna Nery|FPAT:FPSO Almirante Tamandaré|FPDC:FPSO Marechal Duque de Caxias|FPMQ:FPSO Maria Quitéria|FPPL:FPSO Pioneiro de Libra|FPSE:FPSO Sepetiba|MOP1|NS28:West Polaris|NS31:Petrobras 10000|NS32:Norbe VIII|NS33:Norbe IX|NS38:Etesco Takatsugu J|NS40:Deepwater Corcovado|NS41:ODN I|NS42:ODN II|NS43:Amaralina Star|NS44:Laguna Star|NS45:Brava Star|NS47:West Tellus|NS51:Siem Helix 1|NS52:Siem Helix 2|NS54:Valaris DS-4|NS55:West Jupiter|NS56:Deepwater Orion|NS58:Valaris DS-8|NS60:Deepwater Aquila|NS61:Atlantic Zonda|NS62:West Auriga|NS63:Tidal Action|P-09|P-18|P-19|P-20|P-25|P-31|P-38|P-40|P-43|P-47|P-48|P-51|P-52|P-53|P-54|P-55|P-56|P-57|P-58|P-62|P-66|P-67|P-68|P-69|P-70|P-71|P-74|P-75|P-76|P-77|P-78|P-79|P-80|P-82|PA38|PA39|PAT-03|PCM-9|PCR-01|PGP1:Plataforma de Garoupa|PMLZ1|PMNT1:Plataforma de Manati|PMXL:Plataforma de Mexilhão|PNA1|PNA2|PRA-1|PXA-01|RESA|SADI:Sapura Diamante|SAES:Sapura Esmeralda|SAJA:Sapura Jade|SAON:Sapura Ônix|SARU:Sapura Rubi|SATO:Sapura Topázio|SECR:Seven Cruzeiro|SEME|SEOC:Seven Oceans|SESU|SKAU:Skandi Açu|SKBU:Skandi Búzios|SKNT:Skandi Niterói|SKOL|SKRE|SKVI:Skandi Vitória|SRIO|SS73:Gold Star|SS75:Ocean Courage|SS81:Norbe VI|SS83:Alpha Star|SS92:Nan Hai Ba Hao|UMAC|UMAR:UM Araruama|UMCP:UM Carapebus|UMGR:UM Guarapari|UMLI|UMMA:UM Maracanã|UMPA|UMPC|UMPT:UM Praia da Tartaruga|UMTJ:UM Tijuca|UMVT:UMS Venus|UMVV:UM Vila Velha|WAVE'
     .split('|').reduce(function (o, x) { var p = x.split(':'); o[p[0]] = p[1] || ''; return o; }, {});
+  /* De onde a unidade normalmente sai: aeroporto com mais voos na mesma rotina do Offvoos (o segundo entra a partir de 30%). Não é regra: VIP e comitiva podem sair de outro.
+     BAC, MV27, West Saturn e North Ocean não estão no Offvoos; vêm dos voos do Aerojac. Sem informação, não aparece nada. */
+  var SAI = {}; [['Jacarepaguá', 'AKSA BAC MV27 MV20 MV22 MV23 MV24 MV26 MV30 FPIB FPMR FPPA FPSA NS33 NS41 NS45 NS47 NS54 NS55 NS61 P-66 P-67 P-68 P-69 P-70 P-71 PMLZ1 PMXL SKAU UMAR SAJA SAON'],
+    ['Maricá', 'AKSA ATLA MV32 FPAT NS28 NS32 NS38 NS40 NS43 NS44 NS56 NS58 NS62 P-74 P-75 P-76 P-77 P-78 P-79 P-80 P-82 SEOC UMAC UMPT UMTJ'],
+    ['Macaé', 'MV29 NS52 P-09 PGP1 PNA1 PNA2 RESA SARU SATO SECR SESU SKNT SKRE SKVI SRIO SS73 SS81 SS92 SAON'],
+    ['Cabo Frio', 'FPAD FPDC MV31 FPPL FPSE SADI SAES SEME SKBU SKOL UMCP UMPA WAVE SAJA SATO SECR'],
+    ['São Tomé', 'MV15 MV33 FPAN NS51 NS60 NS63 P-18 P-19 P-20 P-25 P-31 P-38 P-40 P-43 P-47 P-48 P-51 P-52 P-53 P-54 P-55 P-56 P-62 PRA-1 SS75 SS83 UMLI UMMA UMPC UMVT UMVV'],
+    ['Vitória', 'CDAN FPMQ MOP1 NS31 P-57 P-58 UMGR'], ['Aracaju', 'BAE1 PA38 PA39 PCM-9'], ['Fortaleza', 'NS42 PAT-03 PCR-01 PXA-01'], ['Salvador', 'PMNT1']]
+    .forEach(function (x) { x[1].split(' ').forEach(function (k) { SAI[k] = SAI[k] ? SAI[k] + ' ou ' + x[0] : x[0]; }); });
+  SAI['WEST SATURN'] = SAI['NORTH OCEAN'] = 'Jacarepaguá';
+  function saiDe(k, r) { return r && r.base || SAI[k] || ''; }
   var PROPRIA = /^P-\d{2}$/;   /* Caio, 01/01/2027: as P-alguma coisa são da Petrobras nos dois papéis, dona do poço e operadora. */
   /* Unidades temporárias que já foram embora. Voos antigos continuam reconhecidos. */
   var SAIRAM = ['TEMIS'];
@@ -36,6 +47,7 @@
       if (!x || typeof x !== 'object') return null;
       var t = function (v, n) { return String(v == null ? '' : v).trim().slice(0, n); }, o = { ativo: chave(t(x.ativo, 40)), certeza: CERTEZA[x.certeza] ? x.certeza : 'pendente', de: dia(x.de), ate: dia(x.ate), obs: t(x.obs, 200) };
       if (x.voo === 'Regular' || x.voo === 'Fretado') o.voo = x.voo;
+      if (t(x.base, 60)) o.base = t(x.base, 60);
       CAMPOS.forEach(function (c) { if (c[0] !== 'logistica2' || x.logistica2 != null) o[c[0]] = t(x[c[0]], 60); }); /* sem o campo = registro de antes da 4.92.0 (ver completa) */
       return o.ativo.length >= 2 ? o : null;
     }).filter(Boolean).slice(0, 600);
@@ -86,7 +98,8 @@
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
   function lista() { try { var o = root.VOPSCloud.listas(); if (Array.isArray(o.relacoes)) return completa(limpar(o.relacoes)); } catch (e) {} return limpar(INICIAIS); }
   function admin() { try { return !!root.VOPSCloud.isAdmin(); } catch (e) { return false; } }
-  function linhas(r) { var dela = PROPRIA.test(r.ativo) && chave(r.operadora) === 'PETROBRAS', tv = tipoVoo(r); return CAMPOS.filter(function (c) { return r[c[0]] || (c[0] !== 'logistica2' && !(dela && (c[0] === 'prepostos' || c[0] === 'logistica'))); }).map(function (c) { return '<div class="sm">' + c[1] + ': <b>' + (r[c[0]] ? esc(r[c[0]]) : 'a confirmar') + '</b></div>'; }).join('') + (tv ? '<div class="sm">Tipo de voo: <b>' + tv + '</b></div>' : '') + '<div class="sm">' + CERTEZA[r.certeza] + (r.de || r.ate ? ' · ' + (r.de ? 'de ' + br(r.de) : 'até') + (r.ate ? (r.de ? ' até ' : ' ') + br(r.ate) : '') : '') + '</div>' + (r.obs ? '<div class="sm">' + esc(r.obs) + '</div>' : ''); }
+  function linhaSai(k, r) { var b = saiDe(k, r); return b ? '<div class="sm">Normalmente sai de: <b>' + esc(b) + '</b></div>' : ''; }
+  function linhas(r) { var dela = PROPRIA.test(r.ativo) && chave(r.operadora) === 'PETROBRAS', tv = tipoVoo(r); return linhaSai(r.ativo, r) + CAMPOS.filter(function (c) { return r[c[0]] || (c[0] !== 'logistica2' && !(dela && (c[0] === 'prepostos' || c[0] === 'logistica'))); }).map(function (c) { return '<div class="sm">' + c[1] + ': <b>' + (r[c[0]] ? esc(r[c[0]]) : 'a confirmar') + '</b></div>'; }).join('') + (tv ? '<div class="sm">Tipo de voo: <b>' + tv + '</b></div>' : '') + '<div class="sm">' + CERTEZA[r.certeza] + (r.de || r.ate ? ' · ' + (r.de ? 'de ' + br(r.de) : 'até') + (r.ate ? (r.de ? ' até ' : ' ') + br(r.ate) : '') : '') + '</div>' + (r.obs ? '<div class="sm">' + esc(r.obs) + '</div>' : ''); }
   /* Cartão do Dashboard. nomes = códigos e nomes do destino, para ativos que não têm unidade no V-OPS. */
   function painel(un, d, nomes) {
     var l = lista(), r = null; [un].concat(nomes || []).forEach(function (n) { if (!r && n) r = vigente(l, n, d); });
@@ -96,16 +109,17 @@
   function abrir() {
     var l = lista(), hoje = root.VOPSProgramacao.iso(new Date()), adm = admin(), un = {}, ac = {}; try { un = UN; ac = AC; } catch (e) {} /* eslint-disable-line no-undef */
     var nomes = nomesOff(), at = Object.keys(un).concat(l.map(function (r) { return r.ativo; }).sort(), Object.keys(nomes).sort()).filter(function (x, i, a) { return a.indexOf(x) === i; });
-    var h = '<h2>Unidades e empresas</h2><p class="sm">Toque em uma unidade para ver quem contrata, quem opera e quem atende. À direita aparece o tempo de voo.</p>' + (adm ? '<div class="row"><button class="p" onclick="VOPSCadastro.editar()">Cadastrar unidade</button><button onclick="VOPSCadastro.varias()">Classificar várias</button></div>' : '<p class="sm">Só a conta administrativa edita este cadastro.</p>') + '<input id="vcd-q" type="search" placeholder="Procurar unidade ou empresa" aria-label="Procurar unidade ou empresa" autocomplete="off" style="margin-top:10px" oninput="VOPSCadastro.procurar(this.value)">';
+    var h = '<h2>Unidades e empresas</h2><p class="sm">Toque em uma unidade para ver quem contrata, quem opera e quem atende. À direita aparece o aeroporto de onde ela normalmente sai; voo VIP ou comitiva pode sair de outro.</p>' + (adm ? '<div class="row"><button class="p" onclick="VOPSCadastro.editar()">Cadastrar unidade</button><button onclick="VOPSCadastro.varias()">Classificar várias</button></div>' : '<p class="sm">Só a conta administrativa edita este cadastro.</p>') + '<input id="vcd-q" type="search" placeholder="Procurar unidade ou empresa" aria-label="Procurar unidade ou empresa" autocomplete="off" style="margin-top:10px" oninput="VOPSCadastro.procurar(this.value)">';
     var cartao = function (k) {
       var r = vigente(l, k, hoje), ant = l.filter(function (x) { return x.ativo === k && x !== r; }), u = un[k], nm = u ? (u[1] !== k ? u[1] : '') : nomes[k] || '';
-      return '<details class="und" data-q="' + esc(junto([k, nm].concat(CAMPOS.map(function (c) { return r ? r[c[0]] : ''; }), tipoVoo(r)).join(' '))) + '"><summary><b>' + esc(nomeTela(k, u)) + (nm ? ' · ' + esc(nm) : '') + '</b><span>' + (!r ? '' : u && u[2] ? esc(u[2]) : r.certeza === 'pendente' ? 'a confirmar' : '') + '</span></summary>' + (u && u[2] ? '<div class="sm">Tempo de voo: <b>' + esc(u[2]) + '</b></div>' : '') + (r ? linhas(r) : '<div class="sm">Empresas ainda não cadastradas.</div>')
+      return '<details class="und" data-q="' + esc(junto([k, nm].concat(CAMPOS.map(function (c) { return r ? r[c[0]] : ''; }), tipoVoo(r), saiDe(k, r)).join(' '))) + '"><summary><b>' + esc(nomeTela(k, u)) + (nm ? ' · ' + esc(nm) : '') + '</b><span>' + esc([r && r.certeza === 'pendente' ? 'a confirmar' : '', saiDe(k, r) && 'sai de ' + saiDe(k, r)].filter(Boolean).join(' · ')) + '</span></summary>' + (u && u[2] ? '<div class="sm">Tempo de voo: <b>' + esc(u[2]) + '</b></div>' : '') + (r ? linhas(r) : linhaSai(k) + '<div class="sm">Empresas ainda não cadastradas.</div>')
         + (ant.length ? '<details><summary class="sm">Histórico (' + ant.length + ')</summary>' + ant.map(linhas).join('<hr>') + '</details>' : '') + (adm ? '<div class="row" style="margin-top:8px"><button onclick="VOPSCadastro.editar(\'' + esc(k).replace(/&#39;/g, '') + '\')">Editar</button></div>' : '') + '</details>';
     }, grade = function (a) { return '<div class="unl">' + a.map(cartao).join('') + '</div>'; }, foi = at.filter(function (k) { return SAIRAM.indexOf(k) >= 0; });
     var fica = at.filter(function (k) { return SAIRAM.indexOf(k) < 0; });
     porDono(fica, l, hoje, function (k) { return un[k] ? root.VOPSProgramacao.grupo(k) : 'Outros'; }).forEach(function (D) {
       var fora = D.k === 'OUTROS', fret = !fora && D.subs.every(function (e) { return e.un.every(function (k) { return tipoVoo(vigente(l, k, hoje)) === 'Fretado'; }); });
-      h += grupo('un-' + D.k.replace(/[^A-Z0-9]/g, ''), fora ? 'Outros, para classificar (' + D.n + ')' : esc(D.nome) + ' (' + D.n + ')' + (fret ? ' · voo fretado' : ''), D.subs.map(function (e) { return '<div class="ugr">' + (fora && D.subs.length === 1 ? '' : '<h4 class="usb">' + esc(e.nome) + ' (' + e.un.length + ')</h4>') + grade(e.un) + '</div>'; }).join(''), !fora); /* eslint-disable-line no-undef */
+      var kd = 'ud-' + D.k.replace(/[^A-Z0-9]/g, '');   /* tudo começa recolhido: dono do poço e, dentro, empresa */
+      h += grupo(kd, fora ? 'Outros, para classificar (' + D.n + ')' : esc(D.nome) + ' (' + D.n + ')' + (fret ? ' · voo fretado' : ''), D.subs.map(function (e) { return '<div class="ugr">' + (fora && D.subs.length === 1 ? grade(e.un) : grupo(kd + '-' + e.k.replace(/[^A-Z0-9]/g, ''), esc(e.nome) + ' (' + e.un.length + ')', grade(e.un), false, 'usb')) + '</div>'; }).join(''), false); /* eslint-disable-line no-undef */
     });
     h += foi.length ? '<details class="und"><summary><b>Já foram embora</b><span>' + foi.length + '</span></summary>' + grade(foi) + '</details>' : '';
     h += '<h3 class="sec">Aeronaves</h3><details class="und"><summary><b>Todas as aeronaves</b><span>' + Object.keys(ac).length + '</span></summary><div class="acl">' + Object.keys(ac).sort().map(function (p) { return '<div class="sm"><b>' + esc(p) + '</b> · ' + esc(ac[p][0]) + ' · ' + esc(ac[p][1]) + '</div>'; }).join('') + '</div>' + (adm ? '<div class="row" style="margin-top:8px"><button onclick="nav(\'cfg\')">Editar em Configurações</button></div>' : '') + '</details>';
@@ -120,10 +134,10 @@
     todos(T, '.und[data-q]').forEach(function (e) { e.hidden = !!q && e.getAttribute('data-q').indexOf(q) < 0; });
     todos(T, '.ugr').forEach(function (e) { e.hidden = !e.querySelector('.und:not([hidden])'); });
     todos(T, '.grp').forEach(function (e) {
-      if (!e.querySelector('.ugr')) return;
+      if (!e.querySelector('.und[data-q]')) return;
       if (q && e.dataset.antes == null) e.dataset.antes = e.open ? '1' : '';
       if (q) e.open = true; else if (e.dataset.antes != null) { e.open = !!e.dataset.antes; delete e.dataset.antes; }
-      e.hidden = !e.querySelector('.ugr:not([hidden])');
+      e.hidden = !e.querySelector('.und[data-q]:not([hidden])');
     });
   }
   function empresas() { var v = {}; ['Petrobras', 'Equinor', 'TotalEnergies', 'Locatrans', 'ASA Brasil', 'MMS'].concat(lista().reduce(function (a, r) { return a.concat(CAMPOS.map(function (c) { return r[c[0]]; })); }, [])).forEach(function (n) { if (n && !v[chave(n)]) v[chave(n)] = n; }); return '<datalist id="vcd-emps">' + Object.keys(v).sort().map(function (k) { return '<option value="' + esc(v[k]) + '">'; }).join('') + '</datalist>'; }
@@ -139,7 +153,7 @@
     var falta = Object.keys(nomes).concat(l.map(function (r) { return r.ativo; })).filter(function (k, i, a) { var r = vigente(l, k, hoje); return a.indexOf(k) === i && !un[k] && !(r && r.contratante); }).sort();
     if (!falta.length) { root.toast('Todas as unidades já estão classificadas.'); return; }
     janela('Classificar várias', '<p class="sm">Preencha as empresas, marque as unidades e salve.</p><label class="sm" for="vcd-contratante">Dono do poço</label><input id="vcd-contratante" maxlength="60" list="vcd-emps" value="Petrobras"><label class="sm" for="vcd-prepostos">Empresa de prepostos</label><input id="vcd-prepostos" maxlength="60" list="vcd-emps" placeholder="Ex.: ASA Brasil ou MMS"><div class="ucs">'
-      + falta.map(function (k) { return '<label><input type="checkbox" value="' + esc(k) + '"><span><b>' + esc(nomeTela(k)) + '</b>' + (nomes[k] ? ' · ' + esc(nomes[k]) : '') + '</span></label>'; }).join('') + '</div><div class="row ucb"><button class="p" onclick="VOPSCadastro.salvarVarias()">Salvar</button><button onclick="VOPSCadastro.fechar()">Cancelar</button></div>');
+      + falta.map(function (k) { return '<label><input type="checkbox" value="' + esc(k) + '"><span><b>' + esc(nomeTela(k)) + '</b>' + (nomes[k] ? ' · ' + esc(nomes[k]) : '') + (saiDe(k) ? '<small>' + esc(saiDe(k)) + '</small>' : '') + '</span></label>'; }).join('') + '</div><div class="row ucb"><button class="p" onclick="VOPSCadastro.salvarVarias()">Salvar</button><button onclick="VOPSCadastro.fechar()">Cancelar</button></div>');
   }
   function salvarVarias() {
     var D = root.document, val = function (i) { return D.getElementById(i).value.trim(); }, ks = [].slice.call(D.querySelectorAll('#vops-cad-modal .ucs input:checked')).map(function (e) { return e.value; }), dono = val('vcd-contratante'), prep = val('vcd-prepostos');
@@ -157,14 +171,14 @@
   function editar(k) {
     if (!admin()) { root.toast('Somente o administrador pode editar o cadastro.'); return; }
     var hoje = root.VOPSProgramacao.iso(new Date()), r = k ? vigente(lista(), k, hoje) : null, nova = !!k && !r;
-    janela('Empresas da unidade', '<p class="sm">' + (k ? 'O registro anterior vai para o histórico e continua valendo para os voos antigos.' : 'Serve também para unidade de voo fretado, que não aparece no Offvoos.') + '</p><label class="sm">Unidade ou ativo</label><input id="vcd-ativo" maxlength="40" value="' + esc(k || '') + '"' + (k ? ' readonly' : '') + '>' + CAMPOS.map(function (c) { return '<label class="sm">' + c[1] + '</label><input id="vcd-' + c[0] + '" maxlength="60" list="vcd-emps" value="' + esc(r ? r[c[0]] : nova && c[0] === 'contratante' ? 'Petrobras' : '') + '">'; }).join('') + opVoo(r && r.voo)
+    janela('Empresas da unidade', '<p class="sm">' + (k ? 'O registro anterior vai para o histórico e continua valendo para os voos antigos.' : 'Serve também para unidade de voo fretado, que não aparece no Offvoos.') + '</p><label class="sm">Unidade ou ativo</label><input id="vcd-ativo" maxlength="40" value="' + esc(k || '') + '"' + (k ? ' readonly' : '') + '>' + CAMPOS.map(function (c) { return '<label class="sm">' + c[1] + '</label><input id="vcd-' + c[0] + '" maxlength="60" list="vcd-emps" value="' + esc(r ? r[c[0]] : nova && c[0] === 'contratante' ? 'Petrobras' : '') + '">'; }).join('') + opVoo(r && r.voo) + '<label class="sm" for="vcd-base">Normalmente sai de (aeroporto)</label><input id="vcd-base" maxlength="60" value="' + esc(k ? saiDe(k, r) : '') + '">'
       + '<label class="sm">Certeza</label><select id="vcd-certeza">' + Object.keys(CERTEZA).map(function (x) { return '<option value="' + x + '"' + (r && r.certeza === x ? ' selected' : '') + '>' + CERTEZA[x] + '</option>'; }).join('') + '</select><label class="sm">Vale a partir de</label><input id="vcd-de" type="date" value="' + hoje + '"><label class="sm">Observação</label><input id="vcd-obs" maxlength="200" value="' + esc(r ? r.obs : '') + '"><div class="row" style="margin-top:12px"><button class="p" onclick="VOPSCadastro.salvar()">Salvar</button><button onclick="VOPSCadastro.fechar()">Cancelar</button></div>');
   }
   function fechar() { var x = root.document.getElementById('vops-cad-modal'); if (x) x.remove(); }
   function salvar() {
-    var n = {}; ['ativo', 'certeza', 'de', 'obs', 'voo'].concat(CAMPOS.map(function (c) { return c[0]; })).forEach(function (k) { n[k] = root.document.getElementById('vcd-' + k).value; });
+    var n = {}; ['ativo', 'certeza', 'de', 'obs', 'voo', 'base'].concat(CAMPOS.map(function (c) { return c[0]; })).forEach(function (k) { n[k] = root.document.getElementById('vcd-' + k).value; });
     var r = trocar(lista(), n); if (!r.ok) { root.toast(r.erro); return; }
     grava(r.lista, 'Cadastro salvo para a equipe.');
   }
-  return { CERTEZA: CERTEZA, INICIAIS: INICIAIS, limpar: limpar, vigente: vigente, trocar: trocar, completa: completa, porDono: porDono, tipoVoo: tipoVoo, OFF: OFF, procurar: procurar, varias: varias, salvarVarias: salvarVarias, lista: lista, painel: painel, abrir: abrir, editar: editar, salvar: salvar, fechar: fechar };
+  return { CERTEZA: CERTEZA, INICIAIS: INICIAIS, limpar: limpar, vigente: vigente, trocar: trocar, completa: completa, porDono: porDono, tipoVoo: tipoVoo, saiDe: saiDe, OFF: OFF, procurar: procurar, varias: varias, salvarVarias: salvarVarias, lista: lista, painel: painel, abrir: abrir, editar: editar, salvar: salvar, fechar: fechar };
 });

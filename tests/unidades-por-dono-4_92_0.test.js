@@ -26,6 +26,10 @@ assert.deepStrictEqual(C.porDono(['NS47', 'SKBU'], fixas, D, g).map(d => [d.k, d
 // fretado: pelo dono, ou o que foi registrado
 assert.deepStrictEqual(['MV20', 'BAC', 'MV27', 'WEST SATURN', 'P-51'].map(u => C.tipoVoo(v(fixas, u))), ['Regular', 'Fretado', 'Fretado', 'Fretado', 'Regular']);
 assert.strictEqual(C.tipoVoo(C.limpar([{ ativo: 'NS47', contratante: 'Petrobras', voo: 'Fretado' }])[0]), 'Fretado');
+// aeroporto de costume: do Offvoos, ou o que o administrador registrou; sem informação, vazio
+assert.deepStrictEqual(['MV20', 'P-51', 'NS47', 'SATO', 'MV18'].map(k => C.saiDe(k)), ['Jacarepaguá', 'São Tomé', 'Jacarepaguá', 'Macaé ou Cabo Frio', '']);
+assert.deepStrictEqual(Object.keys(C.OFF).filter(k => !C.saiDe(k)), []);
+assert.strictEqual(C.saiDe('P-51', C.limpar([{ ativo: 'P-51', base: 'Macaé' }])[0]), 'Macaé');
 // corrigir no mesmo dia troca o registro em vez de recusar
 let c = C.trocar(fixas, { ativo: 'NS47', contratante: 'Petrobras', prepostos: 'Bruxos SA', de: D }).lista; c = C.trocar(c, { ativo: 'NS47', contratante: 'Petrobras', prepostos: 'MMS', de: D });
 assert(c.ok); assert.strictEqual(c.lista.filter(r => r.ativo === 'NS47').length, 1); assert.strictEqual(v(c.lista, 'NS47').prepostos, 'MMS');
