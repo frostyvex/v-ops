@@ -1,0 +1,208 @@
+FLIGHT MANIFEST DATE
+05/01/2027 - Tuesday ROUTE
+FLIGHT NUMBER OMNI_050127-02
+SBJR (JPA) > FPSO Bacalhau > SBJR (JPA)
+SBJR (JPA) > FPSO BACALHAU Passengers Nº
+PREFIX PR-OFK
+ETD / ETA 10:05 / 12:40
+PILOT A DEFINIR
+CO-PILOT A DEFINIR
+Name Company Position 1 2 3 4 5 6 7 8 9 10 11 12 Ekko Agua Da Borboleta
+Karlach Boticaria Caderno Explosivo
+Mikasa Boticaria Caderno De Explosivo
+Draven Trovao Javali
+Armin Meiofrio Gravidade De Trovao
+Levi Cupcake Hexcore Arthur Relogio Cobra Johnny Infernal Magia Mark Portal Lilas Victor Luz Da Fogo Michael Nariz Da Titan Peter Javali Foguete Modec Modec Modec Modec Modec Modec Modec
+Equinor Brasil
+Equinor Brasil
+Modec Modec Modec Electrical Technician Metering Technician Able Seaman Storekeeper Mechanical Technician Drilling Superintendent Boiler & Utility Operator Production Supervisor
+Leader Regulatory Compliance
+Engenheiro De Hsse Pl
+Consultor De Treinamento Tecnico
+Crane Operator Document ***.***.101-01 ***.***.102-02 ***.***.103-03 ***.***.104-04 ***.***.105-05 ***.***.106-06 ***.***.107-07 ***.***.108-08 ***.***.109-09 ***.***.110-10 ***.***.111-11 ***.***.112-12
+Employee Number
+From
+SBJR (JPA)
+SBJR (JPA)
+SBJR (JPA)
+SBJR (JPA)
+SBJR (JPA)
+SBJR (JPA)
+SBJR (JPA)
+SBJR (JPA)
+SBJR (JPA)
+SBJR (JPA)
+SBJR (JPA)
+SBJR (JPA)
+To FPSO Bacalhau FPSO Bacalhau FPSO Bacalhau FPSO Bacalhau FPSO Bacalhau FPSO Bacalhau FPSO Bacalhau FPSO Bacalhau FPSO Bacalhau FPSO Bacalhau FPSO Bacalhau FPSO Bacalhau 979 169 Total (Pax + Lug): 1148 Kg
+Cargo Nº TS
+990803 990804 90 8 112 14 107 5 85 17 78 10 72 76 93 8 76 6 83 10 101 7
+Weight (Kg)
+82
+Luggage (Kg)
+8 Description Caixa Plástica Caixa Plástica Sender Company Akaza Cobra Akaza Cobra
+Schlumberger Testing Schlumberger Testing
+Receiver
+Slb-Rpe Laboratório Slb-Rpe Laboratório
+From
+SBJR (JPA) SBJR (JPA)
+To FPSO Bacalhau FPSO Bacalhau
+Weight (Kg) 26
+14
+Total (Cargo): 40 Kg Total: 1188 Kg
+FPSO BACALHAU > SBJR (JPA) Passengers Nº
+Name 1 2 3 4 Lux Caderno Explosivo Giyu Demacia Cogumelo Minthara Cupcake Da Hexcore Aizen Lua Varinha Company Modec Modec Modec Modec Position Document Electrical Technician Metering Technician Able Seaman Boiler ***.***.113-13 ***.***.114-14 ***.***.115-15 ***.***.116-16
+Employee Number
+From FPSO Bacalhau FPSO Bacalhau FPSO Bacalhau FPSO Bacalhau To
+SBJR (JPA)
+SBJR (JPA)
+SBJR (JPA)
+SBJR (JPA)
+Weight (Kg)
+99 112 73 56
+Luggage (Kg)
+6 7 5 15Nº
+5
+6
+7
+8
+9
+10
+11
+Name
+Company
+Megumi Da Cobra Demacia Cogumelo
+Geralt Vento Vampiro
+Infernal
+Panda Nomade Edicao
+Gortash Danca Neon
+Maki Cogumelo
+Rogue Borboleta Limpeza
+Obanai Explosivo Meiofrio
+Modec
+Equinor
+Brasil
+Modec
+Modec
+Equinor
+Brasil
+Modec
+Modec
+Position
+Control System
+Technician
+Metering Engineer
+Crane Operator
+Electrical Technician
+Mechanical Engineer
+Mechanical Technician
+Mechanical Technician
+Document
+***.***.117-17
+******70018
+***.***.119-19
+***.***.120-20
+***.***.121-21
+***.***.122-22
+***.***.123-23
+Employee
+Number
+From
+FPSO
+Bacalhau
+FPSO
+Bacalhau
+FPSO
+Bacalhau
+FPSO
+Bacalhau
+FPSO
+Bacalhau
+FPSO
+Bacalhau
+FPSO
+Bacalhau
+To
+SBJR
+(JPA)
+SBJR
+(JPA)
+SBJR
+(JPA)
+SBJR
+(JPA)
+SBJR
+(JPA)
+SBJR
+(JPA)
+SBJR
+(JPA)
+Weight
+(Kg)
+86
+99
+74
+80
+108
+84
+86
+957
+Luggage
+(Kg)
+10
+16
+9
+9
+10
+5
+12
+104
+Total (Pax + Lug): 1061 KgCargo Item
+Nº TS
+990803
+Item
+1
+Nº TS
+990804
+Item
+1
+Description
+Caixa Plástica
+Description
+Cilindro de Amostragem
+Description
+Caixa Plástica
+Description
+MICROGC CP-4900 2 CHANNEL ASSEMBLY (MCG-A)
+Sender
+Akaza Cobra
+Company
+Schlumberger Testing
+Receiver
+Slb-Rpe Laboratório
+From
+SBJR (JPA)
+Serial Number
+To
+FPSO Bacalhau
+Part Number
+Sender
+Company
+Akaza Cobra
+Schlumberger Testing
+Serial Number
+Receiver
+Slb-Rpe Laboratório
+From
+SBJR (JPA)
+Part Number
+To
+FPSO Bacalhau
+Quantity
+12
+Weight (Kg)
+14
+Quantity
+1
+Weight (Kg)
+26
