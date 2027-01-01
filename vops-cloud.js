@@ -77,7 +77,7 @@
   var K_PMD = 'loc6_pmd';   /* exclusões de memória por passageiro (para a exclusão chegar aos outros aparelhos) */
   var K_FLIGHT = 'loc6_';
   /* Chaves que NÃO são dados de conta (tema, zoom, tabela de equipamentos, chave legada). */
-  var KEEP = { loc6_pv: 1, loc6t: 1, loc6_eq: 1, loc6_key: 1, loc6_since: 1, vopsz: 1, loc6u_last: 1, loc6_pm: 1, loc6_ce: 1, loc6_cg: 1, loc6_q: 1, loc6_cm: 1, loc6_pmd: 1, loc6_cl: 1 };
+  var KEEP = { loc6_pv: 1, loc6t: 1, loc6_eq: 1, loc6_key: 1, loc6_since: 1, vopsz: 1, loc6u_last: 1, loc6_pm: 1, loc6_ce: 1, loc6_cg: 1, loc6_q: 1, loc6_cm: 1, loc6_pmd: 1, loc6_cl: 1, loc6_cd: 1 };
 
   /* Id de voo = letras/números (base 36), podendo ter hífen das cópias (a-c1x). Chaves auxiliares do app
      (loc6_r21_seen, loc6_r21_dis, loc6_eq, loc6_pv...) têm sublinhado ou estão em KEEP e ficam de fora. */
@@ -213,7 +213,7 @@
     jget(queueKey(uid), []).forEach(function (x) { if (x && x.op === 'del') pend[x.id] = 1; });
     var ix = readIndex();
     Object.keys(m.voos).forEach(function (id) {
-      if (pend[id] || id === 'pv') return;
+      if (pend[id] || id === 'pv' || id === 'cd' || Array.isArray(m.voos[id])) return;
       if (readFlight(id) == null && writeFlight(id, m.voos[id])) {
         n++;
         if (!ix.some(function (x) { return x && x.id === id; })) ix.push(indexEntry(id, m.voos[id]));
@@ -466,6 +466,7 @@
 
   function pushOne(item, base) {
     var uid = st.uid, id = item.id;
+    if (id === 'cd') { delete st.dirty[id]; return Promise.resolve({ ok: true }); }
     if (item.op === 'del') {
       return st.adapter.setVoo(uid, id, { id: id, del: 1, upd: clock(), dev: deviceId(), schema: SCHEMA })
         .then(function () { delete st.dirty[id]; return { ok: true }; });
@@ -631,6 +632,10 @@
     (changes || []).forEach(function (c) {
       if (!c || !c.id || c.id === 'pv') return;
       var d = c.data || {};
+      if (c.id === 'cd' || Array.isArray(d.data)) {         /* até a 4.48.0 os destinos digitados (loc6_cd) subiam como se fossem um voo */
+        if (Array.isArray(d.data)) { ajGrava(ajJunta(jget(ajKey(st.uid), null), ajLocal(), ajLimpa({ destinos: d.data }))); scheduleMeta(); }
+        return;
+      }
       if (c.pending) return;                       /* eco da gravação deste próprio aparelho */
       if (c.type === 'removed' || d.del) {
         if (readFlight(c.id)) { removeLocal(c.id); touched = true; if (c.id === openId) openChanged = true; }
@@ -675,7 +680,7 @@
       var base = jget(baseKey(st.uid), {});
       (list || []).forEach(function (x) {
         var r = x && x.data;
-        if (!r || r.del || !r.data) return;
+        if (!r || r.del || !r.data || Array.isArray(r.data)) return;
         var local = readFlight(x.id);
         if (!local) return;
         if (hash(local) === hash(r.data)) { base[x.id] = Math.max(base[x.id] || 0, r.upd || 0); return; }
@@ -888,10 +893,46 @@
     }).then(function () { metaBusy.cm = false; }).catch(function (e) { metaBusy.cm = false; handleError(e); });
   }
 
+  /* Ajustes da conta (/users/{uid}/meta/ajustes): destinos digitados, analista e planner de cada unidade e aeroportos incluídos.
+     Listas se somam. Na equipe da unidade vale quem mudou desde a última leitura; sem mudança, vale a nuvem. */
+  var K_CD = 'loc6_cd', K_EQ = 'loc6_eq', K_AEX = 'vops_aero_extra';
+  function ajKey(uid) { return 'loc6u_' + uid + '_aj'; }
+  function ajLimpa(o) {
+    o = o || {}; var eq = {}, L = function (v) { return Array.isArray(v) ? v : []; }, vistos = {};
+    Object.keys(o.equipes && typeof o.equipes === 'object' ? o.equipes : {}).slice(0, 200).forEach(function (u) { if (Array.isArray(o.equipes[u])) eq[u] = o.equipes[u].slice(0, 3).map(function (x) { return String(x == null ? '' : x).slice(0, 80); }); });
+    return { destinos: limpaLista(L(o.destinos)), equipes: eq, aeroportos: L(o.aeroportos).filter(function (b) { return b && /^S[A-Z]{3}$/.test(b.icao) && !vistos[b.icao] && (vistos[b.icao] = 1); }).map(function (b) { return { icao: b.icao, nome: String(b.nome || b.icao).slice(0, 40) }; }).slice(0, 100) };
+  }
+  function ajLocal() { return ajLimpa({ destinos: jget(K_CD, []), equipes: jget(K_EQ, {}), aeroportos: jget(K_AEX, []) }); }
+  function ajJunta(base, l, r) {
+    var eq = Object.assign({}, l.equipes, r.equipes);
+    if (base) Object.keys(l.equipes).forEach(function (u) { if (chash(l.equipes[u]) !== chash((base.equipes || {})[u])) eq[u] = l.equipes[u]; });
+    return ajLimpa({ destinos: r.destinos.concat(l.destinos), equipes: eq, aeroportos: r.aeroportos.concat(l.aeroportos) });
+  }
+  function ajGrava(m) {
+    internalWrite++;
+    try { [[K_CD, m.destinos], [K_EQ, m.equipes], [K_AEX, m.aeroportos]].forEach(function (x) { var s = JSON.stringify(x[1]), a = store.get(x[0]); if (a !== s && (a != null || s.length > 2)) store.set(x[0], s); }); } finally { internalWrite--; }
+    try { if (root && root.loadDests) root.loadDests(); } catch (e) {}
+  }
+  function applyAjRemote(remote) {
+    if (!st.uid || !remote) return;
+    var r = ajLimpa(remote), k = ajKey(st.uid);
+    ajGrava(ajJunta(jget(k, null), ajLocal(), r)); jset(k, r);   /* o que só existe aqui fica diferente da base e sobe na próxima volta */
+  }
+  function syncAj() {
+    var uid = st.uid;
+    if (!uid || !st.adapter || !st.adapter.updateMeta || metaBusy.aj || chash(ajLocal()) === chash(jget(ajKey(uid), null) || ajLimpa())) return Promise.resolve();
+    metaBusy.aj = true; var m;
+    return st.adapter.updateMeta(uid, 'ajustes', function (remote) {
+      if (st.uid !== uid) { m = null; return null; }
+      var r = ajLimpa(remote); m = ajJunta(jget(ajKey(uid), null), ajLocal(), r);
+      return chash(m) === chash(r) ? null : Object.assign({ schema: SCHEMA, upd: clock(), dev: deviceId() }, m);
+    }).then(function () { metaBusy.aj = false; if (m && st.uid === uid) { ajGrava(ajJunta(m, ajLocal(), m)); jset(ajKey(uid), m); } }).catch(function (e) { metaBusy.aj = false; handleError(e); });
+  }
+
   function syncMeta() {
     if (!st.uid || !st.adapter) return Promise.resolve();
     var a = pvDirty() ? pushPv() : Promise.resolve();
-    return a.then(function () { return syncCm(); });
+    return a.then(function () { return syncCm(); }).then(function () { return syncAj(); });
   }
   var metaTimer = null;
   function scheduleMeta() {
@@ -994,6 +1035,8 @@
     if (st.adapter.watchMeta) {
       st.unsub.push(st.adapter.watchMeta(st.uid, 'pv', function (r, pending) { if (!pending && r) applyPvRemote(r); }, handleError));
       st.unsub.push(st.adapter.watchMeta(st.uid, 'cm', function (r, pending) { if (!pending && r) applyCmRemote(r); }, handleError));
+      st.unsub.push(st.adapter.watchMeta(st.uid, 'ajustes', function (r, pending) { if (!pending && r) applyAjRemote(r); }, handleError));
+      st.unsub.push(st.adapter.watchMeta(st.uid, 'preposto', function (r, pending) { if (!pending && r && r.profile) { try { root.VOPSPreposto.recebe(r.profile); } catch (e) {} } }, handleError));
     }
     startShared();
     startOffvoos();
@@ -1005,7 +1048,7 @@
   }
 
   /* Dados do aparelho que também são de cada conta. Ao entrar outra conta, os da anterior ficam guardados e voltam com ela. */
-  var K_CONTA = ['loc6_key', 'loc6_since', 'vops_avisos_v1', 'vops_preposto_nome', 'vops_preposto_profile_v1', 'vops_vinculo_v1', 'vops_chave_emp', 'vops_sem_senha'];
+  var K_CONTA = ['loc6_key', 'loc6_since', 'vops_avisos_v1', 'vops_preposto_nome', 'vops_preposto_profile_v1', 'vops_vinculo_v1', 'vops_chave_emp', 'vops_sem_senha', 'loc6_cd', 'loc6_eq', 'vops_aero_extra'];
   function contaKey(uid) { return 'loc6u_' + uid + '_ap'; }
   function dadosConta() { var o = {}; K_CONTA.forEach(function (k) { var v = store.get(k); if (v != null) o[k] = v; }); return o; }
   function trocaConta(uid) {
@@ -1019,7 +1062,7 @@
         else if (guard || k.indexOf('vops_preposto') !== 0) store.del(k);
       });
       /* Conta nova neste aparelho: aproveita o nome já digitado, mas o perfil salvo na nuvem dela vale mais. */
-      if (!guard) { var p = jget('vops_preposto_profile_v1', null); if (p) { p.updatedAt = 0; jset('vops_preposto_profile_v1', p); } }
+      if (!guard) { var p = jget('vops_preposto_profile_v1', null); if (p) { p.updatedAt = 0; delete p.syncedAt; jset('vops_preposto_profile_v1', p); } }
     }
     store.del(contaKey(uid));
     store.set('loc6u_dono', uid);
@@ -1208,6 +1251,8 @@
     st.dirty = {};
     st.conflicts = loadConflicts(uid);
     jget(queueKey(uid), []).forEach(function (x) { if (x && x.op === 'set' && x.id) st.dirty[x.id] = 1; });
+    if (readIndex().some(function (x) { return x && x.id === 'cd'; })) removeFromIndex('cd');   /* "voo" fantasma que era a lista de destinos */
+    readIndex().forEach(function (x) { if (x && /^cd-/.test(x.id) && Array.isArray(readFlight(x.id))) removeLocal(x.id); });
     hideGate();
     paintChip();
     startWatch();
@@ -1239,6 +1284,7 @@
     if (st.prefsPending) n++;
     if (pvDirty() && (localPv().length || jget(pvHashKey(st.uid), ''))) n++;
     if (cm && (!meta || chash(cm) !== meta.h)) n++;
+    if (chash(ajLocal()) !== chash(jget(ajKey(st.uid), null) || ajLimpa())) n++;
     return n;
   }
 
@@ -1957,7 +2003,7 @@
             if (!internalWrite && st.uid && this === root.localStorage) {
               if (isFlightKey(key)) touch(key.slice(K_FLIGHT.length));
               else if (key === K_PM || key === K_PMD || key === K_CE || key === K_CG) schedulePrefs();
-              else if (key === K_PV || key === K_CM) scheduleMeta();
+              else if (key === K_PV || key === K_CM || key === K_CD || key === K_EQ || key === K_AEX) scheduleMeta();
             }
           } catch (e) {}
           return r;
@@ -2133,7 +2179,7 @@
     statusLabel: statusLabel,
     /* núcleo (usado pelos testes) */
     core: {
-      calcBloqueio: calcBloqueio, onSignedIn: onSignedIn, avaliaAcesso: avaliaAcesso, bate: bate, startOffvoos: startOffvoos, trocaConta: trocaConta, guardaConta: guardaConta, apagaAparelho: apagaAparelho, pendentes: pendentes, loadAdmin: loadAdmin,
+      calcBloqueio: calcBloqueio, syncAj: syncAj, applyAjRemote: applyAjRemote, onSignedIn: onSignedIn, avaliaAcesso: avaliaAcesso, bate: bate, startOffvoos: startOffvoos, trocaConta: trocaConta, guardaConta: guardaConta, apagaAparelho: apagaAparelho, pendentes: pendentes, loadAdmin: loadAdmin,
       snapshotLocal: snapshotLocal, wipeLocal: wipeLocal, hydrateFromMirror: hydrateFromMirror,
       saveMirror: saveMirror, detectLocal: detectLocal, indexEntry: indexEntry, hash: hash,
       buildBackup: buildBackup, validateBackup: validateBackup, importBackup: importBackup,

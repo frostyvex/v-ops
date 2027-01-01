@@ -116,7 +116,8 @@
     n.vinculo.observar(function (d) {
       if (eu !== seq) return;
       var r = limpaVinculo(d), v = vinculo(), pr = Promise.resolve();
-      if (r && (!v || r.em > v.em)) pr = gravaLocal(r); else if (v && v.em > 0 && (!r || v.em > r.em)) sobe(v);
+      /* Espera o perfil da conta: gravar antes faria o nome antigo deste aparelho passar por cima do novo. */
+      if (r && (!v || r.em > v.em)) pr = nome.then(function () { if (eu === seq) return gravaLocal(r); }); else if (v && v.em > 0 && (!r || v.em > r.em)) sobe(v);
       Promise.all([pr, nome]).then(function () { if (eu !== seq) return; m = true; if (respondeu) avaliar(); else parte(); });
     }, function () { if (eu !== seq) return; nome.then(function () { m = true; parte(); }); });
     setTimeout(fim, 6000);   /* rede lenta: segue com o que está no aparelho */
