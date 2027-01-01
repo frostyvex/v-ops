@@ -202,6 +202,14 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Monitor: contagens por aparelho e dia dentro de `telas` em `/uso` (chaves `s…`), sem regra nova do Firestore. Em Contas, Uso: soma e média por iPhone, Android e computador; período de 30 dias, que é o tempo que os resumos ficam guardados. Não guarda texto, nome nem voo.
 - Testes: `tests/sync-4_58_0.test.js` e `tests/sync-4_58_0.test.py`. Só Chromium; iPhone e Android reais dependem de teste manual.
 
+## Emojis do texto de desembarque
+
+- `vops-texto.js`: cada pessoa escolhe os emojis de carro, passageiro, destino e finalizado em Configurações, Você, ou em "Trocar emojis" no próprio texto. Só muda o texto; a imagem não usa emojis.
+- Fica em `vops_texto` e na conta, em `/users/{uid}/meta/ajustes` (`texto`, com a hora em `em`): vale a escolha mais nova. Não muda `firestore.rules`.
+- `VOPSTexto.montar()` é o único lugar que escreve o texto automático. Para continuar legível ao colar de volta: a palavra "Carro" nunca sai, o destino fecha cada carro, nome e destino nunca usam o mesmo emoji, e destino sem emoji vira "Destino: ...". Quem lê é `parseManual` (`desembarque-imagem.js`).
+- Primeira linha: "Voo MV20 Santos Aeronave PR-XXX completou a missão e pousou no Aerojac aprox às HH:MM" (frase definida pelo dono do projeto).
+- Teste: `tests/texto-emojis.test.py`.
+
 ## Blocos que recolhem (4.59.0)
 
 - `bloco(chave, título, resumo, conteúdo, aberto)` no `index.html` desenha qualquer bloco que recolhe. O resumo aparece no bloco fechado. Se falta algo (vermelho), aparece também aberto.
