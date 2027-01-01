@@ -292,7 +292,7 @@ body:has(#vod) #v-drops-launch{display:none!important}
   }
   function perguntaBase(n) {
     var e = doc.getElementById('vod-er'); if (!e) return;
-    e.innerHTML = '<div class="w"><b>De qual aeroporto é esta lista?</b><p style="margin:4px 0 8px">O texto colado não diz o aeroporto de ' + n + (n === 1 ? ' voo' : ' voos') + '. Escolha para eu não pôr no lugar errado.</p><div class="row" style="flex-wrap:wrap">' + A.bases().map(function (b) { return btn('progde', esc(b.nome), '', '', false, b.icao); }).join('') + '</div></div>';
+    e.innerHTML = '<div class="w" style="display:block"><b>De qual aeroporto é esta lista?</b><p style="margin:4px 0 8px">O texto colado não diz o aeroporto de ' + n + (n === 1 ? ' voo' : ' voos') + '. Escolha para eu não pôr no lugar errado.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px">' + A.bases().map(function (b) { return btn('progde', esc(b.nome), '', '', false, b.icao); }).join('') + '</div></div>';
     e.scrollIntoView({ block: 'nearest' });
   }
 

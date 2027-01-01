@@ -19,7 +19,7 @@ try:
     cola(TODOS); ok('página de todos os voos: cada um no seu aeroporto',[n(i) for i in ['SBJR','SBMI','SBFS','SBCB']]==[1,2,1,0],[n(i) for i in ['SBJR','SBMI','SBFS','SBCB']]); ok('continua no aeroporto aberto',V.locator('.fl').count()==1 and 'FPMA' in V.locator('.fl').inner_text()); ok('avisa quantos ficaram de fora','1 de outros aeroportos' in pg.locator('#toast').inner_text(),pg.locator('#toast').inner_text())
     pg.select_option('#vod-base','SBMI'); pg.wait_for_timeout(200); ok('trocar para Maricá mostra os dois dela',V.locator('.fl').count()==2)
     cola('\n'.join([D,v('23:15','900000008','','P-48')])); ok('sem aeroporto no texto, pergunta',pg.locator('[data-vod=progde]').count()==6 and n('SBMI')==2)
-    if FOTOS: pg.screenshot(path=f'{FOTOS}/1-pergunta.png')
+    if FOTOS: pg.wait_for_timeout(2500); pg.screenshot(path=f'{FOTOS}/1-pergunta.png')
     pg.locator('[data-vod=progde][data-arg=SBCB]').click(); pg.wait_for_timeout(200); ok('a escolha vale, e a tela vai para ela',n('SBCB')==1 and pg.input_value('#vod-base')=='SBCB')
     cola('\n'.join(['· PARTINDO DE SBST',D,v('23:30','900000003','São Tomé ','P-48'),v('23:35','900000007','São Tomé ','P-51')])); ok('página só de São Tomé abre São Tomé',n('SBFS')==2 and pg.input_value('#vod-base')=='SBFS')
     if len(sys.argv)>4: pg.select_option('#vod-base','SBMI'); pg.evaluate("t=>{window.P0=t}",1); r=open(sys.argv[4]).read(); import re; d=re.search(r'\d{2}/\d{2}/\d{4}',r).group(0); i='-'.join(reversed(d.split('/'))); cola(r); print({k:pg.evaluate("([i,d])=>(VOPSProgramacao.ler(i,d)||{flights:[]}).flights.length",[k,i]) for k in ['SBJR','SBMI','SBCB','SBME','SBFS','SBVT']}); pg.wait_for_timeout(300); FOTOS and pg.screenshot(path=f'{FOTOS}/2-real.png')
