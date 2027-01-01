@@ -1269,7 +1269,7 @@
     return st.adapter.getAdmin(e).then(function (sim) {
       if (st.uid !== uid) return;
       st.admin = !!sim;
-      if (sim) { applyListas(); paintAll(); }
+      if (sim) { applyListas(); paintAll(); telaPerfil('pinta'); }
     }).catch(function () { /* regra ainda não publicada ou sem internet: segue sem ser administrador */ });
   }
 

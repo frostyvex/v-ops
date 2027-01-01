@@ -272,8 +272,8 @@
     var ac = x.bloqueio === 'banido' ? ['ruim', 'Banida'] : x.bloqueio === 'castigo' ? ['ruim', 'Castigo até ' + hora(x.ate)] : x.bloqueio === 'espera' ? ['perto', 'Esperando você liberar'] : ['ok', 'Liberado'];
     var outra = x.equipe && x.empresa && idEmp(x.empresa) !== x.equipeEmp;
     var hj = diaMenos(0), voos = uso ? U.voosDe(Object.keys(uso).map(function (k) { return uso[k]; }).filter(function (y) { return y && y.uid === x.uid && y.dia === hj; })).length : null;
-    return root.VOPSPerfil.banner({ nome: x.nome, email: x.email, tags: [x.cargo], d: x.perfil, voos: voos,
-      extra: '<div class="sm" style="display:flex;align-items:center;gap:8px;margin-top:4px">' + ponto(x) + '<span>' + (x.online ? '<b>Online agora</b>' : 'Visto ' + esc(visto(x.visto, Date.now()))) + (x.eu ? ' · Você' : '') + (x.adm ? ' · Administrador' : '') + '</span></div>' }) +
+    return root.VOPSPerfil.banner({ nome: x.nome, email: x.email, adm: x.adm, tags: [x.cargo], d: x.perfil, voos: voos,
+      extra: '<div class="sm" style="display:flex;align-items:center;gap:8px;margin-top:4px">' + ponto(x) + '<span>' + (x.online ? '<b>Online agora</b>' : 'Visto ' + esc(visto(x.visto, Date.now()))) + (x.eu ? ' · Você' : '') + '</span></div>' }) +
       '<div class="pf-i" style="padding-bottom:0"><div>' + lin('Empresa', et(x.empresa ? 'emp' : '', x.empresa || 'Adicionar empresa', 'empresa') + (x.escolheu ? '<span class="ct-t perto">Escolheu: ' + esc(x.escolheu) + '</span>' : '')) +
       (L && L.equipes.length ? lin('Equipe', eq.length ? eq.map(function (n) { return et('', n, 'empresa'); }).join('') : et('', 'Adicionar equipe', 'empresa')) : '') +
       (x.et ? lin('Mensalidade', et(x.et.k, mens, 'mensalidade')) + lin('Acesso', et(ac[0], ac[1], 'acesso')) : lin('Mensalidade', '<span class="sm">Administrador não paga</span>')) +
