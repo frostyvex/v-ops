@@ -211,4 +211,5 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - `grupo(chave, título, conteúdo, aberto)`: recolhe um grupo sem cartão. Usado no Início, no Manual, nos dias de Meus voos e Próximos. Em Meus voos, dias antigos começam fechados; na busca, tudo aparece.
 - Check-in: a lista da Ida recolhe, e a "lista curta" esconde Editar, Copiar e Tirar (`@pax`, por aparelho).
 - Dashboard: alertas, condição do aeroporto, aeroportos e comunicação rápida usam `rec()`.
+- Tablet em pé (768 a 899px): o botão de tema mostra só o ícone, para não cobrir o relógio.
 - Teste: `tests/faixa-nome-4_60_0.test.py`.
