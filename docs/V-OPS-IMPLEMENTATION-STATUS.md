@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.56.0)
+# V-OPS · Estado da implementação (4.57.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -173,7 +173,8 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Observações vazias vão como "Não se aplica." e podem ser editadas no V-Drops.
 - BAC, MV20, MV22, MV23, MV24, MV26, MV27 e MV30 abrem pela página da lista. As outras sete abrem pelo código da lista, porque o caminho da página não está confirmado; o Assistant reconhece os dois jeitos em todas.
 - Preposto: o Assistant entra e sai do campo mesmo sem sugestão na lista de pessoas, e avisa para conferir o nome nesse caso.
-- Testado só em página simulada no Chromium; falta o formulário real e o Firefox do tablet.
+- 4.55.2 · Assistant 0.3.12: o formulário só guarda o texto quando se entra no campo e sai dele. O Assistant faz esse gesto em todos os campos de texto, de novo depois da imagem e na conferência final. Se a pessoa tocar em Salvar e o aviso ainda aparecer em campo preenchido, ele confirma o campo e pede para tocar em Salvar outra vez. Ele nunca salva.
+- Teste real do Caio na MV23 (Assistant 0.3.11, tablet): preencheu, anexou a imagem e salvou, com aviso de campo em branco nos textos. A correção da 0.3.12 só foi testada em página simulada no Chromium.
 
 ## Arte de desembarque v3 (4.56.0)
 - `desembarque-imagem.js`: largura fixa de 1200, altura conforme os carros (não é mais quadrada); PNG sai com o dobro da resolução e o PDF segue a proporção.
@@ -181,3 +182,10 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Linhas novas: `serviceLine` (atendimento, data, tipo, saída prevista) e `subtitle` (unidade), montadas em `vopsVisualLinhas` e editáveis no editor.
 - Quem está sem OS aparece na faixa amarela e entra no total, com a contagem ao lado.
 - Teste: `tests/desembarque-arte-v3.test.js`.
+
+## Imagem do desembarque guardada (4.57.0)
+- `S.dImg` no voo: assinatura dos dados (`s`), hora em que gerou (`g`), copiou (`c`), salvou (`v`) e enviou ao V-Drops (`e`). Vai para a conta junto com o voo.
+- A imagem em si não é guardada: ao reabrir o voo, neste ou em outro aparelho, `vopsImgVolta` a refaz dos mesmos dados.
+- Dados mudaram depois: a imagem some e um aviso diz que ela está desatualizada, inclusive a cópia já mandada.
+- Gerar recolhe a edição. O cartão inteiro também recolhe.
+- Teste: `tests/desembarque-guardada-4_57_0.test.py`.
