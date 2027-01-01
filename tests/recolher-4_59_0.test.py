@@ -1,5 +1,5 @@
-"""V-OPS 4.57.0 no navegador: blocos que recolhem, com resumo, sem esconder o que falta. Voos fictícios.
-Uso: python3 tests/recolher-4_57_0.test.py <pasta-do-app> [porta] [pasta-das-fotos]"""
+"""V-OPS 4.59.0 no navegador: blocos que recolhem, com resumo, sem esconder o que falta. Voos fictícios.
+Uso: python3 tests/recolher-4_59_0.test.py <pasta-do-app> [porta] [pasta-das-fotos]"""
 import sys,subprocess,time
 from playwright.sync_api import sync_playwright
 import _apoio  # bloqueia a rede externa e salva um preposto fictício
@@ -26,6 +26,7 @@ try:
       pg.locator('.ocr',has_text='Malote').locator('button:has-text("Sim")').click(); ok(tag+'malote Sim sem detalhe aparece no resumo','Falta detalhar: Malote' in R('oc'),R('oc'))
       pg.fill('.ocx textarea','2 malotes'); pg.wait_for_timeout(220); toca('oc'); ok(tag+'ocorrências recolhem com resumo',R('oc')=='Malote' and not aberto('oc'),R('oc'))
       pg.click('button:has-text("Gerar Status do Voo")'); pg.wait_for_timeout(100); ok(tag+'gerar abre os três textos',all(aberto('st%d'%i) for i in range(3)) and R('st0')=='Ainda não copiado')
+      ok(tag+'botão de gerar fica logo acima dos textos',pg.evaluate("document.getElementById('out').previousElementSibling.textContent.trim()")=='Gerar Status do Voo')
       for i in range(3): B('st%d'%i).locator('button:has-text("Copiar")').click(); pg.wait_for_timeout(100)
       ok(tag+'copiar recolhe e diz a hora',all(not aberto('st%d'%i) and 'Copiado às' in R('st%d'%i) for i in range(3)),R('st0')); foto('status')
       toca('oc'); pg.fill('.ocx textarea','3 malotes'); pg.wait_for_timeout(220); ok(tag+'mudou depois de copiar: o resumo avisa só no texto que mudou','Mudou' in R('st0') and 'Copiado' in R('st1'),R('st0')+R('st1'))
