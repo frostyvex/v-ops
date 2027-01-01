@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.94.0)
+# V-OPS · Estado da implementação (4.95.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -396,3 +396,10 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Às vezes o site ignora o endereço do painel e para na página inicial dele (visto pelo Caio no tablet; não reproduzido aqui). A seta do Dashboard marca `data-abriu` na ponte; por até 60 segundos, se a página inicial aparecer, o script toca uma vez no ícone "Painel de Voos" dela. Sem a marca, não leva ninguém.
 - Tablet em pé: o site não mostra Partidas e Chegadas, e o botão Enviar não aparecia. Agora aparece também quando há cartões de voo no endereço do painel.
 - Só o núcleo mudou: quem tem o script 1.2.0 recebe sozinho ao abrir o V-OPS.
+
+## 4.95.0 · "O formulário foi salvo corretamente?" (V-Drops 0.3.19)
+- Pedido do Caio: 3 segundos depois de preencher e anexar, o script pergunta se o formulário foi salvo. Também pergunta 3 segundos depois do toque em Salvar e na página que o Teams abrir em seguida (`PENDING_KEY`, até 1 hora). Se a imagem ficou de fora, não pergunta sozinho antes disso. O script continua sem clicar em Salvar.
+- "Sim": guarda voo e hora em `SAVED_KEY`, limpa dados e imagem só daquele voo e oferece "Voltar ao V-OPS" (fecha a aba; se o navegador não deixar, abre o V-OPS no voo). O mesmo botão fica sempre no pé do painel. "Não": não apaga nada.
+- O V-OPS busca as confirmações ao abrir e ao voltar para a tela (`conferirSalvos`, em `v-drops.js`), grava `S.vdS.at` no voo e avisa o script (`marked`), que então as esquece. `vdS` vai para a conta com o voo e sozinho não gera pergunta de conflito.
+- No voo, ao lado de "Formulário do Teams": "✓ Formulário salvo em dia e hora" ou "○ Formulário não salvo" (só unidade com formulário). Na tela do V-Drops, o aviso tem "Não foi salvo", para desmarcar.
+- Teste: `tests/vdrops-salvo-4_95_0.test.py` (Chromium, formulário simulado); falta o Teams real, o Firefox no tablet e o Safari no iPhone.

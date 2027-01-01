@@ -3,7 +3,7 @@
 // @namespace    https://frostyvex.github.io/vops-assistant
 // @updateURL    https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js
 // @downloadURL  https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js
-// @version      0.3.18
+// @version      0.3.19
 // @description  V-OPS Assistant MODEC: preenchimento assistido e anexo; nunca salva o formulário.
 // @match        https://frostyvex.github.io/v-ops/*
 // @match        https://modec.sharepoint.com/*
@@ -23,18 +23,20 @@
    Só o que muda o cabeçalho (@match, @grant) ou a casca exige instalar de novo: aí, e só aí, aumente CASCA nos dois scripts. */
 (async function () {
   'use strict';
-  const NOME = 'vdrops', ARQUIVO = 'vops-assistant.user.js', MINHA = '0.3.18', CASCA = 1;
+  const NOME = 'vdrops', ARQUIVO = 'vops-assistant.user.js', MINHA = '0.3.19', CASCA = 1;
   const SITE = 'https://frostyvex.github.io/v-ops/', GUARDA = 'nucleo-' + NOME, MARCA = 'data-nucleo-' + NOME;
   const embutido = function (GM, GM_info, GM_getValue, GM_setValue, GM_deleteValue, GM_addValueChangeListener, window) {
 /*NUCLEO>*/
 (async function () {
   'use strict';
 
-  const VERSION = '0.3.18';
+  const VERSION = '0.3.19';
   const STORE_KEY = 'vops-assistant-demo-payload-v1';
   const LIVE_STORE_KEY = 'vops-assistant-live-payload-v1';
   const IMAGE_STORE_KEY = 'vops-assistant-live-image-v1';
   const IMAGE_DONE_KEY = 'vops-assistant-live-image-done-v1';
+  const PENDING_KEY = 'vops-assistant-live-pending-v1';
+  const SAVED_KEY = 'vops-assistant-live-saved-v1';
   const BETA_PAGE = false;
   const VOPS_PAGE = location.hostname === 'frostyvex.github.io' && (document.querySelector('script[src*=\"v-drops.js\"]') !== null || (document.title.includes('V-OPS') && document.querySelector('link[rel=\"manifest\"]') !== null) || /^\/v-ops(?:\/|$)/i.test(location.pathname));
   const SHAREPOINT_HOST = location.hostname === 'modec.sharepoint.com';
@@ -415,6 +417,21 @@
       }
     });
 
+    // Formulários que a pessoa confirmou ter salvo, para o V-OPS marcar no voo. Saem daqui quando ele avisa que marcou.
+    listen('vops-assistant-get-saved', async event => {
+      try {
+        const saved = Object.assign({}, await gmGet(SAVED_KEY, null));
+        const marked = parseDetail(event).marked;
+        if (Array.isArray(marked) && marked.length) {
+          marked.forEach(item => { if (item && saved[item.id] && Number(saved[item.id].at) === Number(item.at)) delete saved[item.id]; });
+          await gmSet(SAVED_KEY, saved);
+        }
+        emit('vops-assistant-saved-list', { ok: true, list: Object.keys(saved).map(id => ({ id, at: Number(saved[id].at) })) });
+      } catch (error) {
+        diagnostic('WARN', 'FORMULÁRIO SALVO', 'Não foi possível ler os formulários salvos.', { error: errorText(error) });
+      }
+    });
+
     listen('vops-assistant-clear-demo', async () => {
       diagnostic('INFO', 'PACOTE DEMO', 'Pedido para limpar pacote recebido.');
       try {
@@ -430,6 +447,100 @@
   }
 
   if (!SHAREPOINT_HOST) return;
+
+  // ── "O formulário foi salvo corretamente?" ──
+  // Fica numa caixa própria, fora do painel: depois de salvar, o Teams troca de página e o painel não existe mais.
+  const ASK_DELAY_MS = 3000;
+  const PENDING_MAX_MS = 60 * 60 * 1000;
+  const VOPS_URL = 'https://frostyvex.github.io/v-ops/';
+  let askHost = null, askTimer = 0, filledHere = false;
+  let onAskLayout = () => {}, onAskOpen = () => {}, onSaved = () => {}; // o painel preenche quando existe
+
+  const readPending = async () => {
+    const pending = await gmGet(PENDING_KEY, null);
+    return pending && pending.atendimentoId && Date.now() - Number(pending.at) < PENDING_MAX_MS ? pending : null;
+  };
+
+  function closeAsk() { if (askHost) askHost.remove(); askHost = null; onAskLayout(); }
+
+  function askBox(title, text, buttons) {
+    closeAsk();
+    askHost = document.createElement('div');
+    askHost.id = 'vops-drops-salvo';
+    askHost.style.cssText = 'position:fixed;z-index:2147483647;right:12px;bottom:12px;width:min(390px,calc(100vw - 24px));';
+    const shadow = askHost.attachShadow({ mode: 'open' });
+    shadow.innerHTML = `<style>*{box-sizing:border-box}.caixa{background:#211A2E;color:#fff;border:2px solid #65DCC0;border-radius:16px;padding:14px;font:15px/1.45 system-ui,-apple-system,sans-serif;box-shadow:0 12px 36px #0005}b{font-size:17px}p{margin:6px 0 12px;color:#e8def6}.bs{display:flex;gap:8px}button{flex:1;min-height:48px;border:0;border-radius:10px;padding:10px;font:700 15px system-ui,-apple-system,sans-serif;background:#493c59;color:#fff;cursor:pointer}button.p{background:#65DCC0;color:#211A2E}button:focus-visible{outline:3px solid #A78BFA;outline-offset:2px}</style>
+      <div class="caixa" role="status" aria-live="polite"><b></b><p></p><div class="bs"></div></div>`;
+    shadow.querySelector('b').textContent = title;
+    shadow.querySelector('p').textContent = text;
+    buttons.forEach(([label, run, main]) => {
+      const button = document.createElement('button');
+      button.type = 'button'; button.textContent = label; if (main) button.className = 'p';
+      button.addEventListener('click', run);
+      shadow.querySelector('.bs').appendChild(button);
+    });
+    (document.body || document.documentElement).appendChild(askHost);
+    onAskLayout();
+  }
+
+  // Igual ao botão da Petrobras: fecha esta aba se o navegador deixar; senão abre o V-OPS aqui, já no voo.
+  async function backToVops(atendimentoId) {
+    try { window.close(); } catch (_) {}
+    await new Promise(resolve => setTimeout(resolve, 700));
+    location.href = VOPS_URL + (/^[\w-]+$/.test(String(atendimentoId || '')) ? '#' + atendimentoId : '');
+  }
+
+  async function askIfSaved() {
+    const pending = await readPending();
+    if (!pending || (askHost && askHost.isConnected)) return;
+    onAskOpen();
+    askBox('O formulário foi salvo corretamente?', `${pending.label}. Confira, toque em Salvar no formulário e depois responda aqui.`, [
+      ['Não', () => {
+        // Preenchido nesta página: a próxima ainda pergunta, porque só se chega nela salvando. Fora dela, "não" encerra as perguntas.
+        if (!filledHere) gmSet(PENDING_KEY, { ...pending, no: true }).catch(() => {});
+        diagnostic('INFO', 'FORMULÁRIO SALVO', 'A pessoa respondeu que o formulário ainda não foi salvo.');
+        askBox('Ainda não foi salvo', 'Tudo bem, nada foi apagado. Veja se algum campo mostra aviso e toque em Salvar. Quando salvar, avise aqui.', [
+          ['Fechar', closeAsk],
+          ['Já salvei', () => confirmSaved(pending), true]
+        ]);
+      }],
+      ['Sim, foi salvo', () => confirmSaved(pending), true]
+    ]);
+  }
+
+  function scheduleAsk(delay) {
+    clearTimeout(askTimer);
+    askTimer = setTimeout(() => { askIfSaved().catch(error => diagnostic('WARN', 'FORMULÁRIO SALVO', 'Não foi possível perguntar se foi salvo.', { error: errorText(error) })); }, delay);
+  }
+
+  async function confirmSaved(pending) {
+    clearTimeout(askTimer);
+    try {
+      const saved = Object.assign({}, await gmGet(SAVED_KEY, null));
+      Object.keys(saved).forEach(id => { if (Date.now() - Number(saved[id].at) > 7 * 24 * 60 * 60 * 1000) delete saved[id]; });
+      saved[pending.atendimentoId] = { at: Date.now() };
+      await gmSet(SAVED_KEY, saved);
+      // Só limpa o que é deste voo: a pessoa pode já ter mandado os dados de outro.
+      const live = await gmGet(LIVE_STORE_KEY, null), image = await gmGet(IMAGE_STORE_KEY, null);
+      if (live && String(live.meta?.atendimentoId || '') === pending.atendimentoId) await gmDelete(LIVE_STORE_KEY);
+      if (image && String(image.meta?.atendimentoId || '') === pending.atendimentoId) await gmDelete(IMAGE_STORE_KEY);
+      await gmDelete(PENDING_KEY);
+    } catch (error) {
+      diagnostic('ERROR', 'FORMULÁRIO SALVO', 'Falha ao registrar que o formulário foi salvo.', { error: errorText(error) });
+      askBox('Não consegui registrar', 'O V-Drops não conseguiu guardar a confirmação. Tente de novo.', [['Tentar de novo', () => confirmSaved(pending), true]]);
+      return;
+    }
+    diagnostic('SUCCESS', 'FORMULÁRIO SALVO', 'A pessoa confirmou que salvou; dados do voo limpos do V-Drops.');
+    onSaved();
+    askBox('✓ Formulário salvo', 'Os dados deste voo já saíram do V-Drops. O V-OPS vai mostrar o dia e a hora em que foi salvo.', [
+      ['Ficar aqui', closeAsk],
+      ['Voltar ao V-OPS', () => backToVops(pending.atendimentoId), true]
+    ]);
+  }
+
+  // Página nova com um formulário preenchido há pouco: o Teams trocou de página, quase sempre porque salvou.
+  readPending().then(pending => { if (pending && !pending.no) scheduleAsk(1200); }).catch(() => {});
+
   const activeModecTarget = detectModecTarget() || await waitForModecForm();
 
   // O formulário pode trocar de endereço depois de aberto. Continua conferindo e, se houver dados do V-Drops
@@ -448,7 +559,7 @@
           if (dismissed || Date.now() - started < 4000) return;
           const live = await gmGet(LIVE_STORE_KEY, null);
           const waiting = !!live && live.schema === 'vops-assistant-live/1' && live.mode === 'LIVE' && Number(live.expiresAt) > Date.now();
-          if (!waiting) { if (notice) notice.remove(); notice = null; return; }
+          if (!waiting || await readPending()) { if (notice) notice.remove(); notice = null; return; }
           if (!notice || !notice.isConnected) notice = showUnrecognizedNotice(String(live.target?.unit || ''), () => { dismissed = true; });
         } catch (error) {
           clearInterval(timer);
@@ -522,8 +633,11 @@
   // Altura que cabe na parte visível da tela: no tablet, 100vh conta também o que as barras do navegador escondem.
   const fitPanel = () => {
     const visible = Math.min(window.innerHeight || 640, window.visualViewport ? window.visualViewport.height : Infinity);
-    shadowHost.style.setProperty('--vops-h', `${Math.max(220, Math.min(620, Math.floor(visible - 24)))}px`);
+    const ask = askHost && askHost.isConnected ? askHost.offsetHeight + 10 : 0; // a pergunta fica embaixo; o painel sobe
+    shadowHost.style.bottom = `${12 + ask}px`;
+    shadowHost.style.setProperty('--vops-h', `${Math.max(ask ? 120 : 220, Math.min(620, Math.floor(visible - 24 - ask)))}px`);
   };
+  onAskLayout = fitPanel;
   fitPanel();
   window.addEventListener('resize', fitPanel);
   if (window.visualViewport) window.visualViewport.addEventListener('resize', fitPanel);
@@ -533,7 +647,7 @@
       *{box-sizing:border-box}.panel{background:#211A2E;color:#fff;border:1px solid #A78BFA;border-radius:16px;box-shadow:0 12px 36px #0005;overflow:hidden;font-size:14px;display:flex;flex-direction:column;max-height:var(--vops-h,80vh)}
       .head{padding:12px 14px;background:linear-gradient(110deg,#5426A8,#7041C6);display:flex;align-items:center;justify-content:space-between;gap:8px}
       .brand{font-weight:800;font-size:14px}.beta{font-size:10px;border:1px solid #ffffff80;border-radius:999px;padding:3px 7px}
-      .head,.foot{flex:none}.foot{display:flex;gap:8px;padding:10px 14px;border-top:1px solid #514064;background:#211A2E}.foot .btn{flex:1}.body{padding:13px 14px;overflow:auto;min-height:0;overscroll-behavior:contain}.dados{margin-top:10px}.dados summary{cursor:pointer;padding:10px 0;font-weight:700}.warning{background:#513d1d;color:#ffe5b5;border:1px solid #97713a;padding:8px 9px;border-radius:9px;font-weight:800;font-size:11px;letter-spacing:.02em}
+      .head,.foot{flex:none}.foot{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;border-top:1px solid #514064;background:#211A2E}.foot .btn{flex:1}.body{padding:13px 14px;overflow:auto;min-height:0;overscroll-behavior:contain}.dados{margin-top:10px}.dados summary{cursor:pointer;padding:10px 0;font-weight:700}.warning{background:#513d1d;color:#ffe5b5;border:1px solid #97713a;padding:8px 9px;border-radius:9px;font-weight:800;font-size:11px;letter-spacing:.02em}
       .muted{color:#d1c6e1;font-size:11px;margin:8px 0}.rows{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.item{background:#342747;border:1px solid #514064;border-radius:8px;padding:7px;min-width:0}.k{color:#c0afd9;font-size:10px}.v{font-weight:700;overflow-wrap:anywhere;font-size:12px;margin-top:2px}
       .result{margin-top:10px;background:#173b32;color:#c7f6e8;border-radius:8px;padding:8px;font-size:11px}.actions{display:flex;gap:8px;margin-top:10px}.btn{border:0;border-radius:9px;padding:10px 12px;min-height:44px;font-weight:800;cursor:pointer;font-size:14px}.btn:disabled{opacity:.55;cursor:wait}.fill{background:#65DCC0;color:#211A2E;width:100%}.attach{background:#a78bfa;color:#211A2E;width:100%}.secondary{background:#493c59;color:#fff;width:100%}.hint{font-size:10px;color:#cfc4dc;line-height:1.45;margin-top:7px}.clear{background:#A78BFA;color:#211A2E}.close{background:#493c59;color:#fff}.fill-result{margin-top:8px;background:#30233e;border:1px solid #514064;border-radius:8px;padding:8px;color:#e8def6;font-size:13px;line-height:1.45}.preflight{margin-top:8px;border:1px solid #514064;border-radius:8px;padding:9px;font-size:13px;line-height:1.5;white-space:pre-line;color:#e8def6;background:#241c30}.preflight-ready{border-color:#65DCC0;background:#173b32;color:#c7f6e8}.preflight-blocked{border-color:#d9a441;background:#3b2d18;color:#ffe3a8}.empty{padding:14px;color:#e1d9ec}.hidden{display:none!important}.reopen-wrap{display:flex;justify-content:flex-end}.reopen{background:#5426A8;color:#fff;border:1px solid #A78BFA;border-radius:10px;padding:11px 15px;font-weight:800;font-size:12px;box-shadow:0 8px 24px #0005;cursor:pointer;min-width:104px;min-height:42px}.reopen:focus-visible{outline:3px solid #65DCC0;outline-offset:2px}
       .diag{margin-top:10px;border:1px solid #514064;border-radius:9px;background:#191322;padding:8px}.diag-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:11px}.diag-count{color:#c0afd9;font-weight:500}.diag-log{margin:7px 0 0;max-height:135px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:10px/1.45 ui-monospace,Consolas,monospace;color:#ddd2eb}.diag-actions{display:flex;gap:6px;margin-top:7px}.diag-actions .btn{flex:1;font-size:10px;padding:7px 5px}
@@ -824,6 +938,7 @@
         } catch (error) {
           diagnostic('WARN', 'CAMPO', 'Não foi possível confirmar os campos depois do Salvar.', { error: errorText(error) });
         }
+        scheduleAsk(ASK_DELAY_MS - 900);
       }, 900);
     }, true);
   }
@@ -1495,7 +1610,7 @@
     }
   }
 
-  function setupImagePicker(button, attendance, output, retryButton, downloadButton) {
+  function setupImagePicker(button, attendance, output, retryButton, downloadButton, onAttached) {
     const picker = document.createElement('input');
     picker.type = 'file';
     // Sem atributo capture: permite escolher entre Fotos/Galeria, Arquivos/Downloads ou câmera, conforme o aparelho.
@@ -1512,6 +1627,7 @@
         const result = await attachImageFile(pendingFile, false);
         output.textContent = `Print preparado e selecionado no controle Attachments: ${result.name} (${Math.max(1, Math.round(result.size / 1024))} KB). ${result.visibleOnForm ? 'O nome do arquivo aparece no formulário.' : 'Confira visualmente se o formulário do Teams listou o arquivo.'} O item ainda não foi salvo.`;
         pendingFile = null;
+        onAttached();
         retryButton.classList.add('hidden');
         downloadButton.classList.add('hidden');
       } catch (error) {
@@ -1809,6 +1925,13 @@
   }
 
   let renderedPackage = null;
+  let collapseOnAsk = false;
+  onAskOpen = () => { if (collapseOnAsk) hidePanel(); };
+  onSaved = () => { hidePanel(); render(); };
+  const hidePanel = () => {
+    root.querySelector('.panel').classList.add('hidden');
+    root.getElementById('reopen-wrap').classList.remove('hidden');
+  };
 
   async function render() {
     const box = root.getElementById('content');
@@ -1891,11 +2014,27 @@
         <div class="diag-actions"><button class="btn secondary" id="copy-log">Copiar log</button><button class="btn secondary" id="clear-log">Limpar log</button></div>
       </section>`;
     // Fora da parte que rola, para os dois botões ficarem sempre à vista.
-    foot.innerHTML = `<button class="btn clear" id="clear">${isLive ? 'Limpar dados recebidos' : 'Limpar dados de teste'}</button><button class="btn close" id="hide">Ocultar</button>`;
+    foot.innerHTML = `<button class="btn clear" id="clear">${isLive ? 'Limpar dados recebidos' : 'Limpar dados de teste'}</button><button class="btn close" id="hide">Ocultar</button><button class="btn close" id="back" style="flex-basis:100%">Voltar ao V-OPS</button>`;
+    root.getElementById('back').addEventListener('click', () => backToVops(payload.meta?.atendimentoId));
 
     bindDiagnosticPanel();
     const replaceButton = root.getElementById('replace-existing');
+    // Guarda de qual voo é o preenchimento; a pergunta pode ter de aparecer já na página seguinte.
+    const markPending = async () => {
+      const atendimentoId = String(payload.meta?.atendimentoId || '');
+      if (!isLive || !atendimentoId) return;
+      filledHere = true;
+      await gmSet(PENDING_KEY, { atendimentoId, at: Date.now(), label: `${payload.target?.unit || 'Voo'}, atendimento ${payload.fields?.atendimento || ''}` });
+    };
+    // Campos prontos e imagem no lugar (ou sem imagem neste voo): pergunta em 3 segundos. Com sobra para ver o formulário,
+    // o painel se recolhe quando não ficou nada para a pessoa resolver nele.
+    const fillDone = (allRight) => {
+      if (!isLive || !filledOnce || !(noImage || detectAttachmentOnForm().present)) return;
+      scheduleAsk(ASK_DELAY_MS);
+      collapseOnAsk = allRight;
+    };
     const runFill = async replaceExisting => {
+      closeAsk(); clearTimeout(askTimer);
       const button = root.getElementById('fill');
       const output = root.getElementById('fill-result');
       button.disabled = true;
@@ -1923,6 +2062,10 @@
         output.textContent = lines.join('\n');
         output.style.whiteSpace = 'pre-line';
         button.textContent = result.filled.length ? 'Preenchimento executado' : 'Tentar novamente';
+        if (result.filled.length || result.preserved.length) {
+          await markPending();
+          fillDone(!result.missing.length && !result.manual.length && !result.preserved.length && !result.notes.length && (noImage || imageLine.startsWith('✓')));
+        }
       } catch (error) {
         diagnostic('ERROR', 'PREENCHIMENTO', 'Erro não tratado durante o preenchimento.', { error: errorText(error) });
         output.textContent = `Não foi possível completar o preenchimento: ${String(error?.message || error)}. Nenhum envio foi realizado.`;
@@ -1962,7 +2105,7 @@
     const retryButton = root.getElementById('retry-attach');
     const downloadButton = root.getElementById('download-prepared');
     const pickButton = root.getElementById('pick-image');
-    setupImagePicker(pickButton, payload.fields?.atendimento, attachOutput, retryButton, downloadButton);
+    setupImagePicker(pickButton, payload.fields?.atendimento, attachOutput, retryButton, downloadButton, () => fillDone(false));
     const vDropsImageButton = root.getElementById('attach-vdrops-image');
     const attachReceived = async () => {
       vDropsImageButton.disabled = true; vDropsImageButton.textContent = 'Preparando anexo…';
@@ -1982,7 +2125,7 @@
         return false;
       } finally { vDropsImageButton.disabled=false; vDropsImageButton.textContent='Anexar imagem recebida do V-Drops'; }
     };
-    vDropsImageButton.addEventListener('click', attachReceived);
+    vDropsImageButton.addEventListener('click', async () => { if (await attachReceived()) fillDone(false); });
 
     // Parte da imagem no botão único: devolve a linha do resultado. Nunca põe um segundo anexo sozinho.
     const attachWithFill = async () => {
@@ -2008,6 +2151,7 @@
         try {
           diagnostic('INFO', 'CAPTURA', 'Usuário iniciou captura da tela do computador.');
           const result = await captureAndAttach(payload.fields?.atendimento);
+          if (!result.cancelled) fillDone(false);
           if (result.cancelled) {
             attachOutput.textContent = 'Captura cancelada. Nenhum arquivo foi anexado.';
             diagnostic('WARN', 'CAPTURA', 'Captura cancelada pelo usuário.');
@@ -2030,14 +2174,14 @@
     root.getElementById('clear').addEventListener('click', async () => {
       diagnostic('INFO', 'PACOTE', 'Usuário solicitou limpeza do pacote recebido.');
       await gmDelete(isLive ? LIVE_STORE_KEY : STORE_KEY);
+      if (isLive) { clearTimeout(askTimer); closeAsk(); await gmDelete(PENDING_KEY); }
       diagnostic('SUCCESS', 'PACOTE', 'Pacote removido do armazenamento.');
       renderedPackage = 'none';
       root.getElementById('clear').classList.add('hidden');
       box.innerHTML = `<div class="empty">${isLive ? 'Dados do V-OPS removidos do V-Drops.' : 'Pacote fictício removido.'} Nenhuma informação foi enviada.</div>`;
     });
     root.getElementById('hide').addEventListener('click', () => {
-      root.querySelector('.panel').classList.add('hidden');
-      root.getElementById('reopen-wrap').classList.remove('hidden');
+      hidePanel();
       diagnostic('INFO', 'TELA DO TEAMS', 'Painel recolhido pelo usuário; botão Reexibir disponível.');
     });
     root.getElementById('reopen').addEventListener('click', () => {
