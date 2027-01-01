@@ -1,5 +1,5 @@
-"""V-OPS 4.98.0 no navegador: unidades do Offvoos em Outros, procurar, classificar várias e voo fretado. A nuvem é simulada.
-Uso: python3 tests/unidades-outros-4_98_0.test.py <pasta-do-app> [porta] [pasta-das-imagens]"""
+"""V-OPS 4.99.0 no navegador: unidades do Offvoos em Outros, procurar, classificar várias e voo fretado. A nuvem é simulada.
+Uso: python3 tests/unidades-outros-4_99_0.test.py <pasta-do-app> [porta] [pasta-das-imagens]"""
 import sys,subprocess,time
 from playwright.sync_api import sync_playwright
 import _apoio  # bloqueia a rede externa e salva um preposto fictício

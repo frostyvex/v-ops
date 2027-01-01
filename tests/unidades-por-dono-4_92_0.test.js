@@ -19,7 +19,7 @@ assert.strictEqual(adm[0].prepostos, ''); assert.strictEqual(adm[1].logistica2, 
 // dono novo entra sozinho, sem dono vai para o fim
 const novo = C.trocar(fixas, { ativo: 'KAER MORHEN', contratante: 'Novigrad Óleo', prepostos: 'Bruxos SA', de: '2027-01-01' }).lista;
 assert.deepStrictEqual(C.porDono(at.concat('KAER MORHEN', 'SEM DONO'), novo, D, g).map(d => d.nome), ['Petrobras', 'Equinor', 'TotalEnergies', 'Novigrad Óleo', 'Outros']);
-// 4.98.0: unidades do Offvoos
+// 4.99.0: unidades do Offvoos
 assert.strictEqual(proprias.split(' ').length, 34); assert(C.OFF.NS47 === 'West Tellus' && 'SKBU' in C.OFF && !v(fixas, 'NS47') && !v(fixas, 'SKBU'));
 assert(!Object.keys(C.OFF).some(k => P.unidade(k, C.OFF[k])), 'nenhuma MODEC ou SBM repetida');
 assert.deepStrictEqual(C.porDono(['NS47', 'SKBU'], fixas, D, g).map(d => [d.k, d.n]), [['OUTROS', 2]]);
