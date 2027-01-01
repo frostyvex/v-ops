@@ -1,4 +1,4 @@
-/* V-OPS 4.86.0 · Caminho único para instalar ou atualizar um script (.user.js): vai direto à tela do Tampermonkey.
+/* V-OPS 4.87.0 · Caminho único para instalar ou atualizar um script (.user.js): vai direto à tela do Tampermonkey.
    No Firefox, abrir o .user.js como página falha quando o Tampermonkey está adormecido (comum no celular e no tablet): aparece o código do script.
    Por isso a página nunca é aberta: o endereço desta aba vira o do script por um instante, o Tampermonkey percebe e abre a tela dele.
    Aberto pelo ícone da tela inicial, o Firefox põe essa tela na janela normal dele e não deixa o V-OPS trocar de janela; aí explicamos onde ela está.

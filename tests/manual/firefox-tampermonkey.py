@@ -1,4 +1,4 @@
-"""V-OPS 4.86.0: atualizar script com Firefox e Tampermonkey de verdade, acordado e adormecido. Fica fora da suíte: precisa baixar os dois e o geckodriver.
+"""V-OPS 4.87.0: atualizar script com Firefox e Tampermonkey de verdade, acordado e adormecido. Fica fora da suíte: precisa baixar os dois e o geckodriver.
 Uso: MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1 python3 tests/manual/firefox-tampermonkey.py <pasta-do-app> <firefox> <geckodriver> <tampermonkey.xpi> [porta] [pasta-das-fotos]
 Requer: pip install selenium"""
 import sys,subprocess,time

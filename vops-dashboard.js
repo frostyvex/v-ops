@@ -413,11 +413,11 @@ main:has(#vod){max-width:1560px;padding-top:20px}
       P.mudancas(a, b, velho.flights, novo.flights).forEach(function (x) { x.ts = novo.ts; (A0[o.id] = A0[o.id] || []).push(x); chegou.push([[unTela(o.m.unit), o.m.prefix].filter(Boolean).join(' · '), x.t]); });
     });
     try { root.localStorage.setItem(K_AV, JSON.stringify(A0)); } catch (e) {}
-    chegou.forEach(function (x) { avisar(x[0], x[1]); });
+    chegou.forEach(function (x) { avisar(x[0], x[1], root.VOPSAvisos && root.VOPSAvisos.ativo() && /^(Horário|Aeronave mudou|Voo )/.test(x[1])); });
     return true;
   }
-  function avisar(t, c) {
-    say(t + ': ' + c);
+  function avisar(t, c, soTela) {   /* soTela: o celular já recebe este aviso pelo script */
+    say(t + ': ' + c); if (soTela) return;
     try { if (root.Notification && root.Notification.permission === 'granted') root.navigator.serviceWorker.getRegistration().then(function (r) { if (r) r.showNotification('V-OPS · ' + t, { body: c, icon: 'icon-192-v2.png', tag: 'offvoos-' + t + c }); }).catch(function () {}); } catch (e) {}
   }
   /* ---------- equipe: quem carrega grava na nuvem, os outros recebem ---------- */

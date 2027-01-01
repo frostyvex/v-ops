@@ -8,25 +8,26 @@
 ["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(x){x.preventDefault()},{passive:false})});
 document.addEventListener("touchmove",function(x){if(x.touches&&x.touches.length>1)x.preventDefault()},{passive:false});
 document.addEventListener("dblclick",function(x){x.preventDefault()},{passive:false});</script>
-<script src="versao.js?v=4.86.0"></script>
+<script src="versao.js?v=4.87.0"></script>
 <script src="firebase-config.js"></script>
 <script src="preposto.js"></script>
-<script src="vops-empresas.js?v=4.86.0"></script>
-<script src="./vops-diagnostics.js?v=4.86.0" defer></script>
-<script src="./v-drops.js?v=4.86.0" defer></script>
-<script src="desembarque-imagem.js?v=4.86.0"></script>
+<script src="vops-empresas.js?v=4.87.0"></script>
+<script src="./vops-diagnostics.js?v=4.87.0" defer></script>
+<script src="./v-drops.js?v=4.87.0" defer></script>
+<script src="desembarque-imagem.js?v=4.87.0"></script>
 <script src="planilha-operacional.js"></script>
-<script src="vops-programacao.js?v=4.86.0"></script>
-<script src="vops-aero.js?v=4.86.0"></script>
-<script src="vops-tempo.js?v=4.86.0"></script>
-<script src="vops-texto.js?v=4.86.0"></script>
-<script src="vops-cadastro.js?v=4.86.0"></script>
-<script src="vops-dashboard.js?v=4.86.0"></script>
-<script src="vops-uso.js?v=4.86.0"></script>
-<script src="vops-perfil.js?v=4.86.0"></script>
-<script src="vops-contas.js?v=4.86.0"></script>
-<script src="vops-instalar.js?v=4.86.0"></script>
-<script src="vops-pendencias.js?v=4.86.0"></script>
+<script src="vops-programacao.js?v=4.87.0"></script>
+<script src="vops-aero.js?v=4.87.0"></script>
+<script src="vops-tempo.js?v=4.87.0"></script>
+<script src="vops-texto.js?v=4.87.0"></script>
+<script src="vops-cadastro.js?v=4.87.0"></script>
+<script src="vops-dashboard.js?v=4.87.0"></script>
+<script src="vops-uso.js?v=4.87.0"></script>
+<script src="vops-perfil.js?v=4.87.0"></script>
+<script src="vops-contas.js?v=4.87.0"></script>
+<script src="vops-instalar.js?v=4.87.0"></script>
+<script src="vops-pendencias.js?v=4.87.0"></script>
+<script src="vops-avisos.js?v=4.87.0"></script>
 <script>try{if(window.VOPS_FIREBASE&&VOPS_FIREBASE.apiKey)document.documentElement.dataset.vopsGate='1'}catch(e){}</script>
 <style>
 /* ═══ V-OPS 1.1 · IDENTIDADE VISUAL (glassmorphism com moderação) ═══
@@ -527,7 +528,7 @@ animation:vopsSplashOut .01s linear 9s forwards}
 .cm22-act button{flex:1 1 0;min-width:0;min-height:42px;padding:6px 6px;font-size:clamp(12px,3.4vw,14px);gap:5px;white-space:nowrap}
 .cm22-act svg{width:16px;height:16px;flex:none}
 
-/* V-OPS 4.86.0 · editor do modelo mestre de desembarque */
+/* V-OPS 4.87.0 · editor do modelo mestre de desembarque */
 .vops-disemb-image-preview{display:block;width:100%;max-width:620px;height:auto;margin:14px auto 8px;border:1px solid var(--bd);border-radius:14px;background:#F2F4F7;box-shadow:var(--sh2)}
 .vops-disemb-image-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .vops-disemb-image-actions button{flex:1 1 180px}
@@ -2042,7 +2043,7 @@ async function carregarApiVDrops(){
  if(window.__vopsVDropsLoading)return window.__vopsVDropsLoading;
  window.__vopsVDropsLoading=new Promise((resolve,reject)=>{
   const base=new URL('./',location.href);
-  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.86.0');src.searchParams.set('retry',String(Date.now()));
+  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.87.0');src.searchParams.set('retry',String(Date.now()));
   const script=document.createElement('script');script.src=src.href;script.async=true;
   window.VOPSDiagnostics?.log('INFO','V-DROPS','Tentando carregar o módulo de integração.',{file:src.pathname});
   script.onload=()=>{if(window.VDrops&&typeof window.VDrops.sendImage==='function'){window.VOPSDiagnostics?.log('SUCCESS','V-DROPS','Módulo carregado sob demanda.',{version:window.VDrops.version||'unknown'});resolve(window.VDrops)}else{const error='O arquivo v-drops.js foi carregado, mas não registrou a API. Verifique se o arquivo corresponde à versão do index.html.';window.VOPSDiagnostics?.log('ERROR','V-DROPS',error,{file:src.pathname});reject(new Error(error))}};
@@ -2181,7 +2182,7 @@ if(SYNC_URL){setTimeout(syncNow,1200);setInterval(()=>{if(document.visibilitySta
 /* ══ COMPARTILHAR: abre a folha de compartilhamento do aparelho com o texto pronto ══ */
 async function wa(t){t=String(t||'');try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}cpy(t);toast('Compartilhar indisponível aqui. Texto copiado.')}
 /* ══ APP INSTALÁVEL / OFFLINE (PWA): só funciona quando a página está num endereço https (GitHub Pages). ══ */
-try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js?v=4.86.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js?v=4.87.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
 /* ══ SEÇÃO 22 · V-OPS 1.1 · CAMADA VISUAL (menu, cabeçalho, ícones e telas de apoio)
    SÓ apresentação e navegação. Chama funções que já existiam (lista, rst, tab, novo, freeMd, freeLo, rev, theme,
    syncCard). NÃO toca em leitura de manifesto, check-in, status, desembarque, regras, cálculos,
@@ -2451,9 +2452,9 @@ const AG21=(()=>{const K_SNO='loc6_r21_snooze',K_SEEN='loc6_r21_seen',K_DIS='loc
  const cfgState=()=>{if(typeof Notification==='undefined')return 'na';return Notification.permission||'default'};
  const cfgTxt=()=>{const s=cfgState();return s==='granted'?'Notificações ativas':s==='denied'?'Notificações negadas neste navegador':'Ativar notificações do dispositivo'};
  /* Botão só quando dá para ativar; nos outros casos, uma frase. */
- const cfgBtn=()=>{const s=cfgState();return s==='default'?`<button class='p' style='margin-top:4px' onclick='AG21.askNotif()'>${IC('bell')}<span>${cfgTxt()}</span></button>`:`<p class='sm' style='margin:0'><b>${s==='granted'?'Avisos ligados neste aparelho.':s==='denied'?'Os avisos estão bloqueados neste navegador. Para ligar, toque no cadeado ao lado do endereço e permita as notificações.':'Este navegador não mostra notificações.'}</b></p>`};
- const askNotif=async()=>{if(typeof Notification==='undefined'){toast('Este navegador não suporta notificações.');tick();return}try{const p=await Notification.requestPermission();if(p==='granted')toast('Notificações ativadas.');else if(p==='denied')toast('Permissão negada para notificações.');else toast('Permissão ainda não concedida.');}catch(e){toast('Não consegui pedir a permissão.')}tick();if(typeof cfg==='function'&&document.querySelector('.screen[data-view="cfg"]'))cfg()};
- const ag21CfgCard=()=>`<div class='cd'><b>Notificações operacionais</b><p class='sm' style='margin-top:6px'>Receba lembretes importantes no dispositivo quando o app estiver aberto ou em segundo plano.</p>${cfgBtn()}</div>`;
+ const cfgBtn=()=>{const s=cfgState();return (s==='default'?`<button class='p' style='margin-top:4px' onclick='AG21.askNotif()'>${IC('bell')}<span>${cfgTxt()}</span></button>`:`<p class='sm' style='margin:0'><b>${s==='granted'?'Avisos ligados neste aparelho.':s==='denied'?'Os avisos estão bloqueados neste navegador. Para ligar, toque no cadeado ao lado do endereço e permita as notificações.':'Este navegador não mostra notificações.'}</b></p>`)+`<div id='av-st' style='margin-top:10px'>${window.VOPSAvisos?VOPSAvisos.html():''}</div>`};
+ const askNotif=async()=>{if(typeof Notification==='undefined'){toast('Este navegador não suporta notificações.');tick();return}try{const p=await Notification.requestPermission();if(p==='granted'){toast('Notificações ativadas.');if(window.VOPSAvisos)VOPSAvisos.religar()}else if(p==='denied')toast('Permissão negada para notificações.');else toast('Permissão ainda não concedida.');}catch(e){toast('Não consegui pedir a permissão.')}tick();if(typeof cfg==='function'&&document.querySelector('.screen[data-view="cfg"]'))cfg()};
+ const ag21CfgCard=()=>`<div class='cd'><b>Notificações operacionais</b><p class='sm' style='margin-top:6px'>Lembretes dos seus voos na tela do celular: check-in, decolagem, desembarque e mudanças no voo.</p>${cfgBtn()}</div>`;
  const openTask=t=>{if(!t)return;closeSheet();if(t.vooId)abrirVoo(t.vooId);setTimeout(()=>{try{if(t.acao&&t.acao.tab)tab(t.acao.tab)}catch(e){}},90)};
  const adiar=id=>{const n=VOPS21.snooze5(sno(),id,Date.now());jset(K_SNO,n);const v=seen();delete v[id];jset(K_SEEN,v);tick(1);toast('Lembrete adiado por 5 min.');};
  const card=t=>`<div class='cd'><div class='row'><b>${E(t.voo)}</b><span class='ag-tipo ${sev(t)}'>${t.atraso?'<span class="ag-atraso">Atrasado</span>':''}${E(t.severidade==='atencao'?'atenção':t.severidade)}</span></div><div class='sm'>${E(t.texto)}</div><div class='sm'>Previsto: <b>${E(t.horarioPrevisto||'—')}</b>${t.horarioConfirmado?` · Confirmado: <b>${E(t.horarioConfirmado)}</b>`:''}</div><div class='sm'>${E(t.motivo)}</div><div class='ag-row'><button class='p ag-go' title='Abrir o voo' onclick='AG21.openById(${JSON.stringify(t.id)})'>Abrir voo</button><button class='ag-sn' title='Adiar 5 minutos' onclick='AG21.adiar(${JSON.stringify(t.id)})'>Adiar</button><button class='ag-x' aria-label='Limpar este aviso' title='Limpar este aviso' onclick='AG21.dispensar(${JSON.stringify(t.id)})'>${IC('x')}</button></div></div>`;
@@ -2469,7 +2470,7 @@ const AG21=(()=>{const K_SNO='loc6_r21_snooze',K_SEEN='loc6_r21_seen',K_DIS='loc
  const syncBell=()=>{ensureBell();const n=cache.length+pend().length,b=bellBtn(),nb=document.getElementById('vbelln');if(nb){nb.hidden=!n;nb.textContent=n>99?'99+':String(n)}if(b)b.title=n?`${n} ${n===1?'aviso':'avisos'}`:'Sem avisos';};
  /* Chamado pelo vops-pendencias.js quando a lista muda: número do sininho e, se ele estiver aberto, a lista. */
  window.VOPSSininho=()=>{syncBell();const sh=document.getElementById('vsheet');if(sh&&!sh.hidden&&document.getElementById('vsino'))openBell()};
- const fire=()=>{const now=Date.now(),v=seen(),alive={};cacheAll.forEach(t=>alive[t.id]=1);Object.keys(v).forEach(k=>{if(!alive[k])delete v[k]});for(const t of cache){if(v[t.id])continue;if(!VOPS21.inAlarmWindow(t,now)&&t.horarioRelacionado>now)continue;v[t.id]=now;toast(t.texto);notify(t)}jset(K_SEEN,v)};
+ const fire=()=>{const now=Date.now(),v=seen(),alive={};cacheAll.forEach(t=>alive[t.id]=1);Object.keys(v).forEach(k=>{if(!alive[k])delete v[k]});for(const t of cache){if(v[t.id])continue;if(!VOPS21.inAlarmWindow(t,now)&&t.horarioRelacionado>now)continue;v[t.id]=now;toast(t.texto);const A=window.VOPSAvisos;if(!A||A.TIPO.test(t.id)&&!A.ativo())notify(t)}jset(K_SEEN,v)};
  const autoFinalize=()=>{if(!ID||!S||!S.m||S.fin||S.free||S.fl||finalLock)return;try{const d=VOPS21.paxDone(S);if(S.reab){if(!d){S.reab=0;save()}return}if(d){finalLock=1;finalizar();setTimeout(()=>{finalLock=0},400)}}catch(e){finalLock=0}};
  const prune=fl=>{const d=dis();let ch=0;Object.keys(d).forEach(k=>{if(!fl[k.split('::')[0]]){delete d[k];ch=1}});if(ch)jset(K_DIS,d)};
  const tick=(emit)=>{const fl=flights();prune(fl);cacheAll=VOPS21.build(fl,{now:Date.now(),unitMinutesMap:units(),snooze:sno(),dismissed:dis()});cache=proximos(cacheAll,Date.now());syncBell();if(emit)fire();autoFinalize()};
@@ -2480,7 +2481,7 @@ const AG21=(()=>{const K_SNO='loc6_r21_snooze',K_SEEN='loc6_r21_seen',K_DIS='loc
  const dispensarTodas=()=>{const d=dis(),ids=cache.map(t=>t.id);ids.forEach(i=>d[i]=Date.now());jset(K_DIS,d);closeSys(ids);tick(0);refreshOpen();toast('Avisos limpos.')};
  const init=()=>{ensureBell();tick(0);if(tm)clearInterval(tm);tm=setInterval(()=>tick(1),30000);const osave=save;save=function(){const r=osave.apply(this,arguments);tick(1);return r};const orst=rst;rst=function(){const r=orst.apply(this,arguments);tick(0);return r}};
  return {init,tick,openById,adiar,dispensar,dispensarTodas,openBell,openScreen,askNotif,cfgTxt,cfgBtn,proximos,lista:()=>cache.slice()};})();
-function ag21CfgCard(){return AG21.cfgTxt?`<div class='cd'><b>Notificações operacionais</b><p class='sm' style='margin-top:6px'>Receba lembretes importantes no dispositivo quando o app estiver aberto ou em segundo plano.</p>${AG21.cfgBtn()}</div>`:''}
+function ag21CfgCard(){return AG21.cfgTxt?`<div class='cd'><b>Notificações operacionais</b><p class='sm' style='margin-top:6px'>Lembretes dos seus voos na tela do celular: check-in, decolagem, desembarque e mudanças no voo.</p>${AG21.cfgBtn()}</div>`:''}
 function agora21(){AG21.openScreen()}
 
 /* ══ SEÇÃO 25 · CENTRAL DE COMUNICAÇÕES (V-OPS 2.2) — SOMENTE ADITIVA ══ */
