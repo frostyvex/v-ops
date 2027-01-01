@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.101.0)
+# V-OPS · Estado da implementação (4.102.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -304,12 +304,17 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Conexões explica a instalação pelo Userscripts (extensão no Safari, página de código, ícone ao lado do endereço). Pelo ícone da tela de início, manda abrir no Safari, porque ali o iPhone não roda scripts.
 - O Userscripts roda o código com `Function()`, como a casca, e só entrega `GM.*`. Teste imitado no Chromium: `tests/scripts-iphone-4_93_0.test.py`.
 
-## 4.101.0 · Erros do relatório de diagnóstico
+## 4.102.0 · Erros do relatório de diagnóstico
 - Imagem para o Teams: o Firefox do Android não copia imagem (só texto) nem compartilha arquivo. Nele o botão de copiar some, e Salvar imagem vira o principal (`semCopiaImg`).
 - Offvoos da equipe: a cada abertura o app reenviava a leitura que já estava na nuvem, e as regras recusavam. Agora olha antes (`getOffvoos`) e não manda a mesma leitura duas vezes.
 - Planilha da equipe: uma sincronização por vez (`syncNow` e `syncFaz`), só sai da fila o que foi enviado, desiste em 45 s e tenta de novo em 5 s ao voltar para o app.
 - Diagnóstico: mostra o texto inteiro dos erros do Firebase, sem caminhos de conta; junta repetidos; não conta como erro a reconexão da nuvem, o pedido cortado por recarga ou segundo plano, nem o 404 da versão das regras.
-- Testes: `tests/diagnostico-4_101_0.test.py` e `tests/offvoos-reenvio-4_101_0.test.js`.
+- Testes: `tests/diagnostico-4_102_0.test.py` e `tests/offvoos-reenvio-4_102_0.test.js`.
+
+## 4.101.0 · Tempo aproximado e Victory
+- `TEMPO` em `vops-cadastro.js`: mediana de decolagem até pouso nos voos de destino único do Offvoos (25/12/2026 a 01/01/2027), só para unidades sem tempo em `UN`. A tela diz "aproximado". O campo `tempo` do registro vale mais. Não entra na previsão de pouso.
+- Medição bate com `UN` em quase todas (até 8 min). Diferem: MV33 (2:50 no V-OPS, 1:08 saindo de São Tomé), MV31 (2:10 e 1:46, de Cabo Frio) e MV32 (2:10 e 1:55, de Maricá). `UN` não foi alterado.
+- Victory entrou em "Já foram embora".
 
 ## 4.100.0 · Unidades recolhidas
 - Dono do poço e empresa são blocos que recolhem e começam fechados; o aparelho lembra o que a pessoa abriu. A busca abre sozinha o que achar e, ao limpar, volta como estava.

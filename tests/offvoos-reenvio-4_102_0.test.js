@@ -1,4 +1,4 @@
-/* V-OPS 4.101.0 · a leitura do Offvoos que já está na nuvem não é reenviada ao abrir o app. */
+/* V-OPS 4.102.0 · a leitura do Offvoos que já está na nuvem não é reenviada ao abrir o app. */
 const path = require('path'), assert = require('assert'), C = require(path.join(__dirname, '..', 'vops-cloud.js'));
 (async () => {
   const w = {}, g = [], N = { SBJR: { ts: 5 } }; let leu = 0; C._reset();

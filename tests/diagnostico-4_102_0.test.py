@@ -1,5 +1,5 @@
-"""Diagnóstico e sincronização da planilha (4.101.0), e a imagem do desembarque no Firefox do Android (imitado pelo User-Agent).
-Uso: python3 tests/diagnostico-4_101_0.test.py <pasta-do-app> [porta]"""
+"""Diagnóstico e sincronização da planilha (4.102.0), e a imagem do desembarque no Firefox do Android (imitado pelo User-Agent).
+Uso: python3 tests/diagnostico-4_102_0.test.py <pasta-do-app> [porta]"""
 import sys,subprocess,time,json
 from playwright.sync_api import sync_playwright
 import _apoio  # bloqueia a rede externa e salva um preposto fictício

@@ -1,6 +1,6 @@
 /* V-OPS 4.92.0 · Unidades por dono do poço e segunda opção de transporte terrestre. */
 const assert = require('assert'), C = require('../vops-cadastro.js'), P = require('../vops-programacao.js');
-const D = '2027-01-01', fixas = C.limpar(C.INICIAIS), at = [...new Set(fixas.map(r => r.ativo))].filter(x => x !== 'TEMIS');
+const D = '2027-01-01', fixas = C.limpar(C.INICIAIS), at = [...new Set(fixas.map(r => r.ativo))].filter(x => !['TEMIS', 'VICTORY'].includes(x));
 const proprias = at.filter(k => /^P-/.test(k)).join(' ');
 const g = k => P.grupo(k), arv = l => C.porDono(at, l, D, g).map(d => [d.nome, d.subs.map(s => [s.nome, s.un.join(' ')])]);
 assert.deepStrictEqual(arv(fixas), [
@@ -30,10 +30,14 @@ assert.strictEqual(C.tipoVoo(C.limpar([{ ativo: 'NS47', contratante: 'Petrobras'
 assert.deepStrictEqual(['MV20', 'P-51', 'NS47', 'SATO', 'MV18'].map(k => C.saiDe(k)), ['Jacarepaguá', 'São Tomé', 'Jacarepaguá', 'Macaé ou Cabo Frio', '']);
 assert.deepStrictEqual(Object.keys(C.OFF).filter(k => !C.saiDe(k)), []);
 assert.strictEqual(C.saiDe('P-51', C.limpar([{ ativo: 'P-51', base: 'Macaé' }])[0]), 'Macaé');
+// tempo aproximado do Offvoos; o registrado vale mais; sem dado, nada; unidade com tempo no V-OPS não entra
+assert.deepStrictEqual(C.tempoDe('NS47'), { t: '2:25', aprox: true }); assert.deepStrictEqual(C.tempoDe('NS47', { tempo: '2:10' }), { t: '2:10', aprox: false });
+assert.deepStrictEqual(['ATLA', 'NS41', 'WEST SATURN', 'MV20', 'FPIB'].map(k => C.tempoDe(k)), [null, null, null, null, null]);
+assert(!C.limpar([{ ativo: 'NS47', tempo: '12H45' }])[0].tempo); assert(v(C.completa(C.limpar(velho)), 'VICTORY'));
 // corrigir no mesmo dia troca o registro em vez de recusar
 let c = C.trocar(fixas, { ativo: 'NS47', contratante: 'Petrobras', prepostos: 'Bruxos SA', de: D }).lista; c = C.trocar(c, { ativo: 'NS47', contratante: 'Petrobras', prepostos: 'MMS', de: D });
 assert(c.ok); assert.strictEqual(c.lista.filter(r => r.ativo === 'NS47').length, 1); assert.strictEqual(v(c.lista, 'NS47').prepostos, 'MMS');
 // cadastro já salvo ganha as plataformas próprias; P-51 registrada pelo administrador fica como está
 const salvo = C.completa(C.limpar([{ ativo: 'P-51', contratante: 'Petrobras', operadora: 'Kaer Morhen', de: D }]));
-assert.strictEqual(salvo.length, 34); assert.strictEqual(v(salvo, 'P-51').operadora, 'Kaer Morhen');
+assert.strictEqual(salvo.length, 35); assert.strictEqual(v(salvo, 'P-51').operadora, 'Kaer Morhen');
 console.log('ok - unidades por dono do poço');
