@@ -55,6 +55,17 @@
     save();
   }
 
+  /* A mesma coisa repetida em seguida vira uma linha só, com quantas vezes: as 400 linhas não se enchem de repetição. */
+  function repetida(item) {
+    if (!/^(ERROR|WARN)$/.test(item.level) && !/^(NUVEM|REDE)$/.test(item.area)) return null;   /* aberturas e toques ficam um a um: contam a história */
+    for (let i = entries.length - 1; i >= 0 && i >= entries.length - 4; i--) {
+      const e = entries[i];
+      if (e.level === item.level && e.area === item.area && e.message === item.message && e.details === item.details && e.page === item.page && item.time - (e.fim || e.time) < 600000) return e;
+    }
+    return null;
+  }
+  const vezes = item => item.n > 1 ? ' (' + item.n + ' vezes, a última às ' + new Date(item.fim).toLocaleTimeString('pt-BR') + ')' : '';
+
   function log(level, area, message, details) {
     const item = {
       time: Date.now(),
@@ -64,7 +75,8 @@
       details: safeDetails(details),
       page: location.pathname || '/'
     };
-    entries.push(item);
+    const antes = repetida(item);
+    if (antes) { antes.n = (antes.n || 1) + 1; antes.fim = item.time; } else entries.push(item);
     save();
     try { if (root.VOPSUso) root.VOPSUso.registra(item); } catch (_) {}
     if (panel && !panel.hidden) render();
@@ -89,7 +101,7 @@
       '------------------------------------------------------------'
     ].join('\n');
     const body = entries.map(item => {
-      const line = '[' + formatTime(item.time) + '] [' + item.level + '] [' + item.area + '] ' + item.message;
+      const line = '[' + formatTime(item.time) + '] [' + item.level + '] [' + item.area + '] ' + item.message + vezes(item);
       return line + (item.details ? ' | ' + item.details : '') + ' | Página: ' + item.page;
     }).join('\n');
     return heading + '\n' + body;
@@ -189,7 +201,7 @@
       const time = doc.createElement('span'); time.textContent = formatTime(item.time);
       const area = doc.createElement('span'); area.textContent = '· ' + item.area;
       top.append(level, time, area);
-      const message = doc.createElement('div'); message.className = 'vdg-message'; message.textContent = item.message;
+      const message = doc.createElement('div'); message.className = 'vdg-message'; message.textContent = item.message + vezes(item);
       card.append(top, message);
       if (item.details) { const d = doc.createElement('div'); d.className = 'vdg-detail'; d.textContent = item.details; card.appendChild(d); }
       list.appendChild(card);
@@ -233,7 +245,7 @@
         const level = String(item.level || 'INFO').toUpperCase();
         const allowedLevel = levels.includes(level) ? level : 'INFO';
         const stage = String(item.stage || 'GERAL').slice(0, 70);
-        const message = String(item.message || 'Evento do script do V-Drops').slice(0, 500);
+        const message = String(item.message || 'Evento do script do V-Drops').slice(0, 500).replace(/\bpágina Beta\b/g, 'página do V-OPS');   /* texto antigo do script */
         log(allowedLevel, 'ASSISTANT · ' + stage, message, item.details || {});
       });
       if (assistantSeen.size > 500) assistantSeen.clear();
@@ -262,33 +274,68 @@
     log('ERROR', 'PROMISE', message);
   });
 
+  /* Junta tudo o que foi escrito no console. Antes ia só o primeiro pedaço, e o do Firebase é só hora e nome: o motivo ficava de fora.
+     O que vem depois do primeiro pedaço passa pela limpeza do vops-uso.js, e caminhos da nuvem (têm o código da conta) saem. */
+  function textoConsole(args) {
+    const um = v => {
+      if (v instanceof Error) return (v.code ? '[' + v.code + '] ' : '') + v.name + ': ' + v.message;
+      if (v && typeof v === 'object') return ['code', 'status', 'message'].filter(k => /^(string|number)$/.test(typeof v[k])).map(k => k + ' ' + v[k]).join(', ');
+      return v == null ? '' : String(v);
+    };
+    const limpo = v => {
+      const t = um(v).replace(/\b(users|contas|equipe|admins|perfis|vinculos|acesso|uso|pax|empresas|etiquetas|mensalidade)\/[^\s,;)"']+/g, '$1/…');
+      return root.VOPSUso && root.VOPSUso.limpa ? root.VOPSUso.limpa(t) : t.slice(0, 240);
+    };
+    return args.slice(0, 5).map((v, i) => i ? limpo(v) : um(v).replace(/^\[\d{4}-\d\d-\d\dT[\d:.]+Z\]\s*/, '')).filter(Boolean).join(' ').trim();
+  }
+
+  /* Pedido cortado porque a página fechou, recarregou ou o celular pôs o app para dormir não é falha: fica como informação, com o motivo. */
+  let saindo = 0, escondeu = doc.hidden ? Date.now() : 0, voltou = 0;
+  const sai = () => { saindo = Date.now(); };
+  root.addEventListener('beforeunload', sai); root.addEventListener('pagehide', sai);
+  root.addEventListener('pageshow', () => { saindo = 0; });
+  doc.addEventListener('visibilitychange', () => { if (doc.hidden) escondeu = Date.now(); else { escondeu = 0; voltou = Date.now(); } });
+  function cortado(error, inicio) {
+    if (Date.now() - saindo < 10000) return 'a página foi recarregada ou fechada';
+    if (escondeu || voltou > inicio || Date.now() - voltou < 3000) return 'o app estava em segundo plano';
+    return error && error.name === 'AbortError' ? 'o V-OPS desistiu de esperar' : '';
+  }
+  const canalFirestore = path => /\/google\.firestore\.v1\.Firestore\/(Listen|Write)\/channel$/.test(path);
+
   ['error', 'warn'].forEach(method => {
     const original = console[method];
     if (typeof original !== 'function') return;
     console[method] = function (...args) {
       try { original.apply(console, args); } catch (_) {}
-      const first = args.find(value => typeof value === 'string' || value instanceof Error);
-      const message = first instanceof Error ? first.name + ': ' + first.message : String(first || 'Mensagem de console ' + method);
-      log(method === 'error' ? 'ERROR' : 'WARN', 'CONSOLE', message);
+      const message = textoConsole(args) || 'Mensagem de console ' + method;
+      /* queda da conexão contínua do Firestore: ele religa sozinho. Se não conseguir, ele mesmo avisa com outro texto, que continua como erro. */
+      const religa = /@firebase\/firestore/.test(message) && /transport errored/.test(message);
+      log(religa ? 'INFO' : method === 'error' ? 'ERROR' : 'WARN', religa ? 'NUVEM' : 'CONSOLE', message);
     };
   });
 
   if (typeof root.fetch === 'function') {
     const originalFetch = root.fetch;
     root.fetch = async function (...args) {
-      const input = args[0];
+      const input = args[0], inicio = Date.now();
       let url = '';
       try { url = new URL(typeof input === 'string' ? input : input.url, location.href).href; } catch (_) {}
       try {
         const response = await originalFetch.apply(this, args);
         if (!response.ok) {
           let path = ''; try { path = new URL(url).pathname; } catch (_) {}
-          log(response.status >= 500 ? 'ERROR' : 'WARN', 'REDE', 'Requisição retornou HTTP ' + response.status + '.', { file: path, status: response.status });
+          /* a conferência da versão das regras usa o 404 como "está em dia" (vops-contas.js) */
+          if (response.status === 404 && /\/documents\/regras\/[\d.]+$/.test(path)) return response;
+          if (response.status === 400 && canalFirestore(path)) log('INFO', 'NUVEM', 'A conexão com a nuvem expirou e é refeita sozinha.', { file: path, status: 400 });
+          else log(response.status >= 500 ? 'ERROR' : 'WARN', 'REDE', 'Requisição retornou HTTP ' + response.status + '.', { file: path, status: response.status });
         }
         return response;
       } catch (error) {
         let path = ''; try { path = new URL(url).pathname; } catch (_) {}
-        log('ERROR', 'REDE', error && error.message ? error.message : 'Falha na requisição.', { file: path });
+        const motivo = cortado(error, inicio);
+        if (motivo) log('INFO', 'REDE', 'Pedido interrompido: ' + motivo + '.', { file: path });
+        else if (canalFirestore(path)) log('INFO', 'NUVEM', 'A conexão com a nuvem caiu e é refeita sozinha.', { file: path });
+        else log('ERROR', 'REDE', error && error.message ? error.message : 'Falha na requisição.', { file: path });
         throw error;
       }
     };

@@ -8,7 +8,7 @@ assert.strictEqual(L[1].num, ''); assert.strictEqual(L[1].prefix, ''); assert.st
 assert.deepStrictEqual(P.daEquipe('{'), []); assert.deepStrictEqual(P.daEquipe('{"a":1}'), []);
 (async () => {
   const w = {}, g = [], api = C; api._reset();
-  api._setUser({ uid: 'jinx', email: 'jinx@zaun.test' }); api._adapter({ watchOffvoos: (id, cb) => { w[id] = cb; return () => { delete w[id]; }; }, setOffvoos: async (id, d) => { g.push([id, d]); } });
+  api._setUser({ uid: 'jinx', email: 'jinx@zaun.test' }); api._adapter({ watchOffvoos: (id, cb) => { w[id] = cb; return () => { delete w[id]; }; }, getOffvoos: async () => null, setOffvoos: async (id, d) => { g.push([id, d]); } });
   api.core.startOffvoos(); assert.strictEqual(await api.offvoos.enviar('SBJR', '2026-12-31', 5, []), false);
   api.offvoos.observar('SBJR'); assert(!w.SBJR);
   w.ajuste({ ligado: true }); api.offvoos.observar('SBJR'); assert(w.SBJR); api.offvoos.observar('SBMI'); assert(w.SBMI && !w.SBJR);
