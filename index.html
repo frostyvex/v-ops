@@ -8,20 +8,20 @@
 ["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(x){x.preventDefault()},{passive:false})});
 document.addEventListener("touchmove",function(x){if(x.touches&&x.touches.length>1)x.preventDefault()},{passive:false});
 document.addEventListener("dblclick",function(x){x.preventDefault()},{passive:false});</script>
-<script src="versao.js?v=4.46.0"></script>
+<script src="versao.js?v=4.47.0"></script>
 <script src="firebase-config.js"></script>
 <script src="preposto.js"></script>
-<script src="vops-empresas.js?v=4.46.0"></script>
-<script src="./vops-diagnostics.js?v=4.46.0" defer></script>
-<script src="./v-drops.js?v=4.46.0" defer></script>
+<script src="vops-empresas.js?v=4.47.0"></script>
+<script src="./vops-diagnostics.js?v=4.47.0" defer></script>
+<script src="./v-drops.js?v=4.47.0" defer></script>
 <script src="desembarque-imagem.js"></script>
 <script src="planilha-operacional.js"></script>
-<script src="vops-programacao.js?v=4.46.0"></script>
-<script src="vops-aero.js?v=4.46.0"></script>
-<script src="vops-cadastro.js?v=4.46.0"></script>
-<script src="vops-dashboard.js?v=4.46.0"></script>
-<script src="vops-uso.js?v=4.46.0"></script>
-<script src="vops-contas.js?v=4.46.0"></script>
+<script src="vops-programacao.js?v=4.47.0"></script>
+<script src="vops-aero.js?v=4.47.0"></script>
+<script src="vops-cadastro.js?v=4.47.0"></script>
+<script src="vops-dashboard.js?v=4.47.0"></script>
+<script src="vops-uso.js?v=4.47.0"></script>
+<script src="vops-contas.js?v=4.47.0"></script>
 <script>try{if(window.VOPS_FIREBASE&&VOPS_FIREBASE.apiKey)document.documentElement.dataset.vopsGate='1'}catch(e){}</script>
 <style>
 /* ═══ V-OPS 1.1 · IDENTIDADE VISUAL (glassmorphism com moderação) ═══
@@ -525,7 +525,7 @@ animation:vopsSplashOut .01s linear 9s forwards}
 .cm22-act button{flex:1 1 0;min-width:0;min-height:42px;padding:6px 6px;font-size:clamp(12px,3.4vw,14px);gap:5px;white-space:nowrap}
 .cm22-act svg{width:16px;height:16px;flex:none}
 
-/* V-OPS 4.46.0 · editor do modelo mestre de desembarque */
+/* V-OPS 4.47.0 · editor do modelo mestre de desembarque */
 .vops-disemb-image-preview{display:block;width:100%;max-width:620px;height:auto;margin:14px auto 8px;border:1px solid var(--bd);border-radius:14px;background:#F2F4F7;box-shadow:var(--sh2)}
 .vops-disemb-image-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .vops-disemb-image-actions button{flex:1 1 180px}
@@ -1192,7 +1192,7 @@ function ex(){const d=new Date(),p2=n=>String(n).padStart(2,'0'),br=p2(d.getDate
  +r(1,'Alice Exemplo Souza','Modec','Production Operator','101-11','SBJR\n(JPA)','FPSO\nBacalhau')+r(2,'Bruno Teste Lima','Brunel Energy Services','Soldador','102-12','SBJR\n(JPA)','FPSO\nBacalhau')+r(3,'Carla Treino Dias','Sse','Tecnico','103-13','SBJR\n(JPA)','FPSO\nBacalhau')
  +'Total (Pax + Lug): 270 Kg\nFPSO BACALHAU > SBJR (JPA)\nPassengers\n'+r(1,'Diego Exemplo Rocha','Modec','Marine Supt','104-14','FPSO\nBacalhau','SBJR\n(JPA)')+r(2,'Elisa Teste Nunes','Hydra','Mecanico','105-15','FPSO\nBacalhau','SBJR\n(JPA)')+'Total (Pax + Lug): 180 Kg';
  toast('Exemplo carregado: toque em Ler manifesto')}
-function home(completar){MGA=S&&S.m&&(S.mg||completar&&S.ok)?ID:'';$('#app').innerHTML=`<button style="margin-bottom:8px" onclick="rst()">← Voltar para voos</button>${MGA?`<h2>Importar manifesto</h2><div class="cd"><b>${E([S.m.unit,S.m.prefix,S.m.etd&&'ETD '+S.m.etd].filter(Boolean).join(' · '))}</b><div class="sm" style="margin-top:6px">O manifesto vai completar este voo. O que você já fez nele continua.</div><div class="row" style="margin-top:8px"><button onclick="S.mg?rev():app()">Voltar ao voo</button></div></div>`:'<h2>Novo voo</h2>'}${tip('Como fazer (passo a passo)','<b>1.</b> Abra o manifesto (PDF ou e-mail) e copie TUDO: no computador, Ctrl+A e Ctrl+C; no celular, segure o dedo no texto e escolha "Selecionar tudo" e "Copiar".<br><b>2.</b> Cole no campo 1 abaixo.<br><b>3.</b> Se algo mudou (outra companhia, outro horário, outra aeronave), escreva ou dite no campo 2. É opcional.<br><b>4.</b> Toque em <b>Ler manifesto</b>. O app mostra uma tela de conferência; confira e continue.<br><b>Depois:</b> aba 1 Check-in (marque quem chegou) → aba 2 Status (gere os 3 textos e copie) → aba 3 Desembarque (quando o voo voltar).<br><b>Quer treinar?</b> Toque em <b>Carregar voo de exemplo</b>: são nomes fictícios, sem risco. Depois apague o voo na lista de voos.',1)}<div class="cd"><b>1. Cole o texto do manifesto</b><textarea id="mt" placeholder="Cole aqui o manifesto inteiro"></textarea></div>
+function home(completar){MGA=S&&S.m&&(S.mg||completar&&S.ok)?ID:'';$('#app').innerHTML=`<button style="margin-bottom:8px" onclick="rst()">← Voltar para voos</button>${MGA?`<h2>Importar manifesto</h2><div class="cd"><b>${E([S.m.unit,S.m.prefix,S.m.etd&&'ETD '+S.m.etd].filter(Boolean).join(' · '))}</b><div class="sm" style="margin-top:6px">O manifesto vai completar este voo. O que você já fez nele continua.</div><div class="row" style="margin-top:8px"><button onclick="S.mg?rev():app()">Voltar ao voo</button></div></div>`:'<h2>Novo voo</h2>'}${tip('Como fazer (passo a passo)','<b>1.</b> Abra o manifesto (PDF ou e-mail) e copie TUDO: no computador, Ctrl+A e Ctrl+C; no celular, segure o dedo no texto e escolha "Selecionar tudo" e "Copiar".<br><b>2.</b> Cole no campo 1 abaixo.<br><b>Mais rápido no Android:</b> com o V-OPS instalado pelo Chrome, abra o PDF no e-mail, toque em Compartilhar e escolha V-OPS. O texto já chega aqui no campo 1.<br><b>3.</b> Se algo mudou (outra companhia, outro horário, outra aeronave), escreva ou dite no campo 2. É opcional.<br><b>4.</b> Toque em <b>Ler manifesto</b>. O app mostra uma tela de conferência; confira e continue.<br><b>Depois:</b> aba 1 Check-in (marque quem chegou) → aba 2 Status (gere os 3 textos e copie) → aba 3 Desembarque (quando o voo voltar).<br><b>Quer treinar?</b> Toque em <b>Carregar voo de exemplo</b>: são nomes fictícios, sem risco. Depois apague o voo na lista de voos.',1)}<div class="cd"><b>1. Cole o texto do manifesto</b><textarea id="mt" placeholder="Cole aqui o manifesto inteiro"></textarea></div>
 <div class="cd"><b>2. Mudanças (opcional)</b><div class="sm">Ex.: "vai ser na Líder", "aeronave PR-BGM", "saída 14:30"</div><textarea id="ch" style="min-height:70px"></textarea><div class="row" style="margin-top:6px"><button onclick="dict('#ch',this)">🎤 Ditar mudanças</button></div><div class="sm">O ditado usa o reconhecimento de voz do navegador e precisa de internet.</div><div></div></div>
 <button class="p" style="width:100%" onclick="go()">Ler manifesto</button><button style="width:100%;margin-top:8px" onclick="ex()">Carregar voo de exemplo (treino)</button><button style="width:100%;margin-top:8px" onclick="freeLo()">Desembarque Locatrans (uso livre)</button><button style="width:100%;margin-top:8px" onclick="freeMd()">Desembarque Modec (uso livre)</button>`}
 let REC=null;
@@ -1647,7 +1647,7 @@ async function carregarApiVDrops(){
  if(window.__vopsVDropsLoading)return window.__vopsVDropsLoading;
  window.__vopsVDropsLoading=new Promise((resolve,reject)=>{
   const base=new URL('./',location.href);
-  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.46.0');src.searchParams.set('retry',String(Date.now()));
+  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.47.0');src.searchParams.set('retry',String(Date.now()));
   const script=document.createElement('script');script.src=src.href;script.async=true;
   window.VOPSDiagnostics?.log('INFO','V-DROPS','Tentando carregar o módulo de integração.',{file:src.pathname});
   script.onload=()=>{if(window.VDrops&&typeof window.VDrops.sendImage==='function'){window.VOPSDiagnostics?.log('SUCCESS','V-DROPS','Módulo carregado sob demanda.',{version:window.VDrops.version||'unknown'});resolve(window.VDrops)}else{const error='O arquivo v-drops.js foi carregado, mas não registrou a API. Verifique se o arquivo corresponde à versão do index.html.';window.VOPSDiagnostics?.log('ERROR','V-DROPS',error,{file:src.pathname});reject(new Error(error))}};
@@ -1761,7 +1761,7 @@ if(SYNC_URL){setTimeout(syncNow,1200);setInterval(()=>{if(document.visibilitySta
 /* ══ COMPARTILHAR: abre a folha de compartilhamento do aparelho com o texto pronto ══ */
 async function wa(t){t=String(t||'');try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}cpy(t);toast('Compartilhar indisponível aqui. Texto copiado.')}
 /* ══ APP INSTALÁVEL / OFFLINE (PWA): só funciona quando a página está num endereço https (GitHub Pages). ══ */
-try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js?v=4.46.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js?v=4.47.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
 /* ══ SEÇÃO 22 · V-OPS 1.1 · CAMADA VISUAL (menu, cabeçalho, ícones e telas de apoio)
    SÓ apresentação e navegação. Chama funções que já existiam (lista, rst, tab, novo, freeMd, freeLo, rev, theme,
    syncCard, learnedCard). NÃO toca em leitura de manifesto, check-in, status, desembarque, regras, cálculos,
@@ -2295,6 +2295,16 @@ async function pdfImport(file,n){
    :/import|fetch|module|worker|Failed|Load/i.test(String(e&&e.message||e))?'Não consegui carregar o leitor de PDF (arquivos vendor/pdfjs). Cole o texto do manifesto no campo 1.'
    :'Não foi possível ler este PDF. Tente de novo ou cole o texto do manifesto no campo 1.')
  }finally{pdfBusy(false)}}
+/* iPhone: o Safari não recebe PDF pelo Compartilhar. Um atalho do app Atalhos copia o PDF como texto Base64 e abre ?compartilhado=copiado;
+   o iPhone só deixa ler a área de transferência depois de um toque. Nada vai no endereço nem para a internet. Colar no campo 1 também serve. */
+const PDF64=/^(?:data:application\/pdf[^,]*,)?(JVBERi[A-Za-z0-9+/=]*)$/;
+function pdfColado(t){const m=String(t||'').replace(/\s+/g,'').match(PDF64);if(!m)return false;
+ let f;try{f=new File([Uint8Array.from(atob(m[1]),c=>c.charCodeAt(0))],'manifesto.pdf',{type:'application/pdf'})}catch(e){pdfMsg('err','O PDF copiado veio incompleto. Compartilhe de novo.');return true}
+ pdfImport(f,1);return true}
+function pdfPedeColar(){const st=$('#pdfst');if(!st)return;st.innerHTML='';const b=document.createElement('button');b.className='p';b.id='pdfcolar';b.style.cssText='width:100%;margin-top:8px';b.innerHTML=IC('file')+'<span>Usar o PDF copiado</span>';b.onclick=pdfLeCopiado;st.appendChild(b);try{b.scrollIntoView({block:'center'})}catch(e){}}
+async function pdfLeCopiado(){let t;try{t=await navigator.clipboard.readText()}catch(e){pdfMsg('err','O navegador não deixou ler o PDF copiado. Segure o dedo no campo 1 e toque em Colar.');return}
+ if(!pdfColado(t))pdfMsg('err','O que está copiado não é um PDF. Compartilhe o PDF de novo pelo atalho.')}
+document.addEventListener('paste',e=>{if(e.target&&e.target.id==='mt'&&$('#pdfbox')&&pdfColado(e.clipboardData&&e.clipboardData.getData('text')))e.preventDefault()});
 function pdfBox(){const mt=$('#mt');if(!mt||$('#pdfbox'))return;const c=mt.closest('.cd');if(!c)return;
  c.insertAdjacentHTML('afterend',`<div class="cd" id="pdfbox"><b>Ou envie o PDF do manifesto</b><div class="sm">Escolha o arquivo ou arraste o PDF para cá. A leitura é feita neste aparelho e o arquivo não sai dele. Só funciona com PDF de texto selecionável (não lê imagem escaneada). O texto lido vai para o campo 1 para você conferir.</div><button id="pdfbtn" style="width:100%;margin-top:10px" onclick="pdfPick()">${IC('file')}<span>Escolher PDF</span></button><input type="file" id="pdfin" accept="application/pdf,.pdf" hidden onchange="pdfSel(this)"><div id="pdfst" role="status" aria-live="polite"></div></div>`)}
 (function(){const has=e=>e.dataTransfer&&[...(e.dataTransfer.types||[])].includes('Files');
@@ -2305,6 +2315,14 @@ function pdfBox(){const mt=$('#mt');if(!mt||$('#pdfbox'))return;const c=mt.close
  try{new MutationObserver(pdfBox).observe(document.body,{childList:true,subtree:true})}catch(e){}pdfBox()})();
 
 if(ID&&S.m){S.ok?app():rev()}else if(ID)home();else inicio();
+
+/* PDF compartilhado de outro app (e-mail, arquivos): o sw.js guarda na caixa 'vops-compartilhado' e abre com ?compartilhado=1.
+   Aqui ele abre o Novo voo, passa pelo mesmo pdfImport() do botão Escolher PDF e é apagado da caixa. Sobra de outra vez também é apagada. */
+(async()=>{const q=new URLSearchParams(location.search).get('compartilhado');if(q)history.replaceState(null,'',location.pathname);
+ let f=null,n=1;try{if('caches' in window){const c=await caches.open('vops-compartilhado'),r=q&&await c.match('./pdf-compartilhado');
+  if(r){n=+r.headers.get('X-Total')||1;f=new File([await r.blob()],decodeURIComponent(r.headers.get('X-Nome')||'manifesto.pdf'),{type:r.headers.get('Content-Type')||''})}
+  await caches.delete('vops-compartilhado')}}catch(e){}
+ if(!q)return;nav('novo');pdfBox();if(q==='copiado')pdfPedeColar();else if(f)pdfImport(f,n);else pdfMsg('err','O PDF compartilhado não chegou. Compartilhe de novo ou toque em Escolher PDF.')})();
 
 /* ══ FAIXA DE IDENTIFICAÇÃO DO VOO (fbar): unidade · local · horário · prefixo. Mantém uma única linha no celular. ══ */
 function fbar(){const f=$('#fb'),t=$('#hd');if(!f||!t)return;const m=S.m||{};let g=[];

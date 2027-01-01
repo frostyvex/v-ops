@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.45.1)
+# V-OPS · Estado da implementação (4.47.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -89,6 +89,13 @@ Validado só no Chromium. Edge, Firefox, Safari e celulares reais não foram tes
 - Voo é o mesmo pelo número de atendimento. São comparados horário, situação fora da programação, companhia, modelo e destino. O texto copiado não traz prefixo nem motivo de transferência.
 - Voo que só existe no painel entra na lista com a marca "Petrobras" e pode ser assumido; quando aparece no Offvoos, vale o do Offvoos.
 - A aba Chegadas tem o mesmo desenho e é recusada quando os horários não batem com o que já está salvo. Sem nada salvo antes, não dá para perceber.
+
+## PDF pelo menu Compartilhar (4.47.0)
+
+- Android: `share_target` no manifest. O `sw.js` recebe o POST em `./compartilhar`, guarda o PDF na caixa `vops-compartilhado` e abre `?compartilhado=1`; o `index.html` abre o Novo voo, usa o `pdfImport()` de sempre e apaga a caixa. Exige o app instalado pelo Chrome (ou Samsung Internet). O Firefox não oferece isso.
+- O POST nunca deve sair do aparelho: quem responde é o service worker. Não trocar o `action` sem trocar o `sw.js`.
+- iPhone: o Safari não aceita `share_target`. Um atalho do app Atalhos copia o PDF em Base64 e abre `?compartilhado=copiado`; um toque em "Usar o PDF copiado" lê. Colar esse texto no campo 1 também funciona. Não testado em iPhone real.
+- O Assistant (Tampermonkey) não roda no Chrome do Android: o voo criado lá segue pela conta Google e o V-Drops é feito no Firefox.
 
 ## Versão das regras do Firebase (4.46.0)
 
