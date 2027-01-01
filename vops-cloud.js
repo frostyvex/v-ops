@@ -1733,14 +1733,14 @@
 
   /* ─────────────────────────── backup ──────────────────────────────── */
   function buildBackup() {
-    var s = snapshotLocal();
-    return {
+    var s = snapshotLocal(), fp = root && root.VOPSPonto && root.VOPSPonto.exporta ? root.VOPSPonto.exporta() : null;
+    return Object.assign({
       app: 'V-OPS', tipo: 'backup', versao: APP_VER, schema: SCHEMA,
       exportadoEm: new Date(clock()).toISOString(),
       conta: st.user ? { uid: st.uid, email: st.user.email || '', nome: st.user.displayName || '' } : null,
       totais: { voos: Object.keys(s.voos).length, passageiros: countPax(s.voos), programados: Array.isArray(s.pv) ? s.pv.length : 0 },
       voos: s.voos, programados: Array.isArray(s.pv) ? s.pv : [], comunicacoes: (s.cm && typeof s.cm === 'object') ? s.cm : null, indice: s.ix, prefs: { pm: s.pm, pmd: s.pmd, ce: s.ce, cg: s.cg }
-    };
+    }, fp ? { ponto: fp } : {});
   }
 
   function exportBackup() {
@@ -1805,7 +1805,9 @@
     }
     if (st.uid) { saveMirror(st.uid); pushPrefs(); }
     paintAll();
-    return Promise.resolve({ ok: true, rep: rep, total: ids.length });
+    var fim = { ok: true, rep: rep, total: ids.length };
+    if (!obj.ponto || !root || !root.VOPSPonto || !root.VOPSPonto.importa) return Promise.resolve(fim);
+    return root.VOPSPonto.importa(obj.ponto).then(function (n) { rep.ponto = n; return fim; }, function () { return fim; });
   }
 
   /* ───────────────────────────── UI ────────────────────────────────── */
@@ -1904,7 +1906,7 @@
     host.hidden = false;
     var u = st.user;
     var PF = root.VOPSPerfil, nm = PF ? PF.nome() : u.displayName || (u.email || '').split('@')[0], h;
-    h = '<button class="uchip" onclick="VOPSCloud.openAccount()" aria-haspopup="dialog" title="' + esc(u.email || '') + '">' + (PF ? PF.avatar(nm, PF.meu(), 'p') : '') +
+    h = '<button class="uchip" onclick="window.VOPSPonto&&VOPSPonto.pode()?VOPSPonto.menu():VOPSCloud.openAccount()" aria-haspopup="dialog" title="' + esc(u.email || '') + '">' + (PF ? PF.avatar(nm, PF.meu(), 'p') : '') +
       '<span class="un">' + esc(nm) + '</span></button>';
     if (host._h !== h) { host._h = h; host.innerHTML = h; }
   }
@@ -2158,7 +2160,7 @@
     importBackup(obj, { substituir: !!substituir }).then(function (r) {
       ov.remove();
       if (!r.ok) { toast('Backup inválido: ' + r.erros[0]); return; }
-      toast('Backup: ' + r.rep.adicionados + ' adicionado(s), ' + r.rep.substituidos + ' substituído(s), ' + r.rep.ignorados + ' mantido(s)');
+      toast('Backup: ' + r.rep.adicionados + ' adicionado(s), ' + r.rep.substituidos + ' substituído(s), ' + r.rep.ignorados + ' mantido(s)' + (r.rep.ponto ? ', ' + r.rep.ponto + ' dia(s) da folha' : ''));
       refreshApp();
     });
   }
@@ -2194,6 +2196,7 @@
     paintCfgCard();
     try { if (root && root.refreshAdminCard) root.refreshAdminCard(); } catch (e) {}
     try { if (root && root.VOPSContas) root.VOPSContas.liga(); } catch (e) {}
+    try { if (root && root.VOPSPonto) root.VOPSPonto.pinta(); } catch (e) {}
   }
 
   var mudou = 0;
@@ -2535,6 +2538,12 @@
     /* Resumo de uso e erros da própria conta (vops-uso.js). Conta bloqueada não tem st.uid e não envia. */
     uso: { eu: function () { return st.uid || ''; }, dev: deviceId, enviar: function (r) { return st.uid && r.uid === st.uid && st.adapter && st.adapter.setDocHora ? st.adapter.setDocHora('uso', r.uid + '_' + r.dev + '_' + r.dia, r) : Promise.reject(new Error('sem conta')); } },
     offvoos: { estado: function () { return { ligado: ofv.ligado, semRegra: ofv.semRegra }; }, ligar: ofvLigar, enviar: ofvEnviar, observar: ofvObservar },
+    /* Parte pessoal (vops-ponto.js): só a conta principal, na área /users/{uid}/meta dela. Quem barra os outros é a regra do Firestore. */
+    pessoal: {
+      pode: function () { return !!st.uid && !!st.user && String(st.user.email || '').toLowerCase() === ADMIN_EMAILS[0]; },
+      ler: function (n) { return api.pessoal.pode() && /^ponto-(20\d{2}-\d{2}|cfg)$/.test(n) && st.adapter && st.adapter.getMeta ? st.adapter.getMeta(st.uid, n) : Promise.reject(new Error('conta')); },
+      junta: function (n, fn) { return api.pessoal.pode() && /^ponto-(20\d{2}-\d{2}|cfg)$/.test(n) && st.adapter && st.adapter.updateMeta ? st.adapter.updateMeta(st.uid, n, fn) : Promise.reject(new Error('conta')); }
+    },
     avisos: {
       token: function () { var u = st.auth && st.auth.currentUser; return u && u.uid === st.uid ? u.getIdToken() : Promise.reject(new Error('conta')); },
       ler: function () { return st.uid && st.adapter && st.adapter.getAvisos ? st.adapter.getAvisos() : Promise.reject(new Error('conta')); },

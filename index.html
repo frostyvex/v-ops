@@ -28,6 +28,7 @@ document.addEventListener("dblclick",function(x){x.preventDefault()},{passive:fa
 <script src="vops-instalar.js?v=4.108.1"></script>
 <script src="vops-pendencias.js?v=4.108.1"></script>
 <script src="vops-avisos.js?v=4.108.1"></script>
+<script src="vops-ponto.js?v=4.108.1"></script>
 <script>try{if(window.VOPS_FIREBASE&&VOPS_FIREBASE.apiKey)document.documentElement.dataset.vopsGate='1'}catch(e){}</script>
 <style>
 /* ═══ V-OPS 1.1 · IDENTIDADE VISUAL (glassmorphism com moderação) ═══
@@ -2259,7 +2260,7 @@ function inicio(){const n=IX().length;
  +gr('Apoio',(window.VOPSEmpresas&&!VOPSEmpresas.usaVDrops()?'':tile('send','V-Drops','Preencher o formulário do Teams','abrirVDrops()'))
   +tile('file','Manual de Atendimento','Procedimentos passo a passo','manualAtend()')
   +tile('ship','Unidades','Quem atende cada unidade',"nav('unid')")
-  +tile('sliders','Configurações','Perfil, aparência e preferências','cfg()')))}
+  +tile('sliders','Configurações','Perfil, aparência e preferências','cfg()')+'<div id="ini-ponto"></div>'));if(window.VOPSPonto)VOPSPonto.pinta()}
 function need(n){const L={checkin:'o Check-in',status:'o Status do voo',desemb:'o Desembarque'};
  scr('need',`<h2>Escolha um voo primeiro</h2><div class="cd"><p>Para usar ${L[n]||'esta área'}, abra um voo salvo ou comece um novo.</p><div class="row"><button class="p" onclick="rst()">Ver voos</button><button onclick="clr();novo()">Novo voo</button></div></div>`,n)}
 /* ===== V-OPS 4.0 · Manual de Atendimento =====
@@ -2369,7 +2370,7 @@ function astCheck(){[['ast-st','assistantCard'],['ptb-st','petroCard']].forEach(
 const aeroCard=()=>{if(!window.VOPSAero)return '';const k=VOPSAero.chaves();return `<div class="cd"><b>METAR, TAF e NOTAM</b><p class="sm" style="margin-top:6px">Cole aqui as chaves que o DECEA enviar. Elas ficam na sua conta e valem em todos os seus aparelhos. <a href="https://api-redemet.decea.mil.br/cadastro-api/" target="_blank" rel="noopener noreferrer">Pedir a chave da REDEMET</a></p><label class="sm" for="ak-red">Chave da REDEMET (METAR e TAF)</label><input id="ak-red" type="password" autocomplete="off" value="${E(k.redemet)}"><label class="sm" for="ak-k">Chave do AISWEB (NOTAM)</label><input id="ak-k" type="password" autocomplete="off" value="${E(k.aisKey)}"><label class="sm" for="ak-p">Senha do AISWEB</label><input id="ak-p" type="password" autocomplete="off" value="${E(k.aisPass)}"><div class="row" style="margin-top:8px"><button class="p" onclick="aeroSalvar(this)">Salvar e testar</button></div><div id="ak-st" class="sm" role="status"></div></div>`};
 function aeroSalvar(){const v=i=>document.getElementById(i).value,st=t=>{const e=document.getElementById('ak-st');if(e)e.textContent=t},A=VOPSAero;if(!A.salvarChaves({redemet:v('ak-red'),aisKey:v('ak-k'),aisPass:v('ak-p')})){st('Não foi possível salvar neste aparelho.');return}const b=A.atual().icao;st('Testando com '+b+'…');A.atualizar(b,true).then(ok=>{if(!ok){st('Salvo. Nenhuma chave completa para testar.');return}const d=A.dados(b),k=A.chaves();st([k.redemet?'REDEMET: '+(d.metErr||'funcionando.'):'',k.aisKey&&k.aisPass?'AISWEB: '+(d.notErr||'funcionando.'):''].filter(Boolean).join(' '))})}
 function nav(n){closeSheet();if(window.VOPSUso&&!(n==='contas'&&!window.VOPSCloud?.isAdmin()))VOPSUso.tela(n);
- if(n==='dash')return window.VOPSDashboard?window.VOPSDashboard.open():toast('Dashboard não carregou.');if(n==='inicio')return inicio();if(n==='novo'){clr();return novo()}if(n==='vdrops')return abrirVDrops();if(n==='unid')return window.VOPSCadastro?VOPSCadastro.abrir():toast('Cadastro não carregou.');if(n==='voos')return rst();if(n==='prox')return prox();if(n==='cfg')return cfg();if(n==='contas')return window.VOPSContas?VOPSContas.abrir():toast('A tela de contas não carregou.');if(n==='manual')return manualAtend();if(n==='comm')return (VIVO()&&!S.free&&!(ID&&S&&S.m&&!S.ok))?tab('cm'):comm();
+ if(n==='dash')return window.VOPSDashboard?window.VOPSDashboard.open():toast('Dashboard não carregou.');if(n==='inicio')return inicio();if(n==='novo'){clr();return novo()}if(n==='vdrops')return abrirVDrops();if(n==='unid')return window.VOPSCadastro?VOPSCadastro.abrir():toast('Cadastro não carregou.');if(n==='voos')return rst();if(n==='prox')return prox();if(n==='cfg')return cfg();if(n==='ponto')return window.VOPSPonto?VOPSPonto.abre():toast('A folha não carregou.');if(n==='contas')return window.VOPSContas?VOPSContas.abrir():toast('A tela de contas não carregou.');if(n==='manual')return manualAtend();if(n==='comm')return (VIVO()&&!S.free&&!(ID&&S&&S.m&&!S.ok))?tab('cm'):comm();
  const t={checkin:'ck',status:'st',desemb:(S&&S.tab==='lo'?'lo':'md')}[n];
  if(ID&&S&&S.m&&!S.ok){rev();toast('Confirme os dados do voo para continuar');return}
  if(!VIVO())return need(n);
@@ -2379,16 +2380,16 @@ function openSheet(){const s=$('#vsheet');s.hidden=false;document.body.classList
 function closeSheet(){const s=$('#vsheet');if(s&&!s.hidden){s.hidden=true;document.body.classList.remove('lock')}}
 function buildNav(){
  const it=([k,t,i],c)=>`<button class="${c}" data-n="${k}" onclick="nav('${k}')">${IC(i)}<span>${t}</span></button>`,by={};NAV.forEach(x=>by[x[0]]=x);
- $('#vsn').innerHTML=`<button class="brand" onclick="nav('inicio')" aria-label="V-OPS, Flight and Ground Operations. Ir para o Início"><img class="logo" src="icon-192-v2.png" alt="" width="44" height="44"><span><b>V-OPS</b><small>Flight &amp; Ground Operations</small></span></button><div class="ns">${NAV.map(x=>({checkin:'<div class="ng">Voo aberto</div>',manual:'<div class="ng">Apoio</div>'}[x[0]]||'')+it(x,'ni')).join('')}</div><div id="vsn-contas"></div><div class="sfoot">V-OPS ${window.VOPS_VERSAO||''}<br>Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></div>`;
+ $('#vsn').innerHTML=`<button class="brand" onclick="nav('inicio')" aria-label="V-OPS, Flight and Ground Operations. Ir para o Início"><img class="logo" src="icon-192-v2.png" alt="" width="44" height="44"><span><b>V-OPS</b><small>Flight &amp; Ground Operations</small></span></button><div class="ns">${NAV.map(x=>({checkin:'<div class="ng">Voo aberto</div>',manual:'<div class="ng">Apoio</div>'}[x[0]]||'')+it(x,'ni')).join('')}<div id="vsn-ponto"></div></div><div id="vsn-contas"></div><div class="sfoot">V-OPS ${window.VOPS_VERSAO||''}<br>Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></div>`;
  $('#vbn').innerHTML=['inicio','voos','prox','checkin','status'].map(k=>it([k,{voos:'Voos',prox:'Próximos',status:'Status'}[k]||by[k][1],by[k][2]],'bi')).join('')+`<button class="bi" data-n="mais" onclick="abrirMais()" aria-haspopup="dialog">${IC('more')}<span>Mais</span></button>`;
  montaMais()}
 /* O sininho usa a mesma folha: por isso "Mais" é montado de novo a cada abertura. */
 function abrirMais(){montaMais();navSync();openSheet()}
 function montaMais(){const by={};NAV.forEach(x=>by[x[0]]=x);
- $('#vsheet').innerHTML=`<div class="sh-bg" onclick="closeSheet()"></div><div class="sh-p"><div class="sh-h"><b>Mais opções</b><button onclick="closeSheet()">${IC('x')}<span>Fechar</span></button></div><div class="sh-g">${['dash','novo','desemb','comm','vdrops','manual','unid','cfg'].map(k=>`<button class="ni" data-n="${k}" onclick="nav('${k}')">${IC(by[k][2])}<span>${by[k][1]}</span></button>`).join('')}</div><div id="vsh-contas"></div></div>`;if(window.VOPSContas)VOPSContas.pinta()}
+ $('#vsheet').innerHTML=`<div class="sh-bg" onclick="closeSheet()"></div><div class="sh-p"><div class="sh-h"><b>Mais opções</b><button onclick="closeSheet()">${IC('x')}<span>Fechar</span></button></div><div class="sh-g">${['dash','novo','desemb','comm','vdrops','manual','unid','cfg'].map(k=>`<button class="ni" data-n="${k}" onclick="nav('${k}')">${IC(by[k][2])}<span>${by[k][1]}</span></button>`).join('')}</div><div id="vsh-ponto"></div><div id="vsh-contas"></div></div>`;if(window.VOPSContas)VOPSContas.pinta();if(window.VOPSPonto)VOPSPonto.pinta()}
 function navSync(){const a=$('#app');if(!a)return;const sc=a.querySelector(':scope>.screen'),live=VIVO();let c='voos';
  if(a.querySelector('#vod'))c='dash';else if(sc)c=sc.dataset.view==='need'?sc.dataset.n:sc.dataset.view;else if(live)c={ck:'checkin',st:'status',cm:'comm',md:'desemb',lo:'desemb'}[S.tab]||'checkin';
- const mais=['dash','desemb','comm','manual','unid','cfg','contas'].includes(c),fr=!!(live&&S.free);
+ const mais=['dash','desemb','comm','manual','unid','cfg','contas','ponto'].includes(c),fr=!!(live&&S.free);
  document.querySelectorAll('.ni,.bi').forEach(b=>{const k=b.dataset.n,on=k==='mais'?mais:k===c;b.classList.toggle('cur',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
   b.classList.toggle('dim',(['checkin','status','desemb','comm'].includes(k)&&!live)||(fr&&['checkin','status'].includes(k)))});}
 function themeUI(){const d=document.documentElement.dataset.t==='d',th=$('#th');

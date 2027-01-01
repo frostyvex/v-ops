@@ -304,6 +304,16 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Conexões explica a instalação pelo Userscripts (extensão no Safari, página de código, ícone ao lado do endereço). Pelo ícone da tela de início, manda abrir no Safari, porque ali o iPhone não roda scripts.
 - O Userscripts roda o código com `Function()`, como a casca, e só entrega `GM.*`. Teste imitado no Chromium: `tests/scripts-iphone-4_93_0.test.py`.
 
+## 4.110.0 · Minha folha (parte pessoal)
+- Só a conta principal vê (`VOPSCloud.pessoal.pode`). Quem barra os outros é a regra de `/users/{uid}`; não precisa de regra nova.
+- Horários em `/users/{uid}/meta/ponto-AAAA-MM`, um documento por mês; nome, link do script e primeiro mês em `meta/ponto-cfg`. Cópia no aparelho em `loc6u_{uid}_ponto`. Edições seguidas esperam 5 s e viram uma gravação; cada mês é lido no máximo a cada 5 min, sem escuta ligada.
+- Dois aparelhos: junta campo a campo (`junta`). Horário trocado depois de já estar na nuvem guarda o anterior em `ant` (até 10).
+- A hora registrada é sempre a de São Paulo. Intervalo não toca em notificação nenhuma.
+- A foto de perfil abre a jornada na conta principal; nas outras continua abrindo a conta.
+- Telegram: `apps-script-pessoal.gs`, script separado do Offvoos. O token fica só nas propriedades do script; número do grupo e dos tópicos nunca vão para este repositório. O script aceita só o dono, confere o login no Firestore, não repete item igual e edita o texto que mudou. Nada sai sem confirmar.
+- O backup passou a levar a folha; restaurar só preenche dia vazio.
+- Testes: `tests/ponto-4_110_0.test.js` e `tests/ponto-4_110_0.test.py`. Falta conferir com o Telegram de verdade e em celular real.
+
 ## 4.108.1 · Painel da Petrobras à noite
 - O V-OPS recusava Partidas como se fosse Chegadas quando o painel já mostrava os voos de amanhã: os transferidos guardam o número, e só eles coincidiam com a programação de hoje. `pareceChegadas` agora ignora o mesmo número visto num dia anterior.
 - Visto no painel real: à noite, Chegadas mostra os voos de amanhã com a data de hoje. Por isso data do painel anterior à conhecida continua contando como Chegadas.
