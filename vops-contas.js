@@ -6,7 +6,7 @@
   if (root) root.VOPSContas = api;
 })(typeof window !== 'undefined' ? window : null, function (root) {
   'use strict';
-  var DOC = root && root.document, ONLINE_MS = 300000, DIA_VENC = 10, AVISO_DIAS = 3;
+  var DOC = root && root.document, ONLINE_MS = 720000, DIA_VENC = 10, AVISO_DIAS = 3;
   var U = root && root.VOPSUso, SUGESTOES = ['ASA Brasil', 'MMS', 'Locatrans'];
   var aba = 'contas', filtro = '', pessoa = '', periodo = 'hoje', uso = null, semUso = false, fimUso = null, desdeUso = 6, astPub = '';
   var d0 = null, fim = null, dono = '', semRegra = false, relogio = null;

@@ -97,6 +97,7 @@
       'Navegador/dispositivo (User-Agent): ' + ua,
       'Online: ' + (navigator.onLine === false ? 'não' : 'sim'),
       'Eventos: ' + entries.length,
+      'Gravações pedidas à nuvem hoje por este aparelho: ' + (root.VOPSCloud && root.VOPSCloud.gastoHoje ? root.VOPSCloud.gastoHoje() : 'não sei'),
       'Observação: este relatório não armazena conteúdo de manifestos nem valores dos campos operacionais.',
       '------------------------------------------------------------'
     ].join('\n');

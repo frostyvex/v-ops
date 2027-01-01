@@ -18,7 +18,7 @@ const tick = () => new Promise(r => setTimeout(r, 5));
     assert.strictEqual(V.etiqueta({ tipo: 'isento' }, d(2027, 2, 10)).t, 'Isento'); assert.strictEqual(V.etiqueta({ tipo: 'aberto' }, d(2027, 2, 10)).k, 'ruim'); assert.strictEqual(V.etiqueta(null, d(2027, 2, 10)).k, 'nada');
   });
   await t('lista: online só com sinal recente; bloqueada não conta; administrador sem mensalidade nem bloqueio', () => {
-    const a = 1e12, L = V.montar({ contas: { x: { email: 'jinx@zaun.test', visto: a - 60000, on: true }, y: { email: 'vi@zaun.test', visto: a - 400000, on: true }, z: { email: 'silco@zaun.test', visto: a, on: true }, w: { email: 'yen@vengerberg.test', visto: a, on: false } }, acesso: { z: { estado: 'castigo', ate: a + 1 }, y: { estado: 'castigo', ate: a - 1 }, w: { estado: 'banido' } }, mensalidade: {}, admins: { 'yen@vengerberg.test': {} } }, { agora: a, eu: 'x', principal: () => false });
+    const a = 1e12, L = V.montar({ contas: { x: { email: 'jinx@zaun.test', visto: a - 60000, on: true }, y: { email: 'vi@zaun.test', visto: a - 800000, on: true }, z: { email: 'silco@zaun.test', visto: a, on: true }, w: { email: 'yen@vengerberg.test', visto: a, on: false } }, acesso: { z: { estado: 'castigo', ate: a + 1 }, y: { estado: 'castigo', ate: a - 1 }, w: { estado: 'banido' } }, mensalidade: {}, admins: { 'yen@vengerberg.test': {} } }, { agora: a, eu: 'x', principal: () => false });
     const g = u => L.find(x => x.uid === u); assert.strictEqual(L[0].uid, 'x'); assert(g('x').online && g('x').eu && !g('y').online && !g('z').online && !g('w').online);
     assert.strictEqual(g('z').bloqueio, 'castigo'); assert.strictEqual(g('y').bloqueio, ''); assert(g('w').adm && !g('w').bloqueio && g('w').et === null);
   });

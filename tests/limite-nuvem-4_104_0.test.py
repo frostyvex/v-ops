@@ -36,7 +36,7 @@ try:
     pg.evaluate("busca('690')"); ok('busca acha voo antigo',pg.evaluate("document.querySelectorAll('#lv .vrow').length")==1)
     # limite da nuvem
     pg.evaluate("""()=>{window.__p=0;const C=VOPSCloud,no=()=>{__p++;return Promise.reject({code:'resource-exhausted',message:'Quota exceeded.'})};C._adapter({getVoo:async()=>({exists:false}),setVoo:no,listVoos:async()=>[],watchVoos:()=>()=>{},getPrefs:async()=>null,setPrefs:no,updatePrefs:no,provaCota:no});C._setUser({uid:'u',email:'vi@zaun.test'});IX().forEach(x=>C.core.touch(x.id))}""")
-    pg.wait_for_timeout(2500); p=pg.evaluate("__p"); pg.evaluate("for(let i=0;i<20;i++)VOPSCloud.core.flush()"); pg.wait_for_timeout(300)
+    pg.wait_for_timeout(6500); p=pg.evaluate("__p"); pg.evaluate("for(let i=0;i<20;i++)VOPSCloud.core.flush()"); pg.wait_for_timeout(300)
     ok('depois da recusa, para de tentar',p<=3 and pg.evaluate("__p")==p,p)
     ok('os 693 continuam guardados na fila',pg.evaluate("JSON.parse(localStorage.loc6u_u_q).length")==693)
     pg.evaluate("VOPSPendencias.confere();AG21.openBell()"); pg.wait_for_timeout(300); t=pg.inner_text('#vsino')

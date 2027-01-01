@@ -1,1 +1,1 @@
-self.VOPS_VERSAO='4.104.0';
+self.VOPS_VERSAO='4.105.0';

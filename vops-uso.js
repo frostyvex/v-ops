@@ -7,7 +7,7 @@
   if (root) root.VOPSUso = api;
 })(typeof window !== 'undefined' ? window : null, function (root) {
   'use strict';
-  var DOC = root && root.document, K = 'vops_uso_v1', MAX_ERR = 40, DIAS = 3, ESPERA = 110000;
+  var DOC = root && root.document, K = 'vops_uso_v1', MAX_ERR = 40, DIAS = 3, ESPERA = 900000;
   var TELAS = { dash: 'Dashboard', inicio: 'Início', novo: 'Novo voo', vdrops: 'V-Drops', unid: 'Unidades', voos: 'Voos', prox: 'Próximos voos', cfg: 'Configurações', contas: 'Contas', manual: 'Atendimento manual', comm: 'Comunicações', checkin: 'Check-in', status: 'Status', desemb: 'Desembarque' };
 
   /* Monitor de sincronização: só contagens, guardadas junto com as telas (campo `telas`), para não exigir regra nova do Firestore. */

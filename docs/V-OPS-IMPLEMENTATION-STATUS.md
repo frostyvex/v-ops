@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.104.0)
+# V-OPS · Estado da implementação (4.105.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -303,6 +303,15 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 ## 4.93.0 · Scripts no iPhone
 - Conexões explica a instalação pelo Userscripts (extensão no Safari, página de código, ícone ao lado do endereço). Pelo ícone da tela de início, manda abrir no Safari, porque ali o iPhone não roda scripts.
 - O Userscripts roda o código com `Function()`, como a casca, e só entrega `GM.*`. Teste imitado no Chromium: `tests/scripts-iphone-4_93_0.test.py`.
+
+## 4.105.0 · Menos leituras e gravações no Firebase
+- Voos: o aparelho guarda até quando já viu (`loc6u_{uid}_v`) e escuta só `upd >` esse momento menos 2 h. Lê todos na primeira vez, uma vez por semana e quando falta algum que já tinha vindo. Antes, cada abertura depois de 30 min parado lia todos os voos. `listVoos` tem de usar a mesma consulta da escuta: assim a conferência não gasta leitura. Na consulta parcial, `removed` não é exclusão.
+- Mudanças seguidas no voo se juntam por 5 s numa gravação só; ao sair do app sobe na hora.
+- Presença: a cada 10 min (era 2) e sem ler antes; "Online" vale 12 min. Resumo de uso: a cada 15 min (era 2).
+- Memórias de passageiros: iguais às da nuvem, não lê nem grava (a planilha as regrava no aparelho a cada 2 min). A ordem da nuvem vale na junção.
+- Offvoos: programação igual renova a cada 30 min, não a cada leitura.
+- O relatório de diagnóstico mostra as gravações do dia neste aparelho, por tipo.
+- Testes: `tests/gasto-4_105_0.test.js`; contagem real no emulador: `tests/gasto-4_105_0.emulador.js`.
 
 ## 4.104.0 · Pausa quando o limite grátis do Firebase acaba
 - O Firestore grátis aceita 20 mil gravações por dia no projeto inteiro e zera à meia-noite da Califórnia. Recusa `resource-exhausted` liga a pausa (`cotaBateu`, guardada em `loc6u_cota`): nada mais é gravado, a fila fica no aparelho, e o topo, a conta e o sininho dizem quando volta. A leitura continua.
