@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.47.0)
+# V-OPS · Estado da implementação (4.49.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -111,3 +111,10 @@ Validado só no Chromium. Edge, Firefox, Safari e celulares reais não foram tes
 - `/vinculos/{uid}`: empresa e equipes de cada pessoa. Vale a mudança mais nova, dela ou do administrador. Só organiza a tela; não dá acesso a dados.
 - V-Drops, Assistant e o passo do Tampermonkey só aparecem para equipe marcada com V-Drops.
 - Cadastro de passageiros na nuvem: `/pax` é da Locatrans; o das outras fica em `/empresas/{código}/pax`. Quem decide é o campo `emp` de `/equipe/{e-mail}`, gravado só pelo administrador; sem o campo, é Locatrans.
+
+## Offvoos colado no aeroporto certo (4.49.0)
+
+- Cada voo vai para o aeroporto escrito nele ("Maricá → "). Serve a página de um aeroporto ou a de todos os voos (`/voos`, onze bases). Aeroporto que não está no V-OPS fica fora, e a mensagem diz quantos foram.
+- Sem origem no voo e sem "PARTINDO DE" na página, o app pergunta de qual aeroporto é. Não supõe mais o aeroporto aberto na tela.
+- Voo com o selo 🆕 era perdido sem aviso e agora é lido. "Mudança de base" (só a aeronave viaja) não entra na lista nem conta como não lido.
+- O script `apps-script-offvoos.gs` já lia cada aeroporto na própria página; conferido com as seis páginas reais em 2026-12-31.
