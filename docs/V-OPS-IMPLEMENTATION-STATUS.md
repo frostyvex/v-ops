@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.76.0)
+# V-OPS · Estado da implementação (4.77.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -84,13 +84,13 @@ Validado só no Chromium. Edge, Firefox, Safari e celulares reais não foram tes
 - Número pulado ou ilegível vira aviso. Passageiros de outra unidade no mesmo voo ficam fora e são contados no aviso.
 - Amostras com nomes fictícios: `tests/manifestos/s12` a `s14`.
 
-### Cópia feita no Drive e no Xodo (4.76.0)
+### Cópia feita no Drive e no Xodo (4.77.0)
 - `arruma()` limpa a cópia antes de ler: espaço inseparável, tabulação, acento separado, linha de passageiro quebrada no meio e texto sem quebra de linha. Só em manifesto da Petrobras, Equinor e TotalEnergies.
 - A lista de passageiros termina em "Total (Pax + Lug)": os itens de carga do fim do PDF não viram mais passageiros.
 - `eqCol()` / `colSec()`: cópia em colunas (Xodo). Liga nome, empresa e documento pela ordem, só quando a quantidade bate; senão deixa em branco e avisa. Nome colado no seguinte é separado por `PRENOMES`, com aviso quando é palpite.
 - Com escala, na cópia em colunas: Ida = quem chega à unidade e não segue; Retorno = quem sai dela e não estava a bordo.
 - Dois manifestos no texto colado: pergunta qual ler, como já fazia no PDF.
-- Amostras com nomes fictícios: `s15` a `s21`; teste `tests/manifestos-copiados-4_76_0.test.py`.
+- Amostras com nomes fictícios: `s15` a `s21`; teste `tests/manifestos-copiados-4_77_0.test.py`.
 
 ## Painel de voos da Petrobras (4.44.0)
 
