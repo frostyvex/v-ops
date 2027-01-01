@@ -1,4 +1,4 @@
-/* V-OPS 4.66.0 · script do Offvoos lendo na hora: respeita 3 minutos, pausa e chave. */
+/* V-OPS 4.68.0 · script do Offvoos lendo na hora: respeita 3 minutos, pausa e chave. */
 const fs = require('fs'), path = require('path'), assert = require('assert');
 const src = fs.readFileSync(path.join(__dirname, '..', 'apps-script-offvoos.gs'), 'utf8');
 const linha = '<tr class="flight-row" data-scheduled-iso="2027-01-01T10:00:00-03:00"><td class="col-flight">#900000001</td><div class="time-main">10:00</div></tr>';
