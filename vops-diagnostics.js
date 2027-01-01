@@ -283,7 +283,7 @@
       return v == null ? '' : String(v);
     };
     const limpo = v => {
-      const t = um(v).replace(/\b(users|contas|equipe|admins|perfis|vinculos|acesso|uso|pax|empresas|etiquetas|mensalidade)\/[^\s,;)"']+/g, '$1/…');
+      const t = um(v).replace(/RPC '(\w+)'/g, 'RPC $1').replace(/\b0x[0-9a-f]+\s*/gi, '').replace(/\b(users|contas|equipe|admins|perfis|vinculos|acesso|uso|pax|empresas|etiquetas|mensalidade)\/[^\s,;)"']+/g, '$1/…');
       return root.VOPSUso && root.VOPSUso.limpa ? root.VOPSUso.limpa(t) : t.slice(0, 240);
     };
     return args.slice(0, 5).map((v, i) => i ? limpo(v) : um(v).replace(/^\[\d{4}-\d\d-\d\dT[\d:.]+Z\]\s*/, '')).filter(Boolean).join(' ').trim();

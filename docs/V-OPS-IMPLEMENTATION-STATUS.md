@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.103.0)
+# V-OPS · Estado da implementação (4.104.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -303,6 +303,14 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 ## 4.93.0 · Scripts no iPhone
 - Conexões explica a instalação pelo Userscripts (extensão no Safari, página de código, ícone ao lado do endereço). Pelo ícone da tela de início, manda abrir no Safari, porque ali o iPhone não roda scripts.
 - O Userscripts roda o código com `Function()`, como a casca, e só entrega `GM.*`. Teste imitado no Chromium: `tests/scripts-iphone-4_93_0.test.py`.
+
+## 4.104.0 · Pausa quando o limite grátis do Firebase acaba
+- O Firestore grátis aceita 20 mil gravações por dia no projeto inteiro e zera à meia-noite da Califórnia. Recusa `resource-exhausted` liga a pausa (`cotaBateu`, guardada em `loc6u_cota`): nada mais é gravado, a fila fica no aparelho, e o topo, a conta e o sininho dizem quando volta. A leitura continua.
+- Confere com uma gravação pequena em `meta/teste`: depois de 10 minutos, de hora em hora e logo após zerar. "Sincronizar agora" confere na hora. Voltou: envia tudo sozinho.
+- Voos e presença são gravados por transação, não por `setDoc`: com o limite estourado o `setDoc` nunca responde e insiste sozinho. A fila interna de versões antigas sobe antes.
+- Fila de envio: cada voo sai dela assim que sobe; uma volta nova não recomeça a fila enquanto a anterior anda. Preferências iguais às da nuvem não são regravadas.
+- Travamento com o ano inteiro salvo (693 voos): `opPlanilhaRows` relia todos os voos uma vez para cada voo; a tela Status levava 5,5 s num computador rápido e agora abre em 20 ms. Leitura para listas e avisos passa por `vooLido` (só leitura; quem altera lê do aparelho). Meus voos monta o dia fechado só ao abrir, a busca mostra 60 por vez, e o cartão da conta só reconta quando um voo muda.
+- Testes: `tests/limite-nuvem-4_104_0.test.js` e `.test.py`.
 
 ## 4.103.0 · MV31, MV32 e MV33 com o tempo do Offvoos
 - `UN` passou a 1:46, 1:55 e 1:08, a pedido do Caio; `UN_OFF` guarda o aeroporto e o tempo antigo, e faz a tela avisar que é aproximado. O V-OPS não sabe de onde o voo sai: se for do Aerojac, o pouso é ajustado à mão. MV18 sai de São Tomé (nome do formulário do Teams dela).

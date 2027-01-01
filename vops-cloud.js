@@ -281,7 +281,65 @@
     pendingMigrate: null, gateHidden: false, localOnly: false, prefsPending: false
   };
 
+  /* ── limite grátis do Firestore ──
+     São 20 mil gravações por dia no projeto inteiro, e a conta zera à meia-noite da Califórnia. Quando o Firestore recusa por limite, o V-OPS para de gravar e avisa.
+     Nada se perde: os voos ficam na fila do aparelho. Uma gravação pequena confere se voltou: em 10 minutos (pode ser só excesso de velocidade), depois de hora em hora e logo após zerar.
+     A leitura continua. K_COTA = { ate: próxima conferência, volta: quando zera, n: recusas seguidas }, valendo para todas as abas do aparelho. */
+  var K_COTA = 'loc6u_cota', cotaVendo = null;
+  function ehCota(e) { return /resource-exhausted|quota|429/i.test(String((e && (e.code || e.message)) || e)); }
+  function cotaZera(t) {   /* próxima meia-noite na Califórnia */
+    try {
+      var p = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hourCycle: 'h23', hour: 'numeric', minute: 'numeric', second: 'numeric' }).formatToParts(new Date(t)).forEach(function (x) { p[x.type] = +x.value; });
+      return Math.floor(t / 1000) * 1000 + (86400 - (p.hour % 24) * 3600 - p.minute * 60 - p.second) * 1000;
+    } catch (e) { return t + 43200000; }
+  }
+  function cota() { var c = jget(K_COTA, null); return c && typeof c === 'object' && c.ate ? c : null; }
+  function cotaHora(c) { var d = new Date(c.volta), h = new Date(clock()); return (d.toDateString() === h.toDateString() ? 'hoje' : 'amanhã') + ' por volta das ' + d.getHours() + 'h' + (d.getMinutes() ? pad(d.getMinutes()) : ''); }
+  function cotaMsg(c) { var n = st.uid ? jget(queueKey(st.uid), []).length : 0; return 'O limite grátis de hoje do Firebase acabou. Deve voltar ' + cotaHora(c) + '. ' + (n ? n + (n === 1 ? ' voo está guardado' : ' voos estão guardados') + ' neste aparelho e' : 'O que você fizer fica guardado neste aparelho e') + (n > 1 ? ' sobem sozinhos.' : ' sobe sozinho.') + ' Até lá, não saia da conta nem limpe os dados do navegador.'; }
+  function cotaBateu() {
+    var c = cota(), t = clock(), novo = !c;
+    if (c && c.ate > t) return;   /* recusa de um pedido que já estava no caminho */
+    var n = c ? c.n + 1 : 1, zera = cotaZera(t);
+    c = { n: n, volta: zera, ate: Math.min(t + (n === 1 ? 600000 : 3600000), zera + 60000 + Math.floor(Math.random() * 540000)) };
+    jset(K_COTA, c); setStatus('cota');
+    if (novo) toast('Limite grátis do Firebase atingido. Seus dados ficam neste aparelho e sobem depois, ' + cotaHora(c) + '.');
+    paintAll();
+  }
+  /* Confere se voltou. Devolve true quando pode gravar. */
+  function cotaTenta(ja) {
+    var c = cota(), uid = st.uid;
+    if (!c) return Promise.resolve(true);
+    if (!uid || !st.adapter || !ja && clock() < c.ate || root && root.navigator && root.navigator.onLine === false) return Promise.resolve(false);
+    if (cotaVendo) return cotaVendo;
+    cotaVendo = Promise.resolve(st.adapter.provaCota ? st.adapter.provaCota(uid) : null).then(function () {
+      store.del(K_COTA); setStatus('sync');
+      flush(); pushPrefs(); syncMeta(); pushShared(); paintAll();
+      toast('A nuvem voltou. Enviando o que ficou guardado.');
+      return true;
+    }, function (e) {
+      if (ehCota(e)) { jset(K_COTA, Object.assign(c, { ate: 1 })); cotaBateu(); }
+      else jset(K_COTA, Object.assign(c, { ate: clock() + 60000 }));   /* sem internet: não diz nada sobre o limite */
+      return false;
+    }).then(function (x) { cotaVendo = null; return x; });
+    return cotaVendo;
+  }
+  /* Toda gravação passa por aqui: na pausa nem sai do aparelho; recusada por limite, liga a pausa. */
+  function comCota(a) {
+    if (!a || a.__cota) return a;
+    var o = Object.create(a); o.__cota = 1;
+    Object.keys(a).forEach(function (k) {
+      if (!/^(set|update|push|marca|apaga)/.test(k) || typeof a[k] !== 'function') return;
+      o[k] = function () {
+        if (cota()) return Promise.reject({ code: 'resource-exhausted', message: 'pausa' });
+        return Promise.resolve(a[k].apply(a, arguments)).catch(function (e) { if (ehCota(e)) cotaBateu(); throw e; });
+      };
+    });
+    return o;
+  }
+
   function setStatus(s, msg) {
+    var c = s !== 'off' && s !== 'local' && st.uid && cota();
+    if (c) { s = 'cota'; msg = cotaMsg(c); }
     st.status = s;
     st.msg = msg || '';
     if (s === 'ok') st.lastOk = clock();
@@ -294,6 +352,7 @@
     ok: 'Sincronizado',
     off: 'Sem conexão',
     err: 'Falha na sincronização',
+    cota: 'Nuvem em pausa',
     local: 'Somente neste aparelho'
   };
 
@@ -320,6 +379,19 @@
         cb(o);
       }, onErr);
     }
+    /* Uma gravação direta, sem a fila interna do Firestore: com o limite estourado, o setDoc nunca responde e insiste sozinho. Assim a recusa aparece. A fila é a do app. */
+    function direto(ref, data) { return runTransaction(db, function (tx) { tx.set(ref, data); return Promise.resolve(); }); }
+    function prova(uid) { return direto(doc(db, 'users', uid, 'meta', 'teste'), { schema: SCHEMA, upd: clock() }); }
+    /* Gravações que versões antigas deixaram na fila interna vão primeiro, para não passar por cima de uma mais nova. */
+    var vazia = !fns.waitForPendingWrites, demoras = 0;
+    function esvazia(uid) {
+      if (vazia) return Promise.resolve();
+      var fim; return Promise.race([fns.waitForPendingWrites(db).then(function () { return true; }), new Promise(function (ok) { fim = setTimeout(function () { ok(false); }, 15000); })]).then(function (ok) {
+        clearTimeout(fim);
+        if (ok || ++demoras > 3) { vazia = true; return; }
+        return prova(uid).then(function () { throw { code: 'unavailable', message: 'gravações antigas ainda subindo' }; });
+      });
+    }
     function vooRef(uid, id) { return doc(db, 'users', uid, 'voos', id); }
     function prefsRef(uid) { return doc(db, 'users', uid, 'meta', 'prefs'); }
     return {
@@ -327,7 +399,8 @@
       getVoo: function (uid, id) {
         return getDoc(vooRef(uid, id)).then(function (s) { return { exists: s.exists(), data: s.exists() ? s.data() : null }; });
       },
-      setVoo: function (uid, id, data) { return setDoc(vooRef(uid, id), data); },
+      setVoo: function (uid, id, data) { return esvazia(uid).then(function () { return direto(vooRef(uid, id), data); }); },
+      provaCota: prova,
       listVoos: function (uid) {
         return getDocs(query(collection(db, 'users', uid, 'voos'))).then(function (qs) {
           var out = [];
@@ -351,8 +424,8 @@
         return runTransaction(db, function (tx) {
           var ref = prefsRef(uid);
           return tx.get(ref).then(function (s) {
-            var next = fn(s.exists() ? s.data() : null);
-            tx.set(ref, next);
+            var antes = s.exists() ? s.data() : null, next = fn(antes);
+            if (!antes || ['pm', 'pmd', 'ce', 'cg'].some(function (k) { return chash(next[k]) !== chash(antes[k]); })) tx.set(ref, next);   /* igual ao que está lá: não gasta gravação */
             return next;
           });
         });
@@ -374,7 +447,7 @@
       /* Contas: presença, bloqueio e etiqueta de mensalidade. A hora é sempre a do servidor. */
       marcaConta: function (uid, d, reserva) {   /* sem o nome de preposto, fica o que já estava; conta nova usa o do e-mail */
         var ref = doc(db, 'contas', uid);
-        return getDoc(ref).then(function (s) { var v = s.exists() ? s.data() : null; return setDoc(ref, Object.assign({ schema: SCHEMA, criado: v ? v.criado : agora(), visto: agora() }, d, { nome: d.nome || (v && v.nome) || reserva || '' })); });
+        return getDoc(ref).then(function (s) { var v = s.exists() ? s.data() : null; return direto(ref, Object.assign({ schema: SCHEMA, criado: v ? v.criado : agora(), visto: agora() }, d, { nome: d.nome || (v && v.nome) || reserva || '' })); });
       },
       watchUm: function (col, id, cb, onErr) {
         return onSnapshot(doc(db, col, id), function (s) {
@@ -477,7 +550,7 @@
     scheduleFlush();
   }
 
-  var flushTimer = null;
+  var flushTimer = null, flushVez = 0;
   function scheduleFlush(ms) {
     if (flushTimer) clearTimeout(flushTimer);
     flushTimer = setTimeout(function () { flush(); }, ms == null ? 900 : ms);
@@ -486,32 +559,36 @@
   function flush() {
     if (!st.uid || !st.adapter || st.flushing) return Promise.resolve();
     if (root && root.navigator && root.navigator.onLine === false) { setStatus('off'); return Promise.resolve(); }
+    if (cota()) { setStatus('cota'); return Promise.resolve(); }
     var q = jget(queueKey(st.uid), []);
     if (!q.length) { if (st.status !== 'ok') setStatus('ok'); retryPrefs(); return Promise.resolve(); }
     st.flushing = true;
     st.flushAt = clock();
     setStatus('sync');
-    var done = [];
-    var chain = Promise.resolve();
+    var chain = Promise.resolve(), uid = st.uid, vez = flushVez = flushVez + 1;
+    /* Cada voo sai da fila assim que sobe: fila grande (importação) continua de onde parou, e uma volta nova não recomeça enquanto esta anda. */
+    function feito(d) {
+      var rest = jget(queueKey(uid), []).filter(function (x) { return x && x.id && !(d && d.id === x.id && d.op === x.op && (d.v || 0) === (x.v || 0)); });
+      jset(queueKey(uid), rest);
+      if (d && d.id && !rest.some(function (x) { return x.id === d.id; })) delete st.dirty[d.id];
+    }
     q.forEach(function (item) {
       chain = chain.then(function () {
-        if (!item || !item.id) { done.push(item); return; }
-        return pushOne(item).then(function (r) {
-          if (r && r.ok) done.push(item);
-          else if (r && r.conflict) done.push(item);
-        });
+        if (vez !== flushVez || st.uid !== uid) return;
+        st.flushAt = clock();
+        if (!item || !item.id) { feito(item); return; }
+        return pushOne(item).then(function (r) { if (r && (r.ok || r.conflict) && st.uid === uid) feito(item); });
       });
     });
     return chain.then(function () {
-      var rest = jget(queueKey(st.uid), []).filter(function (x) { return !done.some(function (d) { return d && x && d.id === x.id && d.op === x.op && (d.v || 0) === (x.v || 0); }); });
-      jset(queueKey(st.uid), rest);
-      done.forEach(function (d) { if (d && !rest.some(function (x) { return x.id === d.id; })) delete st.dirty[d.id]; });
+      if (vez !== flushVez || st.uid !== uid) return;
+      var rest = jget(queueKey(uid), []);
       st.flushing = false;
       if (!rest.length) setStatus('ok'); else { setStatus('sync'); scheduleFlush(); }   /* mudou enquanto enviava */
       saveMirror(st.uid);
       paintAll();
     }).catch(function (e) {
-      st.flushing = false;
+      if (vez === flushVez) st.flushing = false;
       handleError(e);
     });
   }
@@ -688,10 +765,7 @@
   function handleError(e) {
     var code = String((e && (e.code || e.message)) || e);
     if (/unavailable|offline|network|failed-precondition/i.test(code)) { setStatus('off'); return; }
-    if (/resource-exhausted|quota|429/i.test(code)) {
-      setStatus('err', 'Cota gratuita do Firestore atingida. Seus dados continuam salvos neste aparelho e serão enviados depois.');
-      return;
-    }
+    if (ehCota(e)) { cotaBateu(); setStatus('cota'); return; }
     if (/permission-denied/i.test(code)) {
       setStatus('err', 'Sem permissão no Firestore. Confira as regras de segurança publicadas.');
       return;
@@ -1589,7 +1663,7 @@
           }
           var p = { id: it.id, upd: clock(), dev: deviceId(), rev: 1, schema: SCHEMA, data: local };
           return st.adapter.setVoo(st.uid, it.id, p).then(function () { rep.importados++; marca(it.id, p.upd, local); });
-        }).catch(function (e) { rep.falhas.push({ id: it.id, erro: String((e && (e.code || e.message)) || e) }); });
+        }).catch(function (e) { if (ehCota(e)) { touch(it.id, true); rep.guardados = (rep.guardados || 0) + 1; return; } rep.falhas.push({ id: it.id, erro: String((e && (e.code || e.message)) || e) }); });
       });
     });
     return chain.then(function () {
@@ -1760,7 +1834,7 @@
     var el = DOC.getElementById('vops-sync');
     if (el) {
       el.hidden = !(st.uid || st.localOnly);
-      el.dataset.s = st.status;
+      el.dataset.s = st.status === 'cota' ? 'err' : st.status;
       el.innerHTML = '<i class="dot" aria-hidden="true"></i><span>' + esc(statusLabel()) + '</span>';
       el.title = st.msg || statusLabel();
     }
@@ -2068,10 +2142,15 @@
     try { if (root && root.VOPSContas) root.VOPSContas.liga(); } catch (e) {}
   }
 
+  var mudou = 0;
   function paintCfgCard() {
     if (!DOC) return;
     var host = DOC.getElementById('vops-cfg');
     if (!host) return;
+    /* Roda a cada mudança na página: só conta os voos de novo se algum mudou. */
+    var antes = [st.status, st.msg, st.uid || '', st.localOnly ? 1 : 0, mudou, store.get(K_IX)].join('|');
+    if (host.dataset.sig && paintCfgCard._a === antes && host.innerHTML) return;
+    paintCfgCard._a = antes;
     var d = detectLocal();
     var sig = [st.status, st.msg, st.uid || '', st.localOnly ? 1 : 0, d.total, d.passageiros].join('|');
     if (host.dataset.sig === sig && host.innerHTML) return;
@@ -2156,11 +2235,12 @@
         signOut: authMod.signOut,
         limpaCache: function (db) { return fsMod.terminate(db).then(function () { return fsMod.clearIndexedDbPersistence(db); }); }
       };
-      st.adapter = firestoreAdapter(st.db, {
+      st.adapter = comCota(firestoreAdapter(st.db, {
+        waitForPendingWrites: fsMod.waitForPendingWrites,
         doc: fsMod.doc, getDoc: fsMod.getDoc, setDoc: fsMod.setDoc,
         collection: fsMod.collection, onSnapshot: fsMod.onSnapshot,
         query: fsMod.query, getDocs: fsMod.getDocs, runTransaction: fsMod.runTransaction, deleteDoc: fsMod.deleteDoc, where: fsMod.where, serverTimestamp: fsMod.serverTimestamp
-      });
+      }));
       authMod.getRedirectResult(st.auth).catch(function () {});
       authMod.onAuthStateChanged(st.auth, function (u) {
         if (u) onSignedIn(u); else onSignedOut();
@@ -2238,7 +2318,7 @@
           }
           try {
             var key = String(k);
-            if (isFlightKey(key)) digitado(false);
+            if (isFlightKey(key)) { mudou++; digitado(false); }
             if (!internalWrite && st.uid && this === root.localStorage) {
               if (isFlightKey(key)) touch(key.slice(K_FLIGHT.length));
               else if (key === K_PM || key === K_PMD || key === K_CE || key === K_CG) schedulePrefs();
@@ -2278,6 +2358,8 @@
     function heartbeat() {
       if (!st.uid || !st.adapter) return;
       if (DOC && DOC.visibilityState === 'hidden') return;
+      if (cota()) { setStatus('cota'); cotaTenta(); return; }
+      if (st.status === 'cota') { setStatus('sync'); flush(); pushPrefs(); syncMeta(); }   /* outra aba viu que voltou */
       if (st.flushing && st.flushAt && clock() - st.flushAt > 20000) st.flushing = false;   /* envio preso quando a página congelou */
       if (jget(queueKey(st.uid), []).length) flush(); else retryPrefs();
       if (clock() - confAt >= CONFERE_MS - 2000) confere();
@@ -2309,6 +2391,7 @@
   function syncNowBtn() {
     if (!st.uid || !st.adapter) { toast('Entre com a conta Google para sincronizar'); return Promise.resolve(); }
     if (root && root.navigator && root.navigator.onLine === false) { setStatus('off'); toast('Sem conexão. Seus dados ficam salvos e sobem quando voltar a internet.'); return Promise.resolve(); }
+    if (cota()) { toast('Conferindo se a nuvem voltou…'); return cotaTenta(true).then(function (sim) { if (!sim) { setStatus('cota'); toast(st.msg); } }); }
     loadListas();
     toast('Sincronizando…');
     setStatus('sync');
@@ -2428,9 +2511,10 @@
     refreshApp: refreshApp,
     state: function () { return st; },
     statusLabel: statusLabel,
+    cota: cota, cotaMsg: function () { var c = cota(); return c ? cotaMsg(c) : ''; },
     /* núcleo (usado pelos testes) */
     core: {
-      calcBloqueio: calcBloqueio, syncAj: syncAj, applyAjRemote: applyAjRemote, onSignedIn: onSignedIn, avaliaAcesso: avaliaAcesso, bate: bate, startOffvoos: startOffvoos, trocaConta: trocaConta, guardaConta: guardaConta, apagaAparelho: apagaAparelho, pendentes: pendentes, loadAdmin: loadAdmin,
+      calcBloqueio: calcBloqueio, adaptador: firestoreAdapter, comCota: comCota, cotaZera: cotaZera, cotaTenta: cotaTenta, syncAj: syncAj, applyAjRemote: applyAjRemote, onSignedIn: onSignedIn, avaliaAcesso: avaliaAcesso, bate: bate, startOffvoos: startOffvoos, trocaConta: trocaConta, guardaConta: guardaConta, apagaAparelho: apagaAparelho, pendentes: pendentes, loadAdmin: loadAdmin,
       snapshotLocal: snapshotLocal, wipeLocal: wipeLocal, hydrateFromMirror: hydrateFromMirror,
       saveMirror: saveMirror, detectLocal: detectLocal, indexEntry: indexEntry, hash: hash,
       buildBackup: buildBackup, validateBackup: validateBackup, importBackup: importBackup,
@@ -2440,7 +2524,7 @@
     },
     _store: function (s) { if (s) store = s; return store; },
     _clock: function (f) { if (f) clock = f; return clock; },
-    _adapter: function (a) { if (a) st.adapter = a; return st.adapter; },
+    _adapter: function (a) { if (a) st.adapter = comCota(a); return st.adapter; },
     _setUser: function (u) { st.uid = u && u.uid; st.user = u; },
     _reset: function () { st.uid = null; st.user = null; st.dirty = {}; st.base = {}; st.conflicts = []; st.adapter = null; st.status = 'idle'; st.msg = ''; st.localOnly = false; st.admin = false; st.bloq = null; soltaAcesso(); ac.user = null; }
   };

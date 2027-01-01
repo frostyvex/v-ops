@@ -8,26 +8,26 @@
 ["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(x){x.preventDefault()},{passive:false})});
 document.addEventListener("touchmove",function(x){if(x.touches&&x.touches.length>1)x.preventDefault()},{passive:false});
 document.addEventListener("dblclick",function(x){x.preventDefault()},{passive:false});</script>
-<script src="versao.js?v=4.103.0"></script>
+<script src="versao.js?v=4.104.0"></script>
 <script src="firebase-config.js"></script>
 <script src="preposto.js"></script>
-<script src="vops-empresas.js?v=4.103.0"></script>
-<script src="./vops-diagnostics.js?v=4.103.0" defer></script>
-<script src="./v-drops.js?v=4.103.0" defer></script>
-<script src="desembarque-imagem.js?v=4.103.0"></script>
+<script src="vops-empresas.js?v=4.104.0"></script>
+<script src="./vops-diagnostics.js?v=4.104.0" defer></script>
+<script src="./v-drops.js?v=4.104.0" defer></script>
+<script src="desembarque-imagem.js?v=4.104.0"></script>
 <script src="planilha-operacional.js"></script>
-<script src="vops-programacao.js?v=4.103.0"></script>
-<script src="vops-aero.js?v=4.103.0"></script>
-<script src="vops-tempo.js?v=4.103.0"></script>
-<script src="vops-texto.js?v=4.103.0"></script>
-<script src="vops-cadastro.js?v=4.103.0"></script>
-<script src="vops-dashboard.js?v=4.103.0"></script>
-<script src="vops-uso.js?v=4.103.0"></script>
-<script src="vops-perfil.js?v=4.103.0"></script>
-<script src="vops-contas.js?v=4.103.0"></script>
-<script src="vops-instalar.js?v=4.103.0"></script>
-<script src="vops-pendencias.js?v=4.103.0"></script>
-<script src="vops-avisos.js?v=4.103.0"></script>
+<script src="vops-programacao.js?v=4.104.0"></script>
+<script src="vops-aero.js?v=4.104.0"></script>
+<script src="vops-tempo.js?v=4.104.0"></script>
+<script src="vops-texto.js?v=4.104.0"></script>
+<script src="vops-cadastro.js?v=4.104.0"></script>
+<script src="vops-dashboard.js?v=4.104.0"></script>
+<script src="vops-uso.js?v=4.104.0"></script>
+<script src="vops-perfil.js?v=4.104.0"></script>
+<script src="vops-contas.js?v=4.104.0"></script>
+<script src="vops-instalar.js?v=4.104.0"></script>
+<script src="vops-pendencias.js?v=4.104.0"></script>
+<script src="vops-avisos.js?v=4.104.0"></script>
 <script>try{if(window.VOPS_FIREBASE&&VOPS_FIREBASE.apiKey)document.documentElement.dataset.vopsGate='1'}catch(e){}</script>
 <style>
 /* ═══ V-OPS 1.1 · IDENTIDADE VISUAL (glassmorphism com moderação) ═══
@@ -527,7 +527,7 @@ animation:vopsSplashOut .01s linear 9s forwards}
 .cm22-act button{flex:1 1 0;min-width:0;min-height:42px;padding:6px 6px;font-size:clamp(12px,3.4vw,14px);gap:5px;white-space:nowrap}
 .cm22-act svg{width:16px;height:16px;flex:none}
 
-/* V-OPS 4.103.0 · editor do modelo mestre de desembarque */
+/* V-OPS 4.104.0 · editor do modelo mestre de desembarque */
 .vops-disemb-image-preview{display:block;width:100%;max-width:620px;height:auto;margin:14px auto 8px;border:1px solid var(--bd);border-radius:14px;background:#F2F4F7;box-shadow:var(--sh2)}
 .vops-disemb-image-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .vops-disemb-image-actions button{flex:1 1 180px}
@@ -984,6 +984,9 @@ if(hs.length>=2){sec=['',''];hs.forEach((h,i)=>{const b=t.slice(h.index+h[0].len
 const hashId=()=>{const h=(location.hash||'').slice(1);return idOk(h)?h:''};
 let ID=hashId(),S={};
 const IX=()=>{try{const v=JSON.parse(localStorage.getItem('loc6i'));return Array.isArray(v)?v.filter(x=>x&&idOk(x.id)):[]}catch(e){return []}};
+/* Voo guardado, só para LER (listas, avisos, buscas): não relê o que não mudou. Quem vai alterar o voo lê do aparelho. */
+const VLIDO={};
+function vooLido(id){const r=localStorage.getItem('loc6_'+id),c=VLIDO[id];if(!r){delete VLIDO[id];return null}if(c&&c.r===r)return c.d;let d=null;try{d=JSON.parse(r)}catch(e){}VLIDO[id]={r,d};return d}
 const isoOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const dkey=(x,id)=>{if(x&&(x.free||x.fl)&&x.fd)return x.fd;const d=((x&&x.m&&x.m.date)||'').match(/(\d{2})\/(\d{2})\/(\d{4})/);if(d)return d[3]+'-'+d[2]+'-'+d[1];return isoOf(new Date(parseInt(id,36)||Date.now()))};
 const hkey=(x,id)=>{const g=(x&&x.m&&x.m.etd||(x&&x.free&&x.pouso)||'').match(/(\d{1,2}):(\d{2})/);if(g)return pad(+g[1])+':'+g[2];const d=new Date(parseInt(id,36)||Date.now());return pad(d.getHours())+':'+pad(d.getMinutes())};
@@ -1018,16 +1021,22 @@ function rel(id){const d=relData(id),canPlanilha=!!opPlanilhaRecord(id),ov=docum
    lv() agrupa por dia, ordena por horário e põe os desembarques livres no fim · busca() filtra ·
    lista() desenha a tela · novo()/del() criam/apagam voo · theme() claro/escuro. ══ */
 function ixFull(){const ix=IX();let ch=0;ix.forEach(x=>{if(!x.d||x.h==null||x.f==null){let z=null;try{z=JSON.parse(localStorage.getItem('loc6_'+x.id))}catch(e){}x.d=x.d||dkey(z,x.id);x.a=x.a||(z&&z.m&&z.m.atend)||'';x.h=hkey(z,x.id);x.f=(z&&(z.free||z.fl))?1:0;ch=1}});if(ch)try{localStorage.setItem('loc6i',JSON.stringify(ix))}catch(e){}return ix}
-function lv(){const q=nz(S0.q||''),ix=ixFull().filter(x=>!q||nz(x.t+' '+tituloVoo(x.t)+' '+(x.a||'')).includes(q)),G={};ix.forEach(x=>(G[x.d]=G[x.d]||[]).push(x));
- const DW=['domingo','segunda','terça','quarta','quinta','sexta','sábado'],ontem=isoOf(new Date(Date.now()-864e5));
- return Object.keys(G).sort().reverse().map((d,i)=>{const p=d.split('-'),dt=new Date(+p[0],+p[1]-1,+p[2]);const n=G[d].length,rec=q?(h=>`<div class="dh">${p[2]}/${p[1]}/${p[0]} · ${DW[dt.getDay()]}</div>`+h):(h=>grupo('d-'+d,`${p[2]}/${p[1]}/${p[0]} · ${DW[dt.getDay()]} <span class="dh-n">${n} voo${n===1?'':'s'}</span>`,h,d>=ontem||i<2,'dh'));return rec((q?'':planDia(d,G[d]))+G[d].sort((a,b)=>(a.f||0)-(b.f||0)||(a.h||'').localeCompare(b.h||'')||parseInt(a.id,36)-parseInt(b.id,36)).map(x=>`<div class="cd"${x.f?' style="margin-left:22px;border-left:3px solid #a78bfa"':''}><b>${E(tituloVoo(x.t))}</b>${x.f?'<div class="sm">Desembarque livre · sem relatório</div>':''}${x.z?'<div class="sm">🔒 Finalizado</div>':''}${x.a?`<div class="sm">${E(x.a)}</div>`:''}<div class="vrow"><button class="p" onclick="abrirVoo('${x.id}')">Abrir</button>${x.f?'':`${opPlanilhaRecord(x.id)?`<button type="button" class="op-planilha-quick" title="Copiar linha para a planilha" aria-label="Copiar linha para a planilha do atendimento ${E(x.a||tituloVoo(x.t))}" onclick="opPlanilhaCopyById('${x.id}')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M9 3v18M15 3v18M3 9h18M3 15h18"></path></svg></button>`:''}<button onclick="rel('${x.id}')">Relatório</button>`}<button onclick="if(this.dataset.c){del('${x.id}')}else{this.dataset.c=1;this.textContent='Confirmar?'}">Apagar</button></div></div>`).join(''))}).join('')||`<div class="sm">${q?'Nenhum voo encontrado.':'Nenhum voo ainda.'}</div>`}
+const lvCard=x=>`<div class="cd"${x.f?' style="margin-left:22px;border-left:3px solid #a78bfa"':''}><b>${E(tituloVoo(x.t))}</b>${x.f?'<div class="sm">Desembarque livre · sem relatório</div>':''}${x.z?'<div class="sm">🔒 Finalizado</div>':''}${x.a?`<div class="sm">${E(x.a)}</div>`:''}<div class="vrow"><button class="p" onclick="abrirVoo('${x.id}')">Abrir</button>${x.f?'':`${opPlanilhaTem(x.id)?`<button type="button" class="op-planilha-quick" title="Copiar linha para a planilha" aria-label="Copiar linha para a planilha do atendimento ${E(x.a||tituloVoo(x.t))}" onclick="opPlanilhaCopyById('${x.id}')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M9 3v18M15 3v18M3 9h18M3 15h18"></path></svg></button>`:''}<button onclick="rel('${x.id}')">Relatório</button>`}<button onclick="if(this.dataset.c){del('${x.id}')}else{this.dataset.c=1;this.textContent='Confirmar?'}">Apagar</button></div></div>`;
+/* Dia fechado só é montado quando a pessoa abre: com o ano inteiro salvo, montar tudo travava a tela. A busca mostra 60 por vez. */
+const lvDiaHtml=(d,L)=>planDia(d,L)+L.slice().sort(lvOrd).map(lvCard).join(''),lvOrd=(a,b)=>(a.f||0)-(b.f||0)||(a.h||'').localeCompare(b.h||'')||parseInt(a.id,36)-parseInt(b.id,36);
+function lvAbre(el,d){if(!el.open||!el.dataset.falta)return;delete el.dataset.falta;el.insertAdjacentHTML('beforeend',lvDiaHtml(d,ixFull().filter(x=>x.d===d)))}
+function lv(max){max=max||60;const q=nz(S0.q||''),ix=ixFull().filter(x=>!q||nz(x.t+' '+tituloVoo(x.t)+' '+(x.a||'')).includes(q)),G={};ix.forEach(x=>(G[x.d]=G[x.d]||[]).push(x));
+ const DW=['domingo','segunda','terça','quarta','quinta','sexta','sábado'],ontem=isoOf(new Date(Date.now()-864e5));let vis=0;
+ return Object.keys(G).sort().reverse().map((d,i)=>{if(q&&vis>=max)return '';const p=d.split('-'),dt=new Date(+p[0],+p[1]-1,+p[2]),n=G[d].length,t=`${p[2]}/${p[1]}/${p[0]} · ${DW[dt.getDay()]}`;vis+=n;
+  if(q)return `<div class="dh">${t}</div>`+G[d].sort(lvOrd).map(lvCard).join('');
+  const ab=blkAberto('@d-'+d,d>=ontem||i<2);return `<details class="grp"${ab?' open':' data-falta="1"'} ontoggle="lvAbre(this,'${E(d)}')"><summary class="dh" onclick="grpTap(this,'d-${E(d)}')">${t} <span class="dh-n">${n} voo${n===1?'':'s'}</span></summary>${ab?lvDiaHtml(d,G[d]):''}</details>`}).join('')+(q&&vis<ix.length?`<button onclick="$('#lv').innerHTML=lv(${max+120})">Mostrar mais (${ix.length-vis})</button>`:'')||`<div class="sm">${q?'Nenhum voo encontrado.':'Nenhum voo ainda.'}</div>`}
 const S0={q:''};
 function busca(v){S0.q=v;$('#lv').innerHTML=lv()}
 /* Volta da lista para o voo guardando a posição; ao voltar, a lista reabre onde estava. */
 let LSC=0,LREST=0;
 function abrirVoo(id){LSC=scrollY;LREST=1;location.hash=id}
 /* Copiar para a planilha os voos de um dia: fica logo abaixo do título de cada dia em Meus voos. */
-function planDia(d,L){const n=L.filter(x=>!x.f&&opPlanilhaRecord(x.id)).length;return n?`<section class="cd op-planilha-day-card"><p>Copie e cole na planilha: vai uma linha por voo.</p><button type="button"${d===opPlanilhaTodayKey()?' class="p"':''} onclick="opPlanilhaCopyToday('${E(d)}')">Copiar todos os voos do dia (${n})</button></section>`:''}
+function planDia(d,L){const n=L.filter(x=>!x.f&&opPlanilhaTem(x.id)).length;return n?`<section class="cd op-planilha-day-card"><p>Copie e cole na planilha: vai uma linha por voo.</p><button type="button"${d===opPlanilhaTodayKey()?' class="p"':''} onclick="opPlanilhaCopyToday('${E(d)}')">Copiar todos os voos do dia (${n})</button></section>`:''}
 function lista(){$('#app').innerHTML=`<h2>Meus voos</h2><div class="row"><button class="p" onclick="novo()">+ Novo voo</button><button onclick="prox()">Próximos voos</button></div><div class="row rl" style="margin-top:8px"><button onclick="freeLo()">Locatrans (livre)</button><button onclick="freeMd()">Modec (livre)</button></div><input style="margin-top:12px" aria-label="Buscar voo" placeholder="Buscar voo, atendimento, unidade…" value="${E(S0.q)}" oninput="busca(this.value)"><div id="lv">${lv()}</div>`;if(LREST){LREST=0;requestAnimationFrame(()=>scrollTo(0,LSC))}else scrollTo(0,0)}
 /* Empresas ensinadas ao editar passageiros (loc6_ce). Só o administrador vê, dentro das listas da Administração; para quem ensina, nada muda. */
 function learnedCard(){const L=LS('loc6_ce');return L.length?admSecao('ensinadas','Empresas que você ensinou',L.length,`<div class="sm">Entraram pela edição de passageiros. Para valer para toda a equipe, adicione em Empresas, acima.</div><div class="sm" style="margin-top:4px">${L.map(E).join(' · ')}</div><button type="button" style="margin-top:6px" onclick="cpy(LS('loc6_ce').join(String.fromCharCode(10)))">Copiar lista</button>`):''}
@@ -1125,8 +1134,7 @@ const DIA=(()=>{
  /* Voos de hoje (operacionais + programados ainda não abertos). */
  const todos=(t)=>{
   t=t||Date.now();const br=isoHoje(t).split('-').reverse().join('/'),iso=isoHoje(t),out=[];
-  IX().forEach(x=>{let f=null;try{f=JSON.parse(localStorage.getItem('loc6_'+x.id)||'null')}catch(e){}
-   if(!f||!f.m||f.free||f.fl||f.m.date!==br)return;
+  IX().forEach(x=>{let f=vooLido(x.id);if(!f||!f.m||f.free||f.fl||f.m.date!==br)return;f=JSON.parse(JSON.stringify(f));
    out.push({k:'op',id:x.id,ident:String(f.m.unit?unNome(f.m.unit):f.m.atend||x.id).trim(),etd:f.m.etd||'',m:f.m,f});
   });
   pvGet().forEach(v=>{if(v.op!==iso)return;if(v.opId&&localStorage.getItem('loc6_'+v.opId))return;
@@ -1639,7 +1647,7 @@ function acHide(inp){setTimeout(()=>{const h=inp.nextElementSibling;if(h&&h.clas
 /* Nome: sugere passageiros já conhecidos (memória + voos salvos neste aparelho) e preenche empresa, cargo e telefone. */
 let PAXP=null,PAXT=0,PAXR=[];
 function paxPool(){if(PAXP&&Date.now()-PAXT<5000)return PAXP;const m=new Map(),add=(n,e,c,t,w,d)=>{n=String(n||'').trim();if(!n)return;d=d||'';const k=pmKey(n,d),sc=w+(okE(e)?1:0)+(c?1:0)+(t?1:0),cur=m.get(k);if(!cur||sc>cur.sc)m.set(k,{n,e:okE(e)?String(e).trim():'',c:c||'',t:t||'',d,sc})};
- try{IX().forEach(x=>{try{const d=JSON.parse(localStorage.getItem('loc6_'+x.id)||'null');if(!d)return;[...(d.ida||[]),...(d.ret||[])].forEach(p=>p&&add(p.n,p.e,p.c,p.t,0,p.d))}catch(e){}})}catch(e){}
+ try{IX().forEach(x=>{try{const d=vooLido(x.id);if(!d)return;[...(d.ida||[]),...(d.ret||[])].forEach(p=>p&&add(p.n,p.e,p.c,p.t,0,p.d))}catch(e){}})}catch(e){}
  try{const pm=LS('loc6_pm');Object.keys(pm).forEach(k=>{const v=pm[k];if(v)add(v.n||T(k.split('|')[0]),v.e,v.c,v.t,10,v.d)})}catch(e){}
  const cd=new Set([...m.values()].filter(p=>p.d).map(p=>nz(p.n)));[...m.entries()].forEach(([k,p])=>{if(!p.d&&cd.has(nz(p.n)))m.delete(k)});
  PAXP=[...m.values()];PAXT=Date.now();return PAXP}
@@ -1695,18 +1703,23 @@ function sn(k,on){S.man[k].on=on;save();st()}
 /* ══ V-OPS 4.35.2 · EXPORTAÇÃO TABULADA PARA PLANILHA OPERACIONAL
    Prévia editável, observação no padrão Sim/Não e cópia de todos os voos do dia. */
 function opPlanilhaRecord(id){try{if(String(id)===String(ID)&&S&&S.m)return !S.free&&!S.fl&&!S.ex?S:null;const d=JSON.parse(localStorage.getItem('loc6_'+id)||'null');return d&&d.m&&!d.free&&!d.fl&&!d.ex?d:null}catch(e){return null}}
-function opPlanilhaCandidates(){return IX().filter(x=>x&&x.id&&x.id!==ID&&!x.f).map(x=>({id:String(x.id),data:opPlanilhaRecord(x.id),index:x})).filter(x=>!!x.data).sort((a,b)=>String(b.data.m.date||'').split('/').reverse().join('-').localeCompare(String(a.data.m.date||'').split('/').reverse().join('-'))||(String(b.data.m.etd||'').localeCompare(String(a.data.m.etd||''))));}
-function opPlanilhaSelectedIds(){const valid=new Set(opPlanilhaCandidates().map(x=>x.id));return [...new Set((Array.isArray(S.opPlanilhaBatchIds)?S.opPlanilhaBatchIds:[]).map(String).filter(x=>valid.has(x)))];}
+/* Só para saber se o voo vai para a planilha, ou listar: não serve para alterar. */
+function opPlanilhaVe(id){const d=String(id)===String(ID)&&S&&S.m?S:vooLido(id);return d&&d.m&&!d.free&&!d.fl&&!d.ex?d:null}
+const opPlanilhaTem=id=>!!opPlanilhaVe(id);
+function opPlanilhaCandidates(){return IX().filter(x=>x&&x.id&&x.id!==ID&&!x.f).map(x=>({id:String(x.id),data:opPlanilhaVe(x.id),index:x})).filter(x=>!!x.data).sort((a,b)=>String(b.data.m.date||'').split('/').reverse().join('-').localeCompare(String(a.data.m.date||'').split('/').reverse().join('-'))||(String(b.data.m.etd||'').localeCompare(String(a.data.m.etd||''))));}
+function opPlanilhaSelectedIds(){if(!Array.isArray(S.opPlanilhaBatchIds)||!S.opPlanilhaBatchIds.length)return [];const valid=new Set(opPlanilhaCandidates().map(x=>x.id));return [...new Set((Array.isArray(S.opPlanilhaBatchIds)?S.opPlanilhaBatchIds:[]).map(String).filter(x=>valid.has(x)))];}
 function opPlanilhaOptions(data){return {aircraftCatalog:AC,unitCatalog:UN,preposto:(window.VOPSPreposto&&VOPSPreposto.get?VOPSPreposto.get():'')};}
 function opPlanilhaCopyById(id){const api=window.VOPSPlanilhaOperacional;if(!api){toast('Módulo de exportação indisponível.');return}const data=opPlanilhaRecord(String(id));if(!data){toast('Este atendimento não possui dados operacionais para exportar.');return}const row=api.buildRecord(data,opPlanilhaOptions(data)),payload=api.rowToTSV(row),check=api.validateTSV(payload,1);if(!check.ok){toast('A validação das 14 colunas falhou. Nada foi copiado.');return}cpy(payload);if(row.warnings&&row.warnings.length){setTimeout(()=>toast('Linha copiada. Confira os campos sinalizados no relatório da planilha.'),250)}}
 function opPlanilhaReportCard(id){const api=window.VOPSPlanilhaOperacional,data=opPlanilhaRecord(String(id));if(!api||!data)return '';const row=api.buildRecord(data,opPlanilhaOptions(data));return `<section class="cd" style="margin:10px 0;padding:12px"><b>Conferência da planilha · ${E((data.m&&data.m.atend)||id)}</b><div class="sm" style="margin:4px 0 8px">14 colunas na ordem oficial. Campos pendentes permanecem vazios.</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:5px 10px">${row.columns.map((name,i)=>`<div class="sm"><b>${E(name)}</b><br>${E(row.values[i]||'—')}</div>`).join('')}</div>${row.warnings.length?`<div class="op-planilha-warnings" style="margin-top:8px"><b>Conferir:</b><br>${row.warnings.map(E).join('<br>')}</div>`:'<div class="sm" style="margin-top:8px">Campos obrigatórios preenchidos.</div>'}</section>`}
-function opPlanilhaRows(){const api=window.VOPSPlanilhaOperacional;if(!api)return [];if(!S.opPlanilhaPreposto&&window.VOPSPreposto&&VOPSPreposto.get&&VOPSPreposto.get()){S.opPlanilhaPreposto=VOPSPreposto.get();save()}const rows=[{id:ID,data:S}].concat(opPlanilhaCandidates().filter(x=>opPlanilhaSelectedIds().includes(x.id)));return rows.map(x=>({id:String(x.id),data:x.data,row:api.buildRecord(x.data,opPlanilhaOptions(x.data))}));}
+function opPlanilhaRows(){const api=window.VOPSPlanilhaOperacional;if(!api)return [];if(!S.opPlanilhaPreposto&&window.VOPSPreposto&&VOPSPreposto.get&&VOPSPreposto.get()){S.opPlanilhaPreposto=VOPSPreposto.get();save()}const sel=opPlanilhaSelectedIds(),rows=[{id:ID,data:S}].concat(sel.length?opPlanilhaCandidates().filter(x=>sel.includes(x.id)).map(x=>({id:x.id,data:opPlanilhaRecord(x.id)})):[]);return rows.map(x=>({id:String(x.id),data:x.data,row:api.buildRecord(x.data,opPlanilhaOptions(x.data))}));}
 function opPlanilhaCellHTML(id,index,value){const v=String(value==null?'':value),label=window.VOPSPlanilhaOperacional.columns[index];if(index===13)return `<span class="op-planilha-cell-value">${E(v)}</span>`;if(index===10||index===11)return `<select class="op-planilha-cell" aria-label="${E(label)}" onchange="opPlanilhaEditCell('${E(id)}',${index},this.value)"><option value="" ${v===''?'selected':''}>Sem confirmação</option><option value="Não" ${v==='Não'?'selected':''}>Não</option><option value="Sim" ${v==='Sim'?'selected':''}>Sim</option></select>`;return `<input class="op-planilha-cell" type="text" aria-label="${E(label)}" value="${E(v)}" placeholder="" autocomplete="off" onchange="opPlanilhaEditCell('${E(id)}',${index},this.value)"${index===1||index===6||index===7||index===8||index===9?' inputmode="numeric"':''}>`;}
 function opPlanilhaPreviewHTML(items){const api=window.VOPSPlanilhaOperacional;items=items||opPlanilhaRows();if(!api)return '<div class="w">Módulo de exportação indisponível.</div>';if(!items.length)return '<div class="sm">Nenhum atendimento para visualizar.</div>';return `<table aria-label="Prévia editável das 14 colunas da planilha operacional"><thead><tr>${api.columns.map(c=>`<th scope="col">${E(c)}</th>`).join('')}</tr></thead><tbody>${items.map(x=>`<tr data-planilha-row="${E(x.id)}">${x.row.values.map((v,i)=>`<td data-label="${E(api.columns[i])}" data-planilha-col="${i}">${opPlanilhaCellHTML(x.id,i,v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
 function opPlanilhaWarningsHTML(items){items=items||opPlanilhaRows();const all=[];items.forEach((x,i)=>x.row.warnings.forEach(w=>all.push((items.length>1?'Registro '+(i+1)+': ':'')+w)));return all.length?`<div class="op-planilha-warnings" role="status"><b>Confira antes de copiar:</b><br>${all.map(E).join('<br>')}<br>Os campos ausentes permanecerão em branco; nenhum dado será inventado.</div>`:''}
 function opPlanilhaObsState(data){const text=String(data&&data.opPlanilhaObs||'');return {on:data&&typeof data.opPlanilhaObsOn==='boolean'?data.opPlanilhaObsOn:!!text.trim(),text:text};}
 function opPlanilhaObservationEditorsHTML(items){return `<div class="op-planilha-observations" id="op-planilha-observations"><b>Observação por atendimento</b>${items.map(x=>{const o=opPlanilhaObsState(x.data),m=x.data.m||{},label=[m.atend||x.id,m.prefix||''].filter(Boolean).join(' · ');return `<div class="op-planilha-observation-item"><div class="ocr"><span class="ocl">${E(label)}</span><div class="seg2"><button type="button" class="${o.on?'on':''}" aria-pressed="${o.on?'true':'false'}" onclick="opPlanilhaObservationToggle('${E(x.id)}',true)">Sim</button><button type="button" class="${o.on?'':'on'}" aria-pressed="${o.on?'false':'true'}" onclick="opPlanilhaObservationToggle('${E(x.id)}',false)">Não</button></div></div>${o.on?`<div class="ocx"><textarea rows="2" placeholder="Escreva a observação que deverá aparecer na planilha..." oninput="opPlanilhaObservationText('${E(x.id)}',this.value)" onblur="opPlanilhaRefreshPreview()">${E(o.text)}</textarea></div>`:''}</div>`}).join('')}</div>`;}
-function opPlanilhaCard(){const api=window.VOPSPlanilhaOperacional;if(!api)return '';const candidates=opPlanilhaCandidates(),selected=opPlanilhaSelectedIds(),items=opPlanilhaRows(),extra=selected.length,records=items.length;return bloco('pl','Planilha operacional',opPlanilhaResumo,`<p class="sm op-planilha-intro">Confira e ajuste antes de copiar. O que você mudar aqui vale só para a planilha, não muda o voo.</p><div class="op-planilha-meta"><span class="op-planilha-pill">${records} voo${records===1?'':'s'} nesta cópia</span></div>${candidates.length?`<details style="margin-top:10px"><summary class="sm" style="cursor:pointer;font-weight:700">Incluir outros atendimentos salvos (${candidates.length} disponíveis)</summary><p class="sm" style="margin:8px 0">Selecione os atendimentos que deseja copiar junto com o atual. Cada atendimento selecionado será uma nova linha.</p><div class="op-planilha-source-list">${candidates.map(x=>{const m=x.data.m||{},label=[m.atend||'Sem atendimento',m.date||'Sem data',unNome(m.unit),m.prefix||'Sem aeronave',m.etd||''].filter(Boolean).join(' · ');return `<label class="op-planilha-source"><input type="checkbox" value="${E(x.id)}" ${selected.includes(x.id)?'checked':''} onchange="opPlanilhaToggle('${E(x.id)}',this.checked)"><span>${E(label)}</span></label>`}).join('')}</div></details>`:'<p class="sm" style="margin-top:8px">Não há outros atendimentos operacionais salvos neste aparelho para adicionar.</p>'}<div class="sm" style="margin-top:12px"><b>Conferência dos dados</b><br>Toque em um campo para corrigir.</div><div id="op-planilha-observation-editor">${opPlanilhaObservationEditorsHTML(items)}</div><div id="op-planilha-table-wrap" class="op-planilha-preview" tabindex="0" aria-label="Tabela editável com 14 colunas">${opPlanilhaPreviewHTML(items)}</div><div id="op-planilha-warnings">${opPlanilhaWarningsHTML(items)}</div><div class="op-planilha-actions"><button type="button" class="p" onclick="opPlanilhaCopy(false)">Copiar linha deste atendimento</button>${extra?`<button type="button" onclick="opPlanilhaCopy(true)">Copiar ${records} registros em sequência</button>`:''}</div><p class="op-planilha-copy-note">Cole no Excel ou no Google Planilhas: cada informação cai na coluna certa.</p><div id="op-planilha-feedback" class="sm" role="status" aria-live="polite"></div>`,0,{id:'op-planilha-card'});}
+/* A lista de outros atendimentos só é montada quando a pessoa abre. */
+function opPlanilhaFontes(el){const l=el.querySelector('.op-planilha-source-list');if(!el.open||!l||l.firstChild)return;const selected=opPlanilhaSelectedIds();l.innerHTML=opPlanilhaCandidates().map(x=>{const m=x.data.m||{},label=[m.atend||'Sem atendimento',m.date||'Sem data',unNome(m.unit),m.prefix||'Sem aeronave',m.etd||''].filter(Boolean).join(' · ');return `<label class="op-planilha-source"><input type="checkbox" value="${E(x.id)}" ${selected.includes(x.id)?'checked':''} onchange="opPlanilhaToggle('${E(x.id)}',this.checked)"><span>${E(label)}</span></label>`}).join('')}
+function opPlanilhaCard(){const api=window.VOPSPlanilhaOperacional;if(!api)return '';const candidates=opPlanilhaCandidates(),selected=opPlanilhaSelectedIds(),items=opPlanilhaRows(),extra=selected.length,records=items.length;return bloco('pl','Planilha operacional',opPlanilhaResumo,`<p class="sm op-planilha-intro">Confira e ajuste antes de copiar. O que você mudar aqui vale só para a planilha, não muda o voo.</p><div class="op-planilha-meta"><span class="op-planilha-pill">${records} voo${records===1?'':'s'} nesta cópia</span></div>${candidates.length?`<details style="margin-top:10px" ontoggle="opPlanilhaFontes(this)"><summary class="sm" style="cursor:pointer;font-weight:700">Incluir outros atendimentos salvos (${candidates.length} disponíveis)</summary><p class="sm" style="margin:8px 0">Selecione os atendimentos que deseja copiar junto com o atual. Cada atendimento selecionado será uma nova linha.</p><div class="op-planilha-source-list"></div></details>`:'<p class="sm" style="margin-top:8px">Não há outros atendimentos operacionais salvos neste aparelho para adicionar.</p>'}<div class="sm" style="margin-top:12px"><b>Conferência dos dados</b><br>Toque em um campo para corrigir.</div><div id="op-planilha-observation-editor">${opPlanilhaObservationEditorsHTML(items)}</div><div id="op-planilha-table-wrap" class="op-planilha-preview" tabindex="0" aria-label="Tabela editável com 14 colunas">${opPlanilhaPreviewHTML(items)}</div><div id="op-planilha-warnings">${opPlanilhaWarningsHTML(items)}</div><div class="op-planilha-actions"><button type="button" class="p" onclick="opPlanilhaCopy(false)">Copiar linha deste atendimento</button>${extra?`<button type="button" onclick="opPlanilhaCopy(true)">Copiar ${records} registros em sequência</button>`:''}</div><p class="op-planilha-copy-note">Cole no Excel ou no Google Planilhas: cada informação cai na coluna certa.</p><div id="op-planilha-feedback" class="sm" role="status" aria-live="polite"></div>`,0,{id:'op-planilha-card'});}
 function opPlanilhaResumo(){const api=window.VOPSPlanilhaOperacional,L=opPlanilhaRows().map(x=>x.row),n=L.reduce((a,x)=>a+x.warnings.length,0),c=copR('pl',api.toTSV(L),api.toTSV(L.slice(0,1)));return n?[(S.cop&&S.cop.pl?c[0]+' · ':'')+n+(n===1?' item':' itens')+' para conferir','ruim']:c}
 function opPlanilhaPersistRecord(id,mutator){id=String(id);let data;if(id===String(ID)){data=S}else{try{data=JSON.parse(localStorage.getItem('loc6_'+id)||'null')}catch(e){data=null}}if(!data||!data.m)return false;mutator(data);if(id===String(ID)){S=data;save()}else{try{localStorage.setItem('loc6_'+id,JSON.stringify(data))}catch(e){toast('Não foi possível salvar a edição neste aparelho.');return false}}return true;}
 function opPlanilhaEditCell(id,index,value){const api=window.VOPSPlanilhaOperacional;index=Number(index);if(!api||!Number.isInteger(index)||index<0||index>12)return;let v=String(value==null?'':value).trim();if(index===1&&v){const n=api.dateBR(v);if(!n){toast('Data inválida. Use DD/MM/AAAA.');opPlanilhaRefreshPreview();return}v=n}else if(index===6&&v){const n=api.trocaNNxNN(v);if(!n){toast('Troca inválida. Use NNxNN, por exemplo 09x11.');opPlanilhaRefreshPreview();return}v=n}else if((index===7||index===8||index===9)&&v){const n=api.time24(v);if(!n){toast('Horário inválido. Use HH:MM.');opPlanilhaRefreshPreview();return}v=n}else if(index===10||index===11){const n=v.toLocaleLowerCase('pt-BR');if(v&&n!=='sim'&&n!=='não'&&n!=='nao'){toast('Selecione Sim, Não ou Sem confirmação.');opPlanilhaRefreshPreview();return}v=!v?'':(n==='sim'?'Sim':'Não')}const ok=opPlanilhaPersistRecord(id,d=>{if(!d.opPlanilhaOverrides||typeof d.opPlanilhaOverrides!=='object')d.opPlanilhaOverrides={};d.opPlanilhaOverrides[String(index)]=v});if(ok)opPlanilhaRefreshPreview();}
@@ -2057,7 +2070,7 @@ async function carregarApiVDrops(){
  if(window.__vopsVDropsLoading)return window.__vopsVDropsLoading;
  window.__vopsVDropsLoading=new Promise((resolve,reject)=>{
   const base=new URL('./',location.href);
-  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.103.0');src.searchParams.set('retry',String(Date.now()));
+  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.104.0');src.searchParams.set('retry',String(Date.now()));
   const script=document.createElement('script');script.src=src.href;script.async=true;
   window.VOPSDiagnostics?.log('INFO','V-DROPS','Tentando carregar o módulo de integração.',{file:src.pathname});
   script.onload=()=>{if(window.VDrops&&typeof window.VDrops.sendImage==='function'){window.VOPSDiagnostics?.log('SUCCESS','V-DROPS','Módulo carregado sob demanda.',{version:window.VDrops.version||'unknown'});resolve(window.VDrops)}else{const error='O arquivo v-drops.js foi carregado, mas não registrou a API. Verifique se o arquivo corresponde à versão do index.html.';window.VOPSDiagnostics?.log('ERROR','V-DROPS',error,{file:src.pathname});reject(new Error(error))}};
@@ -2207,7 +2220,7 @@ if(SYNC_URL){setTimeout(syncNow,1200);setInterval(()=>{if(document.visibilitySta
 /* ══ COMPARTILHAR: abre a folha de compartilhamento do aparelho com o texto pronto ══ */
 async function wa(t){t=String(t||'');try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}cpy(t);toast('Compartilhar indisponível aqui. Texto copiado.')}
 /* ══ APP INSTALÁVEL / OFFLINE (PWA): só funciona quando a página está num endereço https (GitHub Pages). ══ */
-try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js?v=4.103.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js?v=4.104.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
 /* ══ SEÇÃO 22 · V-OPS 1.1 · CAMADA VISUAL (menu, cabeçalho, ícones e telas de apoio)
    SÓ apresentação e navegação. Chama funções que já existiam (lista, rst, tab, novo, freeMd, freeLo, rev, theme,
    syncCard). NÃO toca em leitura de manifesto, check-in, status, desembarque, regras, cálculos,
@@ -2465,7 +2478,7 @@ const AG21=(()=>{const K_SNO='loc6_r21_snooze',K_SEEN='loc6_r21_seen',K_DIS='loc
  const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
  const sno=()=>jget(K_SNO,{}),seen=()=>jget(K_SEEN,{}),dis=()=>jget(K_DIS,{});
  const proximos=(list,now)=>{const by={};(list||[]).forEach(t=>{(by[t.vooId]=by[t.vooId]||[]).push(t)});const out=[];Object.keys(by).forEach(k=>{const a=by[k].slice().sort((x,y)=>x.horarioRelacionado-y.horarioRelacionado);out.push(a.find(t=>t.horarioRelacionado>=now-120000)||a[a.length-1])});return VOPS21.sort(out)};
- const flights=()=>{const out={};(IX()||[]).forEach(x=>{try{const d=JSON.parse(localStorage.getItem('loc6_'+x.id)||'null');if(d&&d.m&&!d.free&&!d.fl)out[x.id]=d}catch(e){}});if(ID&&S&&S.m&&!S.free&&!S.fl)out[ID]=S;return out};
+ const flights=()=>{const out={};(IX()||[]).forEach(x=>{try{const d=vooLido(x.id);if(d&&d.m&&!d.free&&!d.fl)out[x.id]=d}catch(e){}});if(ID&&S&&S.m&&!S.free&&!S.fl)out[ID]=S;return out};
  const units=()=>{const m={};try{Object.keys(UN||{}).forEach(k=>{const v=UN[k];if(v&&v.length>2&&Number.isFinite(Number(v[2])))m[k]=Number(v[2])})}catch(e){}return m};
  const sev=t=>`ag-sev-${t.severidade}`;
  const bellBtn=()=>document.getElementById('vbell');

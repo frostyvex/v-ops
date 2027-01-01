@@ -1,0 +1,22 @@
+/* V-OPS 4.104.0 · limite grátis do Firestore: pausa, guarda no aparelho, confere e envia depois. Nomes fictícios. */
+const path = require('path'), assert = require('assert'), C = require(path.join(__dirname, '..', 'vops-cloud.js'));
+let T = Date.parse('2027-01-01T21:14:00Z'), n = 0; const m = {}, d = {}, K = 'loc6u_cota', cp = x => JSON.parse(JSON.stringify(x));
+let gasto = 0, LIM = 1e9, provas = 0, pedidos = 0, atraso = 0, rede = true; const espera = ms => new Promise(r => setTimeout(r, ms));
+const grava = async f => { pedidos++; if (atraso) await espera(atraso); if (!rede) throw { code: 'unavailable' }; if (gasto >= LIM) throw { code: 'resource-exhausted', message: 'Quota exceeded.' }; gasto++; f(); };
+C._store({ get: k => k in m ? m[k] : null, set: (k, v) => (m[k] = String(v), true), del: k => { delete m[k]; }, keys: () => Object.keys(m) }); C._clock(() => T);
+C._adapter({ getVoo: async (u, id) => ({ exists: !!d[id], data: d[id] || null }), setVoo: (u, id, x) => grava(() => { d[id] = cp(x); }), listVoos: async () => Object.keys(d).map(id => ({ id, data: cp(d[id]) })), watchVoos: () => () => {},
+  getPrefs: async () => null, setPrefs: async () => {}, updatePrefs: async (u, f) => f(null), provaCota: () => { provas++; return grava(() => {}); } });
+C._setUser({ uid: 'u', email: 'vi@zaun.test' });
+const voo = (id, c) => { m['loc6_' + id] = JSON.stringify({ m: { unit: 'MV26', etd: '14:25', date: '30/12/2026' }, ok: true, ida: [{ n: 'Jinx de Zaun', c, k: 0 }], ret: [], al: [] }); C.core.touch(id); };
+const fila = () => JSON.parse(m.loc6u_u_q || '[]').length, flush = C.core.flush, t = async (nome, f) => { await f(); n++; console.log('OK   ' + nome); };
+(async () => {
+  await t('o limite zera à meia-noite da Califórnia, no inverno e no verão', () => { assert.strictEqual(new Date(C.core.cotaZera(T)).toISOString(), '2027-01-02T08:00:00.000Z'); assert.strictEqual(new Date(C.core.cotaZera(Date.parse('2027-07-01T06:59:00Z'))).toISOString(), '2027-07-01T07:00:00.000Z'); });
+  await t('recusou no meio: o que subiu sai da fila, o resto fica', async () => { LIM = 3; for (let i = 0; i < 10; i++) voo('v' + i); await flush(); assert.deepStrictEqual([Object.keys(d).length, fila(), C.state().status], [3, 7, 'cota']); assert(C.cota()); assert(/7 voos estão guardados/.test(C.state().msg), C.state().msg); assert(/por volta das/.test(C.state().msg)); });
+  await t('na pausa nada é enviado, nem o que mudar agora', async () => { const p = pedidos; voo('v0', 'Bruxo'); for (let i = 0; i < 5; i++) await flush(); await C._adapter().setVoo('u', 'x', {}).then(() => assert.fail(), e => assert.strictEqual(e.code, 'resource-exhausted')); assert.strictEqual(pedidos, p); assert.strictEqual(fila(), 8); assert.strictEqual(C.state().status, 'cota'); });
+  await t('só confere na hora marcada: 10 minutos e depois de hora em hora', async () => { assert.strictEqual(await C.core.cotaTenta(), false); assert.strictEqual(provas, 0); T += 601000; await C.core.cotaTenta(); assert.strictEqual(provas, 1); T += 3000000; await C.core.cotaTenta(); assert.strictEqual(provas, 1); T += 601000; await C.core.cotaTenta(); assert.strictEqual(provas, 2); assert.strictEqual(C.cota().n, 3); });
+  await t('a última conferência cai logo depois de zerar', async () => { T = Date.parse('2027-01-02T07:30:00Z'); await C.core.cotaTenta(); const x = C.cota().ate - Date.parse('2027-01-02T08:00:00Z'); assert(x >= 60000 && x <= 600000, x); });
+  await t('sem internet na conferência: continua em pausa e tenta em 1 minuto', async () => { rede = false; T = C.cota().ate; await C.core.cotaTenta(); assert.strictEqual(C.cota().ate, T + 60000); rede = true; });
+  await t('voltou: sai da pausa e envia tudo sozinho', async () => { LIM = 1e9; T += 60000; assert.strictEqual(await C.core.cotaTenta(), true); await espera(50); assert(!C.cota() && !(K in m)); assert.strictEqual(fila(), 0); assert.strictEqual(Object.keys(d).length, 10); assert.strictEqual(d.v0.data.ida[0].c, 'Bruxo'); });
+  await t('fila grande e lenta: outra volta não recomeça do zero', async () => { const p = pedidos; atraso = 3; for (let i = 0; i < 40; i++) voo('w' + i); const a = flush(); await espera(40); T += 21000; C.state().flushing = false; const b = flush(); await Promise.all([a, b]); assert.strictEqual(fila(), 0); assert(pedidos - p <= 41, pedidos - p); });
+  console.log(n + ' verificações'); process.exit(0);
+})().catch(e => { console.error(e); process.exit(1); });

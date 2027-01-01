@@ -26,7 +26,8 @@
     }
     if (e.ptb && e.ptbPub && novo(e.ptbPub, e.ptb)) add('ptb-' + e.ptbPub, 'Script da Petrobras desatualizado', 'O seu é o ' + e.ptb + ', já saiu o ' + e.ptbPub + '.' + depois, 'Atualizar', PTB);
     else if (!e.ptb && e.pronto && e.ptbVisto) add('ptb-parou', 'Script da Petrobras parou de responder', 'O script do painel já funcionou neste navegador, mas agora não está ativo.', 'Ver como arrumar', 'petro');
-    if (e.nuvem) add('nuvem', 'Seus dados não estão subindo para a nuvem', 'Continuam salvos neste aparelho. ' + e.nuvem, 'Abrir a conta', '#vops-cfg');
+    if (e.cota) add('cota', 'Nuvem em pausa até o limite grátis voltar', e.cota, 'Abrir a conta', '#vops-cfg');
+    else if (e.nuvem) add('nuvem', 'Seus dados não estão subindo para a nuvem', 'Continuam salvos neste aparelho. ' + e.nuvem, 'Abrir a conta', '#vops-cfg');
     if (e.chave) add('chave', 'Senha da planilha da equipe incorreta', 'O cadastro da equipe não está atualizando neste aparelho.', 'Trocar a senha', '#sy');
     if (e.adm && e.regras) add('regras-' + e.regras, 'Falta publicar as regras do Firebase', 'A ' + e.regras + ' ainda não está no ar.', 'Ver como publicar', '#vops-regras-cfg');
     if (e.adm && e.avisos) add('avisos-' + e.avisos, 'Falta atualizar o script do Google', e.avisos === 'instalar' ? 'O script novo está lá, mas falta executar a função "instalar".' : 'Sem a versão nova, os avisos não chegam com o V-OPS fechado.', 'Ver como fazer', '#ofv-sit');
@@ -76,6 +77,7 @@
       app: String(root.VOPS_VERSAO || ''), appPub: pub.app, ast: ast, astPub: pub.ast, ptb: ptb, ptbPub: pub.ptb, iphone: ip,
       pronto: !solto && Date.now() - inicio > 8000, aceita: !ip && (!an || ff), astVisto: vi.ast, ptbVisto: vi.ptb,
       vdrops: tenta(function () { return root.VOPSEmpresas.usaVDrops(); }) !== false,
+      cota: s.uid && tenta(function () { return C.cotaMsg(); }) || '',
       nuvem: errNuvem && Date.now() - errNuvem > 6e4 ? String(s.msg || 'Falha na sincronização.') : '',
       chave: tenta(function () { return /incorreta/.test(syncTxt); }) === true, /* eslint-disable-line no-undef */
       adm: adm, regras: adm && tenta(function () { return root.VOPSContas.regrasVelhas(); }), avisos: adm && tenta(function () { return root.VOPSAvisos.scriptVelho(); }), offvoos: adm && tenta(function () { return root.VOPSDashboard.offvoosRuim(); })
