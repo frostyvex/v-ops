@@ -1,5 +1,5 @@
 """V-OPS Scripts nas Conexões: V-Drops e Painel da Petrobras no mesmo cartão; "Empresas que você ensinou" só para o administrador.
-Uso: python3 tests/conexoes-scripts-4_84_0.test.py <pasta-do-app> [porta] [pasta-dos-prints]"""
+Uso: python3 tests/conexoes-scripts-4_85_0.test.py <pasta-do-app> [porta] [pasta-dos-prints]"""
 import sys,subprocess,time,re
 from playwright.sync_api import sync_playwright
 import _apoio  # bloqueia a rede externa e salva um preposto fictício
