@@ -30,7 +30,7 @@ t('grupos juntam o mesmo erro de várias pessoas; dado torto não quebra', () =>
 });
 t('TXT diz quem, quando, aparelho e versões', () => {
   const s = U.relatorio([doc('j')], { j: { nome: 'Jinx', empresa: 'MMS' } }, { periodo: 'x', agora: h, app: '4.43.0', ast: '0.3.7' });
-  ['Jinx (MMS): 2 vezes, 31/12/2026 08:01 a 08:11', 'tela: Dashboard', 'Windows 11', 'Assistant 0.3.5 (desatualizado, o certo é 0.3.7)', 'TELAS MAIS ABERTAS'].forEach(x => assert(s.includes(x), x + '\n' + s));
+  ['Jinx (MMS): 2 vezes, 31/12/2026 08:01 a 08:11', 'tela: Dashboard', 'Windows 11', 'Script do V-Drops 0.3.5 (desatualizado, o certo é 0.3.7)', 'TELAS MAIS ABERTAS'].forEach(x => assert(s.includes(x), x + '\n' + s));
 });
 t('empresa: mesma etiqueta com grafias diferentes, e mensalidade paga por ela', () => {
   const o = { contas: { a: { email: 'jinx@zaun.test' }, b: { email: 'vi@zaun.test' }, c: { email: 'yen@v.test' } }, etiquetas: { a: { empresa: 'ASA Brasil', paga: 'empresa' }, b: { empresa: 'Asa  brasil', paga: 'pessoa' } }, mensalidade: { 'emp-asa-brasil': { tipo: 'pago', ate: '2026-12-09' }, b: { tipo: 'pago', ate: '2027-01-09' } } };

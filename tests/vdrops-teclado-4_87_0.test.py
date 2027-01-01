@@ -2,7 +2,7 @@
 Usa o script de verdade e um formulário falso que imita os casos difíceis: campo que troca de controle ao ganhar foco,
 lista que põe o foco num campo de texto, preposto com sugestão e campo que só guarda o texto ao sair dele.
 O Chromium sem tela não tem teclado: o teste conta cada foco que faria o teclado abrir (campo editável sem inputmode=none).
-Uso: python3 tests/vdrops-teclado-4_85_0.test.py <pasta-do-app>"""
+Uso: python3 tests/vdrops-teclado-4_87_0.test.py <pasta-do-app>"""
 import sys,os,mimetypes
 from urllib.parse import urlparse,unquote
 from playwright.sync_api import sync_playwright
