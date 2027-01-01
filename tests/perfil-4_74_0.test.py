@@ -9,6 +9,11 @@ def png(w,h):
     chunk=lambda t,d: struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d))
     L=b''.join(b'\0'+b''.join(bytes((40+150*y//h,90+120*x//w,200-90*y//h)) if (x-w/2)**2+(y-h*.42)**2>(h*.2)**2 and not (y>h*.68 and abs(x-w/2)<h*.32) else b'\xff\xd9\x8a' for x in range(w)) for y in range(h))
     return b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',w,h,8,2,0,0,0))+chunk(b'IDAT',zlib.compress(L))+chunk(b'IEND',b'')
+def png2(w,h):
+    chunk=lambda t,d: struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d))
+    L=b''.join(b'\0'+(b'\x00\xff\x00'*w if y<h//6 else b'\xff\x00\x00'*(w//2)+b'\x00\x00\xff'*(w-w//2)) for y in range(h))
+    return b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',w,h,8,2,0,0,0))+chunk(b'IDAT',zlib.compress(L))+chunk(b'IEND',b'')
+DUAS={'name':'duas.png','mimeType':'image/png','buffer':png2(900,300)}
 IMG={'name':'foto.png','mimeType':'image/png','buffer':png(600,400)}
 NUVEM="""([eu,semRegra])=>{const a=Date.now(),mi=60000,di=864e5,c=(email,nome,v)=>({email,nome,visto:a-v,criado:a-9*di,on:true,versao:'4.74.0'});
  const iso=x=>{const d=new Date(a+x*di);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -35,9 +40,11 @@ try:
         pg.goto(f'http://localhost:{PORT}/index.html'); pg.wait_for_timeout(900); pg.evaluate("document.getElementById('vops-splash')&&document.getElementById('vops-splash').remove()"); pg.evaluate(NUVEM,[eu,sem]); pg.wait_for_timeout(1000); return pg
     def foto(pg,n):
         if FOTOS: pg.wait_for_timeout(3500); pg.screenshot(path=f'{FOTOS}/{n}.png')
+    def usar(pg):
+        if pg.locator('#pf-corte').count(): pg.locator('#pf-corte').get_by_text('Usar assim').click(); pg.wait_for_timeout(300)
     def troca(pg,arq=IMG):
         with pg.expect_file_chooser() as fc: pg.locator('.pf-f').click()
-        fc.value.set_files(arq); pg.wait_for_timeout(500)
+        fc.value.set_files(arq); pg.wait_for_timeout(400); usar(pg)
     pg=abre(1280,900,'chefe'); chip=pg.locator('#vops-user .un')
     ok('topo mostra o nome do preposto',chip.inner_text()=='Geralt de Rívia',chip.inner_text())
     ok('a conta vai para a lista com o nome do preposto',pg.evaluate("B.contas.chefe.nome")=='Geralt de Rívia')
@@ -47,11 +54,21 @@ try:
     ok('cartão tem nome, cargo, empresa e e-mail',all(x in m.inner_text() for x in ['Geralt de Rívia','Preposto','Locatrans','MODEC','frostyvex@']),m.inner_text())
     troca(pg); ok('foto salva pequena e quadrada',pg.evaluate("VOPSPerfil.fotoOk(B.perfis.chefe.foto)!==''&&B.perfis.chefe.foto.length<60000") and pg.evaluate("new Promise(r=>{const i=new Image();i.onload=()=>r(i.width+'x'+i.height);i.src=B.perfis.chefe.foto})")=='256x256')
     ok('foto nova aparece no topo',pg.locator('#vops-user img[src^="data:image/jpeg"]').count()==1); foto(pg,'1-sua-conta')
-    antes=pg.evaluate("B.perfis.chefe.foto"); troca(pg,{'name':'x.png','mimeType':'image/png','buffer':b'isto nao e imagem'}); ok('arquivo que não é imagem é recusado',pg.evaluate("B.perfis.chefe.foto")==antes)
+    # ajuste: imagem com a metade esquerda vermelha e a direita azul, e uma faixa verde no alto
+    antes=pg.evaluate("B.perfis.chefe.foto"); COR="new Promise(r=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.drawImage(i,0,0);r([[20,128],[236,128],[128,8]].map(p=>[...x.getImageData(p[0],p[1],1,1).data].slice(0,3).map(v=>v>128?1:0).join('')).join(' '))};i.src=B.perfis.chefe.foto})"
+    def abre_corte(pg,arq):
+        with pg.expect_file_chooser() as fc: pg.locator('.pf-f').click()
+        fc.value.set_files(arq); pg.wait_for_timeout(400); return pg.locator('.pf-q').bounding_box()
+    q=abre_corte(pg,DUAS); pg.locator('#pf-corte').get_by_text('Cancelar').click(); ok('cancelar o ajuste não muda a foto',pg.evaluate("B.perfis.chefe.foto")==antes and pg.locator('#pf-corte').count()==0)
+    abre_corte(pg,DUAS); usar(pg); ok('sem mexer, fica o meio da imagem',pg.evaluate(COR)=='100 001 010',pg.evaluate(COR))
+    q=abre_corte(pg,DUAS); mx,my=q['x']+q['width']/2,q['y']+q['height']/2; pg.mouse.move(mx,my); pg.mouse.down(); pg.mouse.move(mx+900,my,steps=4); pg.mouse.up(); usar(pg); ok('arrastar para o lado mostra a ponta, sem passar da borda',pg.evaluate(COR)=='100 100 010',pg.evaluate(COR))
+    q=abre_corte(pg,DUAS); pg.locator('.pf-z input').evaluate("e=>{e.value=3;e.dispatchEvent(new Event('input',{bubbles:true}))}"); foto(pg,'1a-ajustar-foto'); usar(pg); ok('zoom aproxima o meio e tira a faixa de cima',pg.evaluate(COR)=='100 001 100' or pg.evaluate(COR)=='100 001 001',pg.evaluate(COR))
+    q=abre_corte(pg,DUAS); pg.mouse.move(mx,my); pg.mouse.wheel(0,-300); ok('a roda do mouse dá zoom',float(pg.locator('.pf-z input').input_value())>1); pg.keyboard.press('ArrowLeft'); usar(pg)
+    troca(pg); antes=pg.evaluate("B.perfis.chefe.foto"); troca(pg,{'name':'x.png','mimeType':'image/png','buffer':b'isto nao e imagem'}); ok('arquivo que não é imagem é recusado',pg.evaluate("B.perfis.chefe.foto")==antes)
     pg.get_by_text('Editar perfil').click(); pg.fill('#pf-cargo','Rascunho'); pg.locator('[aria-label="Capa Noite"]').click(); pg.wait_for_timeout(200); ok('capa pronta salva sem perder o que foi digitado',pg.evaluate("B.perfis.chefe.capa==='noite'&&B.perfis.chefe.foto!==''") and pg.input_value('#pf-cargo')=='Rascunho')
     ok('diz o tamanho indicado da capa','900 x 260 pixels' in m.inner_text())
     with pg.expect_file_chooser() as fc: pg.get_by_text('Capa com imagem minha').click()
-    fc.value.set_files(IMG); pg.wait_for_timeout(500); ok('capa com imagem própria',pg.evaluate("/^data:image.jpeg/.test(B.perfis.chefe.capa)&&B.perfis.chefe.capa.length<=90000")); pg.locator('[aria-label="Capa Roxo V-Ops"]').click(); pg.wait_for_timeout(200); foto(pg,'1b-editar')
+    fc.value.set_files(IMG); pg.wait_for_timeout(400); foto(pg,'1c-ajustar-capa'); usar(pg); ok('capa com imagem própria',pg.evaluate("/^data:image.jpeg/.test(B.perfis.chefe.capa)&&B.perfis.chefe.capa.length<=90000")); pg.locator('[aria-label="Capa Roxo V-Ops"]').click(); pg.wait_for_timeout(200); foto(pg,'1b-editar')
     pg.fill('#pf-nome','Geralt'); m.get_by_text('Salvar',exact=True).click(); ok('pede nome e sobrenome','dois nomes' in pg.locator('#pf-erro').inner_text())
     pg.fill('#pf-nome','Yennefer de Vengerberg'); pg.fill('#pf-cargo','Analista'); pg.evaluate("avisa()"); ok('aviso da nuvem não apaga o que está sendo digitado',pg.input_value('#pf-nome')=='Yennefer de Vengerberg')
     m.get_by_text('Salvar',exact=True).click(); pg.wait_for_timeout(300)
@@ -72,7 +89,12 @@ try:
     pg.evaluate("VOPSContas.aba('contas')"); foto(pg,'5-contas'); pg.locator('#ct-tela .ct-abre',has_text='Jinx').click(); ok('abre pelo nome na tela Contas','Isento' in f.inner_text()); pg.locator('#ct-modal').get_by_text('Fechar',exact=True).click(); ok('fecha',pg.locator('#ct-modal').count()==0)
     pg.locator('#ct-tela .ct',has_text='Jinx').get_by_text('Bloquear',exact=True).click(); pg.locator('#ct-modal').get_by_text('Cancelar').click(); ok('janela aberta fora do perfil não abre o perfil',pg.locator('#ct-modal').count()==0)
     # celular, conta comum
-    c=abre(390,844,'jinx',nome='Jinx Psiquiatra'); c.locator('#vops-user button').click(); troca(c); ok('conta comum troca a foto',c.evaluate("VOPSPerfil.fotoOk(B.perfis.jinx.foto)!==''")); ok('celular sem rolagem lateral',c.evaluate("document.documentElement.scrollWidth<=innerWidth&&document.querySelector('#vops-acc .cd').scrollWidth<=document.querySelector('#vops-acc .cd').clientWidth")); foto(c,'6-celular-sua-conta'); c.evaluate("document.documentElement.dataset.t='d'"); foto(c,'8-escuro')
+    c=abre(390,844,'jinx',nome='Jinx Psiquiatra'); c.locator('#vops-user button').click(); c.evaluate("document.documentElement.style.setProperty('--z','1.15')")
+    with c.expect_file_chooser() as fc: c.locator('.pf-f').click()
+    fc.value.set_files(DUAS); c.wait_for_timeout(400); q=c.locator('.pf-q').bounding_box(); X,Y=q['x']+q['width']/2,q['y']+q['height']/2
+    cd=c.context.new_cdp_session(c); T=lambda t,d: cd.send('Input.dispatchTouchEvent',{'type':t,'touchPoints':[{'x':X+a,'y':Y,'id':i} for i,a in enumerate(d)]})
+    T('touchStart',[-40,40]); [T('touchMove',[-40-k,40+k]) for k in (15,30,45,60)]; T('touchEnd',[]); c.wait_for_timeout(100); z=float(c.locator('.pf-z input').input_value()); ok('pinça com dois dedos dá zoom',2<z<3,z)
+    ok('tela de ajuste cabe no celular',c.evaluate("(r=>r.top>=0&&r.bottom<=innerHeight&&r.right<=innerWidth)(document.querySelector('#pf-corte .cd').getBoundingClientRect())")); foto(c,'6b-celular-ajustar'); usar(c); ok('conta comum troca a foto',c.evaluate("VOPSPerfil.fotoOk(B.perfis.jinx.foto)!==''")); ok('celular sem rolagem lateral',c.evaluate("document.documentElement.scrollWidth<=innerWidth&&document.querySelector('#vops-acc .cd').scrollWidth<=document.querySelector('#vops-acc .cd').clientWidth")); foto(c,'6-celular-sua-conta'); c.evaluate("document.documentElement.dataset.t='d'"); foto(c,'8-escuro')
     c.evaluate("VOPSContas.perfil('ekko')"); ok('conta comum não abre perfil de ninguém',c.locator('#ct-modal').count()==0)
     a=abre(390,844,'chefe'); a.evaluate("nav('contas')"); a.wait_for_timeout(200); a.evaluate("VOPSContas.perfil('ekko')"); a.wait_for_timeout(100); ok('perfil cabe no celular',a.evaluate("document.querySelector('#ct-modal .cd').scrollWidth<=document.querySelector('#ct-modal .cd').clientWidth")); foto(a,'7-celular-perfil')
     # antes de publicar as regras

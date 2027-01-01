@@ -1,0 +1,437 @@
+FLIGHT MANIFEST
+DATE
+05/01/2027 - Tuesday
+FLIGHT NUMBER
+OMNI_050127-02
+PREFIX
+PR-OFK
+ETD / ETA
+10:05 / 12:40
+PILOT
+A DEFINIR
+CO-PILOT
+A DEFINIR
+ROUTE
+SBJR (JPA) > FPSO Bacalhau > SBJR (JPA)
+SBJR (JPA) > FPSO BACALHAU
+Passengers
+Nº Name Company Position Document Employee
+Number
+From To Weight
+(Kg)
+Luggage
+(Kg)
+1 Ekko Agua Da Borboleta Modec Electrical Technician ***.***.101-01 SBJR
+(JPA)
+FPSO
+Bacalhau
+82 8
+2 Karlach Boticaria Caderno
+Explosivo
+Modec Metering Technician ***.***.102-02 SBJR
+(JPA)
+FPSO
+Bacalhau
+101 7
+3 Mikasa Boticaria Caderno De
+Explosivo
+Modec Able Seaman ***.***.103-03 SBJR
+(JPA)
+FPSO
+Bacalhau
+83 10
+4 Draven Trovao Javali Modec Storekeeper ***.***.104-04 SBJR
+(JPA)
+FPSO
+Bacalhau
+76 6
+5 Armin Meiofrio Gravidade De
+Trovao
+Modec Mechanical Technician ***.***.105-05 SBJR
+(JPA)
+FPSO
+Bacalhau
+93 8
+6 Levi Cupcake Hexcore Modec Drilling Superintendent ***.***.106-06 SBJR
+(JPA)
+FPSO
+Bacalhau
+72 76
+7 Arthur Relogio Cobra Modec Boiler & Utility Operator ***.***.107-07 SBJR
+(JPA)
+FPSO
+Bacalhau
+78 10
+8 Johnny Infernal Magia Equinor
+Brasil
+Production Supervisor ***.***.108-08 SBJR
+(JPA)
+FPSO
+Bacalhau
+85 17
+9 Mark Portal Lilas Equinor
+Brasil
+Leader Regulatory
+Compliance
+***.***.109-09 SBJR
+(JPA)
+FPSO
+Bacalhau
+107 5
+10 Victor Luz Da Fogo Modec Engenheiro De Hsse Pl ***.***.110-10 SBJR
+(JPA)
+FPSO
+Bacalhau
+112 14
+11 Michael Nariz Da Titan Modec Consultor De Treinamento
+Tecnico
+***.***.111-11 SBJR
+(JPA)
+FPSO
+Bacalhau
+- -
+12 Peter Javali Foguete Modec Crane Operator ***.***.112-12 SBJR
+(JPA)
+FPSO
+Bacalhau
+90 8
+979 169
+Total (Pax + Lug): 1148 Kg
+Cargo
+Nº TS Description Sender Company Receiver From To Weight (Kg)
+990803 Caixa Plástica Akaza Cobra Schlumberger Testing Slb-Rpe Laboratório SBJR (JPA) FPSO Bacalhau 26
+990804 Caixa Plástica Akaza Cobra Schlumberger Testing Slb-Rpe Laboratório SBJR (JPA) FPSO Bacalhau 14
+Total (Cargo): 40 Kg
+Total: 1188 Kg
+FPSO BACALHAU > SBJR (JPA)
+Passengers
+Nº Name Company Position Document Employee
+Number
+From To Weight
+(Kg)
+Luggage
+(Kg)
+1 Lux Caderno Explosivo Modec Electrical Technician ***.***.113-13 FPSO
+Bacalhau
+SBJR
+(JPA)
+99 6
+2 Giyu Demacia Cogumelo Modec Metering Technician ***.***.114-14 FPSO
+Bacalhau
+SBJR
+(JPA)
+112 7
+3 Minthara Cupcake Da Hexcore Modec Able Seaman ***.***.115-15 FPSO
+Bacalhau
+SBJR
+(JPA)
+73 5
+4 Aizen Lua Varinha Modec Boiler ***.***.116-16 FPSO
+Bacalhau
+SBJR
+(JPA)
+56 15 Nº Name Company Position Document Employee
+Number
+From To Weight
+(Kg)
+Luggage
+(Kg)
+5 Megumi Da Cobra Demacia Cogumelo Modec Control System
+Technician
+***.***.117-17 FPSO
+Bacalhau
+SBJR
+(JPA)
+86 10
+6 Geralt Vento Vampiro
+Infernal
+Equinor
+Brasil
+Metering Engineer ******70018 FPSO
+Bacalhau
+SBJR
+(JPA)
+99 16
+7 Panda Nomade Edicao Modec Crane Operator ***.***.119-19 FPSO
+Bacalhau
+SBJR
+(JPA)
+74 9
+8 Gortash Danca Neon Modec Electrical Technician ***.***.120-20 FPSO
+Bacalhau
+SBJR
+(JPA)
+80 9
+9 Maki Cogumelo Equinor
+Brasil
+Mechanical Engineer ***.***.121-21 FPSO
+Bacalhau
+SBJR
+(JPA)
+108 10
+10 Rogue Borboleta Limpeza Modec Mechanical Technician ***.***.122-22 FPSO
+Bacalhau
+SBJR
+(JPA)
+84 5
+11 Obanai Explosivo Meiofrio Modec Mechanical Technician ***.***.123-23 FPSO
+Bacalhau
+SBJR
+(JPA)
+86 12
+957 104
+Total (Pax + Lug): 1061 Kg Cargo Item
+Nº TS Description Sender Company Receiver From To Weight (Kg)
+990803 Caixa Plástica Akaza Cobra Schlumberger Testing Slb-Rpe Laboratório SBJR (JPA) FPSO Bacalhau 26
+Item Description Serial Number Part Number Quantity
+1 Cilindro de Amostragem 12
+Nº TS Description Sender Company Receiver From To Weight (Kg)
+990804 Caixa Plástica Akaza Cobra Schlumberger Testing Slb-Rpe Laboratório SBJR (JPA) FPSO Bacalhau 14
+Item Description Serial Number Part Number Quantity
+1 MICROGC CP-4900 2 CHANNEL ASSEMBLY (MCG-A) 1 FLIGHT MANIFEST
+DATE
+05/01/2027 - Tuesday
+FLIGHT NUMBER
+OMNI_050127-03
+PREFIX
+PR-OFK
+ETD / ETA
+14:00 / 16:35
+PILOT
+A DEFINIR
+CO-PILOT
+A DEFINIR
+ROUTE
+SBJR (JPA) > West Saturn > FPSO Bacalhau > SBJR (JPA)
+SBJR (JPA) > WEST SATURN
+Passengers
+Nº Name Company Position Document Employee
+Number
+From To Weight
+(Kg)
+Luggage
+(Kg)
+1 Silco De Limpeza Bambu Modec Offshore Nurse ***.***.124-24 SBJR
+(JPA)
+FPSO
+Bacalhau
+59 13
+2 Sukuna Cupcake Hexcore Dos Relogio Fratelli Cosulich Do
+Brasil
+Instrutor De
+Cozinha
+***.***.125-25 SBJR
+(JPA)
+FPSO
+Bacalhau
+95 15
+3 Paarthurnax Flecha Espada Equinor Brasil Consultor ***.***.126-26 SBJR
+(JPA)
+FPSO
+Bacalhau
+81 16
+4 Lydia De Relogio Cobra Techocean Pintor ***.***.127-27 SBJR
+(JPA)
+West Saturn - -
+5 Ciri Magia De Lua Lhr Technician ***.***.128-28 SBJR
+(JPA)
+West Saturn 98 11
+6 Erwin Trono Banho Priner Inspetor De
+Integridade
+***.***.129-29 SBJR
+(JPA)
+West Saturn 78 12
+7 Yennefer Varinha Drow Fardos Blade Energy
+Partners
+Mpd/Pmcd
+Engineer
+***.***.130-30 SBJR
+(JPA)
+West Saturn 77 15
+8 Vesemir Alaude Da Bruxo Seadrill Plataformista ***.***.131-31 SBJR
+(JPA)
+West Saturn 111 9
+9 Jackie Panela Dos Danca Priner Inspetor De
+Integridade
+***.***.132-32 SBJR
+(JPA)
+West Saturn 102 9
+10 Todoroki Bruxo De Barulho Nomade Ambipar Pintor Escalador ***.***.133-33 SBJR
+(JPA)
+West Saturn 99 16
+11 Zoltan Coelho Sol Priner Inspetor De
+Integridade
+***.***.134-34 SBJR
+(JPA)
+West Saturn 91 17
+12 Tanjiro Cachecol Estrategia De
+Infinito Dedos
+Lhr Technician ***.***.135-35 SBJR
+(JPA)
+West Saturn - -
+13 Sehun Raposa Dos Arcoiris Seadrill Plataformista ***.***.136-36 SBJR
+(JPA)
+West Saturn 107 8
+998 141
+Total (Pax + Lug): 1139 Kg
+Cargo
+Nº TS Description Sender Company Receiver From To Weight (Kg)
+990776 Bolsa De Lona Erwin Trono Priner Erwin Trono SBJR (JPA) West Saturn 10
+990777 Bolsa De Lona Zoltan Coelho Priner Zoltan Coelho SBJR (JPA) West Saturn 10
+990778 Bolsa De Lona Jackie Panela Priner Jackie Panela SBJR (JPA) West Saturn 10
+990674 Caixa De Papelão Toji Tamales Luz Schlumberger Onesubsea Kokushibo Cupcake SBJR (JPA) West Saturn 8
+990754 Chave Catraca Lydia De Relogio Cobra Techocean Lydia De Relogio Cobra SBJR (JPA) West Saturn 2
+Total (Cargo): 40 Kg
+Total: 1179 Kg
+WEST SATURN > FPSO BACALHAU
+Passengers
+Nº Name Company Position Document Employee
+Number
+From To Weight
+(Kg)
+Luggage
+(Kg)
+1 Silco De Limpeza Bambu Modec Offshore Nurse ***.***.124-24 SBJR
+(JPA)
+FPSO
+Bacalhau
+59 13 Nº Name Company Position Document Employee
+Number
+From To Weight
+(Kg)
+Luggage
+(Kg)
+2 Sukuna Cupcake Hexcore Dos Relogio Fratelli Cosulich Do
+Brasil
+Instrutor De
+Cozinha
+***.***.125-25 SBJR
+(JPA)
+FPSO
+Bacalhau
+95 15
+3 Paarthurnax Flecha Espada Equinor Brasil Consultor ***.***.126-26 SBJR
+(JPA)
+FPSO
+Bacalhau
+81 16
+4 Caitlyn Arcoiris Dos Flecha Seadrill Plataformista ***.***.137-37 West
+Saturn
+SBJR (JPA) 85 9
+5 Yuta Sombra Martelo Bakerhughes Data Engineer ***.***.138-38 West
+Saturn
+SBJR (JPA) 90 14
+6 Ezreal Meiofrio Gravidade Priner Inspetor ***.***.139-39 West
+Saturn
+SBJR (JPA) 89 15
+7 Wyll Da Foguete Manopla Priner Inspetor ***.***.140-40 West
+Saturn
+SBJR (JPA) 77 16
+8 Nobara Da Vento Dos Vampiro Schlumberger
+Onesubsea
+Technician
+Subsea
+***.***.141-41 West
+Saturn
+SBJR (JPA) 74 14
+9 Uraraka Edicao Da Tamales
+Luz
+Techocean Pintor ***.***.142-42 West
+Saturn
+SBJR (JPA) 74 12
+10 Dandelion Gelo Nachos Schlumberger
+Onesubsea
+Technician
+Subsea
+***.***.143-43 West
+Saturn
+SBJR (JPA) 92 21
+11 Haechan De Cachecol Estrategia Priner Pintor Escalador ***.***.144-44 West
+Saturn
+SBJR (JPA) 94 17
+910 162
+Total (Pax + Lug): 1072 Kg
+Cargo
+Nº TS Description Sender Company Receiver From To Weight (Kg)
+990773 Bolsa De Lona Wyll Da Foguete Manopla Priner Wyll Da Foguete Manopla West Saturn SBJR (JPA) 8
+990774 Bolsa De Lona Ezreal Meiofrio Gravidade Priner Ezreal Meiofrio Gravidade West Saturn SBJR (JPA) 8
+990775 Bolsa De Lona Haechan De Cachecol Estrategia Priner Haechan De Cachecol Estrategia West Saturn SBJR (JPA) 8
+Total (Cargo): 24 Kg
+Total: 1096 Kg
+FPSO BACALHAU > SBJR (JPA)
+Passengers
+Nº Name Company Position Document Employee
+Number
+From To Weight
+(Kg)
+Luggage
+(Kg)
+1 Viktor Espada Da Chama Equinor Brasil Surf Coordinator ***.***.145-45 FPSO
+Bacalhau
+SBJR
+(JPA)
+82 16
+2 Nezuko Limpeza Bambu Nariz De
+Titan
+Modec Radio Operador ***.***.146-46 FPSO
+Bacalhau
+SBJR
+(JPA)
+80 15
+3 Sanemi Boticaria Caderno Modec Offshore Nurse ***.***.147-47 FPSO
+Bacalhau
+SBJR
+(JPA)
+89 15
+4 Caitlyn Arcoiris Dos Flecha Seadrill Plataformista ***.***.137-37 West Saturn SBJR
+(JPA)
+85 9
+5 Yuta Sombra Martelo Bakerhughes Data Engineer ***.***.138-38 West Saturn SBJR
+(JPA)
+90 14
+6 Ezreal Meiofrio Gravidade Priner Inspetor ***.***.139-39 West Saturn SBJR
+(JPA)
+89 15
+7 Wyll Da Foguete Manopla Priner Inspetor ***.***.140-40 West Saturn SBJR
+(JPA)
+77 16
+8 Nobara Da Vento Dos Vampiro Schlumberger
+Onesubsea
+Technician
+Subsea
+***.***.141-41 West Saturn SBJR
+(JPA)
+74 14
+9 Uraraka Edicao Da Tamales
+Luz
+Techocean Pintor ***.***.142-42 West Saturn SBJR
+(JPA)
+74 12
+10 Dandelion Gelo Nachos Schlumberger
+Onesubsea
+Technician
+Subsea
+***.***.143-43 West Saturn SBJR
+(JPA)
+92 21
+11 Haechan De Cachecol Estrategia Priner Pintor Escalador ***.***.144-44 West Saturn SBJR 94 17 Nº Name Company Position Document Employee
+Number
+From To Weight
+(Kg)
+Luggage
+(Kg)
+(JPA)
+926 164
+Total (Pax + Lug): 1090 Kg
+Cargo
+Nº TS Description Sender Company Receiver From To Weight (Kg)
+990773 Bolsa De Lona Wyll Da Foguete Manopla Priner Wyll Da Foguete Manopla West Saturn SBJR (JPA) 8
+990774 Bolsa De Lona Ezreal Meiofrio Gravidade Priner Ezreal Meiofrio Gravidade West Saturn SBJR (JPA) 8
+990775 Bolsa De Lona Haechan De Cachecol Estrategia Priner Haechan De Cachecol Estrategia West Saturn SBJR (JPA) 8
+Total (Cargo): 24 Kg
+Total: 1114 Kg Cargo Item
+Nº TS Description Sender Company Receiver From To Weight (Kg)
+990776 Bolsa De Lona Erwin Trono Priner Erwin Trono SBJR (JPA) West Saturn 10
+Item Description Serial Number Part Number Quantity
+1 Trena 1
+

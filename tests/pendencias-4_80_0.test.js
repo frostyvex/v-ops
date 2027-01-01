@@ -1,6 +1,6 @@
-/* V-OPS 4.77.0 · regra das pendências do sininho. */
+/* V-OPS 4.80.0 · regra das pendências do sininho. */
 const assert = require('assert'), fs = require('fs'), path = require('path'), P = require('../vops-pendencias.js');
-const ids = e => P.montar(e).map(p => p.id), base = { app: '4.77.0', appPub: '4.77.0', vdrops: true, ast: '0.3.14', astPub: '0.3.14', ptb: '1.1.0', ptbPub: '1.1.0', pronto: true, aceita: true, astVisto: 1, ptbVisto: 1 };
+const ids = e => P.montar(e).map(p => p.id), base = { app: '4.80.0', appPub: '4.80.0', vdrops: true, ast: '0.3.14', astPub: '0.3.14', ptb: '1.1.0', ptbPub: '1.1.0', pronto: true, aceita: true, astVisto: 1, ptbVisto: 1 };
 const com = o => ids(Object.assign({}, base, o));
 assert.deepStrictEqual(com({}), [], 'tudo em dia: nenhum aviso');
 assert.deepStrictEqual(com({ appPub: '4.80.0', astPub: '0.3.15', ptbPub: '1.2.0' }), ['app-4.80.0', 'ast-0.3.15', 'ptb-1.2.0']);

@@ -1,4 +1,4 @@
-/* V-OPS 4.77.0 · Pendências no sininho: o que a pessoa precisa arrumar antes de trabalhar (script desatualizado, versão nova, nuvem, senha),
+/* V-OPS 4.80.0 · Pendências no sininho: o que a pessoa precisa arrumar antes de trabalhar (script desatualizado, versão nova, nuvem, senha),
    cada uma com um botão que leva ao lugar certo. A regra (montar) é pura; quem desenha o sininho é o AG21, no index.html. */
 (function (root, factory) {
   var api = factory(root);

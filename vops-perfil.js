@@ -49,12 +49,14 @@
   var CSS = '.pf-av{position:relative;flex:none;display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;overflow:hidden;background:#5B2BA8;color:#fff;font-weight:700;font-size:18px;line-height:1}.pf-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}' +
     '.pf-av.p{width:28px;height:28px;font-size:14px}.pf-av.g{width:100px;height:100px;font-size:40px;border:4px solid var(--cd)}' +
     '.cd.pf-m{padding:0}.pf-m>h3{display:none}.pf-m .pf-i{padding:0 18px 18px}.pf-m #ct-perfil+button{margin:10px 18px 18px!important;width:calc(100% - 36px)!important}' +
-    '.pf-capa{position:relative;height:150px;background:#3B1785}.pf-capa>img{display:block;width:100%;height:100%;object-fit:cover}.pf-c{padding:0 18px 14px;overflow-wrap:anywhere}.pf-l{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:-50px;position:relative}.pf-n{font-size:24px;font-weight:800;line-height:1.2;letter-spacing:-.3px}' +
+    '.pf-capa{position:relative;aspect-ratio:900/260;background:#3B1785}.pf-capa>img{display:block;width:100%;height:100%;object-fit:cover}.pf-c{padding:0 18px 14px;overflow-wrap:anywhere}.pf-l{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:-50px;position:relative}.pf-n{font-size:24px;font-weight:800;line-height:1.2;letter-spacing:-.3px}' +
     '.pf-v{display:inline-flex;align-items:center;gap:8px;padding:6px 13px;border-radius:999px;font-size:14px;font-weight:700;background:var(--sf);border:1px solid var(--bd)}.pf-v.on::before{content:"";width:9px;height:9px;border-radius:50%;background:#1fae7a;box-shadow:0 0 0 3px rgba(31,174,122,.25)}' +
     '.pf-g{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.pf-g span{padding:4px 12px;border-radius:999px;font-size:14px;font-weight:700;background:rgba(124,77,255,.14)}' +
     'button.pf-f{position:relative;flex:none;display:block;width:100px;height:100px;min-height:0;padding:0;border:0;border-radius:50%;background:none;box-shadow:none}.pf-f i{position:absolute;right:0;bottom:0;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--p2);color:#fff;border:3px solid var(--cd)}.pf-f i svg{width:16px;height:16px}' +
     '.pf-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}.pf-h>div{min-width:0}button.pf-k{flex:none;min-height:42px;padding:6px 16px;border-radius:999px;font-size:15px;box-shadow:none}.pf-k svg.i{width:16px;height:16px}' +
+    '@media(max-width:640px){.pf-av.g,button.pf-f{width:84px;height:84px}.pf-l{margin-top:-42px}}' +
     '.pf-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.pf-b button{flex:1 1 40%;min-height:44px;padding:6px 12px;font-size:15px;box-shadow:none}' +
+    '.pf-q{position:relative;width:100%;overflow:hidden;border-radius:14px;background:#1b1236;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.pf-q:active{cursor:grabbing}.pf-q.r{max-width:min(320px,48vh);margin:0 auto}.pf-q img{position:absolute;max-width:none;pointer-events:none}.pf-q.r::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 999px rgba(15,8,35,.6),inset 0 0 0 2px #fff;pointer-events:none}.pf-z{display:flex;align-items:center;gap:12px;margin-top:12px}.pf-z input{flex:1;min-width:0;min-height:40px;margin:0;padding:0;border:0;background:none;accent-color:var(--p2)}' +
     '.pf-s{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0}.pf-s button{display:block;padding:0;height:54px;min-height:0;border-radius:12px;overflow:hidden;box-shadow:none;border:2px solid transparent}.pf-s img{display:block;width:100%;height:100%;object-fit:cover;object-position:68% 50%}.pf-s .on{outline:3px solid var(--p2);outline-offset:1px}[data-t=d] .pf-s .on{outline-color:var(--li)}.pf-e{padding-top:16px}.pf-e b{display:block;margin-top:12px}';
   function estilo() { if (!DOC.getElementById('pf-css')) { var s = DOC.createElement('style'); s.id = 'pf-css'; s.textContent = CSS; DOC.head.appendChild(s); } }
 
@@ -92,23 +94,62 @@
   /* Nome ou cargo mudou neste aparelho ou chegou de outro. */
   function mudou() { pinta(); atualiza(); }
 
-  /* Recorta o meio da imagem e diminui até caber. */
-  function prepara(file, L, A, max) {
+  function abreImagem(file) {
     return new Promise(function (ok, erro) {
       var url = URL.createObjectURL(file), im = new Image();
       im.onerror = function () { URL.revokeObjectURL(url); erro(new Error('imagem')); };
-      im.onload = function () {
-        try {
-          var w = im.naturalWidth, h = im.naturalHeight, e = Math.min(w / L, h / A), c = DOC.createElement('canvas'), x = c.getContext('2d'), q = 0.86, s;
-          if (!e) throw new Error('imagem');
-          c.width = L; c.height = A; x.fillStyle = '#fff'; x.fillRect(0, 0, L, A); x.imageSmoothingQuality = 'high';
-          x.drawImage(im, (w - L * e) / 2, (h - A * e) / 2, L * e, A * e, 0, 0, L, A);
-          do { s = c.toDataURL('image/jpeg', q); q -= 0.12; } while (s.length > max && q > 0.1);
-          if (!fotoOk(s, max)) throw new Error('imagem');
-          ok(s);
-        } catch (e) { erro(e); } finally { URL.revokeObjectURL(url); }
-      };
+      im.onload = function () { if (im.naturalWidth && im.naturalHeight) ok(im); else im.onerror(); };
       im.src = url;
+    });
+  }
+  /* A pessoa arrasta e dá zoom até ficar bom. Devolve o pedaço escolhido, em pixels da imagem, ou null se cancelar. */
+  function ajusta(im, L, A, redonda) {
+    return new Promise(function (ok) {
+      var W = im.naturalWidth, H = im.naturalHeight, z = 1, cx = W / 2, cy = H / 2, dedos = {}, o = DOC.createElement('div');
+      o.id = 'pf-corte'; o.className = 'vops-ov';
+      o.innerHTML = '<div class="cd vops-modal" role="dialog" aria-modal="true" aria-label="Ajustar a imagem"><h3 style="margin:0">' + (redonda ? 'Ajustar a foto' : 'Ajustar a capa') + '</h3><p class="sm" style="margin:4px 0 10px">Arraste para mover. Para o zoom, use a barra ou dois dedos.</p><div class="pf-q' + (redonda ? ' r' : '') + '" tabindex="0" role="group" aria-label="Imagem: use as setas para mover" style="aspect-ratio:' + L + '/' + A + '"></div>' +
+        '<label class="pf-z"><span class="sm">Zoom</span><input type="range" min="1" max="4" step="0.01" value="1" aria-label="Zoom"></label><div class="pf-b"><button class="p" type="button">Usar assim</button><button type="button">Cancelar</button></div></div>';
+      var q = o.querySelector('.pf-q'), barra = o.querySelector('input'), b = o.querySelectorAll('.pf-b button');
+      im.alt = ''; im.draggable = false; q.appendChild(im); DOC.body.appendChild(o);
+      function esc1() { return Math.max(q.clientWidth / W, q.clientHeight / H) * z; }   /* pixels da tela por pixel da imagem */
+      function pinta1() {
+        var s = esc1(), mw = q.clientWidth / 2 / s, mh = q.clientHeight / 2 / s;
+        cx = Math.min(Math.max(cx, mw), W - mw); cy = Math.min(Math.max(cy, mh), H - mh);   /* nunca sobra borda vazia */
+        im.style.width = W * s + 'px'; im.style.height = H * s + 'px'; im.style.left = (mw - cx) * s + 'px'; im.style.top = (mh - cy) * s + 'px';
+      }
+      function zoom(n) { z = Math.min(4, Math.max(1, n)); barra.value = z; pinta1(); }
+      function lupa() { return q.getBoundingClientRect().width / q.offsetWidth || 1; }   /* letra maior do V-OPS muda a escala da tela */
+      function dist() { var k = Object.keys(dedos); return k.length < 2 ? 0 : Math.hypot(dedos[k[0]].x - dedos[k[1]].x, dedos[k[0]].y - dedos[k[1]].y); }
+      q.addEventListener('pointerdown', function (e) { dedos[e.pointerId] = { x: e.clientX, y: e.clientY }; try { q.setPointerCapture(e.pointerId); } catch (x) { /* segue sem captura */ } });
+      q.addEventListener('pointermove', function (e) {
+        var d = dedos[e.pointerId]; if (!d) return;
+        var n = Object.keys(dedos).length, s = esc1() * lupa() * n, antes = dist();
+        cx -= (e.clientX - d.x) / s; cy -= (e.clientY - d.y) / s; d.x = e.clientX; d.y = e.clientY;
+        if (n > 1 && antes) zoom(z * dist() / antes); else pinta1();
+      });
+      ['pointerup', 'pointercancel'].forEach(function (t) { q.addEventListener(t, function (e) { delete dedos[e.pointerId]; }); });
+      q.addEventListener('wheel', function (e) { e.preventDefault(); zoom(z * (e.deltaY < 0 ? 1.08 : 1 / 1.08)); }, { passive: false });
+      q.addEventListener('keydown', function (e) { var v = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!v) return; e.preventDefault(); cx += v[0] * 12 / esc1(); cy += v[1] * 12 / esc1(); pinta1(); });
+      barra.addEventListener('input', function () { zoom(+barra.value); });
+      root.addEventListener('resize', pinta1);
+      function fim(r) { root.removeEventListener('resize', pinta1); o.remove(); ok(r); }
+      b[0].addEventListener('click', function () { var s = esc1(), w = q.clientWidth / s, h = q.clientHeight / s; fim({ x: cx - w / 2, y: cy - h / 2, w: w, h: h }); });
+      b[1].addEventListener('click', function () { fim(null); });
+      pinta1(); q.focus({ preventScroll: true });
+    });
+  }
+  /* Grava o pedaço escolhido e diminui a qualidade até caber. */
+  function recorta(im, c, L, A, max) {
+    var t = DOC.createElement('canvas'), x = t.getContext('2d'), q = 0.86, s;
+    t.width = L; t.height = A; x.fillStyle = '#fff'; x.fillRect(0, 0, L, A); x.imageSmoothingQuality = 'high';
+    x.drawImage(im, c.x, c.y, c.w, c.h, 0, 0, L, A);
+    do { s = t.toDataURL('image/jpeg', q); q -= 0.12; } while (s.length > max && q > 0.1);
+    if (!fotoOk(s, max)) throw new Error('imagem');
+    return s;
+  }
+  function prepara(file, L, A, max) {
+    return abreImagem(file).then(function (im) {
+      return ajusta(im, L, A, L === A).then(function (c) { try { return c ? recorta(im, c, L, A, max) : null; } finally { URL.revokeObjectURL(im.src); } });
     });
   }
   /* o = { foto } ou { capa } */
@@ -127,8 +168,8 @@
     i.click();
   }
   function ruim() { toast('Não consegui abrir essa imagem. Escolha outra, em JPG ou PNG.'); return false; }
-  function escolher() { arquivo(function (f) { prepara(f, LADO, LADO, MAX).then(function (s) { return envia({ foto: s }, 'Foto salva.'); }, ruim); }); }
-  function escolherCapa() { arquivo(function (f) { prepara(f, CAPA_L, CAPA_A, CAPA_MAX).then(function (s) { return envia({ capa: s }, 'Capa salva.'); }, ruim); }); }
+  function escolher() { arquivo(function (f) { prepara(f, LADO, LADO, MAX).then(function (s) { return s && envia({ foto: s }, 'Foto salva.'); }, ruim); }); }
+  function escolherCapa() { arquivo(function (f) { prepara(f, CAPA_L, CAPA_A, CAPA_MAX).then(function (s) { return s && envia({ capa: s }, 'Capa salva.'); }, ruim); }); }
   function tirar() { if (!enviando) return envia({ foto: '' }, meu().google ? 'Voltou a foto do e-mail.' : 'Foto retirada.'); }
   function usarCapa(k) { if (!enviando && CAPAS[k]) return envia({ capa: k }, 'Capa salva.'); }
   function hoje() { try { return root.VOPSDashboard.usoHoje().length; } catch (e) { return null; } }
@@ -141,7 +182,7 @@
       sobre: '<button class="pf-f" aria-label="Trocar a foto" title="Trocar a foto" onclick="VOPSPerfil.escolher()"' + off + '>' + avatar(nm, m, 'g') + '<i aria-hidden="true">' + lapis + '</i></button>' });
     if (!editando) return topo;
     var propria = fotoOk(m.capa, CAPA_MAX), atual = propria ? '' : CAPAS[m.capa] ? m.capa : PADRAO;
-    return topo + '<div class="pf-i"><div class="sm" role="status">' + (enviando ? 'Salvando a imagem…' : 'Foto e capa salvam na hora. Tamanho indicado: capa ' + CAPA_L + ' x ' + CAPA_A + ' pixels (deitada), foto 512 x 512 (quadrada). No celular, as pontas da capa são cortadas: deixe o principal no meio.') + '</div><div class="pf-b"><button onclick="VOPSPerfil.escolher()"' + off + '>Trocar foto</button>' + (m.foto ? '<button onclick="VOPSPerfil.tirar()"' + off + '>' + (m.google ? 'Usar a foto do e-mail' : 'Tirar foto') + '</button>' : '') + '<button onclick="VOPSPerfil.escolherCapa()"' + off + '>Capa com imagem minha</button></div>' +
+    return topo + '<div class="pf-i"><div class="sm" role="status">' + (enviando ? 'Salvando a imagem…' : 'Foto e capa salvam na hora. Tamanho indicado: capa ' + CAPA_L + ' x ' + CAPA_A + ' pixels (deitada), foto 512 x 512 (quadrada). Se for diferente, você ajusta antes de salvar.') + '</div><div class="pf-b"><button onclick="VOPSPerfil.escolher()"' + off + '>Trocar foto</button>' + (m.foto ? '<button onclick="VOPSPerfil.tirar()"' + off + '>' + (m.google ? 'Usar a foto do e-mail' : 'Tirar foto') + '</button>' : '') + '<button onclick="VOPSPerfil.escolherCapa()"' + off + '>Capa com imagem minha</button></div>' +
       '<div class="pf-s" role="group" aria-label="Capas prontas">' + Object.keys(CAPAS).map(function (k) { return '<button title="' + CAPAS[k][0] + '" aria-label="Capa ' + CAPAS[k][0] + '" aria-pressed="' + (k === atual) + '"' + (k === atual ? ' class="on"' : '') + off + ' onclick="VOPSPerfil.usarCapa(\'' + k + '\')"><img src="' + esc(desenho(k)) + '" alt=""></button>'; }).join('') + '</div>' +
       '<label class="sm" for="pf-nome">Nome e sobrenome (vai para o formulário do Teams e as planilhas)</label><input id="pf-nome" maxlength="80" autocomplete="name" autocapitalize="words" value="' + esc(nm) + '"><label class="sm" for="pf-cargo">Cargo</label><input id="pf-cargo" maxlength="40" placeholder="Ex.: Preposto" value="' + esc(p.funcao) + '"><p id="pf-erro" class="sm" role="alert"></p><div class="pf-b"><button class="p" onclick="VOPSPerfil.salvar()">Salvar</button><button onclick="VOPSPerfil.voltar()">Voltar</button></div></div>';
   }

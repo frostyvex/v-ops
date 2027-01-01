@@ -1,5 +1,5 @@
-"""V-OPS 4.77.0: pendências no sininho, com botão que leva ao lugar certo. Scripts do navegador e versões publicadas simulados.
-Uso: python3 tests/pendencias-4_77_0.test.py <pasta-do-app> [porta] [pasta-das-fotos]"""
+"""V-OPS 4.80.0: pendências no sininho, com botão que leva ao lugar certo. Scripts do navegador e versões publicadas simulados.
+Uso: python3 tests/pendencias-4_80_0.test.py <pasta-do-app> [porta] [pasta-das-fotos]"""
 import sys,subprocess,time
 from playwright.sync_api import sync_playwright
 import _apoio  # bloqueia a rede externa e salva um preposto fictício

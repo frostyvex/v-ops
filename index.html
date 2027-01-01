@@ -8,24 +8,24 @@
 ["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(x){x.preventDefault()},{passive:false})});
 document.addEventListener("touchmove",function(x){if(x.touches&&x.touches.length>1)x.preventDefault()},{passive:false});
 document.addEventListener("dblclick",function(x){x.preventDefault()},{passive:false});</script>
-<script src="versao.js?v=4.77.0"></script>
+<script src="versao.js?v=4.80.0"></script>
 <script src="firebase-config.js"></script>
 <script src="preposto.js"></script>
-<script src="vops-empresas.js?v=4.77.0"></script>
-<script src="./vops-diagnostics.js?v=4.77.0" defer></script>
-<script src="./v-drops.js?v=4.77.0" defer></script>
-<script src="desembarque-imagem.js?v=4.77.0"></script>
+<script src="vops-empresas.js?v=4.80.0"></script>
+<script src="./vops-diagnostics.js?v=4.80.0" defer></script>
+<script src="./v-drops.js?v=4.80.0" defer></script>
+<script src="desembarque-imagem.js?v=4.80.0"></script>
 <script src="planilha-operacional.js"></script>
-<script src="vops-programacao.js?v=4.77.0"></script>
-<script src="vops-aero.js?v=4.77.0"></script>
-<script src="vops-tempo.js?v=4.77.0"></script>
-<script src="vops-texto.js?v=4.77.0"></script>
-<script src="vops-cadastro.js?v=4.77.0"></script>
-<script src="vops-dashboard.js?v=4.77.0"></script>
-<script src="vops-uso.js?v=4.77.0"></script>
-<script src="vops-perfil.js?v=4.77.0"></script>
-<script src="vops-contas.js?v=4.77.0"></script>
-<script src="vops-pendencias.js?v=4.77.0"></script>
+<script src="vops-programacao.js?v=4.80.0"></script>
+<script src="vops-aero.js?v=4.80.0"></script>
+<script src="vops-tempo.js?v=4.80.0"></script>
+<script src="vops-texto.js?v=4.80.0"></script>
+<script src="vops-cadastro.js?v=4.80.0"></script>
+<script src="vops-dashboard.js?v=4.80.0"></script>
+<script src="vops-uso.js?v=4.80.0"></script>
+<script src="vops-perfil.js?v=4.80.0"></script>
+<script src="vops-contas.js?v=4.80.0"></script>
+<script src="vops-pendencias.js?v=4.80.0"></script>
 <script>try{if(window.VOPS_FIREBASE&&VOPS_FIREBASE.apiKey)document.documentElement.dataset.vopsGate='1'}catch(e){}</script>
 <style>
 /* ═══ V-OPS 1.1 · IDENTIDADE VISUAL (glassmorphism com moderação) ═══
@@ -528,7 +528,7 @@ animation:vopsSplashOut .01s linear 9s forwards}
 .cm22-act button{flex:1 1 0;min-width:0;min-height:42px;padding:6px 6px;font-size:clamp(12px,3.4vw,14px);gap:5px;white-space:nowrap}
 .cm22-act svg{width:16px;height:16px;flex:none}
 
-/* V-OPS 4.77.0 · editor do modelo mestre de desembarque */
+/* V-OPS 4.80.0 · editor do modelo mestre de desembarque */
 .vops-disemb-image-preview{display:block;width:100%;max-width:620px;height:auto;margin:14px auto 8px;border:1px solid var(--bd);border-radius:14px;background:#F2F4F7;box-shadow:var(--sh2)}
 .vops-disemb-image-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .vops-disemb-image-actions button{flex:1 1 180px}
@@ -864,9 +864,78 @@ function eqRows(s,al,rot){const DOC=/\s(\*{3}\.\*{3}\.\d{3}-\d{2}|\*{3,}[0-9A-Za
  if(falta.length)al.push(rot+': não consegui ler o passageiro nº '+falta.join(', ')+' do manifesto. Confira.');
  if(sem.length)al.push(rot+': passageiro nº '+sem.join(', ')+' sem documento reconhecido. Confira o nome e o cargo.');
  return rows}
+/* arruma = deixa a cópia do Drive, do Xodo ou do PDF com uma linha por passageiro antes de ler: espaços invisíveis, linha quebrada no meio
+   e texto que chegou sem quebra de linha. Só mexe em manifesto da Petrobras, Equinor e TotalEnergies; listas e planilhas ficam como vieram. */
+function arruma(t){if(!/FLIGHT\s+MANIFEST|MANIFESTO\s+-\s+TRANSPORTE/i.test(t))return t;
+ t=t.normalize('NFC').replace(/[\u200b-\u200f\u2060\ufeff\u00ad]/g,'').replace(/[^\S\n]+/g,' ').replace(/ ?\n ?/g,'\n');
+ if(/MANIFESTO - TRANSPORTE/i.test(t)){
+  const PX=/(?:^|\s)(\d{1,3}\s[A-Z]{2,3}\s\d{12}\s\d+\/\d+\s)/g,FIM=/\s(?:TOTAL DO TRECHO|Observa[çc][ãa]o:|Impresso em|MANIFESTO - |Centro de gravidade)/,hs=[...t.matchAll(PX)];
+  if(hs.length){let o=t.slice(0,hs[0].index).replace(/(ORIGEM\s+DESTINO)\s+/g,'$1\n');
+   hs.forEach((h,i)=>{const b=t.slice(h.index,i+1<hs.length?hs[i+1].index:t.length),f=b.search(FIM),r=f<0?b:b.slice(0,f),lin=r.replace(/\s+/g,' ').trim();
+    o+='\n'+lin+(f<0?'':'\n'+b.slice(f).trim().replace(/^(TOTAL DO TRECHO:(?: [\d.,]+){0,4}) (?=\S)/,'$1\n'))});t=o}
+  return t.replace(/^(\d{12} \d+\/\d+)\n(?=[A-ZÀ-Ú]{2})/gm,'$1 ')}
+ if((t.match(/\n/g)||[]).length<t.length/400)t=t.replace(/ (Passengers|Total \(|FLIGHT MANIFEST|DATE|FLIGHT NUMBER|PREFIX|ETD|PILOT|ROUTE)(?= )/g,'\n$1').replace(/(Total[^:\n]*: [\d.,]+ Kg) /g,'$1\n').replace(/(> [^>\n]+?) ((?:SB[A-Z]{2}|JPA)\b[^>\n]* > [^>\n]+\nPassengers)/g,'$1\n$2').replace(/((?:\d{1,3}|-) (?:\d{1,3}|-)|\(Kg\)) (\d{1,2} )(?=[A-ZÀ-Ú][a-zà-ú])/g,'$1\n$2');
+ return t}
+/* ── Cópia em COLUNAS (Xodo e outros leitores de PDF): vêm todos os números, depois todos os nomes, depois todas as empresas.
+   colSec devolve os passageiros do trecho, ligados pela ordem, e diz o que ficou sem certeza. Nome colado no seguinte é separado pela
+   lista de primeiros nomes; quando não dá para ter certeza, o app avisa. ── */
+const PRENOMES=new Set('abner adailton adalberto adao adelson ademar ademir adenilson adilson adriana adriano ailton airton alan alberto alcides alessandra alessandro alex alexander alexandre alexsandro alfredo alice aline alisson allan almir aloisio altair aluisio alvaro amanda amaro amauri ana anderson andre andrea andreia andrew andressa angela angelica angelo antonio aparecido ariel arthur artur augusto barbara beatriz benedito bernardo breno bruna bruno caio camila carla carlos carolina caroline cassio catarina celio celso cesar charles christian christiano christopher cicero cintia clarice claudia claudio clayton cleber cleberson cleiton clovis cristian cristiana cristiane cristiano cristina daiane damiao daniel daniela daniele danielle danilo darlan david davi debora deivid denilson denis denise derick diego dilson diogo dirceu djalma domingos douglas ederson edgar edilson edimar edinaldo edison edmilson edmundo ednaldo edson eduarda eduardo elaine eliana eliane elias eliezer elio elisangela elizabeth elton emanuel emerson enio eric erica erick erik erika ernani evandro everaldo everton ezequiel fabiana fabiano fabio fabricio felipe fernanda fernando filipe flavia flavio francisca francisco franklin frederico gabriel gabriela genilson genivaldo george geovane geraldo gerson gilberto gildo gilmar gilson giovana giovanni gisele givanildo glauber gleison guilherme gustavo heitor helder helena helio henrique herbert hugo humberto igor ingrid isaac isabel isabela isaias ismael israel italo ivan ivanildo ivo izabel jackson jacqueline jadson jailson jaime jair jairo james janaina jaqueline jean jeferson jefferson jessica joana joao joaquim joel john johnny jonas jonatas jonathan jorge jose josemar josenildo josiane josias josue juan julia juliana juliano julio junia karen karina karla katia kelly kevin kleber laercio larissa laura lauro leandro leila leonardo leonidas leticia levi lidia ligia lilian liliane lindomar lorena luan luana lucas lucia luciana luciano lucio luis luisa luiz luiza magno maicon manoel manuel marcela marcelo marcia marcio marco marcos mark maria mariana marilia marina mario maristela marlon marta mateus matheus mauricio mauro max maxwell maykon michael michel michele miguel milena milton miriam moises monica murilo natalia natanael nathalia nelson nilson nilton odair olavo orlando oscar osmar osvaldo otavio pablo patricia patrick paula paulo pedro peter priscila rafael rafaela railson raimundo ramon raphael raquel raul reginaldo regis reinaldo renan renata renato ricardo rita robert roberta roberto robson rodolfo rodrigo rogerio romario romulo ronaldo ronald ronan roney rosana rosangela roseli rubens rui ruan sabrina samanta samara samuel sandra sandro sara saulo sebastiao sergio severino sheila sidnei sidney silas silvana silvia silvio simone solange sonia stefany stephany suelen suzana tais tales tania tarcisio tatiana tatiane thais thales thiago tiago tatiele uelinton ubiratan vagner valdemir valdir valeria valmir valter vanderlei vanderson vanessa vera veronica victor victoria vinicius vitor vitoria vivian viviane wagner walace waldir wallace walter wanderley wanderson washington welington wellington wendel wesley william willian wilson yago yasmin yuri'.split(' '));
+const PARTN=/^(?:de|da|do|dos|das|e)$/i,SOBREN=new Set('silva santos souza sousa oliveira pereira ferreira alves lima gomes ribeiro carvalho araujo barbosa rocha dias nunes mendes cardoso teixeira moreira correa correia fernandes rodrigues goncalves costa martins barros freitas pinto ramos reis moura cavalcanti campos neto filho junior sobrinho'.split(' '));
+/* corta "Fulano De Tal Beltrano Silva" em k nomes; pal = nomes cujo corte foi palpite */
+function cortaNomes(l,k){const w=l.split(' '),n=w.length,nt=(a,b)=>{const q=w.slice(a,b),m=q.filter(x=>!PARTN.test(x)).length;if(m<2||m>5||PARTN.test(q[0])||PARTN.test(q[q.length-1]))return -99;const p=nz(q[0]);let s=(PRENOMES.has(p)?4:0)-(SOBREN.has(p)?5:0)-(m>4?1:0)+(m===3||m===4?.5:0);q.slice(2).forEach(x=>{const y=nz(x);if(PRENOMES.has(y)&&!SOBREN.has(y))s-=2});return s};
+ const D=[...Array(k+1)].map(()=>Array(n+1).fill(null));D[0][0]={s:0,q:[],c:1};
+ for(let j=1;j<=k;j++)for(let b=2;b<=n;b++)for(let a=0;a<b;a++){const o=D[j-1][a];if(!o)continue;const s=nt(a,b);if(s<-50)continue;const v=o.s+s,x=D[j][b];if(!x||v>x.s)D[j][b]={s:v,q:[...o.q,w.slice(a,b).join(' ')],c:1};else if(v===x.s)x.c=0}
+ const r=D[k][n];return r?{q:r.q,s:r.s,pal:r.c&&r.q.slice(1).every(x=>PRENOMES.has(nz(x.split(' ')[0])))?[]:r.q}:null}
+function colBloco(b,N){/* b = texto depois da numeração */
+ const nomes=[],emp=[],J=[];let fimN=false,duv=false,pos=false;
+ /* empresa quebrada em duas linhas (Equinor / Brasil) volta a ser uma só */
+ b.split('\n').forEach(l=>{l=l.trim();const p=J[J.length-1],c=p&&l&&findCo(p+' '+l);if(c&&c.i<p.length&&c.i+c.len>p.length+1)J[J.length-1]=p+' '+l;else J.push(l)});
+ for(let l of J){if(pos&&emp.length>=N||/^(?:From|To|Weight|Luggage|Employee)\b/.test(l)&&emp.length)break;
+  while((l=l.trim())){if(emp.length>=N)break;
+   const mk=l.match(/\b(?:Company|Position|Document|Name)\b/),c=findCo(l);let i=Math.min(mk?mk.index:1e9,c?c.i:1e9),s=(i>1e8?l:l.slice(0,i)).trim();
+   if(s){if(!fimN&&/^[A-Za-zÀ-ÿ'’.\- ]+$/.test(s)&&(s.includes(' ')||nomes.length&&!emp.length)){if(!s.includes(' ')||nomes.length&&PARTN.test(nomes[nomes.length-1].split(' ').pop()))nomes[nomes.length-1]+=' '+s;else nomes.push(s)}
+    else if(/[A-Za-z]/.test(s)&&(nomes.length||fimN)&&!pos){emp.push('');duv=true}}
+   if(i>1e8)break;
+   if(mk&&mk.index===i){if(mk[0]==='Position'||mk[0]==='Document'){if(nomes.length)fimN=true;if(emp.length)pos=true}l=l.slice(i+mk[0].length)}
+   else{emp.push(c.name);if(nomes.length>=N)fimN=true;l=l.slice(i+c.len)}
+   if(pos&&emp.length<N&&duv)break}
+  if(nomes.length>=N&&emp.length)fimN=true}
+ return {nomes,emp:emp.slice(0,N),duv}}
+function colSec(s){
+ s=s.split(/Total \(Pax/i)[0].replace(/^.*\b(?:FLIGHT NUMBER|PREFIX)\b.*(?:\n(?:[A-Z]+_\d.*|\d{3} - .*|P[RS]-[A-Z]{3}))?$/gm,'').replace(/ETD \/ ETA\s+\d\d:\d\d \/ \d\d:\d\d/g,'').replace(/\b(?:CO-)?PILOT[ \n](?:A DEFINIR)?/g,'\n');
+ const P=[],av=[];let prox=1;
+ for(const g of s.split(/N[ºo°](?=\s)/).slice(1)){
+  const ms=[...g.matchAll(/(?:^|\s)(\d{1,2})(?=\s)/g)];let a=-1,z=-1,n=prox;
+  for(const m of ms){if(+m[1]!==n){if(a<0)continue;break}if(a>=0&&g.slice(z,m.index).trim())break;if(a<0)a=m.index;z=m.index+m[0].length;n++}
+  if(a<0)continue;const N=n-prox,b=g.slice(z),o=colBloco(b,N);let L=o.nomes,falta=N-L.length,palpite=[];
+  if(falta>0){/* nomes colados: escolhe onde cortar */
+   const op=(i,f)=>{if(i===L.length)return f?null:{s:0,q:[],pal:[]};let m=null;for(let e=0;e<=f;e++){const c=e?cortaNomes(L[i],e+1):{q:[L[i]],s:cortaNomes(L[i],1)?.s||0,pal:[]},r=c&&op(i+1,f-e);if(r){const v={s:c.s+r.s,q:[...c.q,...r.q],pal:[...c.pal,...r.pal]};if(!m||v.s>m.s)m=v}}return m},r=op(0,falta);
+   if(r){L=r.q;palpite=r.pal}}
+  const dc=b.match(/\*{3}\.\*{3}\.\d{3}-\d{2}|\*{3,}[0-9A-Z]{3,}|\b\d{3}\.\d{3}\.\d{3}-\d{2}\b|\b(?=(?:[A-Z]*\d){6})[A-Z0-9]{8,15}\b/g)||[];
+  if(L.length!==N)av.push('li '+L.length+' nomes, mas o manifesto tem '+N+(N>1?' (nº '+prox+' a '+(n-1)+')':''));
+  else if(palpite.length)av.push('nomes vieram colados e separei por palpite: '+palpite.map(T).join(' / '));
+  const eok=o.emp.length===N&&!o.duv,cut=o.emp.indexOf('')<0?o.emp.length:o.emp.indexOf('');
+  if(!eok)av.push('não consegui ligar todas as empresas');
+  L.forEach((x,i)=>P.push({n:T(x),e:L.length===N&&(eok||o.duv&&i<cut)&&o.emp[i]||'Empresa não informada',c:'',...(dc.length===N&&L.length===N?{d:docKey(dc[i])}:{})}));
+  prox=n}
+ return {P,av:[...new Set(av)]}}
+/* Trechos da cópia em colunas. Com escala em outra unidade, a cópia não diz quem desce onde: quem chega à nossa unidade e não segue é Ida;
+   quem sai dela e não estava a bordo é Retorno. */
+function eqCol(t,hs,US,al){
+ const S=hs.map((h,i)=>({a:h[1].trim(),z:h[2].trim(),t:t.slice(h.index+h[0].length,i+1<hs.length?hs[i+1].index:t.length)}));
+ if(!S.some(x=>/^\s*Passengers\s+N[ºo°]\s/i.test(x.t)&&!/^\s*Passengers\s+N[ºo°]\s+Name\s+Company\s+Position\s+Document/i.test(x.t)))return null;
+ S.forEach(x=>Object.assign(x,colSec(x.t)));
+ const ch=S.find(x=>US.test(x.z)),sai=S.find(x=>US.test(x.a));if(!ch&&!sai)return null;
+ const kk=p=>p.d||nz(p.n),tem=(x,p)=>x&&x.P.some(q=>kk(q)===kk(p)||nz(q.n)===nz(p.n)),ida=ch?ch.P.filter(p=>!tem(sai,p)):[],ret=sai?sai.P.filter(p=>!tem(ch,p)):[];
+ [[ch,'Ida'],[sai,'Retorno']].forEach(([x,r])=>{if(!x)al.push(r+': trecho não encontrado, o manifesto pode estar cortado.');else{x.av.forEach(a=>al.push(r+': '+a+'. Confira a lista.'));if(!/Total \(Pax/i.test(x.t))al.push('Manifesto parece cortado no trecho de '+r+': pode faltar passageiro.')}});
+ al.push('Manifesto veio em colunas: nome e empresa foram ligados pela ordem. Confira. A cópia feita no Drive, com Selecionar tudo, é lida com mais certeza.');
+ const f=[...new Set([].concat(...S.map(x=>x.P)).filter(p=>!ida.some(q=>nz(q.n)===nz(p.n))&&!ret.some(q=>nz(q.n)===nz(p.n))).map(p=>nz(p.n)))];
+ if(f.length)al.push('Passageiros de outra unidade que ficaram fora da lista: '+f.length+'.');
+ return [ida,ret]}
 function eqto(t,al){const HD=/^[ \t]*([^>\n]+?)\s*>\s*([^>\n]+?)(?=\s+Passengers|[ \t]*$)/gim,hs=[...t.matchAll(HD)],US=/bacalhau|mv27|caraguatatuba/i,BS=/^(?:SBJR|JPA|JACAREPAGU)/i,out=[[],[]],fora=[new Set(),new Set()];let sec=[t,''];
+const cl=eqCol(t,hs,US,al);if(cl)return cl;
 if(hs.length>=2){sec=['',''];hs.forEach((h,i)=>{const b=t.slice(h.index+h[0].length,i+1<hs.length?hs[i+1].index:t.length),a=h[1].trim(),z=h[2].trim();if(BS.test(a)&&!sec[0]){sec[0]=b;if(!/Total \(Pax/i.test(b))al.push('Manifesto parece cortado na Ida: pode faltar passageiro. Confira.')}else if(BS.test(z)&&!BS.test(a)&&!sec[1]){sec[1]=b;if(!/Total \(Pax/i.test(b))al.push('Manifesto parece cortado no Retorno: pode faltar passageiro Modec. Confira antes de enviar.')}});if(!sec[1])al.push('Trecho de retorno não encontrado: o manifesto pode estar cortado.')}
- sec.forEach((s,k)=>{if(!s)return;s=s.split(/\n\s*(?:Cargo|Carga)\b/i)[0].replace(/N[ºo] (?:Name|Nome) [\s\S]*?(?:Luggage|Bagagem)\s*\(Kg\)/gi,' ');
+ sec.forEach((s,k)=>{if(!s)return;s=s.split(/\n\s*(?:Cargo|Carga)(?=\s*(?:\n|N[ºo°]|Item\b|$))|Total \(Pax/i)[0].replace(/N[ºo] (?:Name|Nome) [\s\S]*?(?:Luggage|Bagagem)\s*\(Kg\)/gi,' ');
   const rows=eqRows(s,al,k?'Retorno':'Ida');
   if(rows.length){rows.forEach(y=>{if(hs.length>=2&&!US.test(y.tl)){fora[k].add(y.d||nz(y.z));return}const z=y.z.replace(/\s*\n\s*/g,' ').trim(),m=findCo(z);let nome=z,emp='',cg='';if(m){nome=z.slice(0,m.i).trim();emp=m.name;cg=z.slice(m.i+m.len).trim()}else al.push('Empresa não reconhecida (adicione na lista EMPRESAS do código): '+z.slice(0,70));out[k].push(Object.assign({n:T(nome),e:emp||'Empresa não informada',c:cg},y.d?{d:y.d}:{}))});return}
   const nn=[...s.matchAll(/(?:Name|Nome)[^\n]*?((?:\d+ )+\d+)/g)];if(!nn.length)return;const N=+nn[0][1].trim().split(' ').pop();
@@ -1234,7 +1303,7 @@ function coAll(l){const o=[];let f=0,m;while((m=findCo(l,f))){o.push(m);f=m.i+m.
    unidade, companhia, passageiros de ida e de retorno, Troca sugerida e alertas. Devolve {m, ida, ret, al, man}. ══ */
 function parse(txt,chg){
  const m={cia:'',ciaSrc:'',prefix:'',unit:'',date:'',etd:'',eta:'',atend:'',tipo:''},al=[];let ida=[],ret=[];
- const t=txt.replace(/\r/g,'');
+ const t=arruma(txt.replace(/\r\n?/g,'\n'));
  let a=((t.match(/(?:FLIGHT NUMBER|N[ÚU]MERO DO VOO)\s*\n?\s*([^\n]+)/i)||[])[1]||'').trim();
  if(!a){a=(t.match(/ATENDIMENTO:\s*(\d+)/i)||[])[1];if(a)a=a.replace(/^0+/,'')}
  if(!a&&/\bSPOT\b/.test(t))a='SPOT';m.atend=(a||'').replace(CPFX,'').trim();
@@ -1420,7 +1489,7 @@ r.onend=()=>{if(!on){put('');fim();return}if(++vazio>3){toast('Não ouvi nada. D
 r.start()};
 REC={stop(){on=false;try{r.stop()}catch(e){}}};btn.textContent='⏹ Parar';
 try{ini()}catch(e){REC=null;btn.textContent=lab;toast('Ditado indisponível neste navegador.')}}
-function go(){const t=$('#mt').value;if(!t.trim())return;if(!ID)newId();const pre=S&&S.mg?S.mg:MGA&&MGA===ID&&S&&S.ok&&S.m?JSON.stringify(S):'';S=parse(t,$('#ch').value);if(/VOO DE TREINO/.test(t))S.ex=1;[...S.ida,...S.ret].forEach(applyPM);const tr=$('#ch').value.match(/\b(\d{1,2})\s*x\s*(\d{1,2})\b/i);if(tr)S.man.troca=S.man.trocaTx=tr[1].padStart(2,'0')+'x'+tr[2].padStart(2,'0');S.tab='ck';S.ok=false;if(pre)mgJunta(pre);else S.dup=mgAcha();save();rev()}
+function go(){const t=$('#mt').value;if(!t.trim())return;const vs=PDFX.split(t);if(vs.length>1&&$('#pdfst')){PDFX.parts=vs;PDFX.cola=1;pdfPicker();$('#pdfst').scrollIntoView({block:'center'});return}if(!ID)newId();const pre=S&&S.mg?S.mg:MGA&&MGA===ID&&S&&S.ok&&S.m?JSON.stringify(S):'';S=parse(t,$('#ch').value);if(/VOO DE TREINO/.test(t))S.ex=1;[...S.ida,...S.ret].forEach(applyPM);const tr=$('#ch').value.match(/\b(\d{1,2})\s*x\s*(\d{1,2})\b/i);if(tr)S.man.troca=S.man.trocaTx=tr[1].padStart(2,'0')+'x'+tr[2].padStart(2,'0');S.tab='ck';S.ok=false;if(pre)mgJunta(pre);else S.dup=mgAcha();save();rev()}
 /* ── Manifesto que chega depois: completa o voo que já existe (assumido na programação ou aberto à mão), sem recomeçar nem duplicar.
    S.mg = cópia do voo antes de juntar (para cancelar) · S.mgN = ainda falta escolher Ida/Retorno · S.dup = voo parecido já salvo. ── */
 function mgJunta(pre){if(S.m.dir==='?'){S.mg=pre;S.mgN=1;return}const o=JSON.parse(pre),ex=S.ex;delete o.mg;delete o.mgN;delete o.dup;S=VOPSProgramacao.juntar(o,S);if(ex)S.ex=1;S.mg=pre;S.ok=false;S.tab='ck'}
@@ -1759,10 +1828,28 @@ function cards(){const loc=S.lb||lc(S.m),PN=window.PN||[];return S.cars.map((c,c
    cards() cartões por carro, Chegou/Dispensou, mensagem ao motorista · rp() monta o relatório oficial · md() desenha a aba. ══ */
 /* Primeira linha do texto: a frase que o Caio definiu. Os emojis são os que a pessoa escolheu (vops-texto.js). */
 const linhaPouso=()=>{const m=S.m||{},u=m.unit||Object.keys(UN).find(k=>UN[k][1]===S.fu);return VOPSTexto.pouso(u?unNome(u):S.fu||'',m.prefix,pouso())},TXBT='<button type="button" style="margin-top:6px" data-tx-abrir>Trocar emojis</button>';
+/* Texto colado (de um colega ou de outra ferramenta) reescrito no padrão da pessoa. Sai da mesma leitura que monta a imagem; o que não foi entendido vai no aviso. */
+function rpManualMeu(){
+ const r=rpManualLido(),d=r.data,V=d.vehicles,sem=v=>/^sem n/i.test(v.number),u=S.m&&S.m.unit||Object.keys(UN).find(k=>UN[k][1]===S.fu),av=[];
+ const pouso1=VOPSTexto.pouso(u?unNome(u):S.fu||'',d.prefix||'[prefixo]',d.arrivalTime||'[hora]'),hotel=S.tr||d.hotelReturn;
+ if(r.unread.length)av.push('Não entendi e ficou de fora: '+r.unread.join(' · '));
+ if(!hotel&&!d.prefix)av.push('Falta a matrícula da aeronave.');if(!hotel&&!d.arrivalTime)av.push('Falta o horário do pouso.');
+ const sd=V.flatMap(v=>v.groups.filter(g=>!g.destination).flatMap(g=>g.passengers.map(p=>p.name)));if(sd.length)av.push('Sem destino: '+sd.join(', '));
+ if(d.noDisembark)return {av,t:VOPSTexto.montar({abertura:[pouso1,'',VOPSDesembarqueImagem.SEM_DESEMBARQUE,'']})};
+ if(!V.length)return {av,t:''};
+ const pd=d.pendingPassengers||[];
+ return {av,t:VOPSTexto.montar({abertura:hotel?[...(u?[`Voo ${unNome(u)}${S.tr?' transferido':''}`]:[]),'Informações de retorno para hotelaria Modec:','']:[pouso1,'','Informações de desembarque Modec:',''],
+  carros:V.map(v=>({n:sem(v)?(V.length===1?'':'sem número'):v.number,grupos:v.groups.map(g=>({d:g.destination,p:g.passengers.map(p=>({n:p.name,s:/dispens/i.test(p.status)?2:0}))}))})),semOS:pd.length>1?pd.slice(0,-1).join(', ')+' e '+pd.slice(-1):pd[0]||''})};
+}
+function rpManualPainel(){
+ const meu=VOPSTexto.colado()==='meu',x=meu&&window.VOPSDesembarqueImagem?rpManualMeu():null,ok=x&&x.t;window.RP=ok?x.t:String(S.rpManualTx);
+ return `<div class="cd" id="rp-manual-painel"><b>Desembarque completo · texto manual</b><div class="des-sn" role="group" aria-label="Como mostrar o texto" style="margin:10px 0"><button class="${meu?'':'on'}" aria-pressed="${!meu}" onclick="rpManualModo('original')">Como foi colado</button><button class="${meu?'on':''}" aria-pressed="${meu}" onclick="rpManualModo('meu')">No meu padrão</button></div>${meu&&!ok?'<div class="w">Não consegui ler carros e nomes neste texto. Ele continua como foi colado.</div>':ok?x.av.map(a=>`<div class="w">${E(a)}</div>`).join(''):''}<pre id="rp-manual-preview">${E(window.RP)}</pre><div class="row"><button class="p" onclick="cpy(window.RP)">📋 Copiar desembarque completo</button><button onclick="wa(window.RP)">Compartilhar texto</button><button type="button" data-tx-abrir="colado">Trocar emojis</button><button onclick="rpManualOff()">Voltar ao relatório automático</button></div><div class="sm" style="margin-top:8px">A imagem não muda. Sua escolha fica salva na sua conta.</div></div>`;
+}
+function rpManualModo(v){VOPSTexto.colado(v);rpManualPinta()}
+function rpManualPinta(){const p=document.getElementById('rp-manual-painel');if(p)p.outerHTML=rpManualPainel()}
 function rpManualTextPanel(){
  if(S.rpManualActive&&String(S.rpManualTx||'').trim()){
-  window.RP=String(S.rpManualTx);
-  return `<div class="cd"><b>Desembarque completo · texto manual</b><div class="sm">Relatório preservado exatamente como foi colado. A imagem é montada separadamente a partir das informações identificadas.</div><pre id="rp-manual-preview">${E(window.RP)}</pre><div class="row"><button class="p" onclick="cpy(window.RP)">📋 Copiar desembarque completo</button><button onclick="wa(window.RP)">Compartilhar texto</button><button onclick="rpManualOff()">Voltar ao relatório automático</button></div></div>`;
+  return rpManualPainel();
  }
  const m=S.m||{},C=S.cars||[];
  if(!C.length)return '';
@@ -1925,7 +2012,7 @@ async function carregarApiVDrops(){
  if(window.__vopsVDropsLoading)return window.__vopsVDropsLoading;
  window.__vopsVDropsLoading=new Promise((resolve,reject)=>{
   const base=new URL('./',location.href);
-  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.77.0');src.searchParams.set('retry',String(Date.now()));
+  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.80.0');src.searchParams.set('retry',String(Date.now()));
   const script=document.createElement('script');script.src=src.href;script.async=true;
   window.VOPSDiagnostics?.log('INFO','V-DROPS','Tentando carregar o módulo de integração.',{file:src.pathname});
   script.onload=()=>{if(window.VDrops&&typeof window.VDrops.sendImage==='function'){window.VOPSDiagnostics?.log('SUCCESS','V-DROPS','Módulo carregado sob demanda.',{version:window.VDrops.version||'unknown'});resolve(window.VDrops)}else{const error='O arquivo v-drops.js foi carregado, mas não registrou a API. Verifique se o arquivo corresponde à versão do index.html.';window.VOPSDiagnostics?.log('ERROR','V-DROPS',error,{file:src.pathname});reject(new Error(error))}};
@@ -1976,7 +2063,7 @@ function rpManualResumo(){
  if(d.hotelReturn&&!S.tr)av.push(E(r.errors[0]));
  return (P.length?`<b>Entendi: ${q(V.length,'carro','carros')} e ${q(P.length,'passageiro','passageiros')}${di.length?', '+q(di.length,'dispensou','dispensaram')+' o carro':''}.</b>`:'')+av.map(x=>`<div class="w">${x}</div>`).join('')}
 function rpManualBox(){return fold('Já tenho o desembarque completo pronto? Colar aqui',`<div class="sm">Cole o desembarque inteiro, do jeito que você escreve. O V-OPS lê os carros, os nomes e os destinos para montar a imagem, e mostra abaixo o que entendeu. O seu texto fica como está.</div><textarea id="rp-manual-input" rows="8" aria-label="Cole o relatório completo do desembarque" style="min-height:180px" placeholder="Cole aqui o relatório completo, incluindo todos os carros, passageiros e destinos..." oninput="rpManualInput(this)">${E(S.rpManualTx||'')}</textarea><div id="rp-manual-lido" aria-live="polite">${rpManualResumo()}</div><div class="sm" id="rp-manual-state" aria-live="polite">${S.rpManualActive?'Este texto está sendo usado no relatório completo.':'O relatório automático continua ativo até você escolher usar este texto.'}</div><div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="p" onclick="rpManualUse()">${S.rpManualActive?'Atualizar relatório com este texto':'Usar este texto no relatório'}</button>${S.rpManualActive?'<button onclick="rpManualOff()">Voltar ao relatório automático</button>':''}<button onclick="rpManualClear()">Limpar texto</button></div>`,0)}
-function rpManualInput(el){S.rpManualTx=String(el.value||'');S.vopsVisualEdit=null;save();const li=document.getElementById('rp-manual-lido');if(li)li.innerHTML=rpManualResumo();if(S.rpManualActive){window.RP=S.rpManualTx;const p=document.getElementById('rp-manual-preview');if(p)p.textContent=window.RP;if(window.VOPSDesembarquePreview&&window.VOPSDesembarquePreview.url)URL.revokeObjectURL(window.VOPSDesembarquePreview.url);window.VOPSDesembarquePreview=null;const card=document.getElementById('vops-disemb-image-card');if(card)card.remove()}}
+function rpManualInput(el){S.rpManualTx=String(el.value||'');S.vopsVisualEdit=null;save();const li=document.getElementById('rp-manual-lido');if(li)li.innerHTML=rpManualResumo();if(S.rpManualActive){window.RP=S.rpManualTx;rpManualPinta();if(window.VOPSDesembarquePreview&&window.VOPSDesembarquePreview.url)URL.revokeObjectURL(window.VOPSDesembarquePreview.url);window.VOPSDesembarquePreview=null;const card=document.getElementById('vops-disemb-image-card');if(card)card.remove()}}
 function rpManualUse(){S.vopsVisualEdit=null;if(!String(S.rpManualTx||'').trim()){toast('Cole o desembarque completo antes de aplicar.');return}
  if(!S.free&&!S.tr&&window.VOPSDesembarqueImagem&&rpManualLido().data.noDisembark){const s=S,a=[S.desModec,S.rpManualActive];S.rpManualActive=0;S.desModec='nao';save();md();
   undoBar('Sem desembarque MODEC: a resposta do voo mudou para Não',()=>{if(S!==s)return;[S.desModec,S.rpManualActive]=a;if(a[0]===undefined)delete S.desModec;save();md()});return}
@@ -2064,7 +2151,7 @@ if(SYNC_URL){setTimeout(syncNow,1200);setInterval(()=>{if(document.visibilitySta
 /* ══ COMPARTILHAR: abre a folha de compartilhamento do aparelho com o texto pronto ══ */
 async function wa(t){t=String(t||'');try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}cpy(t);toast('Compartilhar indisponível aqui. Texto copiado.')}
 /* ══ APP INSTALÁVEL / OFFLINE (PWA): só funciona quando a página está num endereço https (GitHub Pages). ══ */
-try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js?v=4.77.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js?v=4.80.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
 /* ══ SEÇÃO 22 · V-OPS 1.1 · CAMADA VISUAL (menu, cabeçalho, ícones e telas de apoio)
    SÓ apresentação e navegação. Chama funções que já existiam (lista, rst, tab, novo, freeMd, freeLo, rev, theme,
    syncCard, learnedCard). NÃO toca em leitura de manifesto, check-in, status, desembarque, regras, cálculos,
@@ -2587,14 +2674,14 @@ function pdfFill(text,pages,n){const mt=$('#mt');if(!mt)return;
  pdfMsg('ok','PDF lido ('+pages+(pages===1?' página':' páginas')+'). O texto está no campo 1: confira e toque em Ler manifesto. A tela de conferência mostra o que o V-OPS entendeu.'+(n>1?' Só o primeiro arquivo foi usado.':''));
  try{mt.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}}
 /* PDF com mais de um manifesto (ex.: dois voos no mesmo arquivo): o leitor atual lê um voo por vez, então o usuário escolhe qual. */
-PDFX.split=t=>{const ix=[...t.matchAll(/^[ \t]*FLIGHT MANIFEST[ \t]*$/gim)].map(m=>m.index);if(ix.length<2)return [t];
+PDFX.split=t=>{const ix=[...t.matchAll(/FLIGHT\s+MANIFEST\b/g)].map(m=>m.index);if(ix.length<2)return [t];
  const ps=ix.map((a,i)=>t.slice(a,ix[i+1]??t.length).trim()).filter(x=>/Passengers/i.test(x));return ps.length>1?ps:[t]};
 function pdfPicker(){const st=$('#pdfst');if(!st)return;st.innerHTML='';const d=document.createElement('div');d.className='sm';d.style.marginTop='10px';
- d.textContent='Este PDF tem '+PDFX.parts.length+' manifestos (voos). O V-OPS lê um voo por vez. Escolha qual ler agora:';st.appendChild(d);
+ d.textContent=(PDFX.cola?'O texto colado':'Este PDF')+' tem '+PDFX.parts.length+' manifestos (voos). O V-OPS lê um voo por vez. Escolha qual ler agora:';st.appendChild(d);
  PDFX.parts.forEach((x,i)=>{const fn=((x.match(/FLIGHT NUMBER\s*\n?\s*([^\n]+)/i)||[])[1]||'').trim(),pf=(x.match(/\bP[RS]-[A-Z]{3}\b/)||[])[0]||'',et=(x.match(/ETD\s*\/\s*ETA\s*\n?\s*(\d{2}:\d{2})/i)||[])[1]||'';
   const b=document.createElement('button');b.style.cssText='width:100%;margin-top:8px';b.onclick=()=>pdfUse(i);b.innerHTML=IC('file');
   const sp=document.createElement('span');sp.textContent='Voo '+(i+1)+(fn?' · '+fn:'')+(pf?' · '+pf:'')+(et?' · '+et:'');b.appendChild(sp);st.appendChild(b)})}
-function pdfUse(i){const x=PDFX.parts&&PDFX.parts[i];if(x)pdfFill(x,PDFX.pages,PDFX.n)}
+function pdfUse(i){const x=PDFX.parts&&PDFX.parts[i];if(x&&PDFX.cola){$('#mt').value=x;go();return}if(x)pdfFill(x,PDFX.pages,PDFX.n)}
 function pdfPick(){if(PDFX.busy)return;const i=$('#pdfin');if(i)i.click()}
 function pdfSel(inp){const f=inp.files&&inp.files[0];const n=inp.files?inp.files.length:0;inp.value='';if(f)pdfImport(f,n)}
 async function pdfImport(file,n){
@@ -2609,7 +2696,7 @@ async function pdfImport(file,n){
   const r=await PDFX.extract(buf);
   if(r.text.replace(/\s/g,'').length<30){pdfMsg('err','Este PDF não tem texto selecionável (parece ser imagem ou digitalização). Esta versão não faz OCR, então nada foi lido. Cole o texto do manifesto no campo 1.');return}
   const ps=PDFX.split(r.text);
-  if(ps.length>1){PDFX.parts=ps;PDFX.pages=r.pages;PDFX.n=n;pdfPicker();return}
+  if(ps.length>1){PDFX.cola=0;PDFX.parts=ps;PDFX.pages=r.pages;PDFX.n=n;pdfPicker();return}
   pdfFill(r.text,r.pages,n)
  }catch(e){
   const nm=e&&e.name;

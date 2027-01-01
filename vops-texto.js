@@ -28,22 +28,33 @@
     var r = { em: Number(o.em) }, v;
     ITENS.forEach(function (i) { v = emoji(o[i[0]]); if (v != null && v !== PADRAO[i[0]]) r[i[0]] = v; });
     var x = Object.assign({}, PADRAO, r); if (x.pax && x.pax === x.dest) { delete r.pax; delete r.dest; }
+    if (o.colado === 'meu' || o.colado === 'original') r.colado = o.colado;
     return r;
   }
   function salvo() { try { return limpa(JSON.parse(root.localStorage.getItem(KEY) || 'null')); } catch (e) { return null; } }
-  function atual() { var r = Object.assign({}, PADRAO, salvo()); delete r.em; return r; }
+  function atual() { var r = Object.assign({}, PADRAO, salvo()); delete r.em; delete r.colado; return r; }
+  function mudado() { var s = salvo() || {}; return ITENS.some(function (i) { return i[0] in s; }); }
+  /* Desembarque colado: 'meu' (reescrito no padrão da pessoa) ou 'original'. Quem já escolheu emojis começa no próprio padrão. */
+  function colado(v) { if (v) grava(Object.assign(atual(), { colado: v })); return (salvo() || {}).colado || (mudado() ? 'meu' : 'original'); }
   function grava(o) {
+    if (!o.colado && (salvo() || {}).colado) o.colado = salvo().colado;
     o.em = Math.max(Date.now(), ((salvo() || {}).em || 0) + 1);
     try { root.localStorage.setItem(KEY, JSON.stringify(limpa(o))); return true; } catch (e) { erro = 'Não foi possível salvar neste aparelho.'; return false; }
   }
 
   var junta = function (e, t) { return e ? e + ' ' + t : t; };
-  /* v = { abertura: [linhas], carros: [{ n, p: [{ n, d, s }] }], semOS: 'nomes' } */
+  /* v = { abertura: [linhas], carros: [{ n, p: [{ n, d, s }] }], semOS: 'nomes' }
+     Carro com grupos: [{ d, p }] escreve cada destino logo depois dos nomes dele. Carro com n vazio sai sem a linha do carro. */
   function montar(v, e) {
     e = e || atual(); var L = v.abertura.slice();
     (v.carros || []).forEach(function (c) {
-      L.push(junta(e.carro, c.n === 'sem número' ? 'Carro sem número' : 'Carro ' + c.n));
-      (c.p || []).forEach(function (p) { if (p.n) L.push(junta(e.pax, p.n + (p.s == 2 ? ' — Dispensou o carro' : ''))); });
+      var nome = function (p) { if (p.n) L.push(junta(e.pax, p.n + (p.s == 2 ? ' — Dispensou o carro' : ''))); };
+      if (c.n !== '' || !c.grupos) L.push(junta(e.carro, /^(uber|t[aá]xi|van|micro|[oô]nibus)/i.test(c.n) ? c.n : 'Carro ' + c.n));
+      if (c.grupos) {   /* sem destino vai por último: antes, os nomes ficariam com o destino do grupo seguinte ao colar de volta */
+        c.grupos.slice().sort(function (a, b) { return !a.d - !b.d; }).forEach(function (g) { g.p.forEach(nome); if (g.d) L.push((e.dest || 'Destino:') + ' ' + g.d); });
+        L.push(''); return;
+      }
+      (c.p || []).forEach(nome);
       var d = (c.p || []).map(function (p) { return p.d; }).filter(Boolean);
       L.push((e.dest || 'Destino:') + ' ' + d.filter(function (x, i) { return d.indexOf(x) === i; }).join(' / '), '');
     });
@@ -65,7 +76,7 @@
         return '<button type="button" data-tx="' + k + '" data-v="' + esc(x) + '" aria-pressed="' + (a[k] === x) + '" class="' + (a[k] === x ? 'on' : '') + '" aria-label="' + (x ? esc(x) : 'Sem emoji') + '">' + (x ? esc(x) : 'Sem') + '</button>';
       }).join('') + '<input data-tx="' + k + '" class="' + (fora ? 'on' : '') + '" value="' + (fora ? esc(a[k]) : '') + '" placeholder="Outro" maxlength="24" autocomplete="off" aria-label="Outro emoji para ' + i[1].toLowerCase() + '"></div></div>';
     }).join('') + '<div class="tx-e" role="alert">' + esc(erro) + '</div><div class="sm">Exemplo de como fica:</div><pre class="tx-p">' + esc(exemplo()) + '</pre>' +
-      '<button type="button" data-tx-padrao' + (Object.keys(salvo() || {}).length > 1 ? '' : ' disabled') + '>Voltar ao padrão</button>';
+      '<button type="button" data-tx-padrao' + (mudado() ? '' : ' disabled') + '>Voltar ao padrão</button>';
   }
   function pinta() { if (DOC) DOC.querySelectorAll('.tx-c').forEach(function (c) { c.innerHTML = miolo(); }); if (typeof root.blkPinta === 'function') root.blkPinta(); }
   function escolhe(k, v) {
@@ -89,11 +100,11 @@
       var b = ev.target.closest && ev.target.closest('button'); if (!b) return;
       if (b.dataset.tx) { var k = b.dataset.tx, v = b.dataset.v, c = b.closest('.tx-c'); escolhe(k, v); var n = c && Array.from(c.querySelectorAll('button[data-tx="' + k + '"]')).find(function (x) { return x.dataset.v === v; }); if (n) n.focus(); }
       else if ('txPadrao' in b.dataset) { erro = ''; grava({}); pinta(); noVoo(); }
-      else if ('txAbrir' in b.dataset) abrir();
+      else if ('txAbrir' in b.dataset) { if (b.dataset.txAbrir === 'colado' && colado() !== 'meu') { colado('meu'); noVoo(); } abrir(); }
       else if ('txOk' in b.dataset) b.closest('.vops-ov').remove();
     });
     DOC.addEventListener('change', function (ev) { var i = ev.target; if (i.matches && i.matches('input[data-tx]')) { if (i.value.trim()) escolhe(i.dataset.tx, i.value); else pinta(); } });
   }
-  root.VOPSTexto = { atual: atual, limpa: limpa, emoji: emoji, montar: montar, pouso: pouso, cartao: cartao, resumo: resumo, abrir: abrir, pinta: pinta, KEY: KEY };
+  root.VOPSTexto = { atual: atual, colado: colado, limpa: limpa, emoji: emoji, montar: montar, pouso: pouso, cartao: cartao, resumo: resumo, abrir: abrir, pinta: pinta, KEY: KEY };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.VOPSTexto;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.77.0)
+# V-OPS · Estado da implementação (4.80.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -84,6 +84,14 @@ Validado só no Chromium. Edge, Firefox, Safari e celulares reais não foram tes
 - Número pulado ou ilegível vira aviso. Passageiros de outra unidade no mesmo voo ficam fora e são contados no aviso.
 - Amostras com nomes fictícios: `tests/manifestos/s12` a `s14`.
 
+### Cópia feita no Drive e no Xodo (4.77.0)
+- `arruma()` limpa a cópia antes de ler: espaço inseparável, tabulação, acento separado, linha de passageiro quebrada no meio e texto sem quebra de linha. Só em manifesto da Petrobras, Equinor e TotalEnergies.
+- A lista de passageiros termina em "Total (Pax + Lug)": os itens de carga do fim do PDF não viram mais passageiros.
+- `eqCol()` / `colSec()`: cópia em colunas (Xodo). Liga nome, empresa e documento pela ordem, só quando a quantidade bate; senão deixa em branco e avisa. Nome colado no seguinte é separado por `PRENOMES`, com aviso quando é palpite.
+- Com escala, na cópia em colunas: Ida = quem chega à unidade e não segue; Retorno = quem sai dela e não estava a bordo.
+- Dois manifestos no texto colado: pergunta qual ler, como já fazia no PDF.
+- Amostras com nomes fictícios: `s15` a `s21`; teste `tests/manifestos-copiados-4_77_0.test.py`.
+
 ## Painel de voos da Petrobras (4.44.0)
 
 - Complemento do Offvoos, por decisão do Caio: confere e acrescenta, nunca troca um dado do Offvoos. Só por copiar e colar (aba Partidas), na mesma janela do Offvoos. Fica no aparelho, na chave `vops_ptbr_v1`.
@@ -111,6 +119,7 @@ Validado só no Chromium. Edge, Firefox, Safari e celulares reais não foram tes
 - `vops-perfil.js`: cartão de perfil (capa, foto, nome, e-mail, cargo, voos de hoje). Usado em "Sua conta" e no perfil que o administrador abre tocando no nome, no menu lateral ou em Contas.
 - O nome no topo e em Contas é o de preposto. Cada conta grava o próprio em `/contas/{uid}.nome`; quem ainda não abriu a 4.74.0 segue com o nome do e-mail. Nome só sugerido (conta nova num aparelho usado) não sobe: `VOPSPreposto.daConta()`.
 - `/perfis/{uid}`: foto (JPEG 256 x 256), capa (JPEG 900 x 260 ou o nome de um desenho de `CAPAS`), cargo e endereço da foto do e-mail. Cada conta grava só o próprio; administradores leem. Exige as regras 4.74.0; sem elas o resto funciona e a troca de imagem avisa.
+- Antes de salvar (4.79.0), a pessoa ajusta a imagem: arrastar, zoom pela barra, roda do mouse ou dois dedos (`ajusta`). A capa tem sempre a proporção 900 x 260, então o que ela vê no ajuste é o que aparece em qualquer aparelho.
 - Imagem de outra conta só entra na tela por `fotoOk`, `googleOk` e `capa`.
 - No perfil, cada etiqueta abre a janela que já existia e volta ao perfil. Conta bloqueada tem "Pagou, e liberar o acesso". Testes: `perfil-4_74_0` (js e py) e `regras-4_74_0.emulador.js`.
 
@@ -217,6 +226,7 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Fica em `vops_texto` e na conta, em `/users/{uid}/meta/ajustes` (`texto`, com a hora em `em`): vale a escolha mais nova. Não muda `firestore.rules`.
 - `VOPSTexto.montar()` é o único lugar que escreve o texto automático. Para continuar legível ao colar de volta: a palavra "Carro" nunca sai, o destino fecha cada carro, nome e destino nunca usam o mesmo emoji, e destino sem emoji vira "Destino: ...". Quem lê é `parseManual` (`desembarque-imagem.js`).
 - Primeira linha: "Voo MV20 Santos Aeronave PR-XXX completou a missão e pousou no Aerojac aprox às HH:MM" (frase definida pelo dono do projeto).
+- Desembarque colado (4.78.0): o painel "texto manual" mostra "Como foi colado" ou "No meu padrão" (`rpManualMeu`, a partir da mesma leitura da imagem). A preferência fica em `vops_texto.colado` e na conta; quem já escolheu emojis começa no próprio padrão. Linha não entendida, falta de destino, de matrícula ou de horário viram aviso. O texto original (`S.rpManualTx`) nunca é alterado.
 - Teste: `tests/texto-emojis.test.py`.
 
 ## Blocos que recolhem (4.59.0)
@@ -301,7 +311,7 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - iPhone não avisa mudanças no armazenamento: o V-OPS confere ao voltar para a tela. "Voltar ao V-OPS" fecha a aba do painel quando o V-OPS está em outra.
 - Testado em Chromium imitando celular, com o painel real; falta Firefox no Android e Safari no iPhone de verdade.
 
-## 4.77.0 · Pendências no sininho
+## 4.80.0 · Pendências no sininho
 - `vops-pendencias.js`: `montar` decide os avisos (função pura); o AG21, no `index.html`, desenha. Número do sininho = avisos dos voos + pendências.
 - Avisa: V-OPS novo, Assistant e botão da Petrobras desatualizados ou que pararam de responder, Assistant não instalado, nuvem falhando há mais de 1 minuto, senha da planilha incorreta. Só para o administrador: regras do Firebase e Offvoos automático.
 - O que não dá para saber (sem internet, navegador sem scripts) nunca vira aviso. O botão da Petrobras é opcional: só avisa quem já usou. Assistant só para quem usa o V-Drops.
