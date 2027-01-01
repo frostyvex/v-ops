@@ -44,9 +44,11 @@ assert.strictEqual(window.VDrops.version, '0.1.11');
 assert(drops.includes("Object.assign({},meta||{},{source:'V-OPS',atendimentoId,unit})"), 'image identity must override optional metadata');
 assert(drops.includes("if(!atendimentoId||!unit)throw Error("), 'image transfer requires a confirmed operation identity');
 
-assert(assistant.includes('// @version      0.3.11'));
-assert(assistant.includes("const VERSION = '0.3.11'"));
+assert(assistant.includes('// @version      0.3.12'));
+assert(assistant.includes("const VERSION = '0.3.12'"));
 assert(assistant.includes('confirmando o nome pela entrada e saída do campo'), 'unmatched preposto still goes through the focus/blur confirmation');
+assert(assistant.includes('await commitTextField(mapping.label, control, value)'), 'text fields are entered and left so the form keeps the value');
+assert(assistant.includes("await commitTextField('Desembarque', desembarqueControl"), 'Desembarque is confirmed again after the image');
 assert(assistant.includes('imageUnit !== targetUnit || imageUnit !== fieldUnit'), 'image must match both package unit values');
 assert(assistant.includes('await gmDelete(IMAGE_STORE_KEY);'), 'expired image payload is cleared');
 

@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.55.1)
+# V-OPS · Estado da implementação (4.57.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -174,6 +174,13 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - BAC, MV20, MV22, MV23, MV24, MV26, MV27 e MV30 abrem pela página da lista. As outras sete abrem pelo código da lista, porque o caminho da página não está confirmado; o Assistant reconhece os dois jeitos em todas.
 - Preposto: o Assistant entra e sai do campo mesmo sem sugestão na lista de pessoas, e avisa para conferir o nome nesse caso.
 - Testado só em página simulada no Chromium; falta o formulário real e o Firefox do tablet.
+
+## Arte de desembarque v3 (4.56.0)
+- `desembarque-imagem.js`: largura fixa de 1200, altura conforme os carros (não é mais quadrada); PNG sai com o dobro da resolução e o PDF segue a proporção.
+- Todo texto é medido antes (`textWidth`, `fitSize`, `fitBlock`). Nomes têm um tamanho só na arte, de 34 a 28; abaixo disso quebram em duas linhas. Destino quebra dentro da caixa.
+- Linhas novas: `serviceLine` (atendimento, data, tipo, saída prevista) e `subtitle` (unidade), montadas em `vopsVisualLinhas` e editáveis no editor.
+- Quem está sem OS aparece na faixa amarela e entra no total, com a contagem ao lado.
+- Teste: `tests/desembarque-arte-v3.test.js`.
 
 ## Blocos que recolhem (4.57.0)
 
