@@ -105,7 +105,8 @@
     }).join('') + '</div>' : '');
     put('vsh-contas', ok ? botaoMenu(r) : '');
     put('vops-contas-cfg', cartao());
-    if (DOC.getElementById('ct-tela')) put('ct-tela', ok ? cartaoRegras() + tela(L, r) : '<div class="cd">Só o administrador vê esta tela.</div>');
+    put('vops-regras-cfg', ok ? cartaoRegras() : '');
+    if (DOC.getElementById('ct-tela')) put('ct-tela', ok ? tela(L, r) : '<div class="cd">Só o administrador vê esta tela.</div>');
   }
   function cartao() { return admin() ? '<div class="cd"><b>Contas</b><p class="sm" style="margin-top:6px">Quem já entrou, quem está online, bloqueio, mensalidade, empresa, uso e erros. Agora: ' + esc(resumo(lista()).t) + '.</p><button class="p" onclick="nav(\'contas\')">Abrir contas</button></div>' : ''; }
   /* Código da empresa na lista do primeiro acesso; fora da lista, o do próprio nome. */
@@ -208,7 +209,7 @@
   function mudaAba(a) { aba = a; pessoa = ''; if (a === 'uso' || a === 'erros') ligaUso(); pinta(); }
   function verUso(uid) { aba = 'uso'; pessoa = uid || ''; ligaUso(); pinta(); root.scrollTo(0, 0); }
 
-  function abrir() { if (aba === 'uso' || aba === 'erros') ligaUso(); root.scr('contas', '<h2>Contas</h2><div id="ct-tela"></div>'); pinta(); confereRegras(); }
+  function abrir() { if (aba === 'uso' || aba === 'erros') ligaUso(); root.scr('contas', '<h2>Contas</h2><div id="ct-tela"></div>'); pinta(); }
 
   /* ── versão das regras do Firebase ──
      As regras publicadas só deixam ler /regras/{a própria versão}: 404 = é esta que está no ar; 403 = é outra. Não precisa de conta. */

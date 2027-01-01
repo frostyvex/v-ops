@@ -99,7 +99,7 @@ Validado só no Chromium. Edge, Firefox, Safari e celulares reais não foram tes
 
 ## Versão das regras do Firebase (4.46.0)
 
-- A tela Contas mostra se as regras publicadas são as do repositório, com botão para copiar. Ao mudar `firestore.rules`, troque a versão na primeira linha e em `match /regras/{versao}`.
+- Configurações mostra, só para administrador, se as regras publicadas são as do repositório, com botão para copiar. Ao mudar `firestore.rules`, troque a versão na primeira linha e em `match /regras/{versao}`.
 - Conferir de fora, sem conta: abrir `https://firestore.googleapis.com/v1/projects/v-ops-8aa9f/databases/(default)/documents/regras/VERSAO`. Resposta 404 = publicada; 403 = não publicada.
 
 ## Primeiro acesso por empresa e equipe (4.45.0)
