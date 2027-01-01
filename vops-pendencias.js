@@ -77,14 +77,19 @@
   /* Recalcula; se mudou, atualiza o número do sininho e avisa uma vez por dia o que é novo. */
   function confere() {
     var antes = JSON.stringify(lista); lista = visiveis(montar(estado()), jget(K_FORA), hoje());
-    if (JSON.stringify(lista) === antes) return lista;
+    if (JSON.stringify(lista) === antes) { fala(); return lista; }
     if (root.VOPSSininho) root.VOPSSininho();
-    var d = jget(K_DITO), h = hoje(), n = lista.filter(function (p) { return d[p.id] !== h; });
-    if (n.length && !DOC.documentElement.hasAttribute('data-vops-gate') && !DOC.hidden) {
-      var nd = {}; lista.forEach(function (p) { nd[p.id] = h; }); jset(K_DITO, nd);
-      if (root.toast) root.toast(n.length === 1 ? n[0].t + '. Toque no sininho.' : 'Há ' + n.length + ' coisas para arrumar. Toque no sininho.');
-    }
-    return lista;
+    fala(); return lista;
+  }
+  /* Esta mensagem é a menos urgente: se outra estiver na tela, espera ela sair. */
+  var vez = 0;
+  function fala() {
+    clearTimeout(vez);
+    var d = jget(K_DITO), h = hoje(), n = lista.filter(function (p) { return d[p.id] !== h; }), t = DOC.getElementById('toast');
+    if (!n.length || !root.toast || DOC.hidden || DOC.documentElement.hasAttribute('data-vops-gate')) return;
+    if (t && +t.style.opacity) { vez = setTimeout(fala, 1000); return; }
+    var nd = {}; lista.forEach(function (p) { nd[p.id] = h; }); jset(K_DITO, nd);
+    root.toast(n.length === 1 ? n[0].t + '. Toque no sininho.' : 'Há ' + n.length + ' coisas para arrumar. Toque no sininho.');
   }
   function esc(v) { return String(v).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function html() {
