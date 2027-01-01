@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.66.0)
+# V-OPS · Estado da implementação (4.68.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -74,7 +74,7 @@ Validado só no Chromium. Edge, Firefox, Safari e celulares reais não foram tes
 - `/etiquetas/{uid}`: empresa da pessoa e quem paga (`pessoa` ou `empresa`). A mensalidade da empresa fica em `/mensalidade/emp-{código}`. Nada é bloqueado sozinho.
 - `/uso/{uid}_{aparelho}_{dia}`: resumo gravado pela própria conta (`vops-uso.js`), no máximo a cada 2 minutos e só quando muda: telas abertas, voos assumidos, aparelho, navegador, versões e até 40 erros agrupados.
 - Não vai para `/uso`: nome, telefone ou documento de passageiro, texto entre aspas, links completos e chaves. `limpa()` faz a limpeza por padrões; ao mexer nela, rode `tests/uso-4_43_0.test.js`.
-- Desde a 4.66.0, o aviso "O que o administrador vê" saiu, por decisão do dono. Fica uma linha na tela de entrada: uso, voos assumidos e erros. Se o resumo passar a levar mais do que isso, a linha tem de mudar junto. Não escrever ali que ninguém vê os voos.
+- Desde a 4.68.0, o aviso "O que o administrador vê" saiu, por decisão do dono. Fica uma linha na tela de entrada: uso, voos assumidos e erros. Se o resumo passar a levar mais do que isso, a linha tem de mudar junto. Não escrever ali que ninguém vê os voos.
 - O que passa de 30 dias é apagado quando um administrador abre Uso ou Erros.
 
 ## Leitura de manifestos (4.43.2)
@@ -241,3 +241,10 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 ## Link do Offvoos automático em dois campos (4.65.0)
 - `ScriptApp.getService().getUrl()`, usado pelo antigo `meuLink`, às vezes devolve um endereço que não abre quando é executado pelo editor do Google. O script agora mostra só a chave (`instalar` ou `minhaChave`), e o URL vem da tela Implantar.
 - O cartão tem um campo para o URL e outro para a chave. O link inteiro, com `?k=`, continua aceito. O que fica salvo não mudou (`vops_offvoos_link`).
+
+## Ver a imagem do desembarque no V-Drops e no formulário (4.67.0 · V-Drops 0.1.13 · Assistant 0.3.14)
+- O V-Drops mostra a imagem do voo num bloco que recolhe, com hora de envio, prazo e toque para ampliar. Ao abrir, ele pergunta ao Assistant (`vops-assistant-get-image`) e mostra a imagem que está mesmo guardada, só se for do voo aberto.
+- No formulário, o painel do Assistant mostra a imagem que está esperando e, depois de anexar, lê de volta o arquivo do campo de anexos e mostra esse arquivo. Desenha em canvas, sem depender de endereço de imagem.
+- Depois de anexar, a imagem continua sendo apagada do Assistant; fica só o voo e a hora (`vops-assistant-live-image-done-v1`, vale 12 horas) para o V-Drops dizer que já foi anexada.
+- Anexada não quer dizer salva: quem salva é a pessoa.
+- Teste: `tests/vdrops-ver-imagem-4_67_0.test.py` (app e formulário falsos, sem rede).
