@@ -1,4 +1,4 @@
-/* V-OPS 4.89.0 · os scripts do Tampermonkey se atualizam sozinhos: casca igual nos dois, miolo que roda separado e pedido de renovação na página. */
+/* V-OPS 4.90.0 · os scripts do Tampermonkey se atualizam sozinhos: casca igual nos dois, miolo que roda separado e pedido de renovação na página. */
 const assert = require('assert'), fs = require('fs'), path = require('path'), le = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 const A = ['vops-assistant.user.js', 'vops-painel-petrobras.user.js'], CASCA = /const NOME = '([\w-]+)', ARQUIVO = '([^']+)', MINHA = '([^']+)', CASCA = (\d+);/;
 const cascas = A.map(f => {
