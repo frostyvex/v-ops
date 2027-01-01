@@ -178,10 +178,10 @@ test('módulo entra no HTML e no cache offline do service worker', () => {
   assert(sw.includes("'./planilha-operacional.js'"));
 });
 test('lista inicial contém a ação para copiar todos os voos de hoje', () => {
-  assert(html.includes('function opPlanilhaTodayRecords()'));
-  assert(html.includes('function opPlanilhaCopyToday()'));
+  assert(html.includes('function opPlanilhaTodayRecords(dia)'));
+  assert(html.includes('function opPlanilhaCopyToday(dia)'));
   assert(html.includes('Copiar todos os voos do dia'));
-  assert(html.includes('opPlanilhaCopyToday()'));
+  assert(html.includes('planDia(d,G[d])'));
 });
 test('prévia deixa campos editáveis e mantém observação com controle Sim/Não por voo', () => {
   assert(html.includes('function opPlanilhaEditCell(id,index,value)'));
