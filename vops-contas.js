@@ -105,7 +105,7 @@
     }).join('') + '</div>' : '');
     put('vsh-contas', ok ? botaoMenu(r) : '');
     put('vops-contas-cfg', cartao());
-    if (DOC.getElementById('ct-tela')) put('ct-tela', ok ? tela(L, r) : '<div class="cd">Só o administrador vê esta tela.</div>');
+    if (DOC.getElementById('ct-tela')) put('ct-tela', ok ? cartaoRegras() + tela(L, r) : '<div class="cd">Só o administrador vê esta tela.</div>');
   }
   function cartao() { return admin() ? '<div class="cd"><b>Contas</b><p class="sm" style="margin-top:6px">Quem já entrou, quem está online, bloqueio, mensalidade, empresa, uso e erros. Agora: ' + esc(resumo(lista()).t) + '.</p><button class="p" onclick="nav(\'contas\')">Abrir contas</button></div>' : ''; }
   /* Código da empresa na lista do primeiro acesso; fora da lista, o do próprio nome. */
@@ -208,7 +208,30 @@
   function mudaAba(a) { aba = a; pessoa = ''; if (a === 'uso' || a === 'erros') ligaUso(); pinta(); }
   function verUso(uid) { aba = 'uso'; pessoa = uid || ''; ligaUso(); pinta(); root.scrollTo(0, 0); }
 
-  function abrir() { if (aba === 'uso' || aba === 'erros') ligaUso(); root.scr('contas', '<h2>Contas</h2><div id="ct-tela"></div>'); pinta(); }
+  function abrir() { if (aba === 'uso' || aba === 'erros') ligaUso(); root.scr('contas', '<h2>Contas</h2><div id="ct-tela"></div>'); pinta(); confereRegras(); }
+
+  /* ── versão das regras do Firebase ──
+     As regras publicadas só deixam ler /regras/{a própria versão}: 404 = é esta que está no ar; 403 = é outra. Não precisa de conta. */
+  var rg = { s: '', nova: '', texto: '', at: 0 };
+  function confereRegras(forca) {
+    if (!admin() || rg.s === 'vendo' || (!forca && Date.now() - rg.at < 600000)) return Promise.resolve();
+    rg.at = Date.now(); rg.s = 'vendo'; pinta();
+    var fb = root.VOPS_FIREBASE || {};
+    return root.fetch('firestore.rules', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+      rg.texto = t; rg.nova = (t.split('\n')[0].match(/REGRAS (\d+\.\d+\.\d+)/) || [])[1] || '';
+      if (!rg.nova || !fb.projectId) return 'erro';
+      return root.fetch('https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(fb.projectId) + '/databases/(default)/documents/regras/' + rg.nova, { cache: 'no-store' }).then(function (r) { return r.status === 404 || r.ok ? 'ok' : r.status === 403 ? 'velha' : 'erro'; });
+    }).catch(function () { return 'erro'; }).then(function (s) { rg.s = s; if (s === 'erro') rg.at = 0; pinta(); });
+  }
+  function cartaoRegras() {
+    var b = '<button onclick="VOPSContas.confereRegras(true)">Conferir de novo</button>';
+    if (rg.s === 'ok') return '<div class="cd"><b>Regras do Firebase: ' + esc(rg.nova) + ' ✓</b><div class="sm">A versão publicada está em dia.</div></div>';
+    if (rg.s === 'velha') return '<div class="cd w"><div style="width:100%"><b>Regras do Firebase: falta publicar a ' + esc(rg.nova) + '</b><p class="sm" style="margin-top:6px">A publicada é mais antiga. Copie, abra o Firebase, apague tudo lá, cole e clique em Publicar. Depois espere 1 minuto e confira de novo.</p><div class="row" style="flex-wrap:wrap"><button class="p" onclick="VOPSContas.copiarRegras()">Copiar regras ' + esc(rg.nova) + '</button><button onclick="VOPSContas.abrirFirebase()">Abrir o Firebase</button>' + b + '</div></div></div>';
+    if (rg.s === 'erro') return '<div class="cd"><b>Regras do Firebase</b><p class="sm" style="margin-top:6px">Não consegui conferir a versão publicada agora.</p>' + b + '</div>';
+    return '<div class="cd"><b>Regras do Firebase</b><div class="sm">Conferindo a versão publicada…</div></div>';
+  }
+  function copiarRegras() { return root.navigator.clipboard.writeText(rg.texto).then(function () { toast('Regras ' + rg.nova + ' copiadas.'); }, function () { toast('O navegador não deixou copiar. Tente de novo.'); }); }
+  function abrirFirebase() { root.open('https://console.firebase.google.com/project/' + encodeURIComponent((root.VOPS_FIREBASE || {}).projectId || '') + '/firestore/rules', '_blank', 'noopener'); }
 
   /* ───────── ações ───────── */
   function toast(t) { if (root.toast) root.toast(t); }
@@ -284,7 +307,7 @@
     var falta = sim ? Object.keys(d0.contas).filter(function (u) { return !d0.acesso[u]; }) : [];   /* quem já está na lista continua entrando */
     return faz(Promise.all(falta.map(function (u) { return C().liberar(u); })).then(function () { return C().aprovar(sim); }), sim ? 'Ligado. Quem já estava na lista continua entrando.' : 'Desligado. Contas novas entram direto.');
   }
-  return { slug: slug, empresas: empresas, aba: mudaAba, verUso: verUso, filtrar: function (s) { filtro = s; pinta(); }, periodo: function (p) { periodo = p; pinta(); }, modal: modal, faz: faz, eqEmpresa: eqEmpresa, empresa: empresa, salvarEmpresa: salvarEmpresa, mensEmpresa: mensEmpresa, baixarErros: baixarErros, copiarErros: copiarErros, textoErros: textoErros,
+  return { slug: slug, empresas: empresas, aba: mudaAba, verUso: verUso, filtrar: function (s) { filtro = s; pinta(); }, periodo: function (p) { periodo = p; pinta(); }, confereRegras: confereRegras, copiarRegras: copiarRegras, abrirFirebase: abrirFirebase, modal: modal, faz: faz, eqEmpresa: eqEmpresa, empresa: empresa, salvarEmpresa: salvarEmpresa, mensEmpresa: mensEmpresa, baixarErros: baixarErros, copiarErros: copiarErros, textoErros: textoErros,
     proximo: proximo, etiqueta: etiqueta, montar: montar, visto: visto, liga: liga, pinta: pinta, abrir: abrir, cartao: cartao, fecha: fecha, bloquear: bloquear, castigar: castigar, mensalidade: mensalidade, aprovar: aprovar, equipe: equipe, poeEquipe: poeEquipe,
     banir: function (u) { return faz(C().banir(u), 'Conta banida.'); }, liberar: function (u) { return faz(C().liberar(u), 'Conta liberada.'); },
     marcar: function (u, t, ate) { return faz(C().mensalidade(u, t, ate), t === 'pago' ? 'Paga até ' + curta(ate, 1) + '.' : 'Etiqueta salva.'); } };

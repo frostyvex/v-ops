@@ -1,4 +1,4 @@
-// V-OPS · REGRAS 4.45.0 (se a primeira linha publicada for diferente desta, troque tudo)
+// V-OPS · REGRAS 4.46.0 (se a primeira linha publicada for diferente desta, troque tudo)
 rules_version = '2';
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -73,6 +73,12 @@ service cloud.firestore {
     /* Nada fora da árvore /users é acessível. */
     match /{document=**} {
       allow read, write: if false;
+    }
+
+    /* Versão destas regras, para o V-OPS mostrar se as publicadas estão em dia. Só responde à própria versão; não guarda dado nenhum.
+       Ao mudar qualquer regra, troque o número aqui e na primeira linha (os dois têm de ser iguais). */
+    match /regras/{versao} {
+      allow get: if versao == '4.46.0';
     }
 
     /* Lista da equipe: cada pessoa vê o próprio documento; administradores veem a lista, incluem e tiram pela tela Contas. */
