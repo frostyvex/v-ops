@@ -316,6 +316,8 @@
         usado[i] = 1; mapa[i] = L.length; igual++;
         var x = Object.assign({}, p, A[i]); x.n = p.n; if (p.d) x.d = p.d;
         if (!A[i].e || /não informada/i.test(A[i].e)) x.e = p.e; if (!A[i].c) x.c = p.c;
+        /* p.mem: a pessoa editou este passageiro (talvez em outro voo). A edição vale mais que o que este voo trouxe de um manifesto. */
+        if (p.mem) ['e', 'c', 't', 'o', 'mem'].forEach(function (f) { if (p[f] !== undefined) x[f] = p[f]; });
         delete x.man; L.push(x);
       });
       A.forEach(function (x, i) {

@@ -1,5 +1,5 @@
-"""V-OPS 4.80.0: cabeçalho em todas as larguras e página nova sem esperar o cache de 10 min. Dados fictícios.
-Uso: python3 tests/cabecalho-4_80_0.test.py <pasta-do-app> [porta] [pasta-das-fotos]"""
+"""V-OPS 4.82.0: cabeçalho em todas as larguras e página nova sem esperar o cache de 10 min. Dados fictícios.
+Uso: python3 tests/cabecalho-4_82_0.test.py <pasta-do-app> [porta] [pasta-das-fotos]"""
 import sys,threading,re
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright

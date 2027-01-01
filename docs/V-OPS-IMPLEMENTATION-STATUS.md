@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.80.0)
+# V-OPS · Estado da implementação (4.82.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -30,6 +30,7 @@ Documento central do que o prompt unificado pediu. Atualize a cada versão.
 - Voo assumido guarda `orig.num`; é por ele que continua ligado à programação depois do manifesto.
 - Juntar manifesto nunca apaga check-in, no-show, carros ou passageiros; diferenças viram avisos e dá para cancelar.
 - Novo registro de empresa encerra o anterior na véspera; voos antigos mantêm quem atendia na época.
+- **A informação que a pessoa escreveu é soberana** (regra do dono, 4.81.0): empresa, cargo e telefone editados valem em todo manifesto ou lista lida depois, de qualquer data. O SISPAT costuma vir desatualizado; a empresa certa é a que o passageiro diz no check-in. Só outra edição troca. A pessoa é reconhecida por nome + 5 últimos do documento.
 
 ## Endereços do Teams / SharePoint no código
 Não há link de conversa ou canal do Teams (`teams.microsoft.com`) no repositório.
@@ -291,10 +292,10 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Corrigido: com os blocos que recolhem abertos (4.59.0 em diante), o Dashboard recebia a leitura nova mas não redesenhava sozinho.
 - `tests/_apoio.py`: o bloqueio de internet não funcionava em máquina com proxy próprio; agora usa um proxy que não existe.
 
-## 4.80.0 · Cabeçalho do tablet e página nova na hora
+## 4.82.0 · Cabeçalho do tablet e página nova na hora
 - `sw.js`: a página e os módulos sem `?v=` são conferidos com o site a cada abertura (`cache:'no-cache'`). Antes o navegador podia juntar página antiga com `versao.js` novo por até 10 minutos, e "Sobre" mostrava a versão nova sem as novidades.
 - A partir de 768px o cabeçalho é uma grade de uma linha: Operacional em cima, Sincronizado embaixo, hora ao lado. Claro/escuro é só o ícone. Entre 768 e 899px a hora some.
-- `cabTopo()` mede e reduz quando a letra está aumentada. Teste: `cabecalho-4_80_0.test.py`. Falta conferir no Firefox de verdade.
+- `cabTopo()` mede e reduz quando a letra está aumentada. Teste: `cabecalho-4_82_0.test.py`. Falta conferir no Firefox de verdade.
 
 ## 4.73.0 · Botão no painel da Petrobras
 - `assistant/vops-painel-petrobras.user.js`: script à parte do Assistant (não mexe no formulário do Teams). Põe "Enviar ao V-OPS" no Painel de voos.
@@ -315,3 +316,18 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - No celular o site mostra uma versão sem o aeroporto e com parte dos voos; copiar e colar não serve. No toque em "Enviar", o script troca a marca `phone` por `desktop` no `body`, o próprio site busca a lista mais uma vez e desenha a tabela completa. Não desfaz, para o site não buscar de novo.
 - iPhone não avisa mudanças no armazenamento: o V-OPS confere ao voltar para a tela. "Voltar ao V-OPS" fecha a aba do painel quando o V-OPS está em outra.
 - Testado em Chromium imitando celular, com o painel real; falta Firefox no Android e Safari no iPhone de verdade.
+
+## 4.81.0 · A edição da pessoa vale mais que o manifesto
+- Já valia para o lápis do Check-in (`remember`/`applyPM`). Agora vale também: na tela Conferir, ao confirmar (`revE`/`revOk`); ao completar um voo com outro manifesto (`VOPSProgramacao.juntar`); na lista do rádio (`rrX`/`rrOk`).
+- Apagar a empresa volta à do manifesto. Homônimo com outro documento não recebe a edição.
+- `IDCFG`: `#pm`, `#key` e outros nomes de cadastro no link não servem como id de voo. Antes, colar um manifesto nesse link gravava por cima do cadastro.
+- Teste: `tests/edicao-soberana-4_81_0.test.py`.
+
+## 4.80.0 · Pendências no sininho
+- `vops-pendencias.js`: `montar` decide os avisos (função pura); o AG21, no `index.html`, desenha. Número do sininho = avisos dos voos + pendências.
+- Avisa: V-OPS novo, Assistant e botão da Petrobras desatualizados ou que pararam de responder, Assistant não instalado, nuvem falhando há mais de 1 minuto, senha da planilha incorreta. Só para o administrador: regras do Firebase e Offvoos automático.
+- O que não dá para saber (sem internet, navegador sem scripts) nunca vira aviso. O botão da Petrobras é opcional: só avisa quem já usou. Assistant só para quem usa o V-Drops.
+- X esconde até o dia seguinte; "não instalado" some de vez. Mensagem na tela uma vez por dia para cada pendência.
+- Confere as versões publicadas ao abrir, ao voltar para o app e no máximo a cada 10 minutos.
+- Aviso novo: um `add(...)` em `montar`, com o destino do botão (`#id` de um cartão das Configurações, um `.user.js` ou `recarregar`).
+- Testado em Chromium com os scripts simulados; falta Tampermonkey real, Firefox no Android e iPhone.

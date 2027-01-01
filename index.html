@@ -8,23 +8,24 @@
 ["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(x){x.preventDefault()},{passive:false})});
 document.addEventListener("touchmove",function(x){if(x.touches&&x.touches.length>1)x.preventDefault()},{passive:false});
 document.addEventListener("dblclick",function(x){x.preventDefault()},{passive:false});</script>
-<script src="versao.js?v=4.80.0"></script>
+<script src="versao.js?v=4.82.0"></script>
 <script src="firebase-config.js"></script>
 <script src="preposto.js"></script>
-<script src="vops-empresas.js?v=4.80.0"></script>
-<script src="./vops-diagnostics.js?v=4.80.0" defer></script>
-<script src="./v-drops.js?v=4.80.0" defer></script>
-<script src="desembarque-imagem.js?v=4.80.0"></script>
+<script src="vops-empresas.js?v=4.82.0"></script>
+<script src="./vops-diagnostics.js?v=4.82.0" defer></script>
+<script src="./v-drops.js?v=4.82.0" defer></script>
+<script src="desembarque-imagem.js?v=4.82.0"></script>
 <script src="planilha-operacional.js"></script>
-<script src="vops-programacao.js?v=4.80.0"></script>
-<script src="vops-aero.js?v=4.80.0"></script>
-<script src="vops-tempo.js?v=4.80.0"></script>
-<script src="vops-texto.js?v=4.80.0"></script>
-<script src="vops-cadastro.js?v=4.80.0"></script>
-<script src="vops-dashboard.js?v=4.80.0"></script>
-<script src="vops-uso.js?v=4.80.0"></script>
-<script src="vops-perfil.js?v=4.80.0"></script>
-<script src="vops-contas.js?v=4.80.0"></script>
+<script src="vops-programacao.js?v=4.82.0"></script>
+<script src="vops-aero.js?v=4.82.0"></script>
+<script src="vops-tempo.js?v=4.82.0"></script>
+<script src="vops-texto.js?v=4.82.0"></script>
+<script src="vops-cadastro.js?v=4.82.0"></script>
+<script src="vops-dashboard.js?v=4.82.0"></script>
+<script src="vops-uso.js?v=4.82.0"></script>
+<script src="vops-perfil.js?v=4.82.0"></script>
+<script src="vops-contas.js?v=4.82.0"></script>
+<script src="vops-pendencias.js?v=4.82.0"></script>
 <script>try{if(window.VOPS_FIREBASE&&VOPS_FIREBASE.apiKey)document.documentElement.dataset.vopsGate='1'}catch(e){}</script>
 <style>
 /* ═══ V-OPS 1.1 · IDENTIDADE VISUAL (glassmorphism com moderação) ═══
@@ -525,7 +526,7 @@ animation:vopsSplashOut .01s linear 9s forwards}
 .cm22-act button{flex:1 1 0;min-width:0;min-height:42px;padding:6px 6px;font-size:clamp(12px,3.4vw,14px);gap:5px;white-space:nowrap}
 .cm22-act svg{width:16px;height:16px;flex:none}
 
-/* V-OPS 4.80.0 · editor do modelo mestre de desembarque */
+/* V-OPS 4.82.0 · editor do modelo mestre de desembarque */
 .vops-disemb-image-preview{display:block;width:100%;max-width:620px;height:auto;margin:14px auto 8px;border:1px solid var(--bd);border-radius:14px;background:#F2F4F7;box-shadow:var(--sh2)}
 .vops-disemb-image-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .vops-disemb-image-actions button{flex:1 1 180px}
@@ -703,6 +704,7 @@ button.rm:hover:not(:disabled):not(.cf){background:#B3263E;border-color:transpar
 .cm22-act button svg.i{width:16px;height:16px}
 .rvp>.row{margin-bottom:8px;gap:8px}
 .pgrid button{min-height:42px}
+.pd-t{margin:12px 0 0;font-size:15px}.cd.pd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px}.pd>div:first-child{flex:1 1 190px;min-width:0}.pd b{font-size:16px}.pd .ag-row{margin:0 0 0 auto;flex:0 0 auto}.pd .ag-row .ag-go{flex:0 1 auto;padding:6px 14px}
 .ag-row .ag-x{flex:0 0 40px;min-width:40px;min-height:40px;background:transparent;color:var(--rd);border-color:var(--rd)}
 .vops-disemb-image-note,.op-planilha-copy-note{font-size:14px;line-height:1.45}
 .vrow button{font-size:clamp(13px,3.5vw,15px)}
@@ -834,7 +836,8 @@ setTimeout(hide,8000)})();</script>
    ╚══════════════════════════════════════════════════════════════════╝ */
 
 const $=s=>document.querySelector(s),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
- idOk=s=>/^[0-9A-Za-z][\w-]{0,79}$/.test(String(s)); /* id de voo vai dentro de onclick: qualquer outro formato é descartado na leitura */
+ IDCFG=/^(cd|ce|cg|cl|cm|eq|key|pm|pmd|pv|q|r21\w*|since)$/, /* loc6_<nome> que é cadastro ou configuração, nunca voo */
+ idOk=s=>/^[0-9A-Za-z][\w-]{0,79}$/.test(String(s))&&!IDCFG.test(String(s)); /* id de voo vai dentro de onclick: qualquer outro formato é descartado na leitura */
 /* ══ SEÇÃO 1 · TABELAS DE DADOS FIXAS (mexa aqui para cadastrar aeronave/unidade)
    AC  = prefixo da aeronave → [modelo, companhia sugerida]. Prefixo novo? Acrescente uma linha.
    UN  = código da unidade → [código, nome, tempo de voo]. O tempo gera a previsão de retorno. ══ */
@@ -1526,8 +1529,9 @@ function progAssumir(v,dia){const P=window.VOPSProgramacao,oS=S,oID=ID;const ja=
 function rev(){const m=S.m,cia=CIAS.map(c=>c[1]);
  $('#app').innerHTML=`<div class="row" style="margin-bottom:8px"><button onclick="rst()">← Meus voos</button>${S.mg?`<button onclick="mgCancela()">Cancelar e manter como estava</button>`:`<button onclick="descartar()">Descartar voo</button>`}</div><h2>Conferir</h2>${mgCard()}${S.al.map(a=>`<div class="w">⚠️ ${E(a)}</div>`).join('')}${dirCard()}<div class="cd">
  ${[['Atendimento','atend'],['Cia aérea','cia'],['Aeronave','prefix'],['Unidade (BAC, MV27...)','unit'],['Data (dd/mm/aaaa)','date'],['Saída (HH:MM)','etd']].map(f=>`<label class="sm">${f[0]}</label><input${f[1]==='etd'?' type="time"':''} value="${E(f[1]==='etd'?tv(m[f[1]]):m[f[1]])}" oninput="S.m.${f[1]}=this.value;save()">`).join('')}</div>
- <div class="cd rvp"><b>Ida: ${S.ida.length} · Retorno: ${S.ret.length}</b><div class="sm">Corrija nomes e empresas se precisar.</div>${['ida','ret'].map(k=>`<h4>${k==='ida'?'Ida':'Retorno'}</h4>${S[k].map((p,i)=>`<div class="row"><input value="${E(p.n)}" oninput="S.${k}[${i}].n=this.value;save()"><input value="${E(p.e)}" oninput="S.${k}[${i}].e=this.value;save()"></div>`).join('')}`).join('')}</div>
- <div class="row"><button onclick="home()">Voltar</button><button class="p" onclick="if(S.m.dir==='?'){toast('Escolha primeiro: Ida ou Retorno');return}S.ok=true;delete S.mg;delete S.mgN;delete S.jt;delete S.dup;save();app()">Confirmar</button></div>`;scrollTo(0,0)}
+ <div class="cd rvp"><b>Ida: ${S.ida.length} · Retorno: ${S.ret.length}</b><div class="sm">Corrija nomes e empresas se precisar.</div>${['ida','ret'].map(k=>`<h4>${k==='ida'?'Ida':'Retorno'}</h4>${S[k].map((p,i)=>`<div class="row"><input value="${E(p.n)}" oninput="S.${k}[${i}].n=this.value;save()"><input value="${E(p.e)}" oninput="revE('${k}',${i},this.value)"></div>`).join('')}`).join('')}</div>
+ <div class="row"><button onclick="home()">Voltar</button><button class="p" onclick="if(S.m.dir==='?'){toast('Escolha primeiro: Ida ou Retorno');return}revOk();S.ok=true;delete S.mg;delete S.mgN;delete S.jt;delete S.dup;save();app()">Confirmar</button></div>`;scrollTo(0,0)}
+function revE(k,i,v){const p=S[k][i];if(!p.o)p.o={e:p.e,c:p.c};p.e=v;p.rv=1;save()}
 const dirCard=()=>S.m.dir==='?'?`<div class="cd"><b>Esta lista é de qual sentido?</b><div class="row" style="margin-top:8px"><button class="p" onclick="dirSet(\'I\')">Ida</button><button class="p" onclick="dirSet(\'R\')">Retorno</button></div></div>`:'';
 function dirSet(d){if(S.m.dir!=='?')return;if(d==='R'){S.ret=S.ida;S.ida=[]}S.m.dir=d;S.man.troca=String(S.ida.length).padStart(2,'0')+'x'+String(S.ret.length).padStart(2,'0');S.al=S.al.filter(a=>!/^Não encontrei EMBARQUE/.test(a));if(S.mgN){const pre=S.mg;delete S.mg;delete S.mgN;mgJunta(pre)}save();rev()}
 /* ══ SEÇÃO 14 · CASCA DO APP (abas e navegação)
@@ -1560,7 +1564,10 @@ function lockFin(){const a=document.querySelector('#app');if(!a||!a.classList)re
 function rst(){ID='';S={};history.replaceState(null,'',location.pathname);lista()}
 /* ══ SEÇÃO 15 · MEMÓRIA DE EDIÇÕES, CARGOS E EDIÇÃO DE PASSAGEIRO
    COMP/CARGOS = sugestões de empresa/cargo · remember() grava o que você editou por passageiro e ensina empresas novas ·
-   applyPM() reaplica nos próximos manifestos (o que você editou vale mais que o manifesto) · sv()/ed() edição pelo lápis. ══ */
+   applyPM() reaplica nos próximos manifestos · sv()/ed() edição pelo lápis · revOk() guarda o que foi corrigido na tela Conferir.
+   REGRA DO DONO (2027-01-01): a informação que a pessoa escreveu é SOBERANA. O manifesto costuma vir com empresa antiga (SISPAT
+   desatualizado) e a empresa certa é a que o passageiro diz no check-in. Nenhum manifesto ou lista lida depois, de qualquer data,
+   troca o que foi editado; só outra edição troca. Quem é a pessoa: nome + 5 últimos do documento (pmKey). ══ */
 const COMP=[...new Set(EMPRESAS.map(n=>EMP_CANON[nz(n)]||n))],CARGOS=['Control Systems Tech','Supervisor De Acesso Por Cordas','Production Operator','Marine Supt','Offshore Hseq Technician','Ableseaman','Instrument Technician','Homem De Servico De Conves','Electrical Technician','Escalador','Safety Tech','Montador De Andaime','Tecnico','Técnico De Campo','Técnico Em Mecânica','Técnico Em Mecatrônica','Soldador','Mechanic','Mechanic Technician','Equipment Operator','Ccc Instrument Technician','Caldeireiro De Manutenção Ou Montador - Estrutura / Tubulação','Supervisor Ou Encarregado De Calderaria','Mergulhador Raso Ou Que Opera Com Ar Comprimido (Mge)','Superintendente De Mergulho','Supervisor De Mergulho Raso','Diver','Deckcrew (Talent)','Fiscal'];
 const LSO={loc6_pm:1,loc6_pmd:1};
 /* Identificador do passageiro: nome + 5 últimos caracteres do documento (CPF mascarado ou completo, ou final do passaporte).
@@ -1574,12 +1581,16 @@ LS('loc6_cg').filter(okE).forEach(x=>{if(!CARGOS.includes(x))CARGOS.push(x)});
 function remember(n,e,c,t,d){try{const m=LS('loc6_pm'),k=pmKey(n,d),v={};if(e&&okE(e))v.e=e;if(c)v.c=c;if(t)v.t=t;const D=LS('loc6_pmd');if(v.e||v.c||v.t){v.n=n;if(d)v.d=d;v.u=Date.now();m[k]=v;delete D[k]}else{delete m[k];D[k]=Date.now()}localStorage.setItem('loc6_pm',JSON.stringify(m));localStorage.setItem('loc6_pmd',JSON.stringify(D));qPush({k,n,e:v.e||'',c:v.c||'',t:v.t||'',d:v.d||'',u:Date.now()});
  if(v.e&&!EMPRESAS.some(x=>nz(x)===nz(v.e))){const L=LS('loc6_ce');L.push(v.e);localStorage.setItem('loc6_ce',JSON.stringify(L));EMPRESAS.push(v.e);COMP.push(v.e);rebuildEN();qPush({ce:v.e})}
  if(v.c&&!CARGOS.some(x=>nz(x)===nz(v.c))){const L=LS('loc6_cg');L.push(v.c);localStorage.setItem('loc6_cg',JSON.stringify(L));CARGOS.push(v.c)}}catch(x){}}
-function applyPM(p){const pm=LS('loc6_pm');let v=pm[pmKey(p.n,p.d)];if(!v&&p.d)v=pm[nz(p.n)];
+function achaPM(p){const pm=LS('loc6_pm');let v=pm[pmKey(p.n,p.d)];if(!v&&p.d)v=pm[nz(p.n)];
  if(!v&&!p.d){const nn=nz(p.n)+'|',h=Object.keys(pm).filter(k=>k.indexOf(nn)===0);if(h.length===1){v=pm[h[0]];if(v&&v.d)p.d=v.d}}
+ return v}
+function applyPM(p){const v=achaPM(p);
  if(v){p.o={e:p.e,c:p.c};if(v.e&&okE(v.e))p.e=v.e;if(v.c)p.c=v.c;if(v.t)p.t=v.t;p.mem=1}}
 function sv(k,i){const p=S[k][i],c=$('#ecg'+k+i).value.trim(),t=$('#et'+k+i).value.trim();let e=cleanE($('#ee'+k+i).value);if(!p.o)p.o={e:p.e,c:p.c};
  if(!okE(e))e='';if(!e&&!c&&!t){p.e=p.o.e;p.c=p.o.c;p.t='';p.mem=0}else{p.e=e||p.o.e;p.c=c||p.o.c;p.t=t;p.mem=1}p.ed=0;remember(p.n,e,c,t,p.d);save();ck()}
 const ec=(k,i,p)=>p.ed?`<input class="big" id="ee${k}${i}" list="dl-c" placeholder="Empresa" value="${E(p.e==='Empresa não informada'?'':p.e)}"><input class="big" id="ecg${k}${i}" autocomplete="off" oninput="acCargo(this)" onblur="acHide(this)" placeholder="Cargo" value="${E(p.c||'')}"><div class="ac"></div><input class="big" id="et${k}${i}" type="tel" inputmode="tel" placeholder="Telefone (opcional)" value="${E(p.t||'')}"><div class="row"><button onclick="ed('${k}',${i})">Cancelar</button><button class="p" onclick="sv('${k}',${i})">Salvar</button></div><div class="sm">Fica salvo neste navegador e vale nos próximos manifestos. Deixe tudo vazio para voltar ao que veio do manifesto.</div>`:E(cap1(p.e))+(p.mem?' <span class="sm">· salvo</span>':'');
+/* Empresa corrigida na tela Conferir: vira edição da pessoa ao confirmar (cargo e telefone já guardados continuam). Apagar volta ao manifesto. */
+function revOk(){['ida','ret'].forEach(k=>(S[k]||[]).forEach(p=>{if(!p.rv)return;delete p.rv;const v=achaPM(p)||{},e=okE(p.e)?cleanE(p.e):'';if(!p.o)p.o={e:'',c:p.c};p.e=e||cleanE(p.o.e);p.mem=e||v.c||v.t?1:0;if(e||v.e)remember(p.n,e,v.c||'',v.t||'',p.d)}))}
 function ed(k,i){S[k][i].ed=!S[k][i].ed;save();ck();const x=document.querySelector('.px input.big');if(x)x.focus()}
 function se(k,i,v){S[k][i].e=cleanE(v);S[k][i].ed=0;save();ck()}
 /* ══ SEÇÃO 16 · ADICIONAR/TIRAR PASSAGEIROS E LISTA DO RÁDIO NO RETORNO
@@ -1640,8 +1651,8 @@ function parseRaw(t){const known=[...new Set([...S.ret,...S.ida].map(p=>p.n))],o
   if(!nm){bad.push(l);return}
   const ce=EN.find(x=>x.k===nz(emp));emp=cleanE(ce?ce.n:T(emp.toLowerCase()));fn=fn.replace(new RegExp('^'+(ce?ce.n:emp).split(' ')[0].replace(/[^\wÀ-ú]/g,'')+'\\s+','i'),'').trim();
   const g=achaNome(known,nm),n=g||T(nm.toLowerCase());if(seen.has(nz(n)))return;seen.add(nz(n));out.push({n,e:emp,c:fn,fl,dup:S.ret.some(x=>nz(x.n)===nz(n))})});return {out,bad}}
-function rrX(){S.rrTx=$('#rr').value;S.rrP=parseRaw(S.rrTx);save();ck()}
-function rrOk(){S.rrP.out.filter(x=>!x.dup).forEach(x=>{const p={n:x.n,e:x.e,c:x.c,man:1,k:0};addP('ret',p)});S.rrP=null;S.rrTx='';save();ck();toast('Lista adicionada ao Retorno')}
+function rrX(){S.rrTx=$('#rr').value;S.rrP=parseRaw(S.rrTx);S.rrP.out.forEach(applyPM);save();ck()}
+function rrOk(){S.rrP.out.filter(x=>!x.dup).forEach(x=>{const p={n:x.n,e:x.e,c:x.c,man:1,k:0};['d','t','o','mem'].forEach(f=>{if(x[f])p[f]=x[f]});addP('ret',p)});S.rrP=null;S.rrTx='';save();ck();toast('Lista adicionada ao Retorno')}
 function rrPrev(){const P=S.rrP;if(!P)return '';const nw=P.out.filter(x=>!x.dup).length;return `<div class="sm" style="margin-top:6px">Prévia: ${nw} novos${P.out.length-nw?' · '+(P.out.length-nw)+' já estão no Retorno':''}</div>`+P.out.map(x=>`<div${x.dup?' style="opacity:.5"':''}>🚹 ${E(x.n)} <span class="sm">· ${E(cap1(x.e))}${x.c?' · '+E(x.c):''}</span>${x.fl?' <span class="w">conferir</span>':''}${x.dup?' <span class="sm">(já está)</span>':''}</div>`).join('')+P.bad.map(b=>`<div class="w">Linha não entendida, não incluída: ${E(b.slice(0,70))}</div>`).join('')+(nw?`<button class="p" style="width:100%;margin-top:6px" onclick="rrOk()">Adicionar ${nw} ao Retorno</button>`:'')}
 const rdBox=()=>fold('Colar lista do rádio no Retorno',`<div class="sm">Cole a lista crua (NOME, FUNÇÃO, EMPRESA). Entram todos, de qualquer empresa.</div><textarea id="rr" style="min-height:90px" oninput="S.rrTx=this.value;save()">${E(S.rrTx||'')}</textarea><div class="row" style="margin-top:6px"><button onclick="dict('#rr',this)">🎤 Ditar</button><button class="p" onclick="rrX()">Ler lista</button></div>${rrPrev()}`,0);
 /* ══ ETAPA 1 · CHECK-IN (ck): abas Ida (com checkbox e progresso) e Retorno (só visualização), botões copiar/lápis/✕. ══ */
@@ -2031,7 +2042,7 @@ async function carregarApiVDrops(){
  if(window.__vopsVDropsLoading)return window.__vopsVDropsLoading;
  window.__vopsVDropsLoading=new Promise((resolve,reject)=>{
   const base=new URL('./',location.href);
-  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.80.0');src.searchParams.set('retry',String(Date.now()));
+  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.82.0');src.searchParams.set('retry',String(Date.now()));
   const script=document.createElement('script');script.src=src.href;script.async=true;
   window.VOPSDiagnostics?.log('INFO','V-DROPS','Tentando carregar o módulo de integração.',{file:src.pathname});
   script.onload=()=>{if(window.VDrops&&typeof window.VDrops.sendImage==='function'){window.VOPSDiagnostics?.log('SUCCESS','V-DROPS','Módulo carregado sob demanda.',{version:window.VDrops.version||'unknown'});resolve(window.VDrops)}else{const error='O arquivo v-drops.js foi carregado, mas não registrou a API. Verifique se o arquivo corresponde à versão do index.html.';window.VOPSDiagnostics?.log('ERROR','V-DROPS',error,{file:src.pathname});reject(new Error(error))}};
@@ -2170,7 +2181,7 @@ if(SYNC_URL){setTimeout(syncNow,1200);setInterval(()=>{if(document.visibilitySta
 /* ══ COMPARTILHAR: abre a folha de compartilhamento do aparelho com o texto pronto ══ */
 async function wa(t){t=String(t||'');try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}cpy(t);toast('Compartilhar indisponível aqui. Texto copiado.')}
 /* ══ APP INSTALÁVEL / OFFLINE (PWA): só funciona quando a página está num endereço https (GitHub Pages). ══ */
-try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js?v=4.80.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js?v=4.82.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
 /* ══ SEÇÃO 22 · V-OPS 1.1 · CAMADA VISUAL (menu, cabeçalho, ícones e telas de apoio)
    SÓ apresentação e navegação. Chama funções que já existiam (lista, rst, tab, novo, freeMd, freeLo, rev, theme,
    syncCard, learnedCard). NÃO toca em leitura de manifesto, check-in, status, desembarque, regras, cálculos,
@@ -2434,7 +2445,7 @@ const AG21=(()=>{const K_SNO='loc6_r21_snooze',K_SEEN='loc6_r21_seen',K_DIS='loc
  const bellBtn=()=>document.getElementById('vbell');
  const ensureBell=()=>{const top=document.getElementById('top');if(!top)return;let b=bellBtn();
  if(!b){b=document.createElement('button');b.id='vbell';b.className='icb';const th=document.getElementById('th');if(th&&th.parentNode)th.parentNode.insertBefore(b,th);else top.appendChild(b)}
- b.classList.add('vbell');b.setAttribute('aria-label','Abrir pendências operacionais');b.onclick=()=>openBell();
+ b.classList.add('vbell');b.setAttribute('aria-label','Abrir avisos');b.onclick=()=>openBell();
  if(!b.querySelector('svg'))b.insertAdjacentHTML('afterbegin',IC('bell'));
  if(!document.getElementById('vbelln'))b.insertAdjacentHTML('beforeend',"<span class='nb' id='vbelln' hidden>0</span>")};
  const cfgState=()=>{if(typeof Notification==='undefined')return 'na';return Notification.permission||'default'};
@@ -2446,15 +2457,18 @@ const AG21=(()=>{const K_SNO='loc6_r21_snooze',K_SEEN='loc6_r21_seen',K_DIS='loc
  const openTask=t=>{if(!t)return;closeSheet();if(t.vooId)abrirVoo(t.vooId);setTimeout(()=>{try{if(t.acao&&t.acao.tab)tab(t.acao.tab)}catch(e){}},90)};
  const adiar=id=>{const n=VOPS21.snooze5(sno(),id,Date.now());jset(K_SNO,n);const v=seen();delete v[id];jset(K_SEEN,v);tick(1);toast('Lembrete adiado por 5 min.');};
  const card=t=>`<div class='cd'><div class='row'><b>${E(t.voo)}</b><span class='ag-tipo ${sev(t)}'>${t.atraso?'<span class="ag-atraso">Atrasado</span>':''}${E(t.severidade==='atencao'?'atenção':t.severidade)}</span></div><div class='sm'>${E(t.texto)}</div><div class='sm'>Previsto: <b>${E(t.horarioPrevisto||'—')}</b>${t.horarioConfirmado?` · Confirmado: <b>${E(t.horarioConfirmado)}</b>`:''}</div><div class='sm'>${E(t.motivo)}</div><div class='ag-row'><button class='p ag-go' title='Abrir o voo' onclick='AG21.openById(${JSON.stringify(t.id)})'>Abrir voo</button><button class='ag-sn' title='Adiar 5 minutos' onclick='AG21.adiar(${JSON.stringify(t.id)})'>Adiar</button><button class='ag-x' aria-label='Limpar este aviso' title='Limpar este aviso' onclick='AG21.dispensar(${JSON.stringify(t.id)})'>${IC('x')}</button></div></div>`;
- const openBell=()=>{const T=cache.slice(0,20);const body=T.length?T.map(t=>`<div class='cd' style='margin:8px 0'><b>${E(t.voo)}</b><div class='sm'>${E(t.texto)}</div><div class='ag-row'><button class='p ag-go' title='Abrir o voo' onclick='AG21.openById(${JSON.stringify(t.id)})'>Abrir voo</button><button class='ag-sn' title='Adiar 5 minutos' onclick='AG21.adiar(${JSON.stringify(t.id)})'>Adiar</button><button class='ag-x' aria-label='Limpar este aviso' title='Limpar este aviso' onclick='AG21.dispensar(${JSON.stringify(t.id)})'>${IC('x')}</button></div></div>`).join(''):`<div class='cd'><b>Sem pendências agora</b><div class='sm' style='margin-top:6px'>Quando um marco operacional chegar, ele aparecerá aqui, no painel e nas notificações.</div></div>`;
+ const pend=()=>window.VOPSPendencias?VOPSPendencias.lista():[];
+ const openBell=()=>{const T=cache.slice(0,20),P=pend().length?VOPSPendencias.html():'';const body=P+(P&&T.length?`<h3 class='pd-t'>Seus voos</h3>`:'')+(T.length?T.map(t=>`<div class='cd' style='margin:8px 0'><b>${E(t.voo)}</b><div class='sm'>${E(t.texto)}</div><div class='ag-row'><button class='p ag-go' title='Abrir o voo' onclick='AG21.openById(${JSON.stringify(t.id)})'>Abrir voo</button><button class='ag-sn' title='Adiar 5 minutos' onclick='AG21.adiar(${JSON.stringify(t.id)})'>Adiar</button><button class='ag-x' aria-label='Limpar este aviso' title='Limpar este aviso' onclick='AG21.dispensar(${JSON.stringify(t.id)})'>${IC('x')}</button></div></div>`).join(''):P?'':`<div class='cd'><b>Sem pendências agora</b><div class='sm' style='margin-top:6px'>Aqui aparecem os avisos dos seus voos e o que precisar de atualização no V-OPS.</div></div>`);
  
- document.getElementById('vsheet').innerHTML=`<div class='sh-bg' onclick='closeSheet()'></div><div class='sh-p'><div class='sh-h'><b>Avisos dos voos</b><button onclick='closeSheet()'>${IC('x')}<span>Fechar</span></button></div><div class='row'>${cfgState()==='default'?`<button onclick='AG21.askNotif()'>${IC('bell')}<span>Ativar avisos</span></button>`:''}<button onclick='closeSheet();agora21()'>O que fazer agora?</button>${T.length?`<button onclick='dupla(this,AG21.dispensarTodas)'>Limpar todas</button>`:''}</div><div style='max-height:52vh;overflow:auto'>${body}</div></div>`;openSheet()};
+ document.getElementById('vsheet').innerHTML=`<div class='sh-bg' onclick='closeSheet()'></div><div class='sh-p' id='vsino'><div class='sh-h'><b>Avisos</b><button onclick='closeSheet()'>${IC('x')}<span>Fechar</span></button></div><div class='row'>${cfgState()==='default'?`<button onclick='AG21.askNotif()'>${IC('bell')}<span>Ativar avisos</span></button>`:''}<button onclick='closeSheet();agora21()'>O que fazer agora?</button>${T.length?`<button onclick='dupla(this,AG21.dispensarTodas)'>Limpar voos</button>`:''}</div><div style='max-height:52vh;overflow:auto'>${body}</div></div>`;openSheet()};
  const openScreen=()=>{const T=cache,top=T[0],rest=T.slice(1);const empty=`<div class='cd'><b>Sem pendências neste momento</b><div class='sm' style='margin-top:6px'>Os lembretes aparecem quando os horários operacionais chegam. Eles saem quando você registra a etapa correspondente ou toca no X para limpar.</div></div>`;
  const main=top?`<div class='cd ag-main'><div class='ag-tipo ${sev(top)}'>${top.atraso?'<span class="ag-atraso">Atrasado</span>':''}${E(top.severidade==='atencao'?'atenção':top.severidade)}</div><h2 style='margin-top:8px'>${E(top.voo)}</h2><p class='sm'>${E(top.texto)}</p><p class='sm'>Previsto: <b>${E(top.horarioPrevisto||'—')}</b>${top.horarioConfirmado?` · Confirmado: <b>${E(top.horarioConfirmado)}</b>`:''}</p><p class='sm'>${E(top.motivo)}</p><div class='ag-row'><button class='p ag-go' title='Abrir o voo' onclick='AG21.openById(${JSON.stringify(top.id)})'>Abrir voo</button><button class='ag-sn' title='Adiar 5 minutos' onclick='AG21.adiar(${JSON.stringify(top.id)})'>Adiar</button><button class='ag-x' aria-label='Limpar este aviso' title='Limpar este aviso' onclick='AG21.dispensar(${JSON.stringify(top.id)})'>${IC('x')}</button></div></div>`:'';
  const list=rest.map(card).join('');
  scr('agora',`<h2>O que fazer agora?</h2><div class='row'><button onclick='rst()'>Ver voos</button><button onclick='openBell()'>Abrir sininho</button></div>${main}${list?`<div class='ag-list'>${list}</div>`:(!top?empty:'')}${!top&&list?'':`<div class='sm'>As pendências não desaparecem ao serem vistas. Elas saem quando você registra a etapa seguinte, finaliza ou transfere o voo, ou toca no X para limpar.</div>`}`,'agora')};
  const notify=async t=>{if(typeof Notification==='undefined'||Notification.permission!=='granted')return;const ttl='V-OPS · Prioridade operacional',opt={body:t.texto,tag:t.id,renotify:false,icon:'icon-192-v2.png',badge:'favicon-64-v2.png'};try{if(navigator.serviceWorker&&navigator.serviceWorker.ready){const r=await navigator.serviceWorker.ready;await r.showNotification(ttl,opt);return}}catch(e){}try{new Notification(ttl,opt)}catch(e){}};
- const syncBell=()=>{ensureBell();const n=cache.length,b=bellBtn(),nb=document.getElementById('vbelln');if(nb){nb.hidden=!n;nb.textContent=n>99?'99+':String(n)}if(b)b.title=n?`${n} pendência(s) operacional(is)`:'Sem pendências operacionais';};
+ const syncBell=()=>{ensureBell();const n=cache.length+pend().length,b=bellBtn(),nb=document.getElementById('vbelln');if(nb){nb.hidden=!n;nb.textContent=n>99?'99+':String(n)}if(b)b.title=n?`${n} ${n===1?'aviso':'avisos'}`:'Sem avisos';};
+ /* Chamado pelo vops-pendencias.js quando a lista muda: número do sininho e, se ele estiver aberto, a lista. */
+ window.VOPSSininho=()=>{syncBell();const sh=document.getElementById('vsheet');if(sh&&!sh.hidden&&document.getElementById('vsino'))openBell()};
  const fire=()=>{const now=Date.now(),v=seen(),alive={};cacheAll.forEach(t=>alive[t.id]=1);Object.keys(v).forEach(k=>{if(!alive[k])delete v[k]});for(const t of cache){if(v[t.id])continue;if(!VOPS21.inAlarmWindow(t,now)&&t.horarioRelacionado>now)continue;v[t.id]=now;toast(t.texto);notify(t)}jset(K_SEEN,v)};
  const autoFinalize=()=>{if(!ID||!S||!S.m||S.fin||S.free||S.fl||finalLock)return;try{const d=VOPS21.paxDone(S);if(S.reab){if(!d){S.reab=0;save()}return}if(d){finalLock=1;finalizar();setTimeout(()=>{finalLock=0},400)}}catch(e){finalLock=0}};
  const prune=fl=>{const d=dis();let ch=0;Object.keys(d).forEach(k=>{if(!fl[k.split('::')[0]]){delete d[k];ch=1}});if(ch)jset(K_DIS,d)};
