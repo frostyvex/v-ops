@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.75.0)
+# V-OPS · Estado da implementação (4.77.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -294,3 +294,12 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - No celular o site mostra uma versão sem o aeroporto e com parte dos voos; copiar e colar não serve. No toque em "Enviar", o script troca a marca `phone` por `desktop` no `body`, o próprio site busca a lista mais uma vez e desenha a tabela completa. Não desfaz, para o site não buscar de novo.
 - iPhone não avisa mudanças no armazenamento: o V-OPS confere ao voltar para a tela. "Voltar ao V-OPS" fecha a aba do painel quando o V-OPS está em outra.
 - Testado em Chromium imitando celular, com o painel real; falta Firefox no Android e Safari no iPhone de verdade.
+
+## 4.77.0 · Pendências no sininho
+- `vops-pendencias.js`: `montar` decide os avisos (função pura); o AG21, no `index.html`, desenha. Número do sininho = avisos dos voos + pendências.
+- Avisa: V-OPS novo, Assistant e botão da Petrobras desatualizados ou que pararam de responder, Assistant não instalado, nuvem falhando há mais de 1 minuto, senha da planilha incorreta. Só para o administrador: regras do Firebase e Offvoos automático.
+- O que não dá para saber (sem internet, navegador sem scripts) nunca vira aviso. O botão da Petrobras é opcional: só avisa quem já usou. Assistant só para quem usa o V-Drops.
+- X esconde até o dia seguinte; "não instalado" some de vez. Mensagem na tela uma vez por dia para cada pendência.
+- Confere as versões publicadas ao abrir, ao voltar para o app e no máximo a cada 10 minutos.
+- Aviso novo: um `add(...)` em `montar`, com o destino do botão (`#id` de um cartão das Configurações, um `.user.js` ou `recarregar`).
+- Testado em Chromium com os scripts simulados; falta Tampermonkey real, Firefox no Android e iPhone.
