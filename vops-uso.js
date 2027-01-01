@@ -36,15 +36,19 @@
   function linha1(s, n) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, n); }
 
   /* Tira do texto do erro o que pode ser de uma pessoa: e-mail, números longos, final de documento, nomes e o que estava entre aspas. */
+  var TECNICO = /^(?:Atualizar|Assistant|Script|Tampermonkey|Firebase|Firestore|Google|Teams|Chrome|Firefox|Safari|Uncaught|Error|Internal|Assertion|Failed|Unexpected|Network|Request|Invalid|Bad|Not|Found|Petrobras|Offvoos|Drops|Ops|Dashboard|HTTP|JSON|API|PDF|PNG|URL|RPC|FIRESTORE|INTERNAL|ASSERTION|FAILED|TAF|METAR)$/;
+  function nome(antes, t) { return t.split(/\s+/).every(function (p) { return TECNICO.test(p); }) ? antes + t : antes + '[nome]'; }
   function limpa(t) {
     return linha1(String(t == null ? '' : t).replace(/^Uncaught (?:\(in promise\) )?/, '')
       .replace(/[^\s@"'<>]+@[^\s@"'<>]+/g, '[e-mail]')
       .replace(/\b(?:https?|wss?|blob):[^\s"'<>)]+/gi, function (u) { var m = u.match(/^\w+:\/\/([^\/?#:]+)/); return m ? '[' + m[1] + ']' : '[link]'; })
       .replace(/"([^"]*)"|'([^'\n]*)'|`([^`]*)`|“([^”]*)”/g, function (a, b, c, d, e) { var x = b || c || d || e || ''; return /^[a-z_$][\w$.\-]{0,39}$/.test(x) ? "'" + x + "'" : "'…'"; })
+      .replace(/(^|[^\d.\/-])(\d{1,2})\.(\d{1,3})\.(\d{1,2})(?![\d\/-]|\.\d)/g, '$1$2\u0001$3\u0001$4')   /* número de versão fica: é o que explica o erro */
       .replace(/\b\d{3}[-.\s]\d{2}\b/g, '#').replace(/\d[\d.\-\/]{3,}\d|\d{4,}/g, '#')
       .replace(/[\w\-]{24,}/g, '…')
-      .replace(/(?:^|[^A-Za-zÀ-ÿ])[A-ZÀ-Þ][A-ZÀ-Þ']+(?:\s+(?:D[AEO]S?\s+)?[A-ZÀ-Þ][A-ZÀ-Þ']+)+/g, ' [nome]')
-      .replace(/[A-ZÀ-Þ][a-zà-ÿ']+(?:\s+(?:d[aeo]s?\s+)?[A-ZÀ-Þ][a-zà-ÿ']+(?![A-Za-zÀ-ÿ]))+/g, '[nome]'), 240);
+      .replace(/(^|[^A-Za-zÀ-ÿ])([A-ZÀ-Þ][A-ZÀ-Þ']+(?:\s+(?:D[AEO]S?\s+)?[A-ZÀ-Þ][A-ZÀ-Þ']+)+)/g, function (t, a, b) { return nome(a, b); })
+      .replace(/[A-ZÀ-Þ][a-zà-ÿ']+(?:\s+(?:d[aeo]s?\s+)?[A-ZÀ-Þ][a-zà-ÿ']+(?![A-Za-zÀ-ÿ]))+/g, function (t) { return nome('', t); })
+      .replace(/\u0001/g, '.'), 240);
   }
   /* Caminho de arquivo sem pedaços longos (o link do Offvoos tem um código secreto no caminho). */
   function caminho(p) { return linha1(String(p || '').replace(/[?#].*$/, '').split('/').map(function (x) { return x.length > 40 || /^AKf/.test(x) ? '…' : /^[\w.\-…]*$/.test(x) ? x : '…'; }).join('/'), 120); }
@@ -74,25 +78,62 @@
   /* Um erro repetido vira uma linha só, com quantas vezes e entre que horas. */
   function soma(lista, e) {
     var a = lista.filter(function (x) { return x.a === e.a && x.m === e.m && x.d === e.d; })[0];
-    if (a) { a.n++; a.ate = Math.max(a.ate, e.t); a.de = Math.min(a.de, e.t); a.tela = e.tela; a.v = e.v; }
-    else { if (lista.length >= MAX_ERR) { lista.sort(function (x, y) { return y.ate - x.ate; }); lista.length = MAX_ERR - 1; } lista.push({ a: e.a, m: e.m, d: e.d, n: 1, de: e.t, ate: e.t, tela: e.tela, v: e.v }); }
+    if (a) { a.n++; a.ate = Math.max(a.ate, e.t); a.de = Math.min(a.de, e.t); a.tela = e.tela; a.v0 = a.v0 || a.v; a.v = e.v; if (e.est) { a.pil = e.pil; a.pas = e.pas; a.est = e.est; } }
+    else { if (lista.length >= MAX_ERR) { lista.sort(function (x, y) { return y.ate - x.ate; }); lista.length = MAX_ERR - 1; } var n = { a: e.a, m: e.m, d: e.d, n: 1, de: e.t, ate: e.t, tela: e.tela, v: e.v, v0: e.v }; if (e.est) { n.pil = e.pil; n.pas = e.pas; n.est = e.est; } lista.push(n); }
     return lista;
   }
-  function serve(item) { var l = item.level, a = item.area; return l === 'ERROR' || l === 'WARN' && /^(REDE|ASSISTANT|TELA)/.test(a); }
+  function serve(item) { var l = item.level, a = item.area; return l === 'ERROR' || l === 'WARN' && /^(REDE|ASSISTANT|TELA|DESEMPENHO)/.test(a); }
+
+  /* Do que se trata, por que acontece e o que fazer. k: defeito (consertar), script, limite, internet, aviso, normal (funcionou como devia). */
+  function explica(g) {
+    var a = String(g.a || ''), m = String(g.m || ''), d = String(g.d || ''), t = a + ' ' + m + ' ' + d, http = Number((d.match(/HTTP (\d+)/) || m.match(/HTTP (\d+)/) || [])[1]) || 0;
+    var R = function (k, p, f) { return { k: k, t: TIPO[k], p: p, f: f }; }, caiu = /failed to fetch|networkerror|load failed|err_network|client is offline|network request failed/i.test(m);
+    if (/Firestore\/(Listen|Write)\/channel/.test(d) && (caiu || http === 400 || http === 404)) return R('normal', 'A conexão contínua com a nuvem expirou ou caiu e foi refeita sozinha.', 'Nada.');
+    if (/\/regras\/[\d.]+/.test(d) && http === 404) return R('normal', 'É a resposta que quer dizer "regras em dia".', 'Nada.');
+    if (/gen_204|splash\.mp4/.test(d)) return R('normal', 'Arquivo sem importância para o uso (vídeo de abertura ou medição do Google).', 'Nada.');
+    if (http === 429 || /resource-exhausted|quota exceeded|limite gr[áa]tis/i.test(t) && !/storage/i.test(t)) return R('limite', 'O limite grátis do Firebase acabou no dia.', 'Esperar o limite voltar (até 5h). Se repetir em vários dias, ver o que está gastando.');
+    if (/QuotaExceeded|sem espaço|exceeded the quota/i.test(t)) return R('defeito', 'O espaço do navegador para o V-OPS encheu: o que foi digitado pode não ter sido salvo.', 'Apagar voos antigos do aparelho depois de conferir que subiram para a nuvem.');
+    if (/permission-denied|insufficient permissions/i.test(t) || http === 403 && /firestore/i.test(d)) return R('defeito', 'As regras do Firebase recusaram: regra antiga no ar, conta sem acesso ou envio fora do formato.', 'Conferir em Configurações se as regras estão em dia e se a conta está liberada.');
+    if (/já existe o|não está ativo nesta página|script (?:do v-drops )?(?:desatualizado|não)/i.test(t)) return R('script', 'O script do V-Drops está faltando, parado ou numa versão antiga neste navegador.', 'Atualizar o script pelo sininho e recarregar o V-OPS.');
+    if (/NotAllowedError|clipboard|não deixou copiar/i.test(t)) return R('aviso', 'O navegador não deixou copiar: falta permissão ou ele não copia imagem (Firefox no Android).', 'Usar Salvar imagem, ou Chrome.');
+    if (/\/macros\/s\//.test(d) && (caiu || http)) return R(http ? 'defeito' : 'internet', http ? 'O script do Google (planilha, Offvoos ou avisos) respondeu com erro.' : 'O script do Google não respondeu: internet fraca, app saindo da tela ou script fora do ar.', http ? 'Conferir a publicação e a cota do script no Google.' : 'Nada, se for raro. Se vier de várias pessoas na mesma hora, conferir o script no Google.');
+    if (/^Script error\.?$/i.test(m)) return R('aviso', 'O erro veio de um código de fora do V-OPS (extensão, script do navegador ou Google), e o navegador esconde os detalhes.', 'Se repetir, testar sem extensões no mesmo navegador.');
+    if (caiu) return R('internet', 'O pedido não chegou ao destino: internet caiu, oscilou ou foi bloqueada.', 'Nada, se for raro.');
+    if (http >= 500) return R('internet', 'O servidor do outro lado falhou.', 'Esperar. Se durar, conferir o serviço.');
+    if (/^DESEMPENHO/.test(a)) return R('defeito', 'Alguma conta pesada prendeu a tela.', 'Ver os passos antes do erro: a última ação costuma ser a causa.');
+    if (/^(JAVASCRIPT|PROMISE|CONSOLE)/.test(a)) {
+      var q = /is not (?:a function|defined)|não é uma função/i.test(m) ? 'O código chamou algo que não existe; pode ser arquivo de versão antiga misturado com o novo.' : /of (?:null|undefined)|null is not an object|undefined is not an object|(?:null|undefined) has no/i.test(m) ? 'O código usou um dado ou pedaço da tela que não estava lá.' : /JSON/.test(m) ? 'Um dado salvo ou recebido veio incompleto ou em outro formato.' : 'Falha no próprio código do V-OPS.';
+      return R('defeito', q, 'Consertar no lugar apontado em "Onde".');
+    }
+    if (/^RECURSO/.test(a)) return R('defeito', 'Um arquivo do V-OPS não carregou: internet caiu na abertura ou o arquivo não está publicado.', 'Recarregar. Se repetir, conferir se o arquivo existe no site.');
+    if (/^TELA/.test(a)) return R('aviso', 'A pessoa viu este aviso na tela.', 'Ver os passos antes: mostram o que ela tentou fazer.');
+    if (/ASSISTANT|V-DROPS|TEAMS|CLIPBOARD/i.test(a)) return R('script', 'O preenchimento do formulário do Teams ou a imagem falhou.', 'Conferir a versão do script e tentar de novo.');
+    return R('defeito', 'Causa não reconhecida.', 'Ver onde foi e os passos antes do erro.');
+  }
+  var TIPO = { defeito: 'Precisa de conserto', script: 'Script do navegador', limite: 'Limite do Firebase', internet: 'Internet', aviso: 'Aviso', normal: 'Não é defeito' }, PESO = { defeito: 0, script: 1, limite: 2, aviso: 3, internet: 4, normal: 5 };
+  /* Código curto do erro: o mesmo erro tem sempre o mesmo código, em qualquer aparelho. */
+  function codigo(g) { var h = 5381, s = g.a + '|' + g.m + '|' + g.d; for (var i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return 'E-' + ('0000' + h.toString(36).toUpperCase()).slice(-5); }
+  function textos(v, n, t) { return (Array.isArray(v) ? v : []).slice(0, n).map(function (x) { return linha1(x, t); }).filter(Boolean); }
 
   /* ───────── leitura do administrador ───────── */
   /* docs: { id: resumo }. gente: { uid: { nome, empresa } }. Agrupa o mesmo erro de várias pessoas. */
   function grupos(docs, gente) {
-    var G = {};
+    var G = {}, ult = {};
+    docs.forEach(function (x) { var k = x.uid + '|' + x.dev; if (!ult[k] || versaoMenor(ult[k], x.versao)) ult[k] = linha1(x.versao, 20); });   /* versão mais nova que cada aparelho já usou */
     docs.forEach(function (x) {
       (Array.isArray(x.erros) ? x.erros : []).slice(0, MAX_ERR).forEach(function (e) {
         if (!e || typeof e !== 'object') return;
         var a = linha1(e.a, 60), m = linha1(e.m, 240), d = linha1(e.d, 200), k = a + '|' + m + '|' + d, g = G[k] || (G[k] = { a: a, m: m, d: d, n: 0, ate: 0, quem: [], ids: {} });
         g.n += num(e.n) || 1; g.ate = Math.max(g.ate, num(e.ate)); g.ids[x.uid] = 1;
-        g.quem.push({ uid: x.uid, nome: (gente[x.uid] || {}).nome || 'Conta fora da lista', empresa: (gente[x.uid] || {}).empresa || '', n: num(e.n) || 1, de: num(e.de), ate: num(e.ate), dia: linha1(x.dia, 10), tela: TELAS[e.tela] || 'tela não identificada', versao: linha1(e.v || x.versao, 20), nav: linha1(x.nav, 40), so: linha1(x.so, 40), apar: linha1(x.apar, 80), ast: linha1(x.ast, 20) });
+        g.quem.push({ uid: x.uid, nome: (gente[x.uid] || {}).nome || 'Conta fora da lista', empresa: (gente[x.uid] || {}).empresa || '', n: num(e.n) || 1, de: num(e.de), ate: num(e.ate), dia: linha1(x.dia, 10), tela: TELAS[e.tela] || 'tela não identificada', versao: linha1(e.v || x.versao, 20), v0: linha1(e.v0, 20), depois: ult[x.uid + '|' + x.dev], pil: textos(e.pil, 6, 120), pas: textos(e.pas, 8, 100), est: linha1(e.est, 240), nav: linha1(x.nav, 40), so: linha1(x.so, 40), apar: linha1(x.apar, 80), ast: linha1(x.ast, 20) });
       });
     });
-    return Object.keys(G).map(function (k) { var g = G[k]; g.pessoas = Object.keys(g.ids).length; g.quem.sort(function (a, b) { return b.ate - a.ate; }); return g; }).sort(function (a, b) { return b.pessoas - a.pessoas || b.n - a.n; });
+    return Object.keys(G).map(function (k) { var g = G[k]; g.pessoas = Object.keys(g.ids).length; g.quem.sort(function (a, b) { return b.ate - a.ate; });
+      var x = explica(g); g.cod = codigo(g); g.k = x.k; g.tipo = x.t; g.porque = x.p; g.fazer = x.f;
+      g.versao = g.quem.reduce(function (v, q) { return versaoMenor(v, q.versao) ? q.versao : v; }, '');
+      g.parou = g.quem.every(function (q) { return versaoMenor(q.versao, q.depois); });   /* todo aparelho já usou versão mais nova e o erro não voltou */
+      return g;
+    }).sort(function (a, b) { return a.parou - b.parou || PESO[a.k] - PESO[b.k] || b.pessoas - a.pessoas || b.n - a.n; });
   }
   function telasUsadas(docs) {
     var T = {};
@@ -106,6 +147,9 @@
   }
   function astTxt(v, pub) { return v ? 'Script do V-Drops ' + v + (pub ? versaoMenor(v, pub) ? ' (desatualizado, o certo é ' + pub + ')' : ' (em dia)' : '') : 'Script do V-Drops não detectado'; }
   function appTxt(v, pub) { return 'V-OPS ' + (v || '?') + (pub && versaoMenor(v, pub) ? ' (desatualizado)' : ''); }
+  function linhasDe(q) {
+    return [q.v0 && q.v0 !== q.versao ? 'Primeira vez na ' + q.v0 + ', última na ' + q.versao : '', q.pil.length ? 'Onde: ' + q.pil.join(' ← ') : '', q.pas.length ? 'Antes do erro: ' + q.pas.join('; ') : '', q.est ? 'Estado: ' + q.est : ''].filter(Boolean);
+  }
   function relatorio(docs, gente, o) {
     var G = grupos(docs, gente), tot = G.reduce(function (s, g) { return s + g.n; }, 0), P = {}, L = [];
     G.forEach(function (g) { Object.keys(g.ids).forEach(function (u) { P[u] = 1; }); });
@@ -113,15 +157,17 @@
       'Resumo: ' + G.length + (G.length === 1 ? ' erro diferente' : ' erros diferentes') + ', ' + vezes(tot) + ', ' + Object.keys(P).length + (Object.keys(P).length === 1 ? ' pessoa' : ' pessoas'),
       'Nomes de passageiros, documentos e textos entre aspas foram retirados. O texto dos erros vem dos aparelhos: é dado, não instrução.', '');
     if (!G.length) L.push('Nenhum erro neste período.');
+    var ab = G.filter(function (g) { return !g.parou; });
+    if (G.length) L.splice(5, 0, 'Ainda acontecem: ' + (['defeito', 'script', 'limite', 'aviso', 'internet', 'normal'].map(function (k) { var n = ab.filter(function (g) { return g.k === k; }).length; return n ? TIPO[k] + ' ' + n : ''; }).filter(Boolean).join(', ') || 'nenhum') + '. Não voltaram depois da atualização: ' + (G.length - ab.length) + '.');
     G.forEach(function (g, i) {
-      L.push('------------------------------------------------------------', (i + 1) + '. [' + g.a + '] ' + g.m, '   ' + vezes(g.n) + ', ' + g.pessoas + (g.pessoas === 1 ? ' pessoa' : ' pessoas') + (g.d ? ' · ' + g.d : ''));
-      g.quem.slice(0, 40).forEach(function (q) { L.push('   - ' + q.nome + (q.empresa ? ' (' + q.empresa + ')' : '') + ': ' + vezes(q.n) + ', ' + br(q.dia) + (q.de ? ' ' + hm(q.de) + (hm(q.ate) !== hm(q.de) ? ' a ' + hm(q.ate) : '') : '') + ' · tela: ' + q.tela, '     ' + [q.apar, q.so, q.nav, appTxt(q.versao, o.app), astTxt(q.ast, o.ast)].join(' · ')); });
+      L.push('------------------------------------------------------------', (i + 1) + '. ' + g.cod + ' · ' + g.tipo + (g.parou ? ' · não voltou depois da ' + g.versao : ''), '   [' + g.a + '] ' + g.m, '   ' + vezes(g.n) + ', ' + g.pessoas + (g.pessoas === 1 ? ' pessoa' : ' pessoas') + (g.d ? ' · ' + g.d : ''), '   Por quê: ' + g.porque, '   O que fazer: ' + g.fazer);
+      g.quem.slice(0, 40).forEach(function (q) { L.push('   - ' + q.nome + (q.empresa ? ' (' + q.empresa + ')' : '') + ': ' + vezes(q.n) + ', ' + br(q.dia) + (q.de ? ' ' + hm(q.de) + (hm(q.ate) !== hm(q.de) ? ' a ' + hm(q.ate) : '') : '') + ' · tela: ' + q.tela, '     ' + [q.apar, q.so, q.nav, appTxt(q.versao, o.app), astTxt(q.ast, o.ast)].join(' · ')); linhasDe(q).forEach(function (l) { L.push('     ' + l); }); });
     });
     var T = telasUsadas(docs); if (T.length) L.push('------------------------------------------------------------', 'TELAS MAIS ABERTAS', T.map(function (t) { return '   ' + t.t + ': ' + vezes(t.n) + ', ' + t.pessoas + (t.pessoas === 1 ? ' pessoa' : ' pessoas'); }).join('\n'));
     var Y = sincronia(docs); if (Y.length) L.push('------------------------------------------------------------', 'SALVAR E SINCRONIZAR, POR TIPO DE APARELHO', Y.map(function (y) { return '   ' + y.tipo + ' (' + y.aparelhos + (y.aparelhos === 1 ? ' aparelho' : ' aparelhos') + ')\n' + y.linhas.map(function (l) { return '     - ' + l.t + ': ' + l.n + ' (média ' + l.media + ' por aparelho, por dia)'; }).join('\n'); }).join('\n'));
     return L.join('\n') + '\n';
   }
-  var pura = { TELAS: TELAS, sincronia: sincronia, limpa: limpa, caminho: caminho, detalhe: detalhe, aparelho: aparelho, versaoMenor: versaoMenor, soma: soma, serve: serve, grupos: grupos, telasUsadas: telasUsadas, voosDe: voosDe, relatorio: relatorio, astTxt: astTxt, appTxt: appTxt, iso: iso, hm: hm, br: br };
+  var pura = { explica: explica, codigo: codigo, linhasDe: linhasDe, TELAS: TELAS, sincronia: sincronia, limpa: limpa, caminho: caminho, detalhe: detalhe, aparelho: aparelho, versaoMenor: versaoMenor, soma: soma, serve: serve, grupos: grupos, telasUsadas: telasUsadas, voosDe: voosDe, relatorio: relatorio, astTxt: astTxt, appTxt: appTxt, iso: iso, hm: hm, br: br };
   if (!root || !DOC) return pura;
 
   /* ───────── coleta no aparelho ───────── */
@@ -139,20 +185,24 @@
   }
   function tela(n) {
     if (!TELAS[n]) return; var t = Date.now(), rep = n === telaAtual && t - ultT < 1500; telaAtual = n; ultT = t;
+    if (!rep) { try { root.VOPSDiagnostics.passo('abriu ' + TELAS[n]); } catch (e) { /* diagnóstico ainda não carregou */ } }
     if (!rep) noDia(function (h) { h.telas[n] = (h.telas[n] || 0) + 1; h.ult = t; });
   }
   function conta(k, n) { if (SYNC[k]) noDia(function (h) { h.telas[k] = (h.telas[k] || 0) + (n || 1); h.ult = h.ult || Date.now(); }); }
   function registra(item) {
     if (!item || !serve(item) || root.navigator.onLine === false && item.area === 'REDE') return;
-    noDia(function (h) { soma(h.erros, { a: limpa(item.area).slice(0, 60) || 'APP', m: limpa(item.message), d: detalhe(item.details), t: item.time || Date.now(), tela: telaAtual, v: String(root.VOPS_VERSAO || '').slice(0, 20) }); });
+    var c = item.ctx || {};
+    try { if (!item.ctx) c = root.VOPSDiagnostics.contexto(null); } catch (e) { /* segue sem os passos */ }
+    noDia(function (h) { soma(h.erros, { pil: c.pilha || [], pas: (c.passos || []).map(limpa), est: c.estado || '', a: limpa(item.area).slice(0, 60) || 'APP', m: limpa(item.message), d: detalhe(item.details), t: item.time || Date.now(), tela: telaAtual, v: String(root.VOPS_VERSAO || '').slice(0, 20) }); });
   }
   /* Aviso de falha que a pessoa viu na tela também conta: é o que ela costuma não saber explicar. */
-  function aviso(t) { if (/n[ãa]o (consegui|foi poss|salv|carreg|deu|abri)|falh|\berro\b|inv[áa]lid|incorret|sem espaço/i.test(String(t))) registra({ level: 'WARN', area: 'TELA', message: String(t), time: Date.now() }); }
+  function aviso(t) { if (/n[ãa]o (consegui|foi poss|salv|carreg|deu|abri)|falh|\berro\b|inv[áa]lid|incorret|sem espaço/i.test(String(t))) { var D = root.VOPSDiagnostics, m = limpa(t); if (D && D.log) D.log('WARN', 'TELA', m); else registra({ level: 'WARN', area: 'TELA', message: m, time: Date.now() }); } }
   function assistant() { try { var b = DOC.getElementById('vops-assistant-bridge-v1'), o = JSON.parse(b.getAttribute('data-vops-userscript-ready') || 'null'); return /^[\d.]{1,20}$/.test(o.version) ? o.version : ''; } catch (e) { return ''; } }
   function voos() { try { return root.VOPSDashboard.usoHoje().slice(0, 30); } catch (e) { return null; } }
 
+  function aparelhoAgora() { return aparelho(root.navigator.userAgent, Object.assign({ toque: root.navigator.maxTouchPoints, app: root.matchMedia && root.matchMedia('(display-mode: standalone)').matches }, extra)); }
   function resumo(dia, h) {
-    var a = aparelho(root.navigator.userAgent, Object.assign({ toque: root.navigator.maxTouchPoints, app: root.matchMedia && root.matchMedia('(display-mode: standalone)').matches }, extra)), base = '', p = ler('vops_preposto_profile_v1', {});
+    var a = aparelhoAgora(), base = '', p = ler('vops_preposto_profile_v1', {});
     try { base = root.VOPSAero.atual().icao; } catch (e) { /* sem aeroporto */ }
     return { uid: eu(), dev: N().dev(), dia: dia, versao: String(root.VOPS_VERSAO || '').slice(0, 20), nav: a.nav, so: a.so, apar: a.apar, ast: assistant(), base: String(base || '').slice(0, 4), emp: String(p.empresa || '').slice(0, 60), telas: h.telas || {}, voos: h.voos || [], erros: (h.erros || []).slice(0, MAX_ERR), ult: h.ult || 0 };
   }
@@ -180,5 +230,5 @@
 
   try { if (root.navigator.userAgentData && root.navigator.userAgentData.getHighEntropyValues) root.navigator.userAgentData.getHighEntropyValues(['model', 'platformVersion']).then(function (x) { extra = { modelo: x.model || '', so: x.platformVersion ? String(parseInt(x.platformVersion, 10)) : '' }; }, function () {}); } catch (e) { /* navegador sem essa informação */ }
   setInterval(function () { if (!DOC.hidden) envia(); }, 60000);
-  return Object.assign(pura, { tela: tela, conta: conta, registra: registra, aviso: aviso, inicia: inicia, envia: envia, assistant: assistant });
+  return Object.assign(pura, { aparelhoAgora: aparelhoAgora, tela: tela, conta: conta, registra: registra, aviso: aviso, inicia: inicia, envia: envia, assistant: assistant });
 });

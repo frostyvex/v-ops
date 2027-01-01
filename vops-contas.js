@@ -88,10 +88,10 @@
     '.ct-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ct-t{font-size:14px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--bd);background:var(--sf)}.ct-t.ok{border-color:#1fae7a}.ct-t.perto{border-color:#d98a00;background:rgba(245,158,11,.16)}.ct-t.ruim{border-color:#d43a4a;background:rgba(212,58,74,.14)}' +
     '.ct-t.emp{border-color:#7c4dff;background:rgba(124,77,255,.16)}.ct-abas{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.ct-abas button{flex:1 1 90px;max-width:200px}.ct-emp{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--bd)}.ct-emp:first-of-type{border-top:0}.ct-emp>div:first-child{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}' +
     '.ct-h{margin:0;font-size:18px;display:flex;align-items:center;gap:9px}.ct-bar{display:grid;grid-template-columns:minmax(96px,170px) minmax(40px,1fr) auto;gap:10px;align-items:center;margin-top:8px}.ct-bar i{height:12px;border-radius:6px;background:var(--bd);overflow:hidden}.ct-bar i b{display:block;height:100%;background:#7c4dff;border-radius:6px}.ct-voos{margin:10px 0}.ct-voo{display:flex;flex-wrap:wrap;gap:4px 12px;padding:7px 0;border-top:1px solid var(--bd)}.ct-msg{overflow-wrap:anywhere}.ct-quem{padding:8px 0;border-top:1px solid var(--bd);overflow-wrap:anywhere}.ct details{margin-top:8px}summary{cursor:pointer}' +
-    '.ct-b{display:flex;max-width:430px;gap:8px;flex-wrap:wrap;justify-content:flex-end}.ct-perigo{background:#b3263a!important;color:#fff!important;border-color:transparent!important}@media(max-width:640px){.ct{grid-template-columns:minmax(0,1fr)}.ct-b{justify-content:stretch}.ct-b button{flex:1 1 130px}}';
+    'details.cd>.ct-erro{padding:12px 0;border-top:1px solid var(--bd)}.ct-erro>.sm{margin-top:4px;overflow-wrap:anywhere}.ct-erro>details{margin-top:8px}.ct-b{display:flex;max-width:430px;gap:8px;flex-wrap:wrap;justify-content:flex-end}.ct-perigo{background:#b3263a!important;color:#fff!important;border-color:transparent!important}@media(max-width:640px){.ct{grid-template-columns:minmax(0,1fr)}.ct-b{justify-content:stretch}.ct-b button{flex:1 1 130px}}';
   function estilo() { if (!DOC.getElementById('ct-css')) { var s = DOC.createElement('style'); s.id = 'ct-css'; s.textContent = CSS; DOC.head.appendChild(s); } }
   function put(id, h) { var e = DOC.getElementById(id); if (!e || e._h === h) return;
-    var ch = function (d) { var m = d.parentNode.querySelector('.ct-msg'); return m ? m.textContent : ''; }, ab = [].map.call(e.querySelectorAll('details[open]'), ch);   /* o que estava aberto continua aberto */
+    var ch = function (d) { if (/\bcd\b/.test(d.className)) return d.querySelector('summary').textContent.replace(/\s*\(\d+\)$/, ''); var m = d.parentNode.querySelector('.ct-msg'); return m ? m.textContent : ''; }, ab = [].map.call(e.querySelectorAll('details[open]'), ch);   /* o que estava aberto continua aberto */
     e._h = h; e.innerHTML = h; [].forEach.call(e.querySelectorAll('details'), function (d) { if (ab.indexOf(ch(d)) >= 0) d.open = true; });
   }
   function ponto(x) { return '<i class="ct-d' + (x.online ? ' on' : '') + '" aria-hidden="true"></i>'; }
@@ -204,13 +204,37 @@
   function telaErros(L) {
     var s = semDados(); if (s) return s;
     var G = U.grupos(docs(), gente(L)), tot = G.reduce(function (n, g) { return n + g.n; }, 0);
-    return barraPeriodo() + '<div class="cd"><b>' + esc(G.length ? pl(G.length, 'erro diferente', 'erros diferentes') + ', ' + pl(tot, 'vez', 'vezes') : 'Nenhum erro neste período') + '</b><p class="sm" style="margin-top:6px">Os erros chegam sozinhos, em cerca de 2 minutos, enquanto a pessoa usa o app. O TXT leva o nome da conta, a empresa, o aparelho e as versões, sem dados de passageiros.</p><div class="row"><button class="p" onclick="VOPSContas.baixarErros()">Baixar TXT</button><button onclick="VOPSContas.copiarErros()">Copiar</button></div></div>' +
-      G.slice(0, 60).map(function (g) {
-        return '<div class="cd"><b class="ct-msg">' + esc(g.m || g.a) + '</b><div class="sm">' + esc([g.a, g.d].filter(Boolean).join(' · ')) + '</div><div class="ct-tags"><span class="ct-t ruim">' + esc(pl(g.n, 'vez', 'vezes')) + '</span><span class="ct-t">' + esc(pl(g.pessoas, 'pessoa', 'pessoas')) + '</span></div><details><summary>Quem, quando e em qual aparelho</summary>' + g.quem.slice(0, 40).map(function (q) {
-          return '<div class="ct-quem"><b>' + esc(q.nome + (q.empresa ? ' (' + q.empresa + ')' : '')) + '</b><div class="sm">' + esc([pl(q.n, 'vez', 'vezes'), curta(q.dia) + (q.de ? ' ' + U.hm(q.de) + (U.hm(q.ate) !== U.hm(q.de) ? ' a ' + U.hm(q.ate) : '') : ''), q.tela].join(' · ')) + '</div><div class="sm">' + esc([q.apar, q.so, q.nav, U.appTxt(q.versao, root.VOPS_VERSAO), U.astTxt(q.ast, astPub)].join(' · ')) + '</div></div>';
-        }).join('') + '</details></div>';
-      }).join('');
+    vistos(G);
+    var ab = G.filter(function (g) { return !g.parou; }), ruins = ab.filter(function (g) { return !/^(internet|normal)$/.test(g.k); }), calmos = ab.filter(function (g) { return /^(internet|normal)$/.test(g.k); }), velhos = G.filter(function (g) { return g.parou; });
+    var bloco = function (t, x, l) { return l.length ? '<details class="cd"><summary><b>' + esc(t) + ' (' + l.length + ')</b></summary><p class="sm" style="margin-top:6px">' + esc(x) + '</p>' + l.slice(0, 60).map(function (g) { return umErro(g); }).join('') + '</details>' : ''; };
+    return barraPeriodo() + '<div class="cd"><b>' + esc(!G.length ? 'Nenhum erro neste período' : ruins.length ? pl(ruins.length, 'erro para ver', 'erros para ver') : 'Nada para consertar neste período') + '</b><p class="sm" style="margin-top:6px">' + (G.length ? 'No total, ' + pl(G.length, 'registro diferente', 'registros diferentes') + ', ' + pl(tot, 'vez', 'vezes') + '. ' : '') + 'Chegam sozinhos a cada 15 minutos, enquanto a pessoa usa o app. O TXT leva tudo, com o nome da conta e sem dados de passageiros.</p><div class="row"><button class="p" onclick="VOPSContas.baixarErros()">Baixar TXT</button><button onclick="VOPSContas.copiarErros()">Copiar</button></div></div>' +
+      ruins.slice(0, 60).map(function (g) { return umErro(g, true); }).join('') +
+      bloco('Internet e reconexão', 'Conexão que caiu e voltou. Só importa se vier de muita gente na mesma hora.', calmos) +
+      bloco('Não voltaram depois da atualização', 'O aparelho já usou uma versão mais nova e o erro não apareceu de novo.', velhos);
   }
+  function umErro(g, solto) {
+    return '<div class="' + (solto ? 'cd ct-erro' : 'ct-erro') + '"><b class="ct-msg">' + esc(g.m || g.a) + '</b><div class="sm">' + esc([g.cod, g.a, g.d].filter(Boolean).join(' · ')) + '</div><div class="sm"><b>Por quê:</b> ' + esc(g.porque) + '</div><div class="sm"><b>O que fazer:</b> ' + esc(g.fazer) + '</div><div class="ct-tags"><span class="ct-t' + (g.k === 'defeito' ? ' ruim' : '') + '">' + esc(g.tipo) + '</span><span class="ct-t">' + esc(pl(g.n, 'vez', 'vezes')) + '</span><span class="ct-t">' + esc(pl(g.pessoas, 'pessoa', 'pessoas')) + '</span></div><details><summary>Quem, quando, aparelho e passos antes do erro</summary>' + g.quem.slice(0, 40).map(function (q) {
+      return '<div class="ct-quem"><b>' + esc(q.nome + (q.empresa ? ' (' + q.empresa + ')' : '')) + '</b><div class="sm">' + esc([pl(q.n, 'vez', 'vezes'), curta(q.dia) + (q.de ? ' ' + U.hm(q.de) + (U.hm(q.ate) !== U.hm(q.de) ? ' a ' + U.hm(q.ate) : '') : ''), q.tela].join(' · ')) + '</div><div class="sm">' + esc([q.apar, q.so, q.nav, U.appTxt(q.versao, root.VOPS_VERSAO), U.astTxt(q.ast, astPub)].join(' · ')) + '</div>' + U.linhasDe(q).map(function (l) { return '<div class="sm" style="overflow-wrap:anywhere">' + esc(l) + '</div>'; }).join('') + '</div>';
+    }).join('') + '</details></div>';
+  }
+  /* Erro novo no sininho do administrador: uma leitura dos resumos de hoje por hora, no máximo, e nunca com o limite do Firebase estourado. */
+  var K_ERR = 'vops_err_adm', lendoErr = false;
+  function jErr() { try { var v = JSON.parse(root.localStorage.getItem(K_ERR)); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } }
+  function gErr(v) { try { root.localStorage.setItem(K_ERR, JSON.stringify(v)); } catch (e) { /* sem espaço: avisa de novo depois */ } }
+  function graves(G) { return G.filter(function (g) { return g.k === 'defeito' && !g.parou; }).map(function (g) { return g.cod; }); }
+  function vistos(G) { var v = jErr(), a = graves(G); v.visto = a.concat((v.visto || []).filter(function (c) { return a.indexOf(c) < 0; })).slice(0, 200); v.novos = (v.novos || []).filter(function (c) { return v.visto.indexOf(c) < 0; }); gErr(v); }
+  function confereErros() {
+    var v = jErr(), t = Date.now(), fim = null, ja = false; if (!U || lendoErr || !admin() || !C().observarUso || t - (v.at || 0) < 3600000 || root.VOPSCloud.cotaMsg && root.VOPSCloud.cotaMsg()) return;
+    lendoErr = true; v.at = t; gErr(v);
+    var sai = function () { ja = true; lendoErr = false; if (fim) { try { fim(); } catch (e) { /* já encerrado */ } fim = null; } };
+    fim = C().observarUso(diaMenos(0), function (o) {
+      if (ja) return; var w = jErr(), G = U.grupos(Object.keys(o || {}).map(function (k) { return o[k]; }).filter(function (x) { return x && x.uid && x.dia === diaMenos(0); }), {});
+      w.novos = graves(G).filter(function (c) { return (w.visto || []).indexOf(c) < 0; }).slice(0, 20); gErr(w); sai();
+    }, sai);
+    if (ja && fim) { try { fim(); } catch (e) { /* já encerrado */ } fim = null; }
+  }
+  function errosNovos() { return admin() ? (jErr().novos || []) : []; }
+  function abrirErros() { periodo = 'hoje'; aba = 'erros'; pessoa = ''; root.nav('contas'); }
   function textoErros() { return U.relatorio(docs(), gente(lista()), { periodo: longo() ? 'de ' + curta(diaMenos(periodo === 'mes' ? 29 : 6), 1) + ' a ' + curta(diaMenos(0), 1) : curta(diaMenos(periodo === 'ontem' ? 1 : 0), 1), agora: Date.now(), app: String(root.VOPS_VERSAO || ''), ast: astPub }); }
   function baixarErros() {
     if (!uso) return; var a = DOC.createElement('a'), url = URL.createObjectURL(new Blob(['\ufeff' + textoErros().replace(/\n/g, '\r\n')], { type: 'text/plain;charset=utf-8' }));
@@ -226,14 +250,14 @@
      As regras publicadas só deixam ler /regras/{a própria versão}: 404 = é esta que está no ar; 403 = é outra. Não precisa de conta. */
   var rg = { s: '', nova: '', texto: '', at: 0 };
   function confereRegras(forca) {
-    if (!admin() || rg.s === 'vendo' || (!forca && Date.now() - rg.at < 600000)) return Promise.resolve();
+    if (!admin() || rg.s === 'vendo' || (!forca && Date.now() - rg.at < (rg.s === 'ok' ? 21600000 : rg.s === 'erro' ? 1800000 : 600000))) return Promise.resolve();
     rg.at = Date.now(); rg.s = 'vendo'; pinta();
     var fb = root.VOPS_FIREBASE || {};
     return root.fetch('firestore.rules', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
       rg.texto = t; rg.nova = (t.split('\n')[0].match(/REGRAS (\d+\.\d+\.\d+)/) || [])[1] || '';
       if (!rg.nova || !fb.projectId) return 'erro';
       return root.fetch('https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(fb.projectId) + '/databases/(default)/documents/regras/' + rg.nova, { cache: 'no-store' }).then(function (r) { return r.status === 404 || r.ok ? 'ok' : r.status === 403 ? 'velha' : 'erro'; });
-    }).catch(function () { return 'erro'; }).then(function (s) { rg.s = s; if (s === 'erro') rg.at = 0; pinta(); });
+    }).catch(function () { return 'erro'; }).then(function (s) { rg.s = s; pinta(); });   /* sem resposta ou limite do Firebase: espera 30 min; antes insistia a cada 30 s */
   }
   function cartaoRegras() {
     var b = '<button onclick="VOPSContas.confereRegras(true)">Conferir de novo</button>';
@@ -353,7 +377,7 @@
     var falta = sim ? Object.keys(d0.contas).filter(function (u) { return !d0.acesso[u]; }) : [];   /* quem já está na lista continua entrando */
     return faz(Promise.all(falta.map(function (u) { return C().liberar(u); })).then(function () { return C().aprovar(sim); }), sim ? 'Ligado. Quem já estava na lista continua entrando.' : 'Desligado. Contas novas entram direto.');
   }
-  return { slug: slug, empresas: empresas, aba: mudaAba, verUso: verUso, filtrar: function (s) { filtro = s; pinta(); }, periodo: function (p) { periodo = p; ligaUso(); pinta(); }, confereRegras: confereRegras, regrasVelhas: function () { return rg.s === 'velha' ? rg.nova : ''; }, copiarRegras: copiarRegras, abrirFirebase: abrirFirebase, modal: modal, faz: faz, eqEmpresa: eqEmpresa, empresa: empresa, salvarEmpresa: salvarEmpresa, mensEmpresa: mensEmpresa, baixarErros: baixarErros, copiarErros: copiarErros, textoErros: textoErros,
+  return { textoErros: textoErros, confereErros: confereErros, errosNovos: errosNovos, abrirErros: abrirErros, slug: slug, empresas: empresas, aba: mudaAba, verUso: verUso, filtrar: function (s) { filtro = s; pinta(); }, periodo: function (p) { periodo = p; ligaUso(); pinta(); }, confereRegras: confereRegras, regrasVelhas: function () { return rg.s === 'velha' ? rg.nova : ''; }, copiarRegras: copiarRegras, abrirFirebase: abrirFirebase, modal: modal, faz: faz, eqEmpresa: eqEmpresa, empresa: empresa, salvarEmpresa: salvarEmpresa, mensEmpresa: mensEmpresa, baixarErros: baixarErros, copiarErros: copiarErros, textoErros: textoErros,
     proximo: proximo, etiqueta: etiqueta, montar: montar, visto: visto, liga: liga, pinta: pinta, abrir: abrir, cartao: cartao, fecha: fecha, bloquear: bloquear, castigar: castigar, mensalidade: mensalidade, aprovar: aprovar, equipe: equipe, poeEquipe: poeEquipe,
     banir: function (u) { return faz(C().banir(u), 'Conta banida.'); }, liberar: function (u) { return faz(C().liberar(u), 'Conta liberada.'); },
     marcar: function (u, t, ate, lib) { return faz(C().mensalidade(u, t, ate).then(function () { return lib ? C().liberar(lib) : null; }), t === 'pago' ? 'Paga até ' + curta(ate, 1) + (lib ? ' e acesso liberado.' : '.') : 'Etiqueta salva.'); },

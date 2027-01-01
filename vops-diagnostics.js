@@ -14,6 +14,43 @@
   let panel = null;
   let list = null;
   let errorOnly = false;
+  const COMPLETOS = 30;          /* só os erros mais novos guardam onde, passos e estado: o espaço do aparelho é dos voos */
+  const abriu = Date.now();
+  const passos = [];
+
+  /* Últimos passos antes do erro. Só nome de tela e de botão do código: nunca texto da tela nem o que foi digitado. */
+  function passo(txt) {
+    const t = Date.now(), u = passos[passos.length - 1];
+    if (u && u.x === txt && t - u.t < 5000) { u.n++; u.t = t; return; }
+    passos.push({ t, x: String(txt).slice(0, 60), n: 1 }); if (passos.length > 10) passos.shift();
+  }
+  const ha = ms => { const s = Math.max(0, Math.round(ms / 1000)); return s < 90 ? s + ' s' : s < 5400 ? Math.round(s / 60) + ' min' : Math.round(s / 3600) + ' h'; };
+
+  /* "função arquivo:linha:coluna", do lugar do erro para quem chamou. Vale para Chrome, Firefox e Safari. */
+  function pilha(erro) {
+    const L = [];
+    String(erro && erro.stack || '').split('\n').forEach(l => {
+      const m = l.match(/^\s*(?:at\s+)?(?:(.*?)\s*[@(])?((?:https?|blob|chrome-extension|moz-extension|safari-web-extension|file):[^\s)]*?):(\d+):(\d+)\)?\s*$/);
+      if (!m || /vops-diagnostics\.js/.test(m[2])) return;
+      const fora = /extension:|userscript/i.test(m[2]), arq = fora ? 'script ou extensão do navegador' : (m[2].replace(/[?#].*$/, '').split('/').pop() || 'index.html').slice(0, 40);
+      const fn = String(m[1] || '').replace(/^async\s+/, '').replace(/[^\w$.<>/ ]/g, '').slice(0, 40);
+      L.push((fn ? fn + ' ' : '') + arq + ':' + m[3] + ':' + m[4]);
+    });
+    return L.slice(0, 6);
+  }
+  function gerente() { try { return String(JSON.parse(doc.getElementById('vops-assistant-bridge-v1').getAttribute('data-vops-userscript-ready')).manager || '').replace(/[^\w .-]/g, '').slice(0, 30); } catch (_) { return ''; } }
+  function estado() {
+    const c = navigator.connection || {}, r = [navigator.onLine === false ? 'sem internet' : 'com internet' + (c.effectiveType ? ' (' + c.effectiveType + ')' : '')];
+    try { const s = root.VOPSCloud && root.VOPSCloud.state(); if (s) r.push('nuvem: ' + (!s.uid ? 'sem conta' : { ok: 'em dia', sync: 'enviando', err: 'com falha', off: 'sem conexão', cota: 'em pausa pelo limite' }[s.status] || String(s.status || '?').slice(0, 12))); } catch (_) {}
+    if (doc.hidden) r.push('app fora da tela');
+    r.push('janela ' + root.innerWidth + 'x' + root.innerHeight, 'aberto há ' + ha(Date.now() - abriu));
+    const g = gerente(); if (g) r.push('scripts pelo ' + g);
+    return r.join(', ');
+  }
+  function contexto(erro) {
+    const t = Date.now();
+    return { pilha: pilha(erro), passos: passos.slice(-8).map(p => ha(t - p.t) + ' antes: ' + p.x + (p.n > 1 ? ' (' + p.n + ' vezes)' : '')), estado: estado() };
+  }
 
   function redact(value) {
     return String(value == null ? '' : value)
@@ -42,6 +79,8 @@
   function save() {
     const cutoff = Date.now() - MAX_AGE;
     entries = entries.filter(item => item && Number(item.time) >= cutoff).slice(-MAX);
+    let cheios = 0;
+    for (let i = entries.length - 1; i >= 0; i--) if (entries[i].ctx && ++cheios > COMPLETOS) delete entries[i].ctx;
     try { root.localStorage.setItem(KEY, JSON.stringify(entries)); } catch (_) {}
     updateBadge();
   }
@@ -66,7 +105,7 @@
   }
   const vezes = item => item.n > 1 ? ' (' + item.n + ' vezes, a última às ' + new Date(item.fim).toLocaleTimeString('pt-BR') + ')' : '';
 
-  function log(level, area, message, details) {
+  function log(level, area, message, details, erro) {
     const item = {
       time: Date.now(),
       level: levels.includes(String(level).toUpperCase()) ? String(level).toUpperCase() : 'INFO',
@@ -75,8 +114,9 @@
       details: safeDetails(details),
       page: location.pathname || '/'
     };
+    if (item.level === 'ERROR' || item.area === 'TELA' || item.area === 'DESEMPENHO') { try { item.ctx = contexto(erro || new Error()); } catch (_) {} }
     const antes = repetida(item);
-    if (antes) { antes.n = (antes.n || 1) + 1; antes.fim = item.time; } else entries.push(item);
+    if (antes) { antes.n = (antes.n || 1) + 1; antes.fim = item.time; if (item.ctx) antes.ctx = item.ctx; } else entries.push(item);
     save();
     try { if (root.VOPSUso) root.VOPSUso.registra(item); } catch (_) {}
     if (panel && !panel.hidden) render();
@@ -88,12 +128,27 @@
     catch (_) { return new Date(ms).toISOString(); }
   }
 
+  /* Por que aconteceu, onde foi no código, o que veio antes e como estava o aparelho. */
+  function extra(item) {
+    const c = item.ctx, r = [];
+    if (/^(ERROR|WARN)$/.test(item.level)) { try { const x = root.VOPSUso.explica({ a: item.area, m: item.message, d: root.VOPSUso.detalhe(item.details) }); r.push('Por quê: ' + x.p, 'O que fazer: ' + x.f); } catch (_) {} }
+    if (c) { if (c.pilha && c.pilha.length) r.push('Onde: ' + c.pilha.join(' ← ')); if (c.passos && c.passos.length) r.push('Antes do erro: ' + c.passos.join('; ')); if (c.estado) r.push('Estado: ' + c.estado); }
+    return r;
+  }
+
   function reportText() {
-    const ua = navigator.userAgent || 'não informado';
+    const ua = navigator.userAgent || 'não informado', U = root.VOPSUso;
+    let conta = '', ap = '', ast = '';
+    try { const s = root.VOPSCloud.state(); conta = s.uid ? s.user && s.user.displayName || 'conta sem nome' : 'sem conta'; } catch (_) {}
+    try { const a = U.aparelhoAgora(); ap = [a.apar, a.so, a.nav].join(' · '); ast = U.assistant(); } catch (_) {}
     const heading = [
       'V-OPS · RELATÓRIO DE DIAGNÓSTICO',
       'Versão: ' + (root.VOPS_VERSAO || 'não identificada'),
       'Página: ' + location.origin + location.pathname,
+      'Conta: ' + (conta || 'não identificada'),
+      'Aparelho: ' + (ap || 'não identificado'),
+      'Script do V-Drops: ' + (ast || 'não detectado') + (gerente() ? ' (' + gerente() + ')' : ''),
+      'Agora: ' + estado(),
       'Navegador/dispositivo (User-Agent): ' + ua,
       'Online: ' + (navigator.onLine === false ? 'não' : 'sim'),
       'Eventos: ' + entries.length,
@@ -103,7 +158,7 @@
     ].join('\n');
     const body = entries.map(item => {
       const line = '[' + formatTime(item.time) + '] [' + item.level + '] [' + item.area + '] ' + item.message + vezes(item);
-      return line + (item.details ? ' | ' + item.details : '') + ' | Página: ' + item.page;
+      return line + (item.details ? ' | ' + item.details : '') + ' | Página: ' + item.page + extra(item).map(x => '\n    ' + x).join('');
     }).join('\n');
     return heading + '\n' + body;
   }
@@ -205,6 +260,8 @@
       const message = doc.createElement('div'); message.className = 'vdg-message'; message.textContent = item.message + vezes(item);
       card.append(top, message);
       if (item.details) { const d = doc.createElement('div'); d.className = 'vdg-detail'; d.textContent = item.details; card.appendChild(d); }
+      const mais = extra(item);
+      if (mais.length) { const d = doc.createElement('div'); d.className = 'vdg-detail'; d.textContent = mais.join('\n'); card.appendChild(d); }
       list.appendChild(card);
     });
   }
@@ -257,22 +314,24 @@
   }
 
   load(); addStyle();
-  root.VOPSDiagnostics = { version: '1.0.0', log, open, close, copy: copyReport, getEntries: () => entries.slice(), clear: () => { entries = []; save(); } };
+  root.VOPSDiagnostics = { version: '1.1.0', log, passo, contexto, pilha, open, close, copy: copyReport, getEntries: () => entries.slice(), clear: () => { entries = []; save(); } };
 
-  root.addEventListener('error', event => {
+  const noErro = event => {
     const target = event.target;
     if (target && target !== root) {
       const file = target.src || target.href || target.currentSrc || '';
       if (file) log('ERROR', 'RECURSO', 'Falha ao carregar arquivo da aplicação.', { file: new URL(file, location.href).pathname });
       return;
     }
-    log('ERROR', 'JAVASCRIPT', event.message || 'Erro JavaScript não identificado.', { file: event.filename ? new URL(event.filename, location.href).pathname : '', line: event.lineno, column: event.colno });
-  }, true);
+    log('ERROR', 'JAVASCRIPT', event.message || 'Erro JavaScript não identificado.', { file: event.filename ? new URL(event.filename, location.href).pathname : '', line: event.lineno, column: event.colno }, event.error);
+  };
+  root.addEventListener('error', noErro, true);
+  if (root.VOPS_CEDO_F) { root.removeEventListener('error', root.VOPS_CEDO_F, true); (root.VOPS_CEDO || []).forEach(e => { try { noErro(e); } catch (_) {} }); root.VOPS_CEDO = []; root.VOPS_CEDO_F = null; }
 
   root.addEventListener('unhandledrejection', event => {
     const reason = event.reason;
     const message = reason && reason.message ? reason.message : String(reason || 'Promise rejeitada sem detalhe');
-    log('ERROR', 'PROMISE', message);
+    log('ERROR', 'PROMISE', (reason && reason.code && !String(message).includes(reason.code) ? '[' + reason.code + '] ' : '') + message, null, reason instanceof Error ? reason : { stack: '' });
   });
 
   /* Junta tudo o que foi escrito no console. Antes ia só o primeiro pedaço, e o do Firebase é só hora e nome: o motivo ficava de fora.
@@ -311,14 +370,14 @@
       const message = textoConsole(args) || 'Mensagem de console ' + method;
       /* queda da conexão contínua do Firestore: ele religa sozinho. Se não conseguir, ele mesmo avisa com outro texto, que continua como erro. */
       const religa = /@firebase\/firestore/.test(message) && /transport errored/.test(message);
-      log(religa ? 'INFO' : method === 'error' ? 'ERROR' : 'WARN', religa ? 'NUVEM' : 'CONSOLE', message);
+      log(religa ? 'INFO' : method === 'error' ? 'ERROR' : 'WARN', religa ? 'NUVEM' : 'CONSOLE', message, null, args.find(v => v instanceof Error));
     };
   });
 
   if (typeof root.fetch === 'function') {
     const originalFetch = root.fetch;
     root.fetch = async function (...args) {
-      const input = args[0], inicio = Date.now();
+      const input = args[0], inicio = Date.now(), onde = new Error();
       let url = '';
       try { url = new URL(typeof input === 'string' ? input : input.url, location.href).href; } catch (_) {}
       try {
@@ -328,7 +387,7 @@
           /* a conferência da versão das regras usa o 404 como "está em dia" (vops-contas.js) */
           if (response.status === 404 && /\/documents\/regras\/[\d.]+$/.test(path)) return response;
           if (response.status === 400 && canalFirestore(path)) log('INFO', 'NUVEM', 'A conexão com a nuvem expirou e é refeita sozinha.', { file: path, status: 400 });
-          else log(response.status >= 500 ? 'ERROR' : 'WARN', 'REDE', 'Requisição retornou HTTP ' + response.status + '.', { file: path, status: response.status });
+          else log(response.status >= 500 ? 'ERROR' : 'WARN', 'REDE', 'Requisição retornou HTTP ' + response.status + '.', { file: path, status: response.status }, onde);
         }
         return response;
       } catch (error) {
@@ -336,18 +395,30 @@
         const motivo = cortado(error, inicio);
         if (motivo) log('INFO', 'REDE', 'Pedido interrompido: ' + motivo + '.', { file: path });
         else if (canalFirestore(path)) log('INFO', 'NUVEM', 'A conexão com a nuvem caiu e é refeita sozinha.', { file: path });
-        else log('ERROR', 'REDE', error && error.message ? error.message : 'Falha na requisição.', { file: path });
+        else log('ERROR', 'REDE', error && error.message ? error.message : 'Falha na requisição.', { file: path }, onde);
         throw error;
       }
     };
   }
 
+  /* Tela travada: 3 segundos ou mais sem responder. Só o Chrome e parecidos medem isso; celular dormindo não conta. */
+  try {
+    new PerformanceObserver(l => l.getEntries().forEach(x => {
+      if (x.duration < 3000 || doc.hidden || Date.now() - voltou < 5000) return;
+      log('WARN', 'DESEMPENHO', 'A tela ficou travada por ' + (x.duration < 6000 ? 'mais de 3' : x.duration < 15000 ? 'mais de 6' : 'mais de 15') + ' segundos.', null, { stack: '' });
+    })).observe({ entryTypes: ['longtask'] });
+  } catch (_) {}
+
+  root.addEventListener('online', () => passo('a internet voltou')); root.addEventListener('offline', () => passo('a internet caiu'));
+  doc.addEventListener('visibilitychange', () => passo(doc.hidden ? 'saiu do app' : 'voltou ao app'));
   root.addEventListener('online', () => log('SUCCESS', 'CONEXÃO', 'Conexão com a internet restabelecida.'));
   root.addEventListener('offline', () => log('WARN', 'CONEXÃO', 'Dispositivo ficou sem conexão com a internet.'));
   root.addEventListener('hashchange', () => log('INFO', 'NAVEGAÇÃO', 'Tela/atendimento alterado na aplicação.'));
   doc.addEventListener('click', event => {
     const button = event.target && event.target.closest ? event.target.closest('button,a') : null;
     if (!button) return;
+    const acao = String(button.getAttribute('onclick') || '').match(/([A-Za-z_$][\w$.]*)\s*\(/);
+    passo('tocou em ' + (acao ? acao[1] : button.id && /^[a-zA-Z][\w-]*$/.test(button.id) ? '#' + button.id : 'um botão'));
     const label = redact((button.innerText || button.getAttribute('aria-label') || button.title || '').trim());
     if (/v-drops|sharepoint|copiar imagem|imagem para o teams|colar imagem|anexar imagem|transferir imagem/i.test(label)) {
       log('INFO', 'AÇÃO', 'Usuário acionou: ' + label.slice(0, 100));

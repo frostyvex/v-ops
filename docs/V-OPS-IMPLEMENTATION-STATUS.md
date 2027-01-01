@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.112.0)
+# V-OPS · Estado da implementação (4.113.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -500,3 +500,14 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - No fim, o script relê as datas; se alguma não ficou com a hora do voo, avisa para conferir. Sem horário no V-OPS, avisa que o formulário pôs a hora de agora.
 - O campo de data do Teams guarda o texto assim que ele muda (lido no código da página); não precisa de foco nem de Enter.
 - Teste: `tests/vdrops-horarios-4_106_0.test.py`.
+
+## 4.113.0 · Registro de erros completo
+- Onde fica: no aparelho (botão do inseto, 7 dias) e, com conta, em `/uso` no Firestore (Contas, Erros; só administradores; 30 dias). Nunca no GitHub: o repositório é público e o registro diz quem usou e em qual aparelho.
+- Cada erro guarda agora `pil` (função, arquivo, linha), `pas` (até 8 passos antes: telas abertas e nome da função do botão, nunca o texto dele), `est` (internet, nuvem, janela, tempo aberto, gerenciador de scripts) e `v0` (primeira versão em que apareceu). Vai dentro de `erros`, que as regras atuais já aceitam: não há regra nova nem gravação a mais (um resumo por aparelho a cada 15 min, no máximo).
+- `VOPSUso.explica` diz o que é, por quê e o que fazer. Tipo novo de falha deve ganhar uma linha ali. `codigo` dá o mesmo código (E-XXXXX) ao mesmo erro em qualquer aparelho.
+- Em Contas, Erros, o que é para ver fica em cima; internet/reconexão e o que não voltou depois da atualização ficam recolhidos.
+- Erro anterior ao carregamento do diagnóstico fica em `VOPS_CEDO` (início do index.html). Tela travada por 3 s ou mais vira `DESEMPENHO` (só Chromium).
+- Sininho do administrador: erro novo do tipo "Precisa de conserto". No máximo uma leitura dos resumos do dia por hora, e nenhuma com o limite do Firebase estourado.
+- A conferência da versão das regras insistia a cada 30 s quando o Firebase estava no limite (HTTP 429). Agora espera 30 min; em dia, confere a cada 6 h.
+- Não cobre: o que falha dentro do formulário do Teams fica só no painel do script, naquela página.
+- Testes: `tests/erros-4_113_0.test.js` e `.test.py`.

@@ -32,6 +32,7 @@
     if (e.adm && e.regras) add('regras-' + e.regras, 'Falta publicar as regras do Firebase', 'A ' + e.regras + ' ainda não está no ar.', 'Ver como publicar', '#vops-regras-cfg');
     if (e.adm && e.avisos) add('avisos-' + e.avisos, 'Falta atualizar o script do Google', e.avisos === 'instalar' ? 'O script novo está lá, mas falta executar a função "instalar".' : 'Sem a versão nova, os avisos não chegam com o V-OPS fechado.', 'Ver como fazer', '#ofv-sit');
     if (e.adm && e.offvoos) add('offvoos', 'Offvoos automático falhando', e.offvoos, 'Conferir o link', '#ofv-sit');
+    if (e.adm && e.erros && e.erros.length) add('erros-' + e.erros.slice().sort().join('_'), e.erros.length === 1 ? 'Erro novo no V-OPS' : e.erros.length + ' erros novos no V-OPS', 'Aconteceu hoje com alguém que usa o app. A tela diz onde, por quê e o que veio antes.', 'Ver', 'erros');
     return L;
   }
   /* X esconde até amanhã. "Não instalado" é opcional para a pessoa: some de vez. */
@@ -80,7 +81,7 @@
       cota: s.uid && tenta(function () { return C.cotaMsg(); }) || '',
       nuvem: errNuvem && Date.now() - errNuvem > 6e4 ? String(s.msg || 'Falha na sincronização.') : '',
       chave: tenta(function () { return /incorreta/.test(syncTxt); }) === true, /* eslint-disable-line no-undef */
-      adm: adm, regras: adm && tenta(function () { return root.VOPSContas.regrasVelhas(); }), avisos: adm && tenta(function () { return root.VOPSAvisos.scriptVelho(); }), offvoos: adm && tenta(function () { return root.VOPSDashboard.offvoosRuim(); })
+      adm: adm, regras: adm && tenta(function () { return root.VOPSContas.regrasVelhas(); }), avisos: adm && tenta(function () { return root.VOPSAvisos.scriptVelho(); }), erros: adm && tenta(function () { return root.VOPSContas.errosNovos(); }) || [], offvoos: adm && tenta(function () { return root.VOPSDashboard.offvoosRuim(); })
     };
   }
   /* Recalcula; se mudou, atualiza o número do sininho e avisa uma vez por dia o que é novo. */
@@ -117,6 +118,7 @@
     if (/\.user\.js$/.test(p.ir)) { root.VOPSInstalar.abrir(p.ir); clicou[id] = 1; if (root.VOPSSininho) root.VOPSSininho(); return; }
     root.closeSheet();
     if (p.ir === 'petro') return root.VOPSDashboard.instalarPainel();
+    if (p.ir === 'erros') return root.VOPSContas.abrirErros();
     root.nav('cfg');
     setTimeout(function () {
       var e = DOC.querySelector(p.ir), s = e && e.closest('details.cfg-s'); if (!e) return;
@@ -150,7 +152,7 @@
     ['pointerdown', 'keydown', 'input', 'wheel', 'touchstart'].forEach(function (n) { DOC.addEventListener(n, function () { mexeu = Date.now(); }, { capture: true, passive: true }); });
     DOC.addEventListener('visibilitychange', function () { saiu = DOC.hidden ? Date.now() : 0; });
     if (DOC.hidden) saiu = Date.now();
-    setInterval(function () { publicadas().then(autoAtualiza); if (DOC.hidden) return; volta(); tenta(function () { root.VOPSContas.confereRegras(); }); }, 30000);
+    setInterval(function () { publicadas().then(autoAtualiza); if (DOC.hidden) return; volta(); tenta(function () { root.VOPSContas.confereRegras(); }); tenta(function () { root.VOPSContas.confereErros(); }); }, 30000);
     DOC.addEventListener('visibilitychange', volta);
   }
   if (DOC.readyState === 'complete') liga(); else root.addEventListener('load', liga);
