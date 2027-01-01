@@ -19,7 +19,8 @@ main:has(#vod){max-width:1560px;padding-top:20px}
 #vod .vbase{position:relative;min-width:250px}#vod .vbase select{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}
 #vod .vbase:focus-within{outline:3px solid var(--fc);outline-offset:2px}#vod .vbase svg:last-of-type{margin-left:auto;transform:rotate(90deg)}
 #vod .vbox>button{border:0;background:transparent;box-shadow:none;padding:6px;min-width:40px;justify-content:center}
-#vod .tpo{flex:1 1 380px;max-width:560px}#vod .tpo>button.lk{margin-left:auto}#vod .tpo>span{min-width:0}#vod .tpo small{display:block}#vod .tpo a{color:inherit}#vod .tpo>button.lk{color:var(--va);font-size:14px;text-decoration:underline;white-space:normal;max-width:110px}
+#vod .rlg{gap:20px}#vod .rlg b{font-size:19px;font-variant-numeric:tabular-nums}
+#vod .tpo{flex:1 1 380px}#vod .tpo>button.lk{margin-left:auto}#vod .tpo>span{min-width:0}#vod .tpo small{display:block}#vod .tpo a{color:inherit}#vod .tpo>button.lk{color:var(--va);font-size:14px;text-decoration:underline;white-space:normal;max-width:110px}
 #vod .vhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
 #vod h2{margin:0;font-size:clamp(23px,2.4vw,30px)}#vod .vhead p{margin:3px 0 0;color:var(--mu)}
 #vod .vsrc{display:flex;gap:8px;align-items:center}
@@ -70,7 +71,7 @@ main:has(#vod){max-width:1560px;padding-top:20px}
 @media(min-width:901px) and (max-width:1500px){#vod .ln{gap:8px;grid-template-columns:24px 50px minmax(90px,1.4fr) minmax(80px,1fr) minmax(50px,.6fr) minmax(126px,1.1fr) minmax(70px,.8fr)}#vod .fl{padding:9px 12px}#vod .ch{padding:4px 8px}}
 @media(max-width:1340px){#vod .lay{grid-template-columns:1fr}#vod aside{order:-1}#vod aside:not(.has){order:0}}
 @media(max-width:900px){#vod .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#vod .hd{display:none}#vod .ln{grid-template-columns:24px 54px minmax(0,1fr) auto;gap:4px 10px}#vod .ln>:nth-child(4){grid-column:3;grid-row:2}#vod .ln>:nth-child(5){display:none}#vod .ln>:nth-child(6){grid-column:4;grid-row:1}#vod .ln>:nth-child(7){grid-column:4;grid-row:2;text-align:right}}
-@media(max-width:600px){#vod .stats{grid-template-columns:repeat(6,minmax(0,1fr))}#vod .stat{grid-column:span 2;justify-content:center;text-align:center;padding:9px 6px}#vod .stat:nth-child(n+4){grid-column:span 3}#vod .stat i{display:none}#vod .stat small{line-height:1.2}#vod .vbox{min-height:52px}#vod .vbox>button:first-of-type~span{text-align:center;flex:1}#vod .vt{gap:8px;margin-bottom:14px}#vod .tabs>button{flex:1 1 0}#vod .tabs .f{flex:1 1 0}#vod .vsrc .pill{flex:1;width:auto}#vod .vbox{flex:1 1 100%}#vod .vsrc{width:100%;flex-wrap:wrap}#vod .tabs label{max-width:none;margin-left:0;flex-basis:100%}#vod .tabs button{padding:9px 10px}#vod .fl{padding:9px 10px}#vod .ch{padding:3px 8px}}
+@media(max-width:600px){#vod .stats{grid-template-columns:repeat(6,minmax(0,1fr))}#vod .stat{grid-column:span 2;justify-content:center;text-align:center;padding:9px 6px}#vod .stat:nth-child(n+4){grid-column:span 3}#vod .stat i{display:none}#vod .stat small{line-height:1.2}#vod .vbox{min-height:52px}#vod .vbox>button:first-of-type~span{text-align:center;flex:1}#vod .vt{gap:8px;margin-bottom:14px}#vod .tabs>button{flex:1 1 0}#vod .tabs .f{flex:1 1 0}#vod .vsrc .pill{flex:1;width:auto}#vod .vbox{flex:1 1 100%}#vod .rlg>span{flex:1;text-align:center}#vod .vsrc{width:100%;flex-wrap:wrap}#vod .tabs label{max-width:none;margin-left:0;flex-basis:100%}#vod .tabs button{padding:9px 10px}#vod .fl{padding:9px 10px}#vod .ch{padding:3px 8px}}
 `;
   var style = doc.createElement('style'); style.id = 'vops-dashboard-style'; style.textContent = css; doc.head.appendChild(style);
 
@@ -192,6 +193,11 @@ main:has(#vod){max-width:1560px;padding-top:20px}
     if (!root.VOPSTempo || !doc.getElementById('vod-tempo')) return Promise.resolve();
     return root.VOPSTempo.atualizar(A.atual()).then(function () { pintaTempo(); });
   }
+  /* Hora de agora em UTC e em Brasília, com segundos: o Flightradar24 e o FlightAware mostram UTC. Muda só o texto a cada segundo, sem redesenhar a tela. */
+  function horaEm(tz) { return new Date().toLocaleTimeString('pt-BR', { timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }); }
+  var HORAS = [['UTC', 'UTC'], ['Brasília', 'America/Sao_Paulo']];
+  function relogio() { return '<div class="vbox rlg" role="group" aria-label="Hora de agora">' + HORAS.map(function (h) { return '<span><small>' + h[0] + '</small><b data-tz="' + h[1] + '">' + horaEm(h[1]) + '</b></span>'; }).join('') + '</div>'; }
+  function andaRelogio() { if (!doc.hidden) doc.querySelectorAll('#vod [data-tz]').forEach(function (e) { e.textContent = horaEm(e.getAttribute('data-tz')); }); }
   function topo(d) {
     var x = new Date(st.dia + 'T12:00:00'), eh = st.dia === hoje(), td = !!d.todos, a = td ? {} : A.dados(d.base.icao), m = a.metar ? A.metar(a.metar) : null;
     var sem = x.toLocaleDateString('pt-BR', { weekday: 'long' });
@@ -199,7 +205,7 @@ main:has(#vod){max-width:1560px;padding-top:20px}
       : '<div class="vbox"><span><b>Tempo</b><small>' + (m ? 'METAR vencido, de ' + hm(m.ts) : 'Sem METAR carregado') + '</small></span></div>';
     if (td || !m || A.velho(m)) w = tempoGeral(td ? null : m);
     return '<div class="vt"><div class="vbox vbase">' + ic('home') + '<span><b>' + (td ? 'Todos os aeroportos' : esc(d.base.nome) + ' · ' + esc(d.base.icao)) + '</b><small>' + (td ? d.todos.length + ' aeroportos juntos' : esc(d.base.full)) + '</small></span>' + ic('chev') + '<select id="vod-base" aria-label="Escolher aeroporto"><option value="*"' + (td ? ' selected' : '') + '>Todos os aeroportos</option>' + A.bases().map(function (b) { return '<option value="' + b.icao + '"' + (b.icao === d.base.icao ? ' selected' : '') + '>' + esc(b.nome + ' · ' + b.icao) + '</option>'; }).join('') + '<option value="+">Outro aeroporto…</option></select></div>'
-      + '<div class="vbox"><button type="button" data-vod="dia" data-arg="-1" aria-label="Dia anterior">' + ic('back') + '</button><span><b>' + (eh ? 'Hoje, ' : '') + P.br(st.dia) + '</b><small>' + sem.charAt(0).toUpperCase() + sem.slice(1) + '</small></span><button type="button" data-vod="dia" data-arg="1" aria-label="Próximo dia">' + ic('chev') + '</button>' + (eh ? '' : btn('dia', 'Hoje', '', '', false, '0')) + '</div>' + w + '</div>';
+      + '<div class="vbox"><button type="button" data-vod="dia" data-arg="-1" aria-label="Dia anterior">' + ic('back') + '</button><span><b>' + (eh ? 'Hoje, ' : '') + P.br(st.dia) + '</b><small>' + sem.charAt(0).toUpperCase() + sem.slice(1) + '</small></span><button type="button" data-vod="dia" data-arg="1" aria-label="Próximo dia">' + ic('chev') + '</button>' + (eh ? '' : btn('dia', 'Hoje', '', '', false, '0')) + '</div>' + relogio() + w + '</div>';
   }
   function cab(d) {
     var h = new Date().getHours(), n = '', pf = {}; try { n = root.VOPSPreposto.get().split(' ')[0]; pf = root.VOPSPreposto.perfil(); } catch (e) {}
@@ -640,7 +646,8 @@ main:has(#vod){max-width:1560px;padding-top:20px}
       trocar(e.target.value);
     });
     setInterval(function () { var v = doc.getElementById('vod'); if (doc.hidden || !P || !A) return; puxar(); vigia(); if (!v || !livre()) return; render(); clima(); }, 60000);
-    doc.addEventListener('visibilitychange', function () { if (!doc.hidden && P && A) puxar(); });
+    setInterval(andaRelogio, 1000);
+    doc.addEventListener('visibilitychange', function () { andaRelogio(); if (!doc.hidden && P && A) puxar(); });
     setTimeout(function () { if (P && A) puxar(); }, 4000);
   }
   function open() { st.dia = hoje(); render(); if (P && A) { clima(); puxar(); } }

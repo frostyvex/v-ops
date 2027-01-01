@@ -1,6 +1,6 @@
 /**
  * V-OPS · ENVIO PARA O TELEGRAM PESSOAL (Google Apps Script)
- * Recebe do V-OPS a escala, os relatórios, o backup e os manifestos, e publica no grupo do Telegram, cada um no seu tópico.
+ * Recebe do V-OPS a folha, os relatórios, os manifestos, os documentos e o backup, e publica no grupo do Telegram, cada um no seu tópico.
  * Só a conta DONO consegue usar: o Firebase confere o login a cada envio. Não guarda o conteúdo, só o número da mensagem enviada.
  *
  * COMO LIGAR (uma vez só):
@@ -14,7 +14,7 @@
  */
 const DONO = 'frostyvex@gmail.com';
 const GRUPO = '';   // número do grupo, começando com -100
-const TOPICOS = { escala: 0, relatorios: 0, manifestos: 0, backup: 0 };   // número de cada tópico; 1 ou 0 é o Geral
+const TOPICOS = { escala: 0, relatorios: 0, manifestos: 0, documentos: 0, backup: 0 };   // número de cada tópico; 1 ou 0 é o Geral
 const VERSAO = 1;
 const FIRESTORE = 'https://firestore.googleapis.com/v1/projects/v-ops-8aa9f/databases/(default)/documents/';
 const props_ = () => PropertiesService.getScriptProperties();
@@ -84,7 +84,7 @@ function doPost(e) {
   const t = LockService.getScriptLock(); if (!t.tryLock(30000)) return saida_({ ok: false, err: 'espera' });
   try {
     if (q.acao === 'teste') {
-      const N = { escala: 'a escala do dia', relatorios: 'os relatórios dos voos', manifestos: 'os manifestos', backup: 'o backup' };
+      const N = { escala: 'a escala do dia', relatorios: 'os relatórios dos voos', manifestos: 'os manifestos', documentos: 'a folha de ponto assinada e os documentos', backup: 'o backup' };
       limpa_();
       return saida_({ ok: true, r: Object.keys(TOPICOS).map(k => { const r = tg_('sendMessage', Object.assign(destino_(k), { text: 'Teste do V-OPS: aqui vai chegar ' + N[k] + '.' })); return { k: k, ok: r.ok, err: r.err }; }) });
     }

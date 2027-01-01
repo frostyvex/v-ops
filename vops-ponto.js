@@ -1,4 +1,4 @@
-/* V-OPS 4.110.0 · Minha folha: entrada, intervalos, saída e folga, escala do dia com os voos e envio para o Telegram pessoal.
+/* V-OPS 4.111.0 · Minha folha: entrada, intervalos, saída e folga, escala do dia com os voos e envio para o Telegram pessoal.
    Só aparece na conta principal. Os horários ficam em /users/{uid}/meta/ponto-AAAA-MM (um documento por mês: uma leitura abre o mês,
    edições seguidas viram uma gravação). Quem barra os outros é a regra de /users/{uid}, não esta tela.
    Não toca em notificação nenhuma: intervalo é só um horário anotado. */
@@ -9,7 +9,7 @@
 })(typeof window !== 'undefined' ? window : null, function (root) {
   'use strict';
   var HORA = /^([01]\d|2[0-3]):[0-5]\d$/, DIA = /^20\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, MES = /^20\d{2}-(0[1-9]|1[0-2])$/;
-  var URLOK = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]{20,200}\/exec$/, CAMPOS = ['e', 'p', 's', 'f'], VAZIO = { e: '', p: [], s: '', f: 0 };
+  var URLOK = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]{20,200}\/exec$/, CAMPOS = ['e', 'p', 's', 'f', 'o'], MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   function J(v) { return JSON.stringify(v); }
   function copia(v) { return JSON.parse(J(v)); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -17,14 +17,14 @@
   function min(h) { return +h.slice(0, 2) * 60 + +h.slice(3); }
   function dur(m) { return Math.floor(m / 60) + 'h' + pad(m % 60); }
   function br(d) { return d.split('-').reverse().join('/'); }
-  /* dia = { e: entrada, p: [[início, fim]...], s: saída, f: folga, ant: correções } */
+  /* dia = { e: entrada, p: [[início, fim]...], s: saída, f: folga, o: anotação ou motivo da folga, ant: correções } */
   function limpa(d) {
     d = d && typeof d === 'object' ? d : {};
-    var o = { e: hora(d.e), p: (Array.isArray(d.p) ? d.p : []).slice(0, 8).map(function (x) { return [hora(x && x[0]), hora(x && x[1])]; }), s: hora(d.s), f: d.f ? 1 : 0 };
-    var a = (Array.isArray(d.ant) ? d.ant : []).filter(function (x) { return x && typeof x === 'object'; }).slice(-10).map(function (x) { var c = limpa({ e: x.e, p: x.p, s: x.s, f: x.f }); c.em = Number(x.em) || 0; return c; });
+    var o = { e: hora(d.e), p: (Array.isArray(d.p) ? d.p : []).slice(0, 8).map(function (x) { return [hora(x && x[0]), hora(x && x[1])]; }), s: hora(d.s), f: d.f ? 1 : 0, o: typeof d.o === 'string' ? d.o.replace(/\s+/g, ' ').trim().slice(0, 200) : '' };
+    var a = (Array.isArray(d.ant) ? d.ant : []).filter(function (x) { return x && typeof x === 'object'; }).slice(-10).map(function (x) { var c = limpa({ e: x.e, p: x.p, s: x.s, f: x.f, o: x.o }); c.em = Number(x.em) || 0; return c; });
     if (a.length) o.ant = a; return o;
   }
-  function vazio(d) { return !d || !d.e && !d.s && !d.f && !(d.p || []).some(function (x) { return x[0] || x[1]; }); }
+  function vazio(d) { return !d || !d.e && !d.s && !d.f && !d.o && !(d.p || []).some(function (x) { return x[0] || x[1]; }); }
   function cheias(d) { return d.p.filter(function (x) { return x[0] || x[1]; }).sort(function (a, b) { return (a[0] || a[1]) < (b[0] || b[1]) ? -1 : 1; }); }
   function estado(d) { d = limpa(d); return d.f ? 'folga' : !d.e ? 'fora' : d.s ? 'fim' : d.p.some(function (x) { return x[0] && !x[1]; }) ? 'pausa' : 'trabalho'; }
   function erros(d) {
@@ -53,17 +53,25 @@
     if (h.length) o.ant = h; return o;
   }
   function corrigiu(antes, novo) { return !!(antes.f && !novo.f || antes.e && antes.e !== novo.e || antes.s && antes.s !== novo.s || antes.p.some(function (x, i) { var y = novo.p[i] || []; return x[0] && x[0] !== y[0] || x[1] && x[1] !== y[1]; })); }
+  function folga(d) { return !d.o ? 'Folga' : /^folga/i.test(d.o) ? d.o : 'Folga: ' + d.o; }
+  function horas(d) {
+    return ['Entrada: ' + (d.e || 'não registrada')].concat(cheias(d).map(function (x, i) { return (i + 1) + 'º intervalo: ' + (x[0] || 'não registrado') + ' - ' + (x[1] || 'não registrado'); }), 'Saída: ' + (d.s || 'não registrada'));
+  }
+  function porHora(a, b) { return a.h < b.h ? -1 : a.h > b.h ? 1 : 0; }
+  /* Um dia dentro do resumo do mês, no formato que ela já usa no grupo: data, voos, horários. */
+  function diaMes(data, d, voos) {
+    d = limpa(d); var p = data.split('-'), L = [p[2] + '/' + MESES[+p[1] - 1].slice(0, 3) + '/' + p[0]];
+    (voos || []).slice().sort(porHora).forEach(function (v) { L.push([v.un, v.h].filter(Boolean).join(' - ') + (v.st === 'Transferido' ? ' (transferido)' : '')); });
+    if (d.f) L.push('⚠️ ' + folga(d)); else { if (d.e || d.s || cheias(d).length) L = L.concat(horas(d)); if (d.o) L.push('Obs.: ' + d.o); }
+    return L.join('\n');
+  }
+  function tituloMes(m) { var n = MESES[+m.slice(5) - 1]; return '*' + n.charAt(0).toUpperCase() + n.slice(1) + ' de ' + m.slice(0, 4) + '*'; }
   function escala(o) {
-    var d = limpa(o.dia), L = [], P = cheias(d), g = {}, ordem = [];
+    var d = limpa(o.dia), L = [], g = {}, ordem = [];
     if (o.nome) L.push('*' + String(o.nome).replace(/[*\n]/g, '').trim() + '*', '');
     L.push('*' + br(o.data) + '*');
-    if (d.f) L.push('Folga');
-    else {
-      L.push('Entrada: ' + (d.e || 'não registrada'));
-      P.forEach(function (x, i) { L.push((i + 1) + 'º intervalo: ' + (x[0] || 'não registrado') + ' - ' + (x[1] || 'não registrado')); });
-      L.push('Saída: ' + (d.s || 'não registrada'));
-    }
-    (o.voos || []).slice().sort(function (a, b) { return a.h < b.h ? -1 : a.h > b.h ? 1 : 0; }).forEach(function (v) { if (!g[v.local]) { g[v.local] = []; ordem.push(v.local); } g[v.local].push(v); });
+    L = L.concat(d.f ? folga(d) : horas(d)); if (d.o && !d.f) L.push('Obs.: ' + d.o);
+    (o.voos || []).slice().sort(porHora).forEach(function (v) { if (!g[v.local]) { g[v.local] = []; ordem.push(v.local); } g[v.local].push(v); });
     if (d.f && !ordem.length) return L.join('\n');
     L.push('', '---------------------------', '', '*Voos do dia*');
     ordem.sort(function (a, b) { return (a === 'Saguão') - (b === 'Saguão') || (a < b ? -1 : 1); }).forEach(function (k) { L.push('', k + ':'); g[k].forEach(function (v) { L.push([v.un, v.h].filter(Boolean).join(' ') + ' - ' + v.st); }); });
@@ -75,10 +83,10 @@
     var R = [], a = titulo; L.forEach(function (t) { if ((a + '\n\n' + t).length > 3900 && a !== titulo) { R.push(a); a = titulo; } a += '\n\n' + t; }); if (L.length) R.push(a); return R;
   }
   function resumo(s) { var a = 5381, b = 52711, i, c; for (i = 0; i < s.length; i++) { c = s.charCodeAt(i); a = (a * 33 ^ c) >>> 0; b = (b * 31 + c) >>> 0; } return a.toString(36) + b.toString(36) + s.length.toString(36); }
-  var puro = { limpa: limpa, estado: estado, erros: erros, conta: conta, junta: junta, corrigiu: corrigiu, escala: escala, partes: partes, resumo: resumo, dur: dur };
+  var puro = { limpa: limpa, estado: estado, erros: erros, conta: conta, junta: junta, corrigiu: corrigiu, escala: escala, diaMes: diaMes, tituloMes: tituloMes, partes: partes, resumo: resumo, dur: dur };
   if (!root || !root.document) return puro;
 
-  var DOC = root.document, sel = '', ed = {}, pdfs = [], lido = {}, ocupado = {}, timer = 0, env = null, tst = '';
+  var DOC = root.document, sel = '', ed = {}, pdfs = [], docs = [], sobra = [], lidoPdf = null, lido = {}, ocupado = {}, timer = 0, env = null, tst = '';
   function C() { return root.VOPSCloud; }
   function pode() { try { return C().pessoal.pode(); } catch (e) { return false; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -116,7 +124,7 @@
       Object.keys(daqui).forEach(function (k) {
         var n = junta(base[k], daqui[k], la[k]), a = limpa(la[k]);
         if (CAMPOS.every(function (c) { return J(n[c]) === J(a[c]); })) return;
-        if (corrigiu(a, n)) n.ant = (n.ant || []).concat({ e: a.e, p: a.p, s: a.s, f: a.f, em: Date.now() }).slice(-10);
+        if (corrigiu(a, n)) n.ant = (n.ant || []).concat({ e: a.e, p: a.p, s: a.s, f: a.f, o: a.o, em: Date.now() }).slice(-10);
         o[k] = n; mudou = true;
       });
       fica = o; return mudou ? { schema: 1, upd: Date.now(), dias: o } : null;
@@ -126,7 +134,7 @@
   function sobe() {
     clearTimeout(timer); if (!pode() || root.navigator.onLine === false) return Promise.resolve(false);
     var v = tudo(), eu = C().uso.eu(), L = Object.keys(v.m).filter(function (m) { return MES.test(m) && v.m[m].x; }).map(sobeMes);
-    if (v.cfg.x) L.push(C().pessoal.junta('ponto-cfg', function (r) { r = r || {}; var c = v.cfg, de = [c.desde, r.desde].filter(function (x) { return MES.test(x || ''); }).sort()[0] || ''; return { schema: 1, upd: Date.now(), nome: c.nome != null ? c.nome : r.nome || '', url: c.url != null ? c.url : r.url || '', desde: de }; }).then(function (r) { if (C().uso.eu() !== eu) return true; var w = tudo(); if (w.cfg.nome === v.cfg.nome && w.cfg.url === v.cfg.url) w.cfg = { nome: r.nome, url: r.url, desde: r.desde }; guarda(w); return true; }, function () { return false; }));
+    if (v.cfg.x) L.push(C().pessoal.junta('ponto-cfg', function (r) { r = r || {}; var c = v.cfg, de = [c.desde, r.desde].filter(function (x) { return MES.test(x || ''); }).sort()[0] || ''; return { schema: 1, upd: Date.now(), nome: c.nome != null ? c.nome : r.nome || '', url: c.url != null ? c.url : r.url || '', auto: (c.auto != null ? c.auto : r.auto) ? 1 : 0, desde: de }; }).then(function (r) { if (C().uso.eu() !== eu) return true; var w = tudo(); if (w.cfg.nome === v.cfg.nome && w.cfg.url === v.cfg.url && w.cfg.auto === v.cfg.auto) w.cfg = { nome: r.nome, url: r.url, auto: r.auto, desde: r.desde }; guarda(w); return true; }, function () { return false; }));
     return Promise.all(L).then(function (r) { var ok = r.every(Boolean); if (!ok) agenda(60000); if (L.length) pintaPartes(); return ok; });
   }
   /* Lê o mês na nuvem no máximo a cada 5 minutos. */
@@ -140,7 +148,9 @@
   }
   function leCfg() {
     var k = C().uso.eu() + 'cfg'; if (!pode() || root.navigator.onLine === false || lido[k]) return Promise.resolve(false); lido[k] = 1;
-    return C().pessoal.ler('ponto-cfg').then(function (r) { if (!r) return false; var v = tudo(); if (v.cfg.x) return false; v.cfg = { nome: String(r.nome || ''), url: URLOK.test(r.url || '') ? r.url : '', desde: MES.test(r.desde || '') ? r.desde : '' }; guarda(v); return true; }, function () { delete lido[k]; return false; });
+    return C().pessoal.ler('ponto-cfg').then(function (r) { if (!r) return false; var v = tudo(); var n = { nome: String(r.nome || ''), url: URLOK.test(r.url || '') ? r.url : '', auto: r.auto ? 1 : 0, desde: MES.test(r.desde || '') ? r.desde : '' };
+      if (v.cfg.x) Object.keys(n).forEach(function (q) { if (v.cfg[q] == null) v.cfg[q] = n[q]; }); else v.cfg = n;   /* mudança daqui ainda não subiu: só completa o que falta */
+      guarda(v); return true; }, function () { delete lido[k]; return false; });
   }
 
   /* ── voos do dia: os que já estão no V-OPS ── */
@@ -149,11 +159,17 @@
     return L.filter(function (x) { return x && !x.f && /^[0-9a-z][\w-]*$/i.test(x.id || ''); }).map(function (x) {
       if (x.d && x.d !== d) return null; var f; try { f = JSON.parse(root.localStorage.getItem('loc6_' + x.id)); } catch (e) {} var m = f && f.m; if (!m || f.free || f.fl || m.treino || br(d) !== String(m.date || '').trim()) return null;
       var l = ''; try { l = local(m) || ''; } catch (e) {} /* eslint-disable-line no-undef */
-      return { id: x.id, un: m.unit === 'BAC' ? 'Bacalhau' : m.unit || m.atend || 'Voo', h: m.etd || '', local: /^Sagu/.test(l) ? 'Saguão' : m.unit === 'MV27' ? 'Omni' : m.cia || 'Outros', st: f.tr ? 'Transferido' : f.fin ? 'Finalizado' : 'Em aberto', fin: f.fin ? 1 : 0 };
+      return { id: x.id, at: String(m.atend || ''), un: m.unit === 'BAC' ? 'Bacalhau' : m.unit || m.atend || 'Voo', h: m.etd || '', local: /^Sagu/.test(l) ? 'Saguão' : m.unit === 'MV27' ? 'Omni' : m.cia || 'Outros', st: f.tr ? 'Transferido' : f.fin ? 'Finalizado' : 'Em aberto', fin: f.fin ? 1 : 0 };
     }).filter(Boolean);
   }
   function nome() { var n = tudo().cfg.nome; if (n) return n; try { return root.VOPSPreposto.get() || ''; } catch (e) { return ''; } }
   function texto(d) { return ed[d] != null ? ed[d] : escala({ nome: nome(), data: d, dia: diaDe(d), voos: voosDe(d) }); }
+  /* Resumo do mês: os dias preenchidos e os que têm voo, até hoje. */
+  function mesPartes(m) {
+    var M = (tudo().m[m] || { d: {} }).d, L = [], i, k, d, v, h = agora().dia;
+    for (i = 1; i <= 31; i++) { k = m + '-' + pad(i); d = M[pad(i)]; if (vazio(d) && k > h) continue; v = voosDe(k); if (!vazio(d) || v.length) L.push(diaMes(k, d, v)); }
+    return partes(tituloMes(m), L);
+  }
   function relatorios(d) { return voosDe(d).sort(function (a, b) { return a.h < b.h ? -1 : 1; }).map(function (v) { try { return relData(v.id).s; } catch (e) { return ''; } }).filter(Boolean); } /* eslint-disable-line no-undef */
 
   /* ── registrar na hora ── */
@@ -199,7 +215,7 @@
     if (ok && !timer) agenda(8000); if (!ok && $('pt-tela')) { $('pt-tela').innerHTML = ''; fechaMenu(); }
   }
   function abre(d) {
-    if (!pode()) return toast('Esta tela é só da conta principal.'); estilo(); sel = DIA.test(d || '') ? d : agora().dia; pdfs = []; env = null;
+    if (!pode()) return toast('Esta tela é só da conta principal.'); estilo(); sel = DIA.test(d || '') ? d : agora().dia; pdfs = sobra.slice(); docs = []; env = null;
     root.scr('ponto', '<h2>Minha folha</h2><div id="pt-tela"></div>'); monta();
     Promise.all([le(sel.slice(0, 7)), leCfg()]).then(function (r) { if (r.some(Boolean)) pintaTela(); });
   }
@@ -218,7 +234,7 @@
       + '<label class="pt-c"><input type="checkbox" id="pt-folga"' + (d.f ? ' checked' : '') + '> Folga</label>'
       + (d.f ? '' : '<div class="pt-l"><span>Entrada</span>' + c('e', d.e, 'Entrada') + '</div>'
         + P.map(function (x, i) { var n = (i + 1) + 'º intervalo'; return '<div class="pt-l"><span>' + n + '</span>' + c(i + '-0', x[0], 'Começo do ' + n) + c(i + '-1', x[1], 'Volta do ' + n) + '<button onclick="VOPSPonto.tira(' + i + ')" aria-label="Tirar o ' + n + '">' + ic('trash') + '</button></div>'; }).join('')
-        + '<div class="pt-l"><span>Saída</span>' + c('s', d.s, 'Saída') + '</div>' + (P.length < 8 ? '<button style="margin-top:12px" onclick="VOPSPonto.mais()">Adicionar intervalo</button>' : '')) + '<div id="pt-res" role="status"></div>';
+        + '<div class="pt-l"><span>Saída</span>' + c('s', d.s, 'Saída') + '</div>' + (P.length < 8 ? '<button style="margin-top:12px" onclick="VOPSPonto.mais()">Adicionar intervalo</button>' : '')) + '<label class="pt-l"><span>' + (d.f ? 'Motivo' : 'Anotação') + '</span><input type="text" maxlength="200" data-k="o" value="' + esc(d.o) + '" placeholder="' + (d.f ? 'Ano Novo, férias…' : 'opcional') + '"></label><div id="pt-res" role="status"></div>';
     pintaRes();
   }
   function pintaRes() {
@@ -231,52 +247,56 @@
   var ERR = { token: 'O script está sem o token do bot, ou o token está errado.', rede: 'O Telegram não respondeu. Tente de novo.', espera: 'O Telegram pediu para esperar. Tente em 1 minuto.', topico: 'O tópico não foi encontrado no grupo.', grupo: 'O bot não achou o grupo.', permissao: 'O bot não pode escrever nesse tópico.', conta: 'O script não reconheceu a sua conta.', recusado: 'O Telegram recusou esta mensagem.', pedido: 'O script não entendeu este item.', link: 'O link do script não respondeu. Confira em Telegram, mais abaixo.' };
   function pintaEnv() {
     var e = $('pt-env'); if (!e) return; var n = relatorios(sel).length, ok = URLOK.test(tudo().cfg.url || ''), ck = function (i, t, on) { var a = $(i); return '<label class="pt-c"><input type="checkbox" id="' + i + '"' + ((a ? a.checked : on) ? ' checked' : '') + '> ' + t + '</label>'; };
-    e.innerHTML = '<b>Enviar ao Telegram</b>' + (!ok ? '<p class="sm" style="margin-top:6px">Falta ligar o Telegram, mais abaixo nesta tela.</p>' : ck('pt-k1', 'Escala do dia', 1) + (n ? ck('pt-k2', 'Relatórios dos voos (' + n + ')', 1) : '') + ck('pt-k3', 'Backup completo do V-OPS', 1)
-      + '<button style="margin-top:12px" onclick="document.getElementById(\'pt-pdf\').click()">Juntar manifestos em PDF' + (pdfs.length ? ' (' + pdfs.length + ')' : '') + '</button><input type="file" id="pt-pdf" accept="application/pdf,.pdf" multiple hidden>' + pdfs.map(function (f) { return '<p class="sm pt-r">' + esc(f.name) + '</p>'; }).join('')
+    e.innerHTML = '<b>Enviar ao Telegram</b>' + (!ok ? '<p class="sm" style="margin-top:6px">Falta ligar o Telegram, mais abaixo nesta tela.</p>' : ck('pt-k0', 'Resumo do mês, com folgas e voos', 1) + ck('pt-k1', 'Escala só deste dia', 0) + (n ? ck('pt-k2', 'Relatórios dos voos (' + n + ')', 1) : '') + ck('pt-k3', 'Backup completo do V-OPS', 1)
+      + '<button style="margin-top:12px" onclick="document.getElementById(\'pt-pdf\').click()">Juntar manifestos em PDF' + (pdfs.length ? ' (' + pdfs.length + ')' : '') + '</button><input type="file" id="pt-pdf" accept="application/pdf,.pdf" multiple hidden>' + pdfs.map(function (x) { return '<p class="sm pt-r">' + esc(x.leg || x.f.name) + '</p>'; }).join('')
+      + '<button style="margin-top:12px" onclick="document.getElementById(\'pt-doc\').click()">Juntar folha de ponto ou documento' + (docs.length ? ' (' + docs.length + ')' : '') + '</button><input type="file" id="pt-doc" accept="image/*,application/pdf,.pdf" multiple hidden>' + docs.map(function (x) { return '<p class="sm pt-r">' + esc(x.f.name) + '</p>'; }).join('')
       + '<div class="row" style="margin-top:12px"><button class="p" onclick="VOPSPonto.pede()"' + (env && env.vai ? ' disabled' : '') + '>' + (env && env.vai ? 'Enviando…' : 'Conferir e enviar') + '</button></div>')
       + '<div role="status">' + (env ? env.L.map(function (x) { return '<p class="sm pt-r"><b>' + esc(x.n) + '</b>: ' + esc(x.r) + '</p>'; }).join('') : '') + '</div>';
   }
   function pintaMes() {
     var e = $('pt-mes'); if (!e) return; var m = sel.slice(0, 7), M = (tudo().m[m] || { d: {} }).d, L = Object.keys(M).filter(function (k) { return !vazio(M[k]); }).sort(), t = 0, n = 0, f = 0;
     L.forEach(function (k) { var c = conta(M[k]); if (M[k].f) f++; else n++; if (c) t += c.liquido; });
-    var tot = L.length ? n + (n === 1 ? ' dia trabalhado' : ' dias trabalhados') + ', ' + f + (f === 1 ? ' folga' : ' folgas') + ', ' + dur(t) : 'Nenhum dia preenchido', ab = e.querySelector('details'), h = '<details class="cd"' + (ab && ab.open ? ' open' : '') + '><summary><b>Mês ' + m.slice(5) + '/' + m.slice(0, 4) + '</b><div class="sm">' + tot + '</div></summary><div class="pt-m">'
-      + L.map(function (k) { var d = limpa(M[k]), c = conta(d); return '<button onclick="VOPSPonto.abreDia(\'' + m + '-' + k + '\')"><span>' + k + '/' + m.slice(5) + ' ' + semana(m + '-' + k).slice(0, 3) + '</span><span>' + (d.f ? 'Folga' : (d.e || '?') + ' às ' + (d.s || '?') + (c ? ' · ' + dur(c.liquido) : '')) + '</span></button>'; }).join('') + '</div></details>';
+    var tot = L.length ? n + (n === 1 ? ' dia trabalhado' : ' dias trabalhados') + ', ' + f + (f === 1 ? ' folga' : ' folgas') + ', ' + dur(t) : 'Nenhum dia preenchido', ab = e.querySelector('details'), h = '<details class="cd"' + (ab && ab.open ? ' open' : '') + '><summary><b>Mês ' + m.slice(5) + '/' + m.slice(0, 4) + '</b><div class="sm">' + tot + '</div></summary>' + (L.length ? '<div class="row" style="margin-top:12px"><button class="p" onclick="VOPSPonto.copiaMes()">Copiar o mês</button></div>' : '') + '<div class="pt-m">'
+      + L.map(function (k) { var d = limpa(M[k]), c = conta(d); return '<button onclick="VOPSPonto.abreDia(\'' + m + '-' + k + '\')"><span>' + k + '/' + m.slice(5) + ' ' + semana(m + '-' + k).slice(0, 3) + '</span><span>' + (d.f ? esc(folga(d)) : (d.e || '?') + ' às ' + (d.s || '?') + (c ? ' · ' + dur(c.liquido) : '')) + '</span></button>'; }).join('') + '</div></details>';
     if (e._h !== h) { e._h = h; e.innerHTML = h; }
   }
   function pintaCfg() {
     var e = $('pt-cfg'); if (!e) return; var c = tudo().cfg, ok = URLOK.test(c.url || ''), ab = e.querySelector('details');
-    e.innerHTML = '<details class="cd"' + (ab && ab.open ? ' open' : '') + '><summary><b>Telegram e nome</b><div class="sm">' + (ok ? 'Script ligado' : 'Ainda não ligado') + '</div></summary><label class="sm" for="pt-nome">Nome que abre a escala</label><input id="pt-nome" maxlength="40" value="' + esc(c.nome || '') + '" placeholder="' + esc(nome()) + '"><label class="sm" for="pt-url">Link do script do Telegram</label><input id="pt-url" type="url" autocomplete="off" value="' + esc(c.url || '') + '" placeholder="https://script.google.com/macros/s/…/exec"><p class="sm">O token do bot não entra aqui: ele fica só no script do Google.</p><div class="row"><button class="p" onclick="VOPSPonto.salvaCfg()">Salvar</button>' + (ok ? '<button onclick="VOPSPonto.teste()">Mandar um teste em cada tópico</button>' : '') + '</div><p class="sm" role="status">' + esc(tst) + '</p></details>';
+    e.innerHTML = '<details class="cd"' + (ab && ab.open ? ' open' : '') + '><summary><b>Telegram e nome</b><div class="sm">' + (ok ? 'Script ligado' : 'Ainda não ligado') + '</div></summary><label class="sm" for="pt-nome">Nome que abre a escala</label><input id="pt-nome" maxlength="40" value="' + esc(c.nome || '') + '" placeholder="' + esc(nome()) + '"><label class="sm" for="pt-url">Link do script do Telegram</label><input id="pt-url" type="url" autocomplete="off" value="' + esc(c.url || '') + '" placeholder="https://script.google.com/macros/s/…/exec"><p class="sm">O token do bot não entra aqui: ele fica só no script do Google.</p><label class="pt-c" style="margin-bottom:12px"><input type="checkbox" id="pt-auto"' + (c.auto ? ' checked' : '') + '> Mandar sozinho o PDF do manifesto quando eu confirmar o voo</label><div class="row"><button class="p" onclick="VOPSPonto.salvaCfg()">Salvar</button>' + (ok ? '<button onclick="VOPSPonto.teste()">Mandar um teste em cada tópico</button>' : '') + '</div><p class="sm" role="status">' + esc(tst) + '</p></details>';
   }
   /* ── ações ── */
   function vai(n) { abreDia(outro(sel, n)); }
-  function abreDia(d) { if (!DIA.test(d)) return; sel = d; pdfs = []; env = null; monta(); root.scrollTo(0, 0); le(d.slice(0, 7)).then(function (m) { if (m) pintaTela(); }); }
+  function abreDia(d) { if (!DIA.test(d)) return; sel = d; pdfs = sobra.slice(); docs = []; env = null; monta(); root.scrollTo(0, 0); le(d.slice(0, 7)).then(function (m) { if (m) pintaTela(); }); }
   function muda(k, v) { var d = diaDe(sel), q = /^(\d)-([01])$/.exec(k); if (q) d.p[+q[1]][+q[2]] = v; else d[k] = v; if (poe(sel, d)) pintaPartes(); }
   function mais() { var d = diaDe(sel); d.p.push(['', '']); poe(sel, d); pintaDia(); }
   function tira(i) { var s = sel, d = diaDe(s), a = copia(d); d.p.splice(i, 1); poe(s, d); pintaTela(); if (!root.undoBar || !a.p[i][0] && !a.p[i][1]) return; root.undoBar('Intervalo apagado', function () { poe(s, a); pintaTela(); }); }
+  function copiaMes() { root.cpy(mesPartes(sel.slice(0, 7)).join('\n\n')); }
   function copiaTxt() { root.cpy(texto(sel)); }
   function refaz() { delete ed[sel]; pintaEsc(); }
   function salvaCfg() {
     var u = $('pt-url').value.trim(), n = $('pt-nome').value.replace(/[*\n]/g, '').trim(); if (u && !URLOK.test(u)) { tst = 'O link precisa começar com https://script.google.com/macros/s/ e terminar em /exec.'; $('pt-cfg').querySelector('[role=status]').textContent = tst; return; }
-    var v = tudo(); v.cfg.nome = n; v.cfg.url = u; v.cfg.x = 1; if (!guarda(v)) return; tst = 'Salvo.'; agenda(500); pintaCfg(); pintaEsc(); pintaEnv();
+    var v = tudo(); v.cfg.nome = n; v.cfg.url = u; v.cfg.auto = $('pt-auto').checked ? 1 : 0; v.cfg.x = 1; if (!guarda(v)) return; tst = 'Salvo.'; agenda(500); pintaCfg(); pintaEsc(); pintaEnv();
   }
   function pedeScript(c) {
     return C().avisos.token().then(function (t) { c.t = t; return root.fetch(tudo().cfg.url, { method: 'POST', body: J(c), credentials: 'omit', referrerPolicy: 'no-referrer', headers: { 'Content-Type': 'text/plain;charset=utf-8' } }); }).then(function (r) { if (!r.ok) throw Error('http'); return r.json(); }).catch(function () { return { ok: false, err: 'link' }; });
   }
   function teste() {
-    tst = 'Enviando…'; pintaCfg(); var N = { escala: 'Escala', relatorios: 'Relatórios', manifestos: 'Manifestos', backup: 'Backup' };
-    return pedeScript({ acao: 'teste' }).then(function (j) { tst = !j.ok ? ERR[j.err] || ERR.link : j.r.every(function (x) { return x.ok; }) ? 'Chegou nos ' + j.r.length + ' tópicos. Confira no Telegram se cada mensagem está no lugar certo.' : j.r.filter(function (x) { return !x.ok; }).map(function (x) { return N[x.k] + ': ' + (ERR[x.err] || ERR.recusado); }).join(' '); pintaCfg(); });
+    tst = 'Enviando…'; pintaCfg(); var N = { escala: 'Escala', relatorios: 'Relatórios', manifestos: 'Manifestos', documentos: 'Documentos', backup: 'Backup' };
+    return pedeScript({ acao: 'teste' }).then(function (j) { tst = !j.ok ? ERR[j.err] || ERR.link : j.r.every(function (x) { return x.ok; }) ? 'As ' + j.r.length + ' mensagens de teste saíram. Confira no Telegram se cada mensagem está no lugar certo.' : j.r.filter(function (x) { return !x.ok; }).map(function (x) { return N[x.k] + ': ' + (ERR[x.err] || ERR.recusado); }).join(' '); pintaCfg(); });
   }
   function b64(b) { return new Promise(function (ok, no) { var r = new root.FileReader(); r.onload = function () { ok(String(r.result).split(',')[1] || ''); }; r.onerror = no; r.readAsDataURL(b); }); }
   function itens() {
     var d = sel, L = [], q = function (i) { var e = $(i); return e && e.checked; }, T = texto(d);
+    if (q('pt-k0')) mesPartes(d.slice(0, 7)).forEach(function (t, i, A) { L.push({ n: 'Resumo do mês' + (A.length > 1 ? ', parte ' + (i + 1) : ''), o: { id: 'mes-' + d.slice(0, 7) + '-' + (i + 1), topico: 'escala', texto: t } }); });
     if (q('pt-k1')) L.push({ n: 'Escala do dia', o: { id: 'escala-' + d, topico: 'escala', texto: T } });
     if (q('pt-k2')) partes('*Voos ' + br(d) + '*', relatorios(d)).forEach(function (t, i, A) { L.push({ n: 'Relatórios dos voos' + (A.length > 1 ? ', parte ' + (i + 1) : ''), o: { id: 'relatorios-' + d + '-' + (i + 1), topico: 'relatorios', texto: t } }); });
-    pdfs.forEach(function (f) { L.push({ n: 'Manifesto ' + f.name, f: f }); });
+    pdfs.forEach(function (x) { L.push({ n: 'Manifesto ' + (x.leg || x.f.name), f: x.f, leg: x.leg, t: 'manifestos' }); });
+    docs.forEach(function (x) { L.push({ n: 'Documento ' + x.f.name, f: x.f, t: 'documentos' }); });
     if (q('pt-k3')) L.push({ n: 'Backup completo', bk: 1 });
     return L;
   }
   function pede() {
-    var L = itens(); if (!L.length) return toast('Marque o que você quer enviar.'); if (texto(sel).length > 4000) return toast('A escala passou do tamanho que o Telegram aceita.');
+    var L = itens(); if (!L.length) return toast('Marque o que você quer enviar.'); if (L.some(function (x) { return x.o && x.o.texto.length > 4000; })) return toast('A escala passou do tamanho que o Telegram aceita.');
     var o = DOC.createElement('div'); o.id = 'pt-conf'; o.className = 'vops-ov'; o.innerHTML = '<div class="cd vops-modal pt-mn" role="dialog" aria-modal="true" aria-label="Confirmar envio"><b>Enviar ao Telegram?</b><p class="sm">Dia ' + br(sel) + '</p>' + L.map(function (x) { return '<p class="sm pt-r"><b>' + esc(x.n) + '</b></p>'; }).join('') + '<button class="p">Enviar</button><button>Cancelar</button></div>';
     var b = o.querySelectorAll('button'); b[0].onclick = function () { o.remove(); envia(L); }; b[1].onclick = function () { o.remove(); }; DOC.body.appendChild(o);
   }
@@ -285,16 +305,32 @@
     var d = sel, E = env = { vai: 1, L: L.map(function (x) { return { n: x.n, r: 'na fila' }; }) }; pintaEnv();
     return L.reduce(function (p, x, i) {
       return p.then(function () { E.L[i].r = 'enviando…'; if (env === E) pintaEnv(); return prepara(x, d); }).then(function (o) { return pedeScript(o); }, function () { return { ok: false, err: 'arquivo' }; }).then(function (j) {
+        if (j.ok && x.f) sobra = sobra.filter(function (y) { return y.f !== x.f; });
         E.L[i].r = j.ok ? { igual: 'já estava no Telegram.', editado: 'mensagem atualizada.' }[j.como] || 'enviado.' : j.err === 'arquivo' ? 'não consegui preparar o arquivo agora. Cada um pode ter até 30 MB.' : ERR[j.err] || ERR.link; if (env === E) pintaEnv();
       });
     }, Promise.resolve()).then(function () { E.vai = 0; if (env === E) pintaEnv(); });
   }
   function prepara(x, d) {
     if (x.o) { x.o.h = resumo(x.o.texto); return Promise.resolve(x.o); }
-    if (x.f) { if (x.f.size > 30e6) return Promise.reject(Error()); return b64(x.f).then(function (b) { var h = resumo(b); return { id: 'manifesto-' + d + '-' + h, h: h, topico: 'manifestos', texto: br(d), arq: { nome: x.f.name, mime: 'application/pdf', b64: b } }; }); }
+    if (x.f) { if (x.f.size > 30e6) return Promise.reject(Error()); return b64(x.f).then(function (b) { var h = resumo(b); return { id: (x.t === 'manifestos' ? 'manifesto-' : 'doc-') + h, h: h, topico: x.t, texto: x.leg || br(d), arq: { nome: x.f.name, mime: x.f.type || 'application/pdf', b64: b } }; }); }
     return trazMeses().then(function () {
       var k = C().core.buildBackup(), q = k.exportadoEm, h; delete k.exportadoEm; h = resumo(J(k)); k.exportadoEm = q; var b = new root.Blob([J(k)], { type: 'application/json' }); if (b.size > 30e6) throw Error();
       return b64(b).then(function (s) { return { id: 'backup-' + d, h: h, topico: 'backup', texto: 'Backup do V-OPS, ' + br(d) + '. Para recuperar: V-OPS, Minha conta, Importar backup.', arq: { nome: 'vops-backup-' + d + '.json', mime: 'application/json', b64: s } }; });
+    });
+  }
+  /* PDF lido no Novo voo (ou recebido pelo Compartilhar): espera ela confirmar o voo para saber a legenda. Só vai o PDF daquele voo:
+     o número de atendimento tem de estar escrito nele. Se ela não ligou o envio sozinho, ou se falhar, ele fica separado na folha. */
+  function pdfLido(f, t) { lidoPdf = pode() ? { f: f, t: String(t || '').replace(/\W/g, '').toUpperCase() } : null; if (lidoPdf) lidoPdf.c = leCfg(); }
+  function confirmado(m) {
+    var x = lidoPdf, a = String(m && m.atend || '').replace(/\W/g, '').toUpperCase(); if (!x || !pode() || !m) return Promise.resolve(false);
+    lidoPdf = null; if (!a || x.t.indexOf(a) < 0) return Promise.resolve(false);
+    var y = { f: x.f, leg: [m.unit === 'BAC' ? 'Bacalhau' : m.unit, m.etd, m.atend].filter(Boolean).join(' ') + ', ' + (m.date || '') }; sobra.push(y); sobra = sobra.slice(-10);
+    return x.c.then(function () { var c = tudo().cfg; if (!c.auto || !URLOK.test(c.url || '')) return false; return manda(y); });
+  }
+  function manda(y) {
+    return prepara({ f: y.f, leg: y.leg, t: 'manifestos' }, agora().dia).then(pedeScript, function () { return { ok: false }; }).then(function (j) {
+      if (j.ok) { sobra = sobra.filter(function (z) { return z !== y; }); toast(j.como === 'igual' ? 'Este manifesto já estava no Telegram.' : 'Manifesto guardado no Telegram.'); } else toast('O manifesto não foi para o Telegram. Ele está separado em Minha folha.');
+      return !!j.ok;
     });
   }
   /* O backup leva a folha inteira: busca os meses que este aparelho ainda não tem. */
@@ -313,10 +349,11 @@
   DOC.addEventListener('change', function (e) {
     var t = e.target; if (!t.closest || !t.closest('#pt-tela')) return;
     if (t.dataset.k) muda(t.dataset.k, t.value); else if (t.id === 'pt-folga') { var d = diaDe(sel); d.f = t.checked ? 1 : 0; poe(sel, d); pintaDia(); pintaPartes(); }
-    else if (t.id === 'pt-pdf') { pdfs = pdfs.concat([].slice.call(t.files)).slice(0, 10); pintaEnv(); }
+    else if (t.id === 'pt-pdf') { pdfs = pdfs.concat([].slice.call(t.files).map(function (f) { return { f: f }; })).slice(0, 10); pintaEnv(); }
+    else if (t.id === 'pt-doc') { docs = docs.concat([].slice.call(t.files).map(function (f) { return { f: f }; })).slice(0, 10); pintaEnv(); }
   });
   DOC.addEventListener('input', function (e) { if (e.target.id === 'pt-txt') { var n = ed[sel] == null; ed[sel] = e.target.value; if (n) { var r = e.target.parentNode.querySelector('.row'); r.insertAdjacentHTML('beforeend', '<button onclick="VOPSPonto.refaz()">Refazer o texto</button>'); } } });
   root.addEventListener('online', function () { if (pode()) sobe(); });
   DOC.addEventListener('visibilitychange', function () { if (!pode()) return; if (DOC.hidden) sobe(); else if ($('pt-tela')) le(sel.slice(0, 7)).then(function (m) { if (m) pintaTela(); }); });
-  return Object.assign(puro, { pode: pode, pinta: pinta, abre: abre, abreDia: abreDia, vai: vai, menu: menu, fechaMenu: fechaMenu, bate: bate, mais: mais, tira: tira, copia: copiaTxt, refaz: refaz, salvaCfg: salvaCfg, teste: teste, pede: pede, sobe: sobe, exporta: exporta, importa: importa, dia: diaDe });
+  return Object.assign(puro, { pode: pode, pinta: pinta, abre: abre, abreDia: abreDia, vai: vai, menu: menu, fechaMenu: fechaMenu, bate: bate, mais: mais, tira: tira, copia: copiaTxt, copiaMes: copiaMes, pdfLido: pdfLido, confirmado: confirmado, refaz: refaz, salvaCfg: salvaCfg, teste: teste, pede: pede, sobe: sobe, exporta: exporta, importa: importa, dia: diaDe });
 });

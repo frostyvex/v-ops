@@ -1,5 +1,5 @@
-"""V-OPS 4.110.0 no navegador: folha de ponto só na conta principal, atalho na foto, dois aparelhos, escala e envio. Nuvem e script de mentira, nomes fictícios.
-Uso: python3 tests/ponto-4_110_0.test.py <pasta-do-app> [porta] [pasta-das-fotos]"""
+"""V-OPS 4.111.0 no navegador: folha de ponto só na conta principal, atalho na foto, dois aparelhos, escala e envio. Nuvem e script de mentira, nomes fictícios.
+Uso: python3 tests/ponto-4_111_0.test.py <pasta-do-app> [porta] [pasta-das-fotos]"""
 import sys,subprocess,time,json
 from playwright.sync_api import sync_playwright
 import _apoio  # bloqueia a rede externa e salva um preposto fictício
@@ -24,7 +24,7 @@ try:
             if '//localhost' in u: r.continue_()
             elif u==LINK:
                 q=json.loads(r.request.post_data); PEDIDOS.append(q)
-                r.fulfill(status=200,headers={'Access-Control-Allow-Origin':'*'},content_type='application/json',body=json.dumps({'ok':True,'r':[{'k':k,'ok':True} for k in ['escala','relatorios','manifestos','backup']]} if q.get('acao') else {'ok':False,'err':'topico'} if q['id'].startswith('relatorios') else {'ok':True,'como':'novo'}))
+                r.fulfill(status=200,headers={'Access-Control-Allow-Origin':'*'},content_type='application/json',body=json.dumps({'ok':True,'r':[{'k':k,'ok':True} for k in ['escala','relatorios','manifestos','documentos','backup']]} if q.get('acao') else {'ok':False,'err':'topico'} if q['id'].startswith('relatorios') else {'ok':True,'como':'novo'}))
             else: r.abort()
         cx.route('**/*',rota); cx.expose_function('bdLe',lambda k:BANCO.get(k)); cx.expose_function('bdPoe',grava)
         pg=cx.new_page(); pg.set_default_timeout(5000); pg.on('pageerror',lambda e:errs.append(str(e)))
@@ -58,13 +58,18 @@ try:
     B.evaluate("window.CAIU=1"); B.evaluate("VOPSPonto.vai(-1)"); B.wait_for_timeout(300); B.check('#pt-folga'); B.evaluate("VOPSPonto.sobe()"); B.wait_for_timeout(300); ok('nuvem fora: avisa e guarda','Salvo neste aparelho' in B.inner_text('#pt-res')); B.evaluate("window.CAIU=0;VOPSPonto.sobe()"); B.wait_for_timeout(400); ok('e sobe depois','Salvo na sua conta' in B.inner_text('#pt-res')); ok('folga na escala','Folga' in B.input_value('#pt-txt')); B.evaluate("VOPSPonto.vai(1)"); B.wait_for_timeout(300)
     # telegram
     ok('sem o link, não oferece enviar',B.get_by_text('Conferir e enviar').count()==0); B.locator('#pt-cfg summary').click(); B.fill('#pt-url','https://evil.test/x'); B.locator('#pt-cfg').get_by_text('Salvar').click(); ok('link estranho é recusado','precisa começar' in B.inner_text('#pt-cfg')); B.fill('#pt-nome','Ciri 🐺'); B.fill('#pt-url',LINK); B.locator('#pt-cfg').get_by_text('Salvar').click(); B.wait_for_timeout(300)
-    B.get_by_text('Mandar um teste em cada tópico').click(); B.wait_for_timeout(300); ok('teste dos tópicos','Chegou nos 4' in B.inner_text('#pt-cfg')); PEDIDOS.clear(); B.locator('#pt-cfg summary').click()
-    B.set_input_files('#pt-pdf',{'name':'manifesto-kaer-morhen.pdf','mimeType':'application/pdf','buffer':b'%PDF-1.4 teste'}); foto(B,'3-computador'); B.get_by_text('Conferir e enviar').click(); ok('nada sai antes de confirmar',not PEDIDOS and B.locator('#pt-conf').is_visible()); B.locator('#pt-conf .p').click(); B.wait_for_timeout(1200)
-    ok('cada coisa no seu tópico',[p['topico'] for p in PEDIDOS]==['escala','relatorios','manifestos','backup'],PEDIDOS); ok('texto com o nome novo',PEDIDOS and PEDIDOS[0]['texto'].startswith('*Ciri 🐺*')); ok('relatórios do dia juntos',PEDIDOS[1]['texto'].count('Detalhes do voo')==3,PEDIDOS[1]); r=B.inner_text('#pt-env'); ok('falha aparece e não para os outros','tópico não foi encontrado' in r and r.count('enviado.')==3,r)
-    import base64; bk=json.loads(base64.b64decode(PEDIDOS[3]['arq']['b64'])); ok('backup leva a folha e os voos',bk['ponto']['meses'][d[:7]][d[8:]]['e']=='07:00' and len(bk['voos'])==3,bk.get('ponto'))
+    B.get_by_text('Mandar um teste em cada tópico').click(); B.wait_for_timeout(300); ok('teste dos tópicos','As 5 mensagens' in B.inner_text('#pt-cfg')); PEDIDOS.clear(); B.locator('#pt-cfg summary').click()
+    ok('escala do dia vem desmarcada, resumo do mês marcado',not B.is_checked('#pt-k1') and B.is_checked('#pt-k0')); B.check('#pt-k1'); B.set_input_files('#pt-doc',{'name':'folha-assinada.jpg','mimeType':'image/jpeg','buffer':b'\xff\xd8 foto'}); B.set_input_files('#pt-pdf',{'name':'manifesto-kaer-morhen.pdf','mimeType':'application/pdf','buffer':b'%PDF-1.4 teste'}); foto(B,'3-computador'); B.get_by_text('Conferir e enviar').click(); ok('nada sai antes de confirmar',not PEDIDOS and B.locator('#pt-conf').is_visible()); B.locator('#pt-conf .p').click(); B.wait_for_timeout(1200)
+    ok('cada coisa no seu tópico',[p['topico'] for p in PEDIDOS]==['escala','escala','relatorios','manifestos','documentos','backup'],[p['topico'] for p in PEDIDOS]); mes=PEDIDOS.pop(0); ok('resumo do mês leva o dia, os voos e os horários',mes['id']=='mes-'+d[:7]+'-1' and 'MV27 - 12:30\nMV26 - 14:25\nMV30 - 14:45\nEntrada: 07:00' in mes['texto'],mes); ok('texto com o nome novo',PEDIDOS and PEDIDOS[0]['texto'].startswith('*Ciri 🐺*')); ok('relatórios do dia juntos',PEDIDOS[1]['texto'].count('Detalhes do voo')==3,PEDIDOS[1]); r=B.inner_text('#pt-env'); ok('falha aparece e não para os outros','tópico não foi encontrado' in r and r.count('enviado.')==5,r)
+    import base64; bk=json.loads(base64.b64decode(PEDIDOS[-1]['arq']['b64'])); ok('backup leva a folha e os voos',bk['ponto']['meses'][d[:7]][d[8:]]['e']=='07:00' and len(bk['voos'])==3,bk.get('ponto'))
     # restaurar
     BANCO.pop('chefe/ponto-'+d[:7]); C,_=abre('chefe','frostyvex@gmail.com'); r=C.evaluate("b=>VOPSCloud.core.importBackup(b,{}).then(r=>r.rep.ponto)",bk); ok('restaura a folha do backup',r>=1 and C.evaluate("d=>VOPSPonto.dia(d).s",d)=='17:30',r); r=C.evaluate("b=>VOPSCloud.core.importBackup(b,{}).then(r=>r.rep.ponto)",bk); ok('restaurar de novo não troca nada',r==0,r)
     C.evaluate("nav('ponto')"); C.wait_for_timeout(500); ok('não passa da largura no celular',C.evaluate("document.documentElement.scrollWidth<=innerWidth+1")); foto(C,'2-celular')
+    # PDF importado no Novo voo
+    M={'unit':'MV27','etd':'10:00','atend':'502 - 19NOV2026','date':'19/11/2026'}; lido="()=>VOPSPonto.pdfLido(new File(['%PDF teste'],'m.pdf',{type:'application/pdf'}),'MANIFEST 502-19NOV2026 MV27')"
+    PEDIDOS.clear(); C.evaluate(lido); C.evaluate("m=>VOPSPonto.confirmado(m)",M); ok('sem ligar, o PDF não sai sozinho',not PEDIDOS); C.evaluate("nav('ponto')"); C.wait_for_timeout(300); ok('mas fica separado na folha, com a legenda','MV27 10:00 502 - 19NOV2026' in C.inner_text('#pt-env'))
+    C.locator('#pt-cfg summary').click(); C.check('#pt-auto'); C.locator('#pt-cfg').get_by_text('Salvar').click(); C.wait_for_timeout(900); C.evaluate(lido); ok('ligado, vai ao confirmar o voo',C.evaluate("m=>VOPSPonto.confirmado(m)",M) and PEDIDOS[-1]['topico']=='manifestos' and PEDIDOS[-1]['texto'].startswith('MV27 10:00 502'),PEDIDOS)
+    n=len(PEDIDOS); C.evaluate(lido); C.evaluate("m=>VOPSPonto.confirmado(m)",dict(M,atend='LIDER_999')); ok('PDF de outro voo não vai',len(PEDIDOS)==n); ok('o Confirmar do voo chama o envio','VOPSPonto.confirmado' in C.evaluate("rev.toString()") and 'pdfLido' in C.evaluate("pdfImport.toString()"))
     ok('sem erros na página',not errs,errs)
 finally: srv.terminate()
 print(f'{sum(res)}/{len(res)}'); sys.exit(0 if all(res) and res else 1)
