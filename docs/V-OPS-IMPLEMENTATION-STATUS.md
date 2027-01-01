@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.96.0)
+# V-OPS · Estado da implementação (4.97.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -409,3 +409,7 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - O V-OPS busca as confirmações ao abrir e ao voltar para a tela (`conferirSalvos`, em `v-drops.js`), grava `S.vdS.at` no voo e avisa o script (`marked`), que então as esquece. `vdS` vai para a conta com o voo e sozinho não gera pergunta de conflito.
 - No voo, ao lado de "Formulário do Teams": "✓ Formulário salvo em dia e hora" ou "○ Formulário não salvo" (só unidade com formulário). Na tela do V-Drops, o aviso tem "Não foi salvo", para desmarcar.
 - Teste: `tests/vdrops-salvo-4_95_0.test.py` (Chromium, formulário simulado); falta o Teams real, o Firefox no tablet e o Safari no iPhone.
+
+## 4.97.0 · O formulário do Teams volta a abrir à parte
+- Caso real (Caio, tablet, Firefox, ícone): com a 4.96.0, o Salvar do Teams caía em about:blank e não salvava. Na 4.95.0, à parte, salvou. A causa dentro do Teams não foi reproduzida.
+- O formulário abre sempre em `_blank`. Não voltar à mesma janela sem testar o Salvar num formulário real. A Petrobras segue na mesma janela.

@@ -1,4 +1,4 @@
-"""V-Ops aberto pelo ícone no Firefox: o Teams e a Petrobras abrem na própria janela e "Voltar" traz o V-Ops original. Nos outros casos, continuam em outra aba.
+"""V-Ops aberto pelo ícone no Firefox: a Petrobras abre na própria janela e "Voltar" traz o V-Ops original. O Teams abre sempre à parte: na mesma janela, o Salvar caía em página em branco. Nos outros casos, continuam em outra aba.
 Imita o Firefox e o ícone no Chromium; não substitui o tablet. Uso: python3 tests/mesma-janela-4_96_0.test.py <pasta-do-app>"""
 import sys,os,json,datetime,mimetypes
 from urllib.parse import urlparse,unquote
@@ -38,9 +38,8 @@ with sync_playwright() as pw:
       ok('[navegador] o Teams continua em outra aba','sharepoint' in n.value.url); n.value.close(); p.click('#vd-close'); p.evaluate("nav('dash')")
       with c.expect_page() as n: p.locator('[data-vod=ptabre]').first.click()
       ok('[navegador] a Petrobras continua em outra aba','petrobras' in n.value.url and gm.get('vops-mesma-janela')=='0',gm.get('vops-mesma-janela')); c.close(); continue
-    p.click('#vd-form-link'); p.wait_for_url('**/modec.sharepoint.com/**'); ok('[ícone] o Teams abre na mesma janela',len(c.pages)==1)
-    p.evaluate("window.close=()=>{}"); p.evaluate(GM+AS); H='#vops-assistant-beta-host '; p.click(H+'#back'); p.wait_for_url(BASE+'**'); app()
-    ok('[ícone] voltar traz o V-Ops no mesmo voo, na mesma janela',p.url.endswith('#a') and len(c.pages)==1 and p.evaluate("ID")=='a',p.url)
+    with c.expect_page() as n: p.click('#vd-form-link')
+    ok('[ícone] o Teams abre à parte, para o Salvar funcionar','sharepoint' in n.value.url and p.url.endswith('#a'),p.url); n.value.close(); p.click('#vd-close')
     p.evaluate("location.hash=''"); p.wait_for_timeout(200); p.evaluate("nav('dash')"); p.locator('[data-vod=ptabre]').first.click(); p.wait_for_url('**/transporteaereo.petrobras.com.br/**')
     ok('[ícone] a Petrobras abre na mesma janela',len(c.pages)==1); p.evaluate(GM+PT); p.click('#vops-painel-botao > button'); p.wait_for_selector('text=2 voos prontos'); ok('[ícone] o painel diz para voltar',True)
     p.get_by_role('button',name='Voltar ao V-OPS').click(); p.wait_for_url(BASE+'**'); app()
