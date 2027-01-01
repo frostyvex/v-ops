@@ -5,8 +5,8 @@ let ok=0;const t=(n,fn)=>{fn();ok++;console.log('ok -',n)};
 const conta=(s,x)=>s.split(x).length-1;
 t('não contém "Conferir antes de enviar"',()=>assert.strictEqual(conta(h,'Conferir antes de enviar'),0));
 t('não contém "Pronto para o próximo"',()=>assert.strictEqual(conta(h,'Pronto para o próximo'),0));
-t('"Atendimento finalizado ✅" continua pelo menos 2 vezes (rp() e modelo de Comunicações)',()=>assert(conta(h,'Atendimento finalizado ✅')>=2,String(conta(h,'Atendimento finalizado ✅'))));
-t('rp() ainda termina com L.push(\'Atendimento finalizado ✅\')',()=>assert(h.includes("L.push('Atendimento finalizado ✅')")));
+t('"Atendimento finalizado ✅" continua no modelo de Comunicações',()=>assert(conta(h,'Atendimento finalizado ✅')>=1));
+t('o texto do desembarque ainda termina com "Atendimento finalizado ✅" (agora em vops-texto.js)',()=>{const T=require('../vops-texto.js');assert(h.includes('window.RP=VOPSTexto.montar('));assert(T.montar({abertura:['x'],carros:[]}).endsWith('\nAtendimento finalizado ✅'))});
 const L=h.split('\n'),i0=L.findIndex(x=>x.startsWith('function warnPre()')),i1=L.findIndex((x,i)=>i>i0&&x.startsWith(' return (w.length'));
 const wp=i0>=0&&i1>i0?[L.slice(i0,i1+1).join('\n')]:null;/* só as linhas de warnPre(): da declaração até a linha do return */
 t('warnPre() existe e ainda contém "Antes de gerar"',()=>{assert(wp,'warnPre não encontrada');assert(wp[0].includes('Antes de gerar'));assert(!wp[0].includes('type="checkbox"'))});
