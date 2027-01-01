@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.50.0)
+# V-OPS · Estado da implementação (4.51.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -127,3 +127,10 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Sem origem no voo e sem "PARTINDO DE" na página, o app pergunta de qual aeroporto é. Não supõe mais o aeroporto aberto na tela.
 - Voo com o selo 🆕 era perdido sem aviso e agora é lido. "Mudança de base" (só a aeronave viaja) não entra na lista nem conta como não lido.
 - O script `apps-script-offvoos.gs` já lia cada aeroporto na própria página; conferido com as seis páginas reais em 2026-12-31.
+
+## Todos os aeroportos juntos (4.51.0)
+- Primeira opção do seletor do Dashboard. Fica em `vops_dash_todos`, só no aparelho; o aeroporto escolhido antes continua em `vops_aero_sel`.
+- Cada voo mostra de qual aeroporto sai. Busca, operadora, "Meus voos", assumir e painel da Petrobras funcionam igual. A aeronave é comparada só com os voos do mesmo aeroporto.
+- A hora do Offvoos é a da leitura mais antiga. Aeroporto sem programação carregada aparece pelo nome, para ninguém achar que não há voos.
+- METAR, TAF e NOTAM completos só na tela de um aeroporto. Em "Todos" aparece um resumo por aeroporto.
+- Com o link do script ou com a equipe ligada, os outros aeroportos são lidos no máximo a cada 10 minutos.

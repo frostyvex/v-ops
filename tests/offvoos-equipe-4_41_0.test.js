@@ -12,6 +12,7 @@ assert.deepStrictEqual(P.daEquipe('{'), []); assert.deepStrictEqual(P.daEquipe('
   api.core.startOffvoos(); assert.strictEqual(await api.offvoos.enviar('SBJR', '2026-12-31', 5, []), false);
   api.offvoos.observar('SBJR'); assert(!w.SBJR);
   w.ajuste({ ligado: true }); api.offvoos.observar('SBJR'); assert(w.SBJR); api.offvoos.observar('SBMI'); assert(w.SBMI && !w.SBJR);
+  api.offvoos.observar(['SBJR', 'SBMI', 'SBCB']); assert(w.SBJR && w.SBMI && w.SBCB); api.offvoos.observar('SBMI'); assert(w.SBMI && !w.SBJR && !w.SBCB);
   assert.strictEqual(await api.offvoos.enviar('SBMI', '2026-12-31', 5, [bom]), true); assert.strictEqual(await api.offvoos.enviar('SBMI', '2026-12-31', 5, [bom]), false);
   assert.deepStrictEqual(Object.keys(g[0][1]).sort(), ['dia', 'schema', 'ts', 'txt']); await assert.rejects(api.offvoos.ligar(true));
   w.ajuste({ ligado: false }); assert(!w.SBMI); console.log('OK · leitura da equipe');

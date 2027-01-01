@@ -1143,14 +1143,18 @@
       ofvPinta();
     }, function () { ofv.ligado = false; ofv.semRegra = true; ofvSolta(); ofvPinta(); }));
   }
-  function ofvObservar(icao) {
-    if (!ofv.ligado || !st.uid || ofv.icao === icao) return;
-    ofvSolta(); ofv.icao = icao;
-    ofv.fim = st.adapter.watchOffvoos(icao, function (d) {
-      if (!d || typeof d.txt !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(d.dia || '') || typeof d.ts !== 'number') return;
-      ofv.ts[icao] = d.ts;
-      try { root.VOPSDashboard.recebe(icao, d); } catch (e) {}
-    }, function () { ofv.fim = null; ofv.icao = ''; });
+  function ofvObservar(icao) {   /* um aeroporto, ou a lista deles em "Todos os aeroportos" */
+    var l = [].concat(icao), k = l.join();
+    if (!ofv.ligado || !st.uid || ofv.icao === k) return;
+    ofvSolta(); ofv.icao = k;
+    var uns = l.map(function (i) {
+      return st.adapter.watchOffvoos(i, function (d) {
+        if (!d || typeof d.txt !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(d.dia || '') || typeof d.ts !== 'number') return;
+        ofv.ts[i] = d.ts;
+        try { root.VOPSDashboard.recebe(i, d); } catch (e) {}
+      }, function () { if (ofv.icao === k) ofvSolta(); });
+    });
+    ofv.fim = function () { uns.forEach(function (u) { try { u && u(); } catch (e) {} }); };
   }
   function ofvEnviar(icao, dia, ts, voos) {
     if (!ofv.ligado || !st.uid || !(ts > (ofv.ts[icao] || 0))) return Promise.resolve(false);
