@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.59.0)
+# V-OPS · Estado da implementação (4.61.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -202,3 +202,10 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - A colagem da OS e os dados da Locatrans recolhem sozinhos depois de lidos. Com erro ou dado faltando, continuam abertos.
 - O bloco "Imagem do desembarque" é tratado à parte e não usa `bloco`.
 - Teste: `tests/recolher-4_59_0.test.py`.
+
+## Transferido e sem desembarque no formulário do Teams (4.61.0 · V-Drops 0.1.12 · Assistant 0.3.13)
+
+- Transferido sai do voo: transferência usada (`S.tr`) = Sim; desembarque feito ou dispensado (`S.desModec` ou carro/relatório, via `window.vopsDesembarque`) = Não. Os dois sinais juntos, ou nenhum: o V-Drops pergunta.
+- O que a pessoa responde no V-Drops fica no voo, em `S.vd`, e vale mais que o automático. Ligar ou desfazer a transferência apaga só a resposta antiga sobre isso.
+- Transferido: Desembarque e Observações falam do retorno ao hotel no anexo, com aviso se a imagem ainda não foi enviada. Sem desembarque: os dois campos levam a frase, e o Assistant não oferece imagem.
+- Os botões "Limpar dados recebidos" e "Ocultar" ficam fixos embaixo da janela do Assistant.

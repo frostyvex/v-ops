@@ -1807,7 +1807,7 @@
   /* O que é diferente entre a versão deste aparelho (a) e a da nuvem (b): [{ t, a, b }]. */
   var ROT_M = { unit: 'Unidade', prefix: 'Aeronave', etd: 'Decolagem prevista', date: 'Data', atend: 'Atendimento', cia: 'Companhia' };
   var ROT_P = { k: 'check-in', e: 'empresa', c: 'cargo', t: 'telefone', d: 'documento' };
-  var ROT_S = { fin: 'Voo finalizado', pouso: 'Pouso', man: 'Textos do status', op21: 'Planilha operacional', radio: 'Lista do rádio', rdTx: 'Lista do rádio', lo: 'Desembarque Locatrans', modec: 'Mensagem Modec', vopsVisualEdit: 'Arte de desembarque', lb: 'Local do desembarque', cars: 'Carros', fd: 'Data', fu: 'Unidade' };
+  var ROT_S = { vd: 'Respostas do V-Drops', fin: 'Voo finalizado', pouso: 'Pouso', man: 'Textos do status', op21: 'Planilha operacional', radio: 'Lista do rádio', rdTx: 'Lista do rádio', lo: 'Desembarque Locatrans', modec: 'Mensagem Modec', vopsVisualEdit: 'Arte de desembarque', lb: 'Local do desembarque', cars: 'Carros', fd: 'Data', fu: 'Unidade' };
   function difs(a, b) {
     a = a || {}; b = b || {};
     var out = [], S = function (v) { return JSON.stringify(semVazio(v)) || ''; }, chaves = function (x, y) { return Object.keys(Object.assign({}, x, y)).filter(function (k) { return S(k === 'k' || k === 'fin' ? !!(x || {})[k] : (x || {})[k]) !== S(k === 'k' || k === 'fin' ? !!(y || {})[k] : (y || {})[k]); }); };
