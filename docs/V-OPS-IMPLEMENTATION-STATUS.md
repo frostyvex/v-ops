@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.80.0)
+# V-OPS · Estado da implementação (4.81.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -30,6 +30,7 @@ Documento central do que o prompt unificado pediu. Atualize a cada versão.
 - Voo assumido guarda `orig.num`; é por ele que continua ligado à programação depois do manifesto.
 - Juntar manifesto nunca apaga check-in, no-show, carros ou passageiros; diferenças viram avisos e dá para cancelar.
 - Novo registro de empresa encerra o anterior na véspera; voos antigos mantêm quem atendia na época.
+- **A informação que a pessoa escreveu é soberana** (regra do dono, 4.81.0): empresa, cargo e telefone editados valem em todo manifesto ou lista lida depois, de qualquer data. O SISPAT costuma vir desatualizado; a empresa certa é a que o passageiro diz no check-in. Só outra edição troca. A pessoa é reconhecida por nome + 5 últimos do documento.
 
 ## Endereços do Teams / SharePoint no código
 Não há link de conversa ou canal do Teams (`teams.microsoft.com`) no repositório.
@@ -310,6 +311,12 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - No celular o site mostra uma versão sem o aeroporto e com parte dos voos; copiar e colar não serve. No toque em "Enviar", o script troca a marca `phone` por `desktop` no `body`, o próprio site busca a lista mais uma vez e desenha a tabela completa. Não desfaz, para o site não buscar de novo.
 - iPhone não avisa mudanças no armazenamento: o V-OPS confere ao voltar para a tela. "Voltar ao V-OPS" fecha a aba do painel quando o V-OPS está em outra.
 - Testado em Chromium imitando celular, com o painel real; falta Firefox no Android e Safari no iPhone de verdade.
+
+## 4.81.0 · A edição da pessoa vale mais que o manifesto
+- Já valia para o lápis do Check-in (`remember`/`applyPM`). Agora vale também: na tela Conferir, ao confirmar (`revE`/`revOk`); ao completar um voo com outro manifesto (`VOPSProgramacao.juntar`); na lista do rádio (`rrX`/`rrOk`).
+- Apagar a empresa volta à do manifesto. Homônimo com outro documento não recebe a edição.
+- `IDCFG`: `#pm`, `#key` e outros nomes de cadastro no link não servem como id de voo. Antes, colar um manifesto nesse link gravava por cima do cadastro.
+- Teste: `tests/edicao-soberana-4_81_0.test.py`.
 
 ## 4.80.0 · Pendências no sininho
 - `vops-pendencias.js`: `montar` decide os avisos (função pura); o AG21, no `index.html`, desenha. Número do sininho = avisos dos voos + pendências.
