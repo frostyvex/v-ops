@@ -264,3 +264,11 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Depois de anexar, a imagem continua sendo apagada do Assistant; fica só o voo e a hora (`vops-assistant-live-image-done-v1`, vale 12 horas) para o V-Drops dizer que já foi anexada.
 - Anexada não quer dizer salva: quem salva é a pessoa.
 - Teste: `tests/vdrops-ver-imagem-4_67_0.test.py` (app e formulário falsos, sem rede).
+
+## Atualizar o Offvoos na hora (4.70.0)
+- Botão dentro do quadrinho do Offvoos no Dashboard, só em aparelho com o link do script. Chama o script com `agora=1`; em "Todos os aeroportos", um de cada vez.
+- O script lê a página na hora se a última leitura ou tentativa daquele aeroporto tiver 3 minutos ou mais, que é o ritmo em que o Offvoos diz se atualizar. Antes disso, devolve a leitura guardada. A pausa de 1 hora depois de uma recusa continua valendo.
+- Com o script antigo no Google, o botão só busca a última leitura e avisa. `naHora: true` na resposta diz que o script é o novo.
+- O botão de colar, que se chamava "Atualizar", agora é "Colar".
+- Corrigido: com os blocos que recolhem abertos (4.59.0 em diante), o Dashboard recebia a leitura nova mas não redesenhava sozinho.
+- `tests/_apoio.py`: o bloqueio de internet não funcionava em máquina com proxy próprio; agora usa um proxy que não existe.
