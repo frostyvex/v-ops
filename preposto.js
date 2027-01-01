@@ -1,4 +1,4 @@
-/* V-OPS 4.31.3 · Identificação do preposto. Desde a 4.49.0 o perfil é da conta: a cópia do aparelho só serve para abrir sem internet.
+/* V-OPS 4.31.3 · Identificação do preposto. Desde a 4.50.0 o perfil é da conta: a cópia do aparelho só serve para abrir sem internet.
    Mantém o perfil separado dos registros operacionais e expõe uma única fonte
    de consulta para os módulos integrados: window.VOPSPreposto.get(). */
 (function (root) {

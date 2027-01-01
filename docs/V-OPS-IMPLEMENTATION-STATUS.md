@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.49.0)
+# V-OPS · Estado da implementação (4.50.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -22,10 +22,10 @@ Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
 ## Regras que o código segue
 - Na tela, sempre "formulário do Teams". "SharePoint" só no código: os usuários não conhecem esse nome.
-- O link da leitura automática fica em `vops_offvoos_link` e na conta da pessoa (ver 4.49.0), e nunca vai para o repositório. Se o Offvoos recusar (403/429), o script para por 1 hora; não contornar.
+- O link da leitura automática fica em `vops_offvoos_link` e na conta da pessoa (ver 4.50.0), e nunca vai para o repositório. Se o Offvoos recusar (403/429), o script para por 1 hora; não contornar.
 - METAR/TAF não dizem se o aeroporto está aberto. Só NOTAM em vigor, do próprio aeródromo, muda o estado; sem isso é "Indeterminado".
 - METAR com mais de 90 minutos aparece como vencido. METAR de outro aeródromo é recusado.
-- Chaves ficam em `vops_aero_keys` e na conta da pessoa (ver 4.49.0). Nunca no repositório.
+- Chaves ficam em `vops_aero_keys` e na conta da pessoa (ver 4.50.0). Nunca no repositório.
 - A programação fica em `vops_prog_v1`, só no aparelho, por 7 dias. Não contém passageiros.
 - Voo assumido guarda `orig.num`; é por ele que continua ligado à programação depois do manifesto.
 - Juntar manifesto nunca apaga check-in, no-show, carros ou passageiros; diferenças viram avisos e dá para cancelar.
@@ -49,7 +49,7 @@ Validado só no Chromium. Edge, Firefox, Safari e celulares reais não foram tes
 ## Contas (4.39.0)
 
 - Administradores extras: documento `/admins/{e-mail}` criado no console do Firebase. O e-mail não vai para o código. Exige publicar `firestore.rules`.
-- Voos, passageiros, perfil, avisos e chave da equipe ficam separados por conta no mesmo aparelho. Desde a 4.49.0, também destinos digitados, equipe das unidades, aeroportos incluídos, link do Offvoos e chaves REDEMET/AISWEB. Só a programação do aeroporto é do aparelho.
+- Voos, passageiros, perfil, avisos e chave da equipe ficam separados por conta no mesmo aparelho. Desde a 4.50.0, também destinos digitados, equipe das unidades, aeroportos incluídos, link do Offvoos e chaves REDEMET/AISWEB. Só a programação do aeroporto é do aparelho.
 - "Sair" guarda a cópia da conta no aparelho; "Sair e apagar deste aparelho" remove tudo e só aparece quando não há nada pendente.
 
 ## Offvoos para a equipe (4.41.0)
@@ -104,7 +104,7 @@ Validado só no Chromium. Edge, Firefox, Safari e celulares reais não foram tes
 
 ## Primeiro acesso por empresa e equipe (4.45.0)
 
-- `vops-empresas.js`. Depois da conta Google, a pessoa informa nome, empresa, uma ou mais equipes e a senha da planilha da empresa. Só aparece de novo se faltar algo (desde a 4.49.0, aparelho novo não pede nada se a conta já tem tudo). Exige publicar `firestore.rules`.
+- `vops-empresas.js`. Depois da conta Google, a pessoa informa nome, empresa, uma ou mais equipes e a senha da planilha da empresa. Só aparece de novo se faltar algo (desde a 4.50.0, aparelho novo não pede nada se a conta já tem tudo). Exige publicar `firestore.rules`.
 - `/empresas/{código}`: nome, equipes (com "usa V-Drops") e link do script. Qualquer conta que entra lê; só administrador grava, na aba Empresas da tela Contas. A Locatrans existe no código e usa `SYNC_URL` enquanto não tiver link próprio.
 - A senha é a `CHAVE` do `apps-script.gs` da planilha de cada empresa. Fica em `loc6_key` e na conta da pessoa; `vops_chave_emp` diz de qual empresa ela é. Ao trocar de empresa, a fila vai para a planilha antiga e a senha é solta.
 - Empresa nova: planilha nova, `apps-script.gs` colado sem mudança, `CHAVE` própria, implantar e colar o link na aba Empresas.
@@ -112,7 +112,7 @@ Validado só no Chromium. Edge, Firefox, Safari e celulares reais não foram tes
 - V-Drops, Assistant e o passo do Tampermonkey só aparecem para equipe marcada com V-Drops.
 - Cadastro de passageiros na nuvem: `/pax` é da Locatrans; o das outras fica em `/empresas/{código}/pax`. Quem decide é o campo `emp` de `/equipe/{e-mail}`, gravado só pelo administrador; sem o campo, é Locatrans.
 
-## Dados da pessoa na conta (4.49.0)
+## Dados da pessoa na conta (4.50.0)
 
 Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não muda `firestore.rules`.
 - `preposto`: nome, função, empresa e aeroporto. Vale o último salvo; chega na hora aos aparelhos abertos. Aparelho que nunca leu a conta lê antes de gravar.
@@ -120,3 +120,10 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - `senhas`: senha da planilha (só sobe depois que a planilha aceita), link do Offvoos, chaves REDEMET/AISWEB. O dono do projeto no Firebase consegue ver pelo console; outros usuários e administradores do app, não.
 - Continuam do aparelho: tema, tamanho da interface, cartões abertos ou fechados, lembretes adiados e programação do aeroporto.
 - Corrigido: a lista `loc6_cd` era confundida com um voo e podia aparecer em outro aparelho como "Voo sem dados". O documento antigo `voos/cd` é lido uma vez como destinos e ignorado na lista.
+
+## Offvoos colado no aeroporto certo (4.49.0)
+
+- Cada voo vai para o aeroporto escrito nele ("Maricá → "). Serve a página de um aeroporto ou a de todos os voos (`/voos`, onze bases). Aeroporto que não está no V-OPS fica fora, e a mensagem diz quantos foram.
+- Sem origem no voo e sem "PARTINDO DE" na página, o app pergunta de qual aeroporto é. Não supõe mais o aeroporto aberto na tela.
+- Voo com o selo 🆕 era perdido sem aviso e agora é lido. "Mudança de base" (só a aeronave viaja) não entra na lista nem conta como não lido.
+- O script `apps-script-offvoos.gs` já lia cada aeroporto na própria página; conferido com as seis páginas reais em 2026-12-31.

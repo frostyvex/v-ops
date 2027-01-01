@@ -1,5 +1,5 @@
-"""V-OPS 4.49.0 no navegador: o que a pessoa preenche num aparelho aparece nos outros com o mesmo e-mail. Nuvem e planilha de mentira, nomes fictícios.
-Uso: python3 tests/conta-4_49_0.test.py <pasta-do-app> [porta]"""
+"""V-OPS 4.50.0 no navegador: o que a pessoa preenche num aparelho aparece nos outros com o mesmo e-mail. Nuvem e planilha de mentira, nomes fictícios.
+Uso: python3 tests/conta-4_50_0.test.py <pasta-do-app> [porta]"""
 import sys,subprocess,time,json
 from playwright.sync_api import sync_playwright
 ROOT=sys.argv[1]; PORT=sys.argv[2] if len(sys.argv)>2 else '8965'

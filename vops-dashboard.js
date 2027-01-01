@@ -268,19 +268,32 @@ body:has(#vod) #v-drops-launch{display:none!important}
   var PT = 'https://transporteaereo.petrobras.com.br/A18040_App/Generic?PageUrl=paineldevoos&amp;MenuName=Painel%20de%20voos';
   function dlgColar() {
     var b = A.atual();
-    janela('colar', '<h3>Colar a programação</h3><b>Offvoos</b> <span class="mut">(principal)</span><ol style="padding-left:20px;margin:8px 0"><li>Abra a <a href="https://offvoos.com.br/' + esc(b.off || '') + '" target="_blank" rel="noopener noreferrer">página de ' + esc(b.cid || b.nome) + '</a>.</li><li>No computador: Ctrl+A e Ctrl+C. No celular: segure o dedo no texto, "Selecionar tudo", "Copiar".</li><li>Volte aqui e cole.</li></ol><b>Painel da Petrobras</b> <span class="mut">(complemento)</span><p style="margin:4px 0 10px">Abra o <a href="' + PT + '" target="_blank" rel="noopener noreferrer">Painel de voos</a>, espere a lista aparecer na aba <b>Partidas</b>, copie tudo e cole aqui também. Ele confere o Offvoos e acrescenta o que faltar, sem trocar nada.</p><textarea id="vod-tx" placeholder="Cole aqui a página inteira. O V-OPS reconhece de qual site veio." aria-label="Texto da página copiada"></textarea><div id="vod-er" role="alert" style="margin-top:6px"></div><div class="row" style="margin-top:12px">' + btn('lerprog', 'Montar a lista', 'check', 'p') + btn('fechar', 'Cancelar', 'x') + '</div>');
+    janela('colar', '<h3>Colar a programação</h3><b>Offvoos</b> <span class="mut">(principal)</span><ol style="padding-left:20px;margin:8px 0"><li>Abra a <a href="https://offvoos.com.br/' + esc(b.off || '') + '" target="_blank" rel="noopener noreferrer">página de ' + esc(b.cid || b.nome) + '</a> ou a de <a href="https://offvoos.com.br/voos" target="_blank" rel="noopener noreferrer">todos os voos</a>. O V-OPS separa cada voo no aeroporto certo.</li><li>No computador: Ctrl+A e Ctrl+C. No celular: segure o dedo no texto, "Selecionar tudo", "Copiar".</li><li>Volte aqui e cole.</li></ol><b>Painel da Petrobras</b> <span class="mut">(complemento)</span><p style="margin:4px 0 10px">Abra o <a href="' + PT + '" target="_blank" rel="noopener noreferrer">Painel de voos</a>, espere a lista aparecer na aba <b>Partidas</b>, copie tudo e cole aqui também. Ele confere o Offvoos e acrescenta o que faltar, sem trocar nada.</p><textarea id="vod-tx" placeholder="Cole aqui a página inteira. O V-OPS reconhece de qual site veio." aria-label="Texto da página copiada"></textarea><div id="vod-er" role="alert" style="margin-top:6px"></div><div class="row" style="margin-top:12px">' + btn('lerprog', 'Montar a lista', 'check', 'p') + btn('fechar', 'Cancelar', 'x') + '</div>');
   }
   function aviso(t) { var e = doc.getElementById('vod-er'); if (e) e.innerHTML = '<div class="w">' + esc(t) + '</div>'; else say(t); }
-  function lerProg(t) {
+  function lerProg(t, de) {
     if (!String(t).trim()) return aviso('Cole o texto da página primeiro.');
     var r = P.parseOffvoos(t); if (!r.flights.length) { var q = P.parsePetrobras(t); if (q.total) return lerPetro(q); }
     if (!r.flights.length) return aviso('Não achei voos nesse texto. Copie a página inteira do aeroporto e tente de novo.');
-    var b = r.base ? A.base(r.base) : null, dia = r.date || st.dia;
-    if (r.base && !b) { A.incluir(r.base); b = A.base(r.base); }
-    b = b || A.atual(); A.escolher(b.icao); st.dia = dia; st.aba = 'prog';
-    if (!guardar(b.icao, dia, { src: 'offvoos-colado', ts: Date.now(), ignorados: r.ignorados, flights: r.flights })) return aviso('Não foi possível salvar neste aparelho.');
-    manda(b.icao, dia);
-    fechar(); render(); say(r.flights.length + ' voos de ' + b.nome + ' em ' + P.br(dia) + (r.ignorados ? ' · ' + r.ignorados + ' não lidos' : ''));
+    if (r.base) { if (!A.base(r.base)) A.incluir(r.base); r.base = (A.base(r.base) || { icao: r.base }).icao; }
+    if (de) r.base = r.base || de;
+    var sep = P.porBase(r), dia = r.date || st.dia, icaos = Object.keys(sep.bases), fora = Object.keys(sep.outros).reduce(function (n, k) { return n + sep.outros[k]; }, 0);
+    if (sep.semBase.length) return perguntaBase(sep.semBase.length);   /* nunca supõe Jacarepaguá */
+    var meus6 = icaos.filter(function (i) { return A.base(i); }); icaos.forEach(function (i) { if (!A.base(i)) fora += sep.bases[i].length; });
+    if (!meus6.length) return aviso('Estes voos são de aeroportos que não estão no seu V-OPS. Para usar, escolha "Outro aeroporto…" na lista de aeroportos.');
+    var ts = Date.now(), total = 0;
+    for (var i = 0; i < meus6.length; i++) { if (!guardar(meus6[i], dia, { src: 'offvoos-colado', ts: ts, ignorados: meus6.length === 1 ? r.ignorados : 0, flights: sep.bases[meus6[i]] })) return aviso('Não foi possível salvar neste aparelho.'); total += sep.bases[meus6[i]].length; }
+    var eu = A.atual().icao, vai = meus6.indexOf(eu) >= 0 ? eu : r.base && meus6.indexOf(r.base) >= 0 ? r.base : meus6[0];
+    if (meus6.length === 1 || vai !== eu) A.escolher(vai);
+    st.dia = dia; st.aba = 'prog'; st.sel = '';
+    meus6.reduce(function (p, k) { return p.then(function () { return manda(k, dia); }).catch(function () {}); }, Promise.resolve());
+    fechar(); render();
+    say((meus6.length === 1 ? total + ' voos de ' + A.base(vai).nome : total + ' voos separados em ' + meus6.length + ' aeroportos') + ' em ' + P.br(dia) + (fora ? ' · ' + fora + ' de outros aeroportos, fora da lista' : '') + (r.ignorados ? ' · ' + r.ignorados + ' não lidos' : ''));
+  }
+  function perguntaBase(n) {
+    var e = doc.getElementById('vod-er'); if (!e) return;
+    e.innerHTML = '<div class="w" style="display:block"><b>De qual aeroporto é esta lista?</b><p style="margin:4px 0 8px">O texto colado não diz o aeroporto de ' + n + (n === 1 ? ' voo' : ' voos') + '. Escolha para eu não pôr no lugar errado.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px">' + A.bases().map(function (b) { return btn('progde', esc(b.nome), '', '', false, b.icao); }).join('') + '</div></div>';
+    e.scrollIntoView({ block: 'nearest' });
   }
 
   function lerPetro(q) {
@@ -422,6 +435,7 @@ body:has(#vod) #v-drops-launch{display:none!important}
     grupo: function (a) { st.fechado[a] = !st.fechado[a]; render(); },
     dia: function (a) { if (a === '0') st.dia = hoje(); else { var x = new Date(st.dia + 'T12:00:00'); x.setDate(x.getDate() + +a); st.dia = P.iso(x); } st.sel = ''; render(); },
     colar: dlgColar, fechar: fechar, novo: newFlight, assumir: assumir, copiar: copy,
+    progde: function (a) { var t = doc.getElementById('vod-tx'); if (t && A.base(a)) lerProg(t.value, a); },
     lerprog: function () { lerProg(doc.getElementById('vod-tx').value); },
     metar: function () { var b = A.atual(); janela('metar', '<h3>Colar METAR ou TAF de ' + esc(b.icao) + '</h3><p class="sm">Cole a mensagem como ela vem na REDEMET. Só aceito a do próprio aeroporto.</p><textarea id="vod-tx" placeholder="METAR ' + esc(b.icao) + ' ..."></textarea><div id="vod-er" role="alert"></div><div class="row" style="margin-top:12px">' + btn('lermetar', 'Usar', 'check', 'p') + btn('fechar', 'Cancelar', 'x') + '</div>'); },
     lermetar: function () { var r = A.colar(A.atual().icao, doc.getElementById('vod-tx').value); if (!r.ok) return aviso(r.erro); fechar(); render(); },

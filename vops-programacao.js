@@ -51,14 +51,14 @@
   /* Lê o texto copiado da página de um aeroporto do Offvoos. Não completa o que faltar. */
   function parseOffvoos(texto) {
     var L = String(texto || '').replace(/\r/g, '').split(/[\n\t]/).map(function (s) { return s.replace(/\u00a0/g, ' ').trim(); }).filter(Boolean);
-    var out = { base: '', date: '', flights: [], ignorados: 0 }, i, k;
+    var out = { base: '', date: '', flights: [], ignorados: 0, translados: 0 }, i, k;
     for (i = 0; i < L.length; i++) {
       var pb = /PARTINDO DE (SB[A-Z]{2})\b/i.exec(L[i]);
       if (pb && !out.base) out.base = pb[1].toUpperCase();
       if (!out.date && /^\d{2}\/\d{2}\/\d{4}$/.test(L[i])) out.date = brIso(L[i]);
     }
     var at = [];
-    L.forEach(function (s, n) { if (/^#\d{4,}$/.test(s)) at.push(n); });
+    L.forEach(function (s, n) { if (/^#\d{4,}(?:\s|$)/.test(s)) at.push(n); });
     function inicio(n) { /* volta do número até a hora publicada */
       var a = n - 1; if (a >= 0 && /^✓\s*\d{1,2}:\d{2}$/.test(L[a])) a--;
       return a >= 0 && /^\d{1,2}:\d{2}$/.test(L[a]) ? a : -1;
@@ -67,14 +67,15 @@
       var a = inicio(n);
       if (a < 0) { out.ignorados++; return; }
       var prox = x + 1 < at.length ? inicio(at[x + 1]) : -1, fim = prox > n ? prox : (x + 1 < at.length ? at[x + 1] : Math.min(L.length, n + 24));
-      var v = { num: L[n].slice(1), etd: hora(L[a]), dep: '', prefix: '', model: '', cia: '', dests: [], sit: 'previsto', pouso: '', pousoPrev: '' };
+      var v = { num: /^#(\d+)/.exec(L[n])[1], etd: hora(L[a]), dep: '', prefix: '', model: '', cia: '', dests: [], sit: 'previsto', pouso: '', pousoPrev: '' };
       if (n - a === 2) v.dep = hora(L[a + 1].replace(/^✓\s*/, ''));
-      var fase = 0;
+      var fase = 0, translado = false;
       for (k = n + 1; k < fim; k++) {
         var s = L[k];
         if (fase === 0) {
           if (/^P[A-Z]-[A-Z]{3}$/.test(s)) v.prefix = s;
-          else if (/→\s*$/.test(s)) fase = 1;
+          else if (/→\s*$/.test(s)) { v.de = s.replace(/\s*→\s*$/, ''); fase = 1; }
+          else if (/→.*mudan[çc]a de base/i.test(s)) { translado = true; break; }   /* só a aeronave muda de aeroporto: não leva passageiros */
           else if (/^✈/.test(s)) continue;
           else if (!v.model) v.model = s;
           else if (!v.cia) v.cia = s;
@@ -93,6 +94,7 @@
         break;
       }
       if (v.sit === 'previsto' && v.dep) v.sit = 'voando';
+      if (translado) { out.translados++; return; }
       if (!v.etd || !v.dests.length) { out.ignorados++; return; }
       v.unit = unidadeDoVoo(v.dests);
       out.flights.push(v);
@@ -100,6 +102,17 @@
     return out;
   }
   function hora(s) { var m = min(s); return m == null ? '' : p2(Math.floor(m / 60)) + ':' + p2(m % 60); }
+
+  /* Separa os voos pelo aeroporto escrito em cada um ("Maricá → "). A página "todos os voos" traz onze aeroportos juntos.
+     Sem origem no voo, vale o aeroporto do título da página; sem nenhum dos dois, fica em semBase e a tela pergunta. */
+  function porBase(r) {
+    var o = { bases: {}, semBase: [], outros: {} };
+    r.flights.forEach(function (v) {
+      var x = Object.assign({}, v), de = x.de || '', b = de ? basePt(de, 1) : r.base; delete x.de;
+      if (b) (o.bases[b] = o.bases[b] || []).push(x); else if (de) o.outros[de] = (o.outros[de] || 0) + 1; else o.semBase.push(x);
+    });
+    return o;
+  }
 
   /* Lista já separada em campos, vinda do script da conta Google (apps-script-offvoos.gs). Agrupa por dia. */
   function doServidor(voos) {
@@ -153,7 +166,8 @@
      O texto copiado não traz o prefixo da aeronave nem o motivo da transferência. */
   var KEY_PT = 'vops_ptbr_v1';
   var AEROP = [['JACAREPAGUA', 'SBJR'], ['MARICA', 'SBMI'], ['CABO FRIO', 'SBCB'], ['MACAE', 'SBME'], ['SAO TOME', 'SBFS'], ['FAROL DE SAO TOME', 'SBFS'], ['VITORIA', 'SBVT']];
-  function basePt(s) { var n = semAcento(s); return (AEROP.filter(function (a) { return n === a[0] || n.indexOf(a[0] + ' ') === 0 || n.indexOf(a[0] + '-') === 0; })[0] || [])[1] || ''; }
+  var AEROP_MAIS = [['ARACAJU', 'SBAR'], ['FORTALEZA', 'SBFZ'], ['SALVADOR', 'SBSV'], ['MACAPA', 'SBMQ'], ['OIAPOQUE', 'SBOI']];   /* só no Offvoos */
+  function basePt(s, mais) { var n = semAcento(s); return ((mais ? AEROP.concat(AEROP_MAIS) : AEROP).filter(function (a) { return n === a[0] || n.indexOf(a[0] + ' ') === 0 || n.indexOf(a[0] + '-') === 0; })[0] || [])[1] || ''; }
   function parsePetrobras(texto) {
     var L = String(texto || '').replace(/\r/g, '').split(/[\n\t]/).map(function (s) { return s.replace(/\u00a0/g, ' ').trim(); }).filter(Boolean), at = [], out = { ts: 0, bases: {}, total: 0, lidos: 0, fora: 0, ignorados: 0 };
     var DH = /^(\d{2}\/\d{2}\/\d{4}) (\d{2}:\d{2})(?::\d{2})?$/;
@@ -317,5 +331,5 @@
     return r;
   }
 
-  return { parsePetrobras: parsePetrobras, lerPt: lerPt, gravarPt: gravarPt, parPt: parPt, difPt: difPt, pareceChegadas: pareceChegadas, KEY_PT: KEY_PT, FORA: FORA, doServidor: doServidor, daEquipe: daEquipe, mudancas: mudancas, SOLO: SOLO, aeronave: aeronave, juntar: juntar, hm: hm, ATIVO: ATIVO, MODEC: MODEC, SBM: SBM, SITTXT: SITTXT, unidade: unidade, unidadeDoVoo: unidadeDoVoo, grupo: grupo, parseOffvoos: parseOffvoos, ler: ler, gravar: gravar, apagar: apagar, mesmo: mesmo, anterior: anterior, min: min, iso: iso, br: br, brIso: brIso, KEY: KEY };
+  return { porBase: porBase, parsePetrobras: parsePetrobras, lerPt: lerPt, gravarPt: gravarPt, parPt: parPt, difPt: difPt, pareceChegadas: pareceChegadas, KEY_PT: KEY_PT, FORA: FORA, doServidor: doServidor, daEquipe: daEquipe, mudancas: mudancas, SOLO: SOLO, aeronave: aeronave, juntar: juntar, hm: hm, ATIVO: ATIVO, MODEC: MODEC, SBM: SBM, SITTXT: SITTXT, unidade: unidade, unidadeDoVoo: unidadeDoVoo, grupo: grupo, parseOffvoos: parseOffvoos, ler: ler, gravar: gravar, apagar: apagar, mesmo: mesmo, anterior: anterior, min: min, iso: iso, br: br, brIso: brIso, KEY: KEY };
 });
