@@ -33,7 +33,7 @@ try:
       ok(tag+'planilha começa recolhida com resumo',not aberto('pl') and R('pl')!='',R('pl')); toca('pl'); ok(tag+'planilha abre',pg.locator('#op-planilha-table-wrap').is_visible()); toca('pl')
       abre(); ok(tag+'aberto, fechado e copiado continuam depois de recarregar',not aberto('ci') and not aberto('st1') and 'Copiado' in R('st1') and aberto('oc'))
       ok(tag+'Status sem rolagem lateral',larg())
-      pg.evaluate("tab('md')"); pg.wait_for_timeout(150); pg.fill('#os','146 | Triss Merigold | Niterói\n146 | Satoru Gojo | Galeão'); pg.click('button:has-text("Ler OS")'); pg.wait_for_timeout(150)
+      pg.evaluate("S.desModec='sim';tab('md')"); pg.wait_for_timeout(150); pg.fill('#os','146 | Triss Merigold | Niterói\n146 | Satoru Gojo | Galeão'); pg.click('button:has-text("Ler OS")'); pg.wait_for_timeout(150)
       ok(tag+'ler a OS recolhe a colagem e pede para confirmar',not aberto('os') and 'confirme 2 passageiros' in R('os'),R('os')); pg.click('button:has-text("Confirmar e montar")'); pg.wait_for_timeout(150)
       ok(tag+'OS recolhida diz quantos foram para os carros',not aberto('os') and '2 passageiros nos carros' in R('os'),R('os'))
       for i in range(2): pg.locator('[data-b=car146] button:has-text("Chegou")').nth(i).click(); pg.wait_for_timeout(100)

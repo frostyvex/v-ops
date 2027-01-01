@@ -15,7 +15,7 @@ try:
     b=pw.chromium.launch(); pg=b.new_context(viewport={'width':390,'height':900},device_scale_factor=2).new_page(); pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.goto(f'http://localhost:{PORT}/index.html'); pg.wait_for_timeout(600); pg.evaluate(G); pg.evaluate(SPLASH)
     pg.evaluate("localStorage.clear()"); pg.reload(); pg.wait_for_timeout(700); pg.evaluate(G); pg.evaluate(SPLASH)
-    pg.evaluate("home();ex();go();S.ok=true;S.tab='md';S.ck2='ida';save();app()"); pg.wait_for_timeout(600); pg.evaluate(SPLASH)
+    pg.evaluate("home();ex();go();S.ok=true;S.tab='md';S.desModec='sim';S.ck2='ida';save();app()"); pg.wait_for_timeout(600); pg.evaluate(SPLASH)
     html=pg.evaluate("document.getElementById('app').innerHTML")
     # ---- (a) cartão no Desembarque Modec
     ok('Desembarque Modec: o cartão "Lista do rádio" aparece',pg.evaluate("document.querySelector('#v')!==null")and 'Lista do rádio' in html and 'abrirRadio()' in html)

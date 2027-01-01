@@ -61,9 +61,10 @@
       prefix: text(input.prefix).toUpperCase(), arrivalTime: time,
       aircraftLine: aircraftLine(input.prefix, time), vehicles: vehicles,
       pendingPassengers: (input.pendingPassengers || []).map(text).filter(Boolean),
+      noDisembark: input.noDisembark === true,
       subtitle: text(input.subtitle), serviceLine: text(input.serviceLine),
       preposto: text(input.preposto),
-      footer: text(input.preposto) ? 'Desembarque realizado pelo preposto ' + text(input.preposto) + '.' : 'Desembarque realizado corretamente.'
+      footer: input.noDisembark === true ? (text(input.preposto) ? 'Atendimento realizado pelo preposto ' + text(input.preposto) + '.' : 'Atendimento realizado.') : text(input.preposto) ? 'Desembarque realizado pelo preposto ' + text(input.preposto) + '.' : 'Desembarque realizado corretamente.'
     };
   }
   function parseManual(report, context) {
@@ -113,7 +114,7 @@
     var errors = [];
     if (!data || !data.prefix) errors.push('Informe ou identifique a matrícula da aeronave.');
     if (!data || !data.arrivalTime) errors.push('Informe ou identifique o horário de pouso no formato HH:MM.');
-    if (!data || !data.vehicles || !data.vehicles.length) errors.push('Nenhum veículo com passageiros foi identificado.');
+    if (!data || !data.noDisembark && (!data.vehicles || !data.vehicles.length)) errors.push('Nenhum veículo com passageiros foi identificado.');
     return errors;
   }
   function resolveBranding(data) {
@@ -212,6 +213,7 @@
     var cols = pending.length > 1 && pending.every(function (n) { return textWidth(n, size) <= colW; }) ? 2 : 1;
     return { nameSize: size, rows: rows, pending: pending, pendingCols: cols, pendingH: pending.length ? 92 + Math.ceil(pending.length / cols) * 48 + 14 : 0 };
   }
+  var SEM_DESEMBARQUE = 'Não houve necessidade de desembarque logístico para colaboradores MODEC.';
   function createSVG(data) {
     var errors = validationErrors(data);
     if (errors.length) throw new Error(errors.join(' '));
@@ -253,12 +255,26 @@
       y += 68 + 14;
     }
 
-    /* Tarja da lista. */
-    rect(M, y, W - 2 * M, 88, 18, navy);
-    out.push('<path d="M' + (W - M - 74) + ' ' + y + ' H' + (W - M - 18) + ' a18 18 0 0 1 18 18 V' + (y + 70) + ' a18 18 0 0 1 -18 18 H' + (W - M - 126) + ' Z" fill="' + red + '"/>');
-    out.push(peopleIcon(M + 48, y + 44, 94, white));
-    out.push(svgMid(M + 170, y + 44, 'INFORMAÇÕES DE DESEMBARQUE', 46, white));
-    y += 88 + G.gap;
+    /* Tarja da lista. Sem desembarque ela seria repetição do título. */
+    if (!data.noDisembark) {
+      rect(M, y, W - 2 * M, 88, 18, navy);
+      out.push('<path d="M' + (W - M - 74) + ' ' + y + ' H' + (W - M - 18) + ' a18 18 0 0 1 18 18 V' + (y + 70) + ' a18 18 0 0 1 -18 18 H' + (W - M - 126) + ' Z" fill="' + red + '"/>');
+      out.push(peopleIcon(M + 48, y + 44, 94, white));
+      out.push(svgMid(M + 170, y + 44, 'INFORMAÇÕES DE DESEMBARQUE', 46, white));
+      y += 88 + G.gap;
+    }
+
+    /* Voo sem desembarque MODEC: no lugar dos carros, um quadro com o aviso. */
+    if (data.noDisembark) {
+      var ay = y, ah = 300, notice = fitBlock(SEM_DESEMBARQUE, W - 2 * M - G.tile - 110, 48), gap = 66;
+      rect(M + 1, ay + 1, W - 2 * M - 2, ah - 2, 18, theme.surface, ' stroke="' + theme.border + '" stroke-width="2"');
+      rect(M, ay, G.tile, ah, 18, navy);
+      out.push('<circle cx="' + (M + G.tile / 2) + '" cy="' + (ay + ah / 2) + '" r="68" fill="none" stroke="#FFFFFF" stroke-width="11"/>');
+      out.push('<path d="M' + (M + G.tile / 2 - 31) + ' ' + (ay + ah / 2 + 3) + ' l22 23 l41 -46" fill="none" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>');
+      rect(M + G.tile + 12, ay + 14, 8, ah - 28, 4, red);
+      notice.lines.forEach(function (line, i) { out.push(svgMid(M + G.tile + 56, ay + ah / 2 + (i - (notice.lines.length - 1) / 2) * gap, line, notice.size, theme.text)); });
+      y += ah + G.gap;
+    }
 
     L.rows.forEach(function (row) {
       var h = row.height, cy = y + h / 2;
@@ -312,14 +328,16 @@
     var people = L.pending.length;
     data.vehicles.forEach(function (v) { v.groups.forEach(function (g) { people += g.passengers.length; }); });
     var totalText = 'TOTAL: ' + people + (people === 1 ? ' COLABORADOR' : ' COLABORADORES') + (L.pending.length ? ' (' + L.pending.length + ' SEM OS)' : '');
-    var H = y + 164, footSize = fitSize(data.footer, W - 320, 32), footX = mid - (48 + 16 + textWidth(data.footer, footSize)) / 2;
-    rect(0, y, W, 164, 0, navy);
+    var H = y + (data.noDisembark ? 108 : 164), footY = data.noDisembark ? y + 54 : y + 122, footSize = fitSize(data.footer, W - 320, 32), footX = mid - (48 + 16 + textWidth(data.footer, footSize)) / 2;
+    rect(0, y, W, H - y, 0, navy);
     out.push('<path d="M0 ' + y + ' H84 L0 ' + (y + 84) + ' Z M' + W + ' ' + H + ' H' + (W - 84) + ' L' + W + ' ' + (H - 84) + ' Z" fill="' + red + '"/>');
-    out.push(svgMid(mid, y + 44, totalText, 36, white, 'middle'));
-    rect(130, y + 80, W - 260, 2, 0, '#FFFFFF', ' fill-opacity="0.3"');
-    out.push('<circle cx="' + (footX + 24) + '" cy="' + (y + 122) + '" r="21" fill="none" stroke="#FFFFFF" stroke-width="4"/>');
-    out.push(svgMid(footX + 24, y + 122, 'i', 28, white, 'middle'));
-    out.push(svgMid(footX + 64, y + 122, data.footer, footSize, white));
+    if (!data.noDisembark) {
+      out.push(svgMid(mid, y + 44, totalText, 36, white, 'middle'));
+      rect(130, y + 80, W - 260, 2, 0, '#FFFFFF', ' fill-opacity="0.3"');
+    }
+    out.push('<circle cx="' + (footX + 24) + '" cy="' + (footY) + '" r="21" fill="none" stroke="#FFFFFF" stroke-width="4"/>');
+    out.push(svgMid(footX + 24, footY, 'i', 28, white, 'middle'));
+    out.push(svgMid(footX + 64, footY, data.footer, footSize, white));
     return { svg: '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '"><rect width="' + W + '" height="' + H + '" fill="' + theme.background + '"/>' + out.join('') + '</svg>', width: W, height: H, layout: L };
   }
 
@@ -386,7 +404,7 @@
   }
 
   var api = {
-    version: '3.0',
+    version: '3.1', SEM_DESEMBARQUE: SEM_DESEMBARQUE,
     formatTime: formatTime, aircraftLine: aircraftLine, destinationGroups: destinationGroups,
     fromVehicles: fromVehicles, parseManual: parseManual, validationErrors: validationErrors,
     resolveBranding: resolveBranding, textWidth: textWidth, createSVG: createSVG, layoutFor: layoutFor,

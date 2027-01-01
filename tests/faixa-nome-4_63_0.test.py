@@ -1,4 +1,4 @@
-"""V-OPS 4.62.0 no navegador: faixa do voo preenche a largura, nome da unidade padronizado e grupos que recolhem. Voos fictícios.
+"""V-OPS 4.63.0 no navegador: faixa do voo preenche a largura, nome da unidade padronizado e grupos que recolhem. Voos fictícios.
 Uso: python3 tests/faixa-nome-4_60_0.test.py <pasta-do-app> [porta] [pasta-das-fotos]"""
 import sys,subprocess,time
 from playwright.sync_api import sync_playwright
