@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.52.0)
+# V-OPS · Estado da implementação (4.54.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -97,6 +97,12 @@ Validado só no Chromium. Edge, Firefox, Safari e celulares reais não foram tes
 - iPhone: o Safari não aceita `share_target`. Um atalho do app Atalhos copia o PDF em Base64 e abre `?compartilhado=copiado`; um toque em "Usar o PDF copiado" lê. Colar esse texto no campo 1 também funciona. Não testado em iPhone real.
 - O Assistant (Tampermonkey) não roda no Chrome do Android: o voo criado lá segue pela conta Google e o V-Drops é feito no Firefox.
 
+## Situação do link do Offvoos (4.53.0)
+
+- O cartão "Offvoos automático" diz se o link está certo, falhando ou ausente, e qual aeroporto falha. Regra em `VOPSProgramacao.situacaoOffvoos`; só lê o que o script já guardou, sem abrir o Offvoos.
+- Falha: link recusado, script sem resposta, leitura parada há mais de 30 min entre 5h30 e 20h, ou recusa do Offvoos. À noite, ficar sem leitura é normal.
+- Com o app aberto, confere a cada 10 min e avisa o administrador na segunda falha seguida, uma vez por dia para cada motivo. Com o app fechado não há aviso.
+
 ## Versão das regras do Firebase (4.46.0)
 
 - Configurações mostra, só para administrador, se as regras publicadas são as do repositório, com botão para copiar. Ao mudar `firestore.rules`, troque a versão na primeira linha e em `match /regras/{versao}`.
@@ -135,12 +141,19 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - METAR, TAF e NOTAM completos só na tela de um aeroporto. Em "Todos" aparece um resumo por aeroporto.
 - Com o link do script ou com a equipe ligada, os outros aeroportos são lidos no máximo a cada 10 minutos.
 
-## Conforto visual (4.52.0)
+## Tempo geral sem METAR (4.52.0)
+- `vops-tempo.js`. O cartão do topo do Dashboard mostra a previsão da MET Norway quando não há METAR válido, e em "Todos os aeroportos". METAR válido sempre toma o lugar.
+- É previsão de modelo, não observação. A tela diz "não é METAR" e nada do resto do app usa esse dado.
+- Fonte: https://docs.api.met.no/doc/TermsOfService . Uso comercial permitido, com crédito (CC BY 4.0). O limite é de 20 consultas por segundo somando todo mundo; cada aparelho respeita o `Expires`. Se o uso crescer muito, os termos pedem um servidor no meio.
+- O Open-Meteo grátis foi descartado: não aceita aplicativo com assinatura.
+- Lugar: o do aeroporto aberto. Com permissão, a região da pessoa arredondada a 0,1 grau, em `vops_tempo_reg`, separada por conta. Como o navegador consulta direto, a MET Norway vê o IP e o ponto arredondado.
 
-- Regras novas num bloco só, no fim do `<style>` do `index.html` ("4.52.0 · conforto visual"). Mexer ali primeiro. Base: texto de 14px ou mais (exceto menus do celular e faixa do voo), botão de 40px ou mais, contorno de campo com contraste de 3:1 (`--bi`), texto com 4,5:1.
+## Conforto visual (4.54.0)
+
+- Regras novas num bloco só, no fim do `<style>` do `index.html` ("4.54.0 · conforto visual"). Mexer ali primeiro. Base: texto de 14px ou mais (exceto menus do celular e faixa do voo), botão de 40px ou mais, contorno de campo com contraste de 3:1 (`--bi`), texto com 4,5:1.
 - Ícone só quando diz algo: `decBtn` não põe mais a seta genérica. Ícones novos: `i-grid`, `i-ship`, `i-bug`, `i-send`, `i-up`.
 - O botão flutuante do V-Drops não existe mais. No lugar, "Formulário do Teams" na linha da data do voo (`.vinf`), que funciona também com o voo finalizado.
 - Celular: cabeçalho em duas linhas, menu de baixo com uma palavra por botão, "Mais" em duas colunas. `abrirMais()` remonta a folha, porque o sininho usa a mesma (antes, "Mais" abria os avisos depois de abrir o sininho).
 - Início, menu lateral e Configurações em blocos com título. Unidades em linhas que abrem. Um só seletor Modec | Locatrans (`.segd`).
 - V-Drops e colar imagem seguem o modo claro ou escuro; campos com nome legível (`ROTULO` em `v-drops.js`). Os nomes técnicos enviados ao Assistant não mudaram.
-- Teste: `tests/visual-4_52_0.test.py`. Só Chromium; Safari, Firefox e aparelho real dependem de teste manual.
+- Teste: `tests/visual-4_54_0.test.py`. Só Chromium; Safari, Firefox e aparelho real dependem de teste manual.

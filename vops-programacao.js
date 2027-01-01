@@ -331,5 +331,27 @@
     return r;
   }
 
-  return { porBase: porBase, parsePetrobras: parsePetrobras, lerPt: lerPt, gravarPt: gravarPt, parPt: parPt, difPt: difPt, pareceChegadas: pareceChegadas, KEY_PT: KEY_PT, FORA: FORA, doServidor: doServidor, daEquipe: daEquipe, mudancas: mudancas, SOLO: SOLO, aeronave: aeronave, juntar: juntar, hm: hm, ATIVO: ATIVO, MODEC: MODEC, SBM: SBM, SITTXT: SITTXT, unidade: unidade, unidadeDoVoo: unidadeDoVoo, grupo: grupo, parseOffvoos: parseOffvoos, ler: ler, gravar: gravar, apagar: apagar, mesmo: mesmo, anterior: anterior, min: min, iso: iso, br: br, brIso: brIso, KEY: KEY };
+  /* O link do script está certo e as leituras estão chegando? L = [{ nome, j }], com j = resposta do script (null = não respondeu).
+     O script lê das 5h às 20h (Brasília), a cada 10 min; fora disso, estar sem leitura é normal. */
+  function situacaoOffvoos(L, agora) {
+    var h = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit', hour12: false }), hh = function (t) { return h.format(new Date(t)); };
+    var m = hh(agora).split(':'), min = (+m[0] % 24) * 60 + +m[1], noite = min < 330 || min >= 1200, itens = [], ult = 0, ruins = 0, vazios = 0, sem = 0;
+    if (L.some(function (x) { return x.j && x.j.err === 'link'; })) return { s: 'ruim', t: 'O script recusou o link: a chave do final está errada. No Google, execute "meuLink", copie o link inteiro e cole aqui.', itens: [] };
+    L.forEach(function (x) {
+      var j = x.j, ts = j && j.dados && +j.dados.ts || 0, vazio = !!j && /não achei voos/.test(j.erro || ''), t = ''; if (ts > ult) ult = ts;
+      if (!j) { sem++; t = 'o script não respondeu'; }
+      else if (!j.ok) t = j.err === 'base' ? 'não está no seu script. Cole a versão nova dele no Google' : 'o script deu erro';
+      else if (noite || (ts && agora - ts < 18e5)) return;
+      else if (vazio) { vazios++; return; }
+      else t = (j.erro || (ts ? 'leitura parada' : 'nenhuma leitura ainda')).replace(/\.$/, '') + (ts ? ' (última às ' + hh(ts) + ')' : '');
+      ruins++; itens.push(x.nome + ': ' + t + '.');
+    });
+    if (L.length && sem === L.length) return { s: 'ruim', t: 'O script da sua conta Google não respondeu. O link pode estar errado ou a implantação foi apagada.', itens: [] };
+    if (L.length && ruins === L.length) return { s: 'ruim', t: L.length > 1 ? 'Nenhum aeroporto está sendo lido.' : itens[0].slice(L[0].nome.length + 2).replace(/^./, function (c) { return c.toUpperCase(); }), itens: L.length > 1 ? itens : [] };
+    if (ruins) return { s: 'parcial', t: ult ? 'Última leitura às ' + hh(ult) + '.' : '', itens: itens };
+    if (vazios && vazios === L.length) return { s: 'parcial', t: 'O Offvoos abriu, mas não achei voos. Ou não há voos agora, ou a página deles mudou.', itens: [] };
+    return { s: 'ok', t: noite ? 'O script descansa das 20h às 5h e volta a ler sozinho.' : 'Última leitura às ' + hh(ult) + '.', itens: [] };
+  }
+
+  return { situacaoOffvoos: situacaoOffvoos, porBase: porBase, parsePetrobras: parsePetrobras, lerPt: lerPt, gravarPt: gravarPt, parPt: parPt, difPt: difPt, pareceChegadas: pareceChegadas, KEY_PT: KEY_PT, FORA: FORA, doServidor: doServidor, daEquipe: daEquipe, mudancas: mudancas, SOLO: SOLO, aeronave: aeronave, juntar: juntar, hm: hm, ATIVO: ATIVO, MODEC: MODEC, SBM: SBM, SITTXT: SITTXT, unidade: unidade, unidadeDoVoo: unidadeDoVoo, grupo: grupo, parseOffvoos: parseOffvoos, ler: ler, gravar: gravar, apagar: apagar, mesmo: mesmo, anterior: anterior, min: min, iso: iso, br: br, brIso: brIso, KEY: KEY };
 });

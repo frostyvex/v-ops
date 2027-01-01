@@ -1,4 +1,4 @@
-"""V-OPS 4.52.0 no navegador: conforto visual. Voos fictícios.
+"""V-OPS 4.54.0 no navegador: conforto visual. Voos fictícios.
 Uso: python3 tests/visual-4_52_0.test.py <pasta-do-app> [porta]"""
 import sys,subprocess,time
 from playwright.sync_api import sync_playwright
