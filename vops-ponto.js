@@ -319,11 +319,12 @@
     });
   }
   /* PDF lido no Novo voo (ou recebido pelo Compartilhar): espera ela confirmar o voo para saber a legenda. Só vai o PDF daquele voo:
-     o número de atendimento tem de estar escrito nele. Se ela não ligou o envio sozinho, ou se falhar, ele fica separado na folha. */
-  function pdfLido(f, t) { lidoPdf = pode() ? { f: f, t: String(t || '').replace(/\W/g, '').toUpperCase() } : null; if (lidoPdf) lidoPdf.c = leCfg(); }
-  function confirmado(m) {
-    var x = lidoPdf, a = String(m && m.atend || '').replace(/\W/g, '').toUpperCase(); if (!x || !pode() || !m) return Promise.resolve(false);
-    lidoPdf = null; if (!a || x.t.indexOf(a) < 0) return Promise.resolve(false);
+     a maioria dos passageiros tem de estar escrita nele (o fretado nem sempre traz o número de atendimento). Se ela não ligou o envio sozinho, ou se falhar, ele fica separado na folha. */
+  function letras(t) { return String(t || '').normalize('NFD').replace(/[^A-Za-z0-9]/g, '').toUpperCase(); }
+  function pdfLido(f, t) { lidoPdf = pode() ? { f: f, t: letras(t) } : null; if (lidoPdf) lidoPdf.c = leCfg(); }
+  function confirmado(m, nomes) {
+    var x = lidoPdf, N = (nomes || []).map(letras).filter(Boolean); if (!x || !pode() || !m) return Promise.resolve(false);
+    lidoPdf = null; if (!N.length || N.filter(function (n) { return x.t.indexOf(n) >= 0; }).length * 2 < N.length) return Promise.resolve(false);
     var y = { f: x.f, leg: [m.unit === 'BAC' ? 'Bacalhau' : m.unit, m.etd, m.atend].filter(Boolean).join(' ') + ', ' + (m.date || '') }; sobra.push(y); sobra = sobra.slice(-10);
     return x.c.then(function () { var c = tudo().cfg; if (!c.auto || !URLOK.test(c.url || '')) return false; return manda(y); });
   }

@@ -323,7 +323,7 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Telegram: `apps-script-pessoal.gs`, script separado do Offvoos. O token fica só nas propriedades do script; número do grupo e dos tópicos nunca vão para este repositório. O script aceita só o dono, confere o login no Firestore, não repete item igual e edita o texto que mudou. Nada sai sem confirmar.
 - O backup passou a levar a folha; restaurar só preenche dia vazio.
 - Resumo do mês: uma mensagem por mês no grupo, que se atualiza a cada envio (`mes-AAAA-MM-n`). Formato igual ao que a dona já usava lá.
-- PDF do manifesto lido no Novo voo: ao confirmar o voo, vai para o tópico de manifestos com unidade, hora e atendimento, se o envio sozinho estiver ligado. Só vai se o número de atendimento estiver no PDF. O arquivo fica na memória da página, não no aparelho.
+- PDF do manifesto lido no Novo voo: ao confirmar o voo, vai para o tópico de manifestos com unidade, hora e atendimento, se o envio sozinho estiver ligado. Só vai se a maioria dos passageiros do voo estiver no PDF. O arquivo fica na memória da página, não no aparelho.
 - Testes: `tests/ponto-4_111_0.test.js` e `tests/ponto-4_111_0.test.py`. Falta conferir com o Telegram de verdade e em celular real.
 
 ## 4.108.1 · Painel da Petrobras à noite
