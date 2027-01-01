@@ -186,7 +186,8 @@
   /* Medidas da arte. Largura fixa; a altura acompanha a quantidade de carros. */
   var G = { w: 1200, m: 32, tile: 236, nameX: 348, destW: 292, nameMax: 34, nameMin: 28, slot: 54, gap: 16 };
   G.destX = G.w - G.m - 14 - G.destW;
-  G.nameW = G.destX - 20 - G.nameX;
+  G.lineX = G.destX - 16;
+  G.nameW = G.lineX - 14 - G.nameX;
 
   function layoutFor(data) {
     var all = [], size = G.nameMax;
@@ -230,7 +231,7 @@
     /* Título. */
     var y = 184, heroH = 176, titleX = M + 340 + 28 + 8 + 28, titleW = W - M - titleX;
     rect(M, y, 340, heroH, 24, navy);
-    out.push(helicopterIcon(M + 170, y + heroH / 2, 290, white));
+    out.push(helicopterIcon(M + 170, y + heroH / 2, 250, white));
     rect(M + 368, y + 8, 8, heroH - 16, 4, red);
     var titleSize = fitSize('DESEMBARQUE', titleW, 112);
     if (data.subtitle) {
@@ -255,8 +256,8 @@
     /* Tarja da lista. */
     rect(M, y, W - 2 * M, 88, 18, navy);
     out.push('<path d="M' + (W - M - 74) + ' ' + y + ' H' + (W - M - 18) + ' a18 18 0 0 1 18 18 V' + (y + 70) + ' a18 18 0 0 1 -18 18 H' + (W - M - 126) + ' Z" fill="' + red + '"/>');
-    out.push(peopleIcon(M + 26, y + 44, 94, white));
-    out.push(svgMid(M + 144, y + 44, 'INFORMAÇÕES DE DESEMBARQUE', 46, white));
+    out.push(peopleIcon(M + 48, y + 44, 94, white));
+    out.push(svgMid(M + 170, y + 44, 'INFORMAÇÕES DE DESEMBARQUE', 46, white));
     y += 88 + G.gap;
 
     L.rows.forEach(function (row) {
@@ -274,7 +275,7 @@
       var total = row.groups.reduce(function (n, g) { return n + g.height; }, 0), gy = y, extra = (h - total) / row.groups.length;
       row.groups.forEach(function (g, gi) {
         var gh = g.height + extra, gc = gy + gh / 2, ny = gc - g.namesH / 2;
-        if (gi) rect(M + G.tile + 34, gy - 1, W - 2 * M - G.tile - 48, 2, 0, theme.border);
+        if (gi) rect(M + G.tile + 34, gy - 1, W - 2 * M - G.tile - 48, 2, 0, '#B4BECA');
         g.names.forEach(function (p) {
           var first = ny + G.slot / 2;
           out.push(personIcon(G.nameX - 46, first, 32, navy));
@@ -282,6 +283,7 @@
           if (p.status) out.push(svgMid(G.nameX, first + (p.lines.length - 1) * (L.nameSize + 4) + 32, p.status, 22, theme.missingDestination));
           ny += p.height;
         });
+        rect(G.lineX, gy + 14, 2, gh - 28, 1, '#B4BECA');
         var d = g.dest, step = d.size + 5;
         rect(G.destX, gc - d.height / 2, G.destW, d.height, 14, soft);
         out.push(pinIcon(G.destX + 16, gc, 50, red));
@@ -293,7 +295,7 @@
 
     /* Quem desembarcou e não tem OS. */
     if (L.pendingH) {
-      var ph = L.pendingH, title = 'OS não identificada para ' + (L.pending.length > 1 ? 'os seguintes PAX:' : 'o seguinte PAX:');
+      var ph = L.pendingH, title = 'OS não identificada para ' + (L.pending.length > 1 ? 'os seguintes pax:' : 'o seguinte pax:');
       rect(M + 1.5, y + 1.5, W - 2 * M - 3, ph - 3, 18, '#FFF6DF', ' stroke="#F0B429" stroke-width="3"');
       out.push(alertIcon(M + 26, y + 48, 58));
       out.push(svgMid(M + 102, y + 48, title, 36, '#5C3D00'));

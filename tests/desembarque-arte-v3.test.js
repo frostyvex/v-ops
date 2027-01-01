@@ -31,7 +31,7 @@ test('carro com dois destinos: cartão cresce e tem uma divisória', () => {
 });
 test('faixa de OS não identificada e total com quem está sem OS', () => {
   const s = make({ pendingPassengers: ['Levi Ackerman', 'Satoru Gojo'] }).svg;
-  assert(s.includes('OS não identificada para os seguintes PAX:') && s.includes('>Levi Ackerman<') && s.includes('TOTAL: 6 COLABORADORES (2 SEM OS)'));
+  assert(s.includes('OS não identificada para os seguintes pax:') && s.includes('>Levi Ackerman<') && s.includes('TOTAL: 6 COLABORADORES (2 SEM OS)'));
   const sem = make({}).svg; assert(!sem.includes('OS não identificada') && sem.includes('>TOTAL: 4 COLABORADORES<'));
 });
 test('texto colado: lê o aviso de sem OS', () => {
