@@ -246,12 +246,19 @@ main:has(#vod){max-width:1560px;padding-top:20px}
       + (l.length ? '<div class="ln hd"><span></span><span>Hora</span><span>Unidade / Destino</span><span>Aeronave</span><span>Empresa</span><span>Status</span><span>Tempo</span></div>' : '') + h
       + (d.g && st.aba === 'prog' ? '<div class="foot mut">' + (d.faltam && d.faltam.length ? '<b>Sem programação carregada neste dia: ' + esc(d.faltam.join(', ')) + '.</b> ' : '') + (d.g.ignorados ? '<b>' + d.g.ignorados + ' voo(s) não puderam ser lidos.</b> ' : '') + (d.pt ? 'O painel da Petrobras, colado por você, só confere e completa. ' : '') + 'Fonte: Offvoos' + (d.g.src === 'offvoos-servidor' ? ', leitura automática da sua conta' : d.g.src === 'offvoos-equipe' ? ', recebido da equipe' : d.g.src === 'varios' ? ', por leituras diferentes' : ', colado por você') + '. É informativo: confirme com a companhia antes de agir.</div>' : '') + '</section>';
   }
+  /* Voo saindo de aeroporto fora do costume da unidade. */
+  function avSai(r, o) {
+    var C = root.VOPSCadastro, d = r.v.dests[0], b = o && o.m.sai || r.base && r.base.icao, c = ''; if (!C || !b || r.v.dests.length !== 1) return '';
+    try { c = C.incomum(r.v.unit || d.c, b, st.dia); } catch (e) {} if (!c || (o && (o.m.tv || o.m.saiOk))) return '';
+    return '<div class="rw" style="color:var(--vy);align-items:flex-start">' + ic('alert') + '<span>Sai de ' + esc(C.nomeAero(b)) + ', mas esta unidade normalmente sai de ' + esc(c) + '. Confira o tempo de voo.</span></div>';
+  }
   function painel(r, d) {
     if (!r) return '<section class="card pad"><h3>Voo selecionado</h3><div class="mut">Toque em um voo da lista para ver os detalhes e assumir.</div></section>';
     var v = r.v, o = r.own, m = o ? o.m : { unit: v.unit, cia: v.cia, atend: v.num, tipo: v.num ? 'PE' : '' }, etd = P.min(r.etd), ld = lead(m), ci = o && o.f.man && o.f.man.ci || '';
     var k = o && o.fase ? o.fase.k : '', dec = !!r.dep || r.s === 'voando' || r.s === 'pousou', pou = r.s === 'pousou', fim = dec || ['ckfim', 'embarque', 'acionamento'].indexOf(r.s) >= 0 || (o && o.f.gen), abre = fim || r.s === 'checkin' || !!ci || k === 'ci-and';
     var h = '<section class="card pad sel"><div class="tt"><h3 style="margin:0">Voo selecionado</h3><span><span class="tag ' + (r.grupo === 'SBM' ? 'sbm' : '') + '">' + r.grupo + '</span>' + (o ? ' <span class="tag me">Seu</span>' : '') + '</span></div><div class="un">' + esc([titDest(v), infDest(v)].filter(Boolean).join(' · ')) + '</div>'
       + (d.todos && r.base ? '<div class="rw mut">' + ic('home') + '<span>Sai de <b>' + esc(r.base.nome) + '</b> · ' + esc(r.base.icao) + '</span></div>' : '') + '<div class="rw mut">' + ic('clock') + '<span>' + P.br(st.dia) + ' · Saída <b>' + esc(r.etd || '—') + '</b>' + (ci ? ' · Check-in <b>' + esc(ci) + '</b>' : etd != null && ld ? ' · Check-in previsto <b>' + P.hm(etd - ld) + ' às ' + P.hm(etd - 40) + '</b>' : '') + '</span></div>' + (v.num ? '<div class="rw mut">' + ic('file') + '<span>Atendimento ' + esc(v.num) + '</span></div>' : '')
+      + avSai(r, o)
       + (v.soPt ? '<div class="rw mut">' + ic('alert') + '<span>Este voo está só no painel da Petrobras' + (r.fg ? ', não no Offvoos' : '') + '. ' + (v.sitPt ? 'Situação lá: ' + esc(v.sitPt) + '. ' : '') + 'O painel copiado não informa o prefixo da aeronave.</span></div>' : '')
       + (r.dif ? r.dif.length ? '<div class="rw" style="color:var(--vy);align-items:flex-start">' + ic('alert') + '<span>O painel da Petrobras das ' + hm(r.fp.ts) + ' mostra ' + esc(r.dif.join('; ')) + '. Confirme com a companhia.</span></div>' : '<div class="rw" style="color:var(--vg)">' + ic('check') + '<span>Confere com o painel da Petrobras das ' + hm(r.fp.ts) + '.</span></div>' : '')
       + (o && v.etd && !v.soMeu && o.m.etd !== v.etd ? '<div class="rw" style="color:var(--vy)">' + ic('alert') + '<span>' + (v.soPt ? 'Na Petrobras' : 'No Offvoos') + ' a saída está às ' + esc(v.etd) + '; no seu voo, ' + esc(o.m.etd || 'sem horário') + '.</span></div>' : '')
@@ -592,7 +599,7 @@ main:has(#vod){max-width:1560px;padding-top:20px}
   function assumir() {
     var r = achar(dados()); if (!r || r.own || r.off) return;
     if (r.v.pv) { root.pvOpenOp(r.v.pv); return; }
-    var id = ''; try { id = root.progAssumir(r.v, st.dia); } catch (e) {}
+    var id = ''; try { id = root.progAssumir(r.v, st.dia, r.base && r.base.icao); } catch (e) {}
     if (!id) { say('Não foi possível salvar o voo neste aparelho.'); return; }
     render(); say('Voo assumido. Agora é só colocar os passageiros.');
   }

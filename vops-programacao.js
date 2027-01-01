@@ -299,6 +299,20 @@
   var CAMPOS = [['atend', 'Atendimento'], ['prefix', 'Aeronave'], ['unit', 'Unidade'], ['date', 'Data'], ['etd', 'Saída'], ['cia', 'Cia aérea'], ['eta', 'Chegada'], ['tipo', ''], ['dir', '']];
   function nzz(s) { return semAcento(s).replace(/\s+/g, ' '); }
   function troca(x) { return p2(x.ida.length) + 'x' + p2(x.ret.length); }
+  /* De qual aeroporto o voo sai, pelo texto do manifesto: a linha com a hora ("SBMI »» 14:00h"), o começo da rota ou o único aeroporto citado. Na dúvida, ''. */
+  function saidaDe(txt) {
+    var t = semAcento(txt).replace(/\bSBST\b/g, 'SBFS'), A = AEROP.concat(AEROP_MAIS), ok = {}, nome = A.map(function (a) { return a[0]; }).join('|'), m;
+    A.forEach(function (a) { ok[a[1]] = 1; }); var cod = function (x) { return ok[x] ? x : basePt(x, 1); };
+    m = new RegExp('\\b(SB[A-Z]{2}|' + nome + ')\\s*»+\\s*\\d{1,2}[:H]\\d{2}').exec(t) || new RegExp('(?:^|\\n|ROUTE|ROTEIRO PREVISTO:?)[ \\t]*(SB[A-Z]{2})\\b[^>\\n]{0,30}>').exec(t);
+    if (m && cod(m[1])) return cod(m[1]);
+    var v = (t.match(/\bSB[A-Z]{2}\b/g) || []).filter(function (x, i, l) { return ok[x] && l.indexOf(x) === i; });
+    return v.length === 1 ? v[0] : '';
+  }
+  /* Mesmo voo em alguma programação guardada neste aparelho: o aeroporto é o da lista. */
+  function baseDoVoo(dia, m, orig) {
+    var t = tudo(), b = ''; if (!dia || !m) return '';
+    Object.keys(t).some(function (k) { var p = k.split('|'); return p[1] === dia && (t[k] && t[k].flights || []).some(function (v) { return mesmo(v, dia, m, orig) ? (b = p[0]) : false; }); }); return b;
+  }
   function juntar(o, n) {
     var r = JSON.parse(JSON.stringify(o)), av = [], add = 0, igual = 0;
     r.ida = r.ida || []; r.ret = r.ret || []; r.man = r.man || JSON.parse(JSON.stringify(n.man));
@@ -311,6 +325,7 @@
       r.m[k] = b; if (k === 'cia') r.m.ciaSrc = n.m.ciaSrc;
       if (a && c[1]) av.push(c[1] + ' mudou: ' + a + ' → ' + b + ' (valor do manifesto).' + (k === 'atend' || k === 'date' || k === 'unit' ? ' Confira se é o mesmo voo.' : ''));
     });
+    if (n.m.sai && !r.m.saiM) r.m.sai = n.m.sai;   /* aeroporto: o que a pessoa escolheu vale mais que o manifesto */
     ['ida', 'ret'].forEach(function (k) {
       var A = r[k], B = n[k] || [], usado = {}, mapa = {}, L = [];
       if (!B.length) return;
@@ -361,5 +376,5 @@
     return { s: 'ok', t: noite ? 'O script descansa das 20h às 5h e volta a ler sozinho.' : 'Última leitura às ' + hh(ult) + '.', itens: [] };
   }
 
-  return { vistos: vistos, situacaoOffvoos: situacaoOffvoos, porBase: porBase, parsePetrobras: parsePetrobras, lerPt: lerPt, gravarPt: gravarPt, parPt: parPt, difPt: difPt, pareceChegadas: pareceChegadas, KEY_PT: KEY_PT, FORA: FORA, doServidor: doServidor, daEquipe: daEquipe, mudancas: mudancas, SOLO: SOLO, aeronave: aeronave, juntar: juntar, hm: hm, ATIVO: ATIVO, MODEC: MODEC, SBM: SBM, SITTXT: SITTXT, unidade: unidade, unidadeDoVoo: unidadeDoVoo, grupo: grupo, parseOffvoos: parseOffvoos, ler: ler, gravar: gravar, apagar: apagar, mesmo: mesmo, anterior: anterior, min: min, iso: iso, br: br, brIso: brIso, KEY: KEY };
+  return { vistos: vistos, saidaDe: saidaDe, baseDoVoo: baseDoVoo, basePt: basePt, situacaoOffvoos: situacaoOffvoos, porBase: porBase, parsePetrobras: parsePetrobras, lerPt: lerPt, gravarPt: gravarPt, parPt: parPt, difPt: difPt, pareceChegadas: pareceChegadas, KEY_PT: KEY_PT, FORA: FORA, doServidor: doServidor, daEquipe: daEquipe, mudancas: mudancas, SOLO: SOLO, aeronave: aeronave, juntar: juntar, hm: hm, ATIVO: ATIVO, MODEC: MODEC, SBM: SBM, SITTXT: SITTXT, unidade: unidade, unidadeDoVoo: unidadeDoVoo, grupo: grupo, parseOffvoos: parseOffvoos, ler: ler, gravar: gravar, apagar: apagar, mesmo: mesmo, anterior: anterior, min: min, iso: iso, br: br, brIso: brIso, KEY: KEY };
 });

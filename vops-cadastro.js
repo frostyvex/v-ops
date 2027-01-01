@@ -88,6 +88,19 @@
   }
   /* Tipo de voo: o que foi registrado; sem registro, poço da Petrobras é Regular e dos outros donos é Fretado. */
   function tipoVoo(r) { return !r ? '' : r.voo || (chave(r.contratante) === 'PETROBRAS' ? 'Regular' : r.contratante ? 'Fretado' : ''); }
+  /* Aeroportos do voo. voo() diz de onde sai: escolhido ou lido, depois a programação guardada e, por último, o aeroporto do perfil (palpite). */
+  var ICAO = { SBJR: 'Jacarepaguá', SBMI: 'Maricá', SBCB: 'Cabo Frio', SBME: 'Macaé', SBFS: 'São Tomé', SBVT: 'Vitória', SBAR: 'Aracaju', SBFZ: 'Fortaleza', SBSV: 'Salvador', SBMQ: 'Macapá', SBOI: 'Oiapoque' };
+  function nomeAero(i) { return ICAO[i] || i || ''; }
+  function aeroVoo(m, orig) {
+    if (!m) return { icao: '', palpite: false }; if (/^S[A-Z]{3}$/.test(m.sai || '')) return { icao: m.sai, palpite: false };
+    var P = root && root.VOPSProgramacao, b = '', pf = ''; try { b = P.baseDoVoo(P.brIso(m.date), m, orig); } catch (e) {} if (b) return { icao: b, palpite: false };
+    try { pf = root.VOPSPreposto.perfil().base || ''; } catch (e) {} return { icao: pf, palpite: true };
+  }
+  /* Aeroporto fora do costume da unidade: devolve o costume ("São Tomé"); '' quando é o de sempre ou não há como saber. */
+  function incomum(un, icao, d) {
+    if (!un || !icao) return ''; var k = chave(un), c = saiDe(k, vigente(lista(), k, d || new Date().toISOString().slice(0, 10)));
+    var us = Object.keys(ICAO).filter(function (i) { return chave(c).indexOf(chave(ICAO[i])) >= 0; }); return us.length && us.indexOf(icao) < 0 ? c : '';
+  }
   function vespera(d) { var x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() - 1); return x.toISOString().slice(0, 10); }
   /* Nova relação a partir de uma data: encerra a anterior na véspera e a mantém no histórico. */
   function trocar(lista, nova) {
@@ -190,5 +203,5 @@
     var r = trocar(lista(), n); if (!r.ok) { root.toast(r.erro); return; }
     grava(r.lista, 'Cadastro salvo para a equipe.');
   }
-  return { CERTEZA: CERTEZA, INICIAIS: INICIAIS, limpar: limpar, vigente: vigente, trocar: trocar, completa: completa, porDono: porDono, tipoVoo: tipoVoo, saiDe: saiDe, tempoDe: tempoDe, OFF: OFF, procurar: procurar, varias: varias, salvarVarias: salvarVarias, lista: lista, painel: painel, abrir: abrir, editar: editar, salvar: salvar, fechar: fechar };
+  return { CERTEZA: CERTEZA, INICIAIS: INICIAIS, limpar: limpar, vigente: vigente, trocar: trocar, completa: completa, porDono: porDono, tipoVoo: tipoVoo, saiDe: saiDe, tempoDe: tempoDe, ICAO: ICAO, nomeAero: nomeAero, aeroVoo: aeroVoo, incomum: incomum, OFF: OFF, procurar: procurar, varias: varias, salvarVarias: salvarVarias, lista: lista, painel: painel, abrir: abrir, editar: editar, salvar: salvar, fechar: fechar };
 });
