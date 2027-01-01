@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.93.0)
+# V-OPS · Estado da implementação (4.94.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -292,6 +292,13 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - O botão de colar, que se chamava "Atualizar", agora é "Colar".
 - Corrigido: com os blocos que recolhem abertos (4.59.0 em diante), o Dashboard recebia a leitura nova mas não redesenhava sozinho.
 - `tests/_apoio.py`: o bloqueio de internet não funcionava em máquina com proxy próprio; agora usa um proxy que não existe.
+
+## 4.94.0 · Um botão só no formulário do Teams
+
+- V-Drops 0.3.18: "Preencher campos e anexar imagem" faz os dois num toque (pedido do Caio). Sem desembarque MODEC, o botão é só "Preencher campos".
+- Nunca põe um segundo anexo sozinho: se o formulário já tem um, avisa. "Anexar imagem recebida do V-Drops" só aparece quando a imagem ficou de fora (falha, anexo já existente ou imagem que chegou depois).
+- iPhone pelo ícone da tela de início: a Petrobras e os scripts não mostram mais passos de instalação, e sim "Abrir no Safari" (`VOPSInstalar.safari`, endereço `x-safari-https:`; falta conferir no aparelho).
+- Testes: `tests/scripts-iphone-4_93_0.test.py`, `tests/vdrops-ver-imagem-4_67_0.test.py` e `tests/vdrops-teclado-4_88_0.test.py`.
 
 ## 4.93.0 · Scripts no iPhone
 - Conexões explica a instalação pelo Userscripts (extensão no Safari, página de código, ícone ao lado do endereço). Pelo ícone da tela de início, manda abrir no Safari, porque ali o iPhone não roda scripts.

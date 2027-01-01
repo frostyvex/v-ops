@@ -48,6 +48,9 @@ with sync_playwright() as pw:
   pg=c.new_page(); pg.set_default_timeout(8000); pg.on('pageerror',lambda e:errs.append(str(e)))
   pg.goto(APP); pg.evaluate(SEED); pg.goto(APP); pg.wait_for_timeout(500); pg.evaluate(G); pg.evaluate(GM+US); pg.evaluate("abrirVoo('a')"); pg.evaluate("S.tab='md';save();app()"); pg.wait_for_timeout(200)
   pg.evaluate("VDrops.open()"); pg.click('#vd-send'); pg.wait_for_selector('#vd-form-link')
+  # imagem esperando: o mesmo toque preenche e anexa
+  import json,time; pac=json.loads(gm['vops-assistant-live-payload-v1']); agora=int(time.time()*1000)
+  gm['vops-assistant-live-image-v1']=json.dumps({'schema':'vops-assistant-image/1','createdAt':agora,'expiresAt':agora+600000,'fileName':'geralt.png','meta':{'atendimentoId':pac['meta']['atendimentoId'],'unit':'MV27'},'dataUrl':pg.evaluate("(c=>{c.width=300;c.height=200;return c.toDataURL()})(document.createElement('canvas'))")})
   p=c.new_page(); p.set_default_timeout(30000); p.on('pageerror',lambda e:errs.append(str(e))); p.goto(FORM); p.evaluate(GM+US)
   H='#vops-assistant-beta-host '; p.wait_for_selector(H+'#fill')
   ok('painel do formulário se chama V-Drops',p.inner_text(H+'.brand')=='V-Drops',p.inner_text(H+'.brand'))
@@ -56,6 +59,7 @@ with sync_playwright() as pw:
   p.evaluate("document.activeElement.blur();abriu.length=0")
   p.tap(H+'#fill'); p.wait_for_function("/^Campos preenchidos/.test(document.getElementById('vops-assistant-beta-host').shadowRoot.getElementById('fill-result').textContent)&&salvo['Voo Transferido?']"); p.wait_for_timeout(1500)
   ok('o teclado não abre nenhuma vez durante o preenchimento',p.evaluate('abriu.length')==0,p.evaluate('[...new Set(abriu)]'))
+  ok('o mesmo toque anexou a imagem',p.evaluate("document.querySelector('main~input[type=file]').files[0]?.name")=='geralt.png' and p.evaluate("salvo['Desembarque']").startswith('Anexado'),p.inner_text(H+'#fill-result'))
   s=p.evaluate('salvo'); esperado={'Aeronave':'PR-OOV','Nº Atendimento do Voo':'501','Cia Aérea':'Omni','Tipo de Aeronave e Modelo':'AW139','Troca de Passageiros':'2 x 2','Tipo do Voo':'Fretado','Voo Transferido?':'Não','Preposto Responsável 1':'Geralt de Rívia'}
   ok('o formulário guardou os valores',all(' '.join(str(s.get(k)).split())==v for k,v in esperado.items()) and len([k for k in s if s[k]])==16,s)
   modos=p.evaluate("[...document.querySelectorAll('main input,main textarea')].map(e=>e.getAttribute('inputmode'))")

@@ -62,6 +62,10 @@
       (function olha() { var ok = !novo(pub, guardada(nome)); if (ok || Date.now() > ate) { setTimeout(function () { delete pedidos[k]; }, ok ? 0 : 60000); return fim(ok); } setTimeout(olha, 150); })();
     });
   }
+  /* Botão que leva do ícone da tela de início do iPhone para o Safari, onde os scripts rodam. Um link comum abriria dentro do próprio ícone. */
+  puro.safari = function () {
+    return '<a href="x-safari-' + root.location.origin + root.location.pathname + '" style="display:inline-block;box-sizing:border-box;padding:12px 18px;border-radius:12px;background:#5426A8;color:#fff;font:600 15px system-ui;text-align:center;text-decoration:none">Abrir no Safari</a>';
+  };
   puro.abrir = abrir; puro.versao = versao; puro.renova = renova;
   return puro;
 });

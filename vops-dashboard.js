@@ -390,7 +390,13 @@ main:has(#vod){max-width:1560px;padding-top:20px}
     if (temBotao()) { if (st.dlg === 'colar') fechar(); ponte.setAttribute('data-abriu', String(Date.now())); root.open(PT, '_blank', 'noopener'); return; }
     var ua = root.navigator.userAgent, ip = /iPhone|iPad|iPod/i.test(ua) || /Macintosh/i.test(ua) && root.navigator.maxTouchPoints > 1, an = /Android/i.test(ua), ff = /Firefox\//i.test(ua), app = root.navigator.standalone === true || !!(root.matchMedia && root.matchMedia('(display-mode: standalone)').matches);
     var A1 = function (u, t) { return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + t + '</a>'; }, ext = ip ? 'Userscripts' : 'Tampermonkey';
-    var on = ip && app ? 'Abra o V-OPS pelo Safari: o ícone da tela de início não aceita scripts.' : an && !ff ? 'No Android, abra o V-OPS pelo Firefox, o mesmo navegador do script do V-Drops.' : '';
+    /* Ícone da tela de início do iPhone: scripts não rodam ali, então nada de passos de instalação. */
+    if (ip && app) {
+      janela('petro', '<h3>O painel da Petrobras abre pelo Safari</h3><p style="margin:0 0 12px">O ícone da tela de início do iPhone não roda scripts. Não precisa instalar nada de novo: abra o V-OPS no Safari e toque na Petrobras por lá.</p><div class="row">'
+        + root.VOPSInstalar.safari() + btn('fechar', 'Fechar', 'x') + '</div><p style="margin:12px 0 0">Se o Safari não abrir, abra por fora: ' + esc(root.location.host + root.location.pathname.replace(/index\.html$/, '')) + '</p>');
+      return;
+    }
+    var on = an && !ff ? 'No Android, abra o V-OPS pelo Firefox, o mesmo navegador do script do V-Drops.' : '';
     janela('petro', '<h3>Painel da Petrobras com um toque</h3><p style="margin:0 0 8px">Instale uma vez neste aparelho. Depois, a seta da Petrobras abre o painel e lá é só tocar em <b>Enviar ao V-OPS</b>.</p>' + (on ? '<div class="w">' + on + '</div>' : '')
       + '<ol style="padding-left:20px;margin:8px 0"><li>' + A1(ip ? 'https://apps.apple.com/br/app/userscripts/id1463298887' : ff ? 'https://addons.mozilla.org/pt-BR/firefox/addon/tampermonkey/' : 'https://www.tampermonkey.net/', 'Instale o ' + ext) + '. Se já usa o script do V-Drops, pule este passo.</li><li>' + A1('assistant/vops-painel-petrobras.user.js', 'Instale o botão do painel')
       + (ip ? '. Na página que abrir, toque no ícone de extensões do Safari, em Userscripts, e confirme a instalação.' : ' e confirme em Instalar.') + '</li><li>Volte aqui e toque em Já instalei.</li></ol><div class="row" style="margin-top:12px">' + btn('recarrega', 'Já instalei', 'refresh', 'p') + btn('fechar', 'Fechar', 'x') + '</div>');

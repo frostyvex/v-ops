@@ -3,7 +3,7 @@
 // @namespace    https://frostyvex.github.io/vops-assistant
 // @updateURL    https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js
 // @downloadURL  https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js
-// @version      0.3.17
+// @version      0.3.18
 // @description  V-OPS Assistant MODEC: preenchimento assistido e anexo; nunca salva o formulário.
 // @match        https://frostyvex.github.io/v-ops/*
 // @match        https://modec.sharepoint.com/*
@@ -23,14 +23,14 @@
    Só o que muda o cabeçalho (@match, @grant) ou a casca exige instalar de novo: aí, e só aí, aumente CASCA nos dois scripts. */
 (async function () {
   'use strict';
-  const NOME = 'vdrops', ARQUIVO = 'vops-assistant.user.js', MINHA = '0.3.17', CASCA = 1;
+  const NOME = 'vdrops', ARQUIVO = 'vops-assistant.user.js', MINHA = '0.3.18', CASCA = 1;
   const SITE = 'https://frostyvex.github.io/v-ops/', GUARDA = 'nucleo-' + NOME, MARCA = 'data-nucleo-' + NOME;
   const embutido = function (GM, GM_info, GM_getValue, GM_setValue, GM_deleteValue, GM_addValueChangeListener, window) {
 /*NUCLEO>*/
 (async function () {
   'use strict';
 
-  const VERSION = '0.3.17';
+  const VERSION = '0.3.18';
   const STORE_KEY = 'vops-assistant-demo-payload-v1';
   const LIVE_STORE_KEY = 'vops-assistant-live-payload-v1';
   const IMAGE_STORE_KEY = 'vops-assistant-live-image-v1';
@@ -1258,6 +1258,9 @@
 
   let shownImage = '';
   let attachedNow = false;
+  let filledOnce = false;
+  // O botão de anexar sozinho só aparece quando a imagem ficou de fora do preenchimento.
+  const showAttachButton = show => root.getElementById('attach-vdrops-image')?.classList.toggle('hidden', !show);
 
   // Roda também ao voltar para a aba: a imagem pode ter sido enviada depois dos dados.
   async function refreshReceivedImage(payload) {
@@ -1273,6 +1276,7 @@
       await showShot(received.file, `Imagem recebida do V-Drops às ${clock(received.createdAt)}. Ainda não foi anexada.`, false);
       shownImage = received.key;
       attachedNow = false;
+      if (filledOnce) showAttachButton(true);
     } catch (error) {
       if (!attachedNow) { shownImage = ''; showShotText(errorText(error)); }
     }
@@ -1815,7 +1819,7 @@
     const packageKey = payload ? [payload.mode, payload.createdAt, payload.meta?.atendimentoId || ''].join('|') : 'none';
     if (packageKey === renderedPackage) { await refreshReceivedImage(payload); return; }
     renderedPackage = packageKey;
-    shownImage = ''; attachedNow = false;
+    shownImage = ''; attachedNow = false; filledOnce = false;
     const isLive = !!payload && payload.mode === 'LIVE';
     const kind = payload?.meta?.disembarkKind || '';
     const noImage = kind === 'nao';
@@ -1863,8 +1867,8 @@
     box.innerHTML = `
       <div class="warning">${isLive ? 'DADOS REAIS DO V-OPS · CONFIRA TUDO ANTES DE SALVAR' : 'DADOS FICTÍCIOS · PREENCHIMENTO SOB COMANDO · NÃO ENVIAR'}</div>
       <div class="muted">${match ? 'Lista '+esc(activeModecTarget.unit)+' reconhecida. Pacote completo recebido.' : 'A lista aberta não corresponde ao destino do pacote recebido.'}</div>
-      <div class="result">${match ? '✓ Comunicação V-OPS → assistente → formulário do Teams confirmada para '+esc(activeModecTarget.unit)+'.' : '⚠ Confira se abriu a lista correta para '+esc(payload.target?.unit || 'a unidade')+'.'}<br>O preenchimento e o anexo só acontecem quando você clicar nos botões. O assistente nunca clica em Salvar.</div>
-      <div class="actions"><button class="btn fill" id="fill" ${match ? '' : 'disabled'}>Preencher campos obrigatórios</button></div>
+      <div class="result">${match ? '✓ Comunicação V-OPS → assistente → formulário do Teams confirmada para '+esc(activeModecTarget.unit)+'.' : '⚠ Confira se abriu a lista correta para '+esc(payload.target?.unit || 'a unidade')+'.'}<br>O preenchimento e o anexo só acontecem quando você toca no botão. O assistente nunca clica em Salvar.</div>
+      <div class="actions"><button class="btn fill" id="fill" ${match ? '' : 'disabled'}>${noImage ? 'Preencher campos' : 'Preencher campos e anexar imagem'}</button></div>
       <div class="fill-result" id="fill-result">Pronto para preencher os 19 campos mapeados. Depois execute a conferência final.</div>
       <details class="dados"><summary>Ver os dados recebidos</summary><div class="rows">${rows}</div></details>
       <div class="actions"><button class="btn secondary hidden" id="replace-existing" ${match ? '' : 'disabled'}>Substituir os campos mantidos pelos dados do V-OPS</button></div>
@@ -1873,7 +1877,7 @@
       ${noImage ? '<div class="fill-result">Voo sem desembarque MODEC: não precisa anexar imagem.</div>' : ''}
       <div class="${noImage ? 'hidden' : ''}">
       <div class="shot" id="shot">Conferindo se há imagem do V-Drops…</div>
-      <div class="actions"><button class="btn attach" id="attach-vdrops-image" ${match ? '' : 'disabled'}>Anexar imagem recebida do V-Drops</button></div>
+      <div class="actions"><button class="btn attach hidden" id="attach-vdrops-image" ${match ? '' : 'disabled'}>Anexar imagem recebida do V-Drops</button></div>
       <div class="actions"><button class="btn secondary" id="pick-image" ${match ? '' : 'disabled'}>Selecionar print do aparelho/computador e recortar</button></div>
       ${captureAction}
       <div class="hint">${captureHint} O arquivo é encaminhado ao controle Attachments desta lista; o item continua sem ser salvo.</div>
@@ -1900,7 +1904,13 @@
       watchSaveClick();
       diagnostic('INFO', 'PREENCHIMENTO', 'Usuário iniciou o preenchimento manual.');
       try {
-        const result = await fillAllRequiredFields(payload.fields || {}, replaceExisting);
+        // Campos e imagem num toque só. A imagem vai por último: ela muda o texto do campo Desembarque.
+        const { result, imageLine } = await withoutKeyboard(async () => {
+          const filledFields = await fillAllRequiredFields(payload.fields || {}, replaceExisting);
+          filledOnce = true;
+          button.textContent = noImage ? 'Preenchendo…' : 'Anexando a imagem…';
+          return { result: filledFields, imageLine: noImage ? '' : await attachWithFill() };
+        });
         const lines = [`Campos preenchidos/localizados: ${result.filled.length} de ${result.total}.`];
         if (result.filled.length) lines.push(`✓ ${result.filled.join(' · ')}`);
         if (result.preserved.length) lines.push(`Já estavam preenchidos e NÃO foram alterados: ${result.preserved.join(' · ')}`);
@@ -1908,6 +1918,7 @@
         if (result.missing.length) lines.push(`Sem dado ou não localizados: ${result.missing.join(' · ')}`);
         if (result.manual.length) lines.push(`Revisão manual necessária: ${result.manual.join(' · ')}`);
         lines.push(...(result.notes || []));
+        if (imageLine) lines.push(imageLine);
         lines.push('Datas, horários, listas e textos foram apenas preparados para revisão. Nenhum salvamento foi realizado.');
         output.textContent = lines.join('\n');
         output.style.whiteSpace = 'pre-line';
@@ -1953,20 +1964,41 @@
     const pickButton = root.getElementById('pick-image');
     setupImagePicker(pickButton, payload.fields?.atendimento, attachOutput, retryButton, downloadButton);
     const vDropsImageButton = root.getElementById('attach-vdrops-image');
-    if (vDropsImageButton) vDropsImageButton.addEventListener('click', async () => {
+    const attachReceived = async () => {
       vDropsImageButton.disabled = true; vDropsImageButton.textContent = 'Preparando anexo…';
       try {
         const { file } = await receivedImage(payload);
         const result = await attachImageFile(file, false);
         await gmDelete(IMAGE_STORE_KEY);
         await gmSet(IMAGE_DONE_KEY, { atendimentoId: String(payload.meta?.atendimentoId || ''), at: Date.now() });
+        showAttachButton(false);
         attachOutput.textContent = `Imagem do V-Drops encaminhada ao formulário do Teams: ${result.name} (${Math.max(1,Math.round(result.size/1024))} KB). Confira se o arquivo aparece em Attachments. O item ainda não foi salvo.`;
         diagnostic('SUCCESS','ANEXO V-DROPS','Imagem transferida do V-OPS e anexada ao controle do formulário do Teams.',{fileName:result.name,sizeKB:Math.round(result.size/1024)});
+        return true;
       } catch(error) {
+        showAttachButton(true);
         attachOutput.textContent = `Não foi possível anexar a imagem do V-Drops: ${errorText(error)}. A imagem temporária será mantida até expirar; você pode tentar novamente.`;
         diagnostic('ERROR','ANEXO V-DROPS','Falha ao anexar imagem recebida.',{error:errorText(error)});
+        return false;
       } finally { vDropsImageButton.disabled=false; vDropsImageButton.textContent='Anexar imagem recebida do V-Drops'; }
-    });
+    };
+    vDropsImageButton.addEventListener('click', attachReceived);
+
+    // Parte da imagem no botão único: devolve a linha do resultado. Nunca põe um segundo anexo sozinho.
+    const attachWithFill = async () => {
+      const waiting = await gmGet(IMAGE_STORE_KEY, null);
+      if (detectAttachmentOnForm().present) {
+        // "Substituir" reescreve o campo Desembarque; com a imagem no formulário, o texto volta a ser o do anexo.
+        const field = attachedNow && getLabelledControl('Desembarque');
+        if (field && isWritableTextControl(field)) await commitTextField('Desembarque', field, textAfterAttach);
+        if (!waiting) return '✓ Imagem: já está no formulário.';
+        showAttachButton(true);
+        return 'Imagem: o formulário já tem um anexo, então a imagem recebida NÃO foi anexada. Para pôr mesmo assim, use “Anexar imagem recebida do V-Drops” abaixo.';
+      }
+      if (!waiting) return 'Imagem: nenhuma recebida do V-Drops. Envie pelo V-OPS ou escolha um print abaixo.';
+      try { await receivedImage(payload); } catch (error) { return `⚠ Imagem NÃO anexada. ${errorText(error)}`; }
+      return await attachReceived() ? '✓ Imagem anexada.' : `⚠ Imagem NÃO anexada. ${attachOutput.textContent}`;
+    };
 
     const captureButton = root.getElementById('capture');
     if (captureButton) {
