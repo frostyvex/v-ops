@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.68.0)
+# V-OPS · Estado da implementação (4.69.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -74,7 +74,7 @@ Validado só no Chromium. Edge, Firefox, Safari e celulares reais não foram tes
 - `/etiquetas/{uid}`: empresa da pessoa e quem paga (`pessoa` ou `empresa`). A mensalidade da empresa fica em `/mensalidade/emp-{código}`. Nada é bloqueado sozinho.
 - `/uso/{uid}_{aparelho}_{dia}`: resumo gravado pela própria conta (`vops-uso.js`), no máximo a cada 2 minutos e só quando muda: telas abertas, voos assumidos, aparelho, navegador, versões e até 40 erros agrupados.
 - Não vai para `/uso`: nome, telefone ou documento de passageiro, texto entre aspas, links completos e chaves. `limpa()` faz a limpeza por padrões; ao mexer nela, rode `tests/uso-4_43_0.test.js`.
-- Desde a 4.68.0, o aviso "O que o administrador vê" saiu, por decisão do dono. Fica uma linha na tela de entrada: uso, voos assumidos e erros. Se o resumo passar a levar mais do que isso, a linha tem de mudar junto. Não escrever ali que ninguém vê os voos.
+- Desde a 4.69.0, o aviso "O que o administrador vê" saiu, por decisão do dono. Fica uma linha na tela de entrada: uso, voos assumidos e erros. Se o resumo passar a levar mais do que isso, a linha tem de mudar junto. Não escrever ali que ninguém vê os voos.
 - O que passa de 30 dias é apagado quando um administrador abre Uso ou Erros.
 
 ## Leitura de manifestos (4.43.2)
@@ -202,6 +202,14 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Monitor: contagens por aparelho e dia dentro de `telas` em `/uso` (chaves `s…`), sem regra nova do Firestore. Em Contas, Uso: soma e média por iPhone, Android e computador; período de 30 dias, que é o tempo que os resumos ficam guardados. Não guarda texto, nome nem voo.
 - Testes: `tests/sync-4_58_0.test.js` e `tests/sync-4_58_0.test.py`. Só Chromium; iPhone e Android reais dependem de teste manual.
 
+## Emojis do texto de desembarque (4.68.0)
+
+- `vops-texto.js`: cada pessoa escolhe os emojis de carro, passageiro, destino e finalizado em Configurações, Você, ou em "Trocar emojis" no próprio texto. Só muda o texto; a imagem não usa emojis.
+- Fica em `vops_texto` e na conta, em `/users/{uid}/meta/ajustes` (`texto`, com a hora em `em`): vale a escolha mais nova. Não muda `firestore.rules`.
+- `VOPSTexto.montar()` é o único lugar que escreve o texto automático. Para continuar legível ao colar de volta: a palavra "Carro" nunca sai, o destino fecha cada carro, nome e destino nunca usam o mesmo emoji, e destino sem emoji vira "Destino: ...". Quem lê é `parseManual` (`desembarque-imagem.js`).
+- Primeira linha: "Voo MV20 Santos Aeronave PR-XXX completou a missão e pousou no Aerojac aprox às HH:MM" (frase definida pelo dono do projeto).
+- Teste: `tests/texto-emojis.test.py`.
+
 ## Blocos que recolhem (4.59.0)
 
 - `bloco(chave, título, resumo, conteúdo, aberto)` no `index.html` desenha qualquer bloco que recolhe. O resumo aparece no bloco fechado. Se falta algo (vermelho), aparece também aberto.
@@ -241,6 +249,13 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 ## Link do Offvoos automático em dois campos (4.65.0)
 - `ScriptApp.getService().getUrl()`, usado pelo antigo `meuLink`, às vezes devolve um endereço que não abre quando é executado pelo editor do Google. O script agora mostra só a chave (`instalar` ou `minhaChave`), e o URL vem da tela Implantar.
 - O cartão tem um campo para o URL e outro para a chave. O link inteiro, com `?k=`, continua aceito. O que fica salvo não mudou (`vops_offvoos_link`).
+
+## Leitura do desembarque pronto, nos formatos da equipe (4.66.0)
+- `parseManual` (desembarque-imagem.js) lê destino antes ou depois dos nomes, entre parênteses ou após um traço; vários destinos no mesmo carro; nomes com marcador, qualquer emoji ou nada; Uber, táxi e van; e relatório sem carro. "Dispensou" vira situação do passageiro, não destino.
+- O que não foi entendido volta em `unread`. `rpManualResumo` mostra, abaixo do texto colado, quantos carros e passageiros foram lidos e o que falta conferir, inclusive aeronave diferente da do voo.
+- Texto que diz que não houve logística muda a resposta do desembarque MODEC para Não, com Desfazer. No modo livre, gera a arte do Não direto.
+- Texto de retorno ao hotel é lido, mas não gera a arte, que fala em pouso.
+- GIG, SDU, NR e Novo Rio viram o nome do cadastro (`rpDest`). Outros destinos ficam como foram escritos.
 
 ## Ver a imagem do desembarque no V-Drops e no formulário (4.67.0 · V-Drops 0.1.13 · Assistant 0.3.14)
 - O V-Drops mostra a imagem do voo num bloco que recolhe, com hora de envio, prazo e toque para ampliar. Ao abrir, ele pergunta ao Assistant (`vops-assistant-get-image`) e mostra a imagem que está mesmo guardada, só se for do voo aberto.

@@ -988,22 +988,25 @@
 
   /* Ajustes da conta (/users/{uid}/meta/ajustes): destinos digitados, analista e planner de cada unidade e aeroportos incluídos.
      Listas se somam. Na equipe da unidade vale quem mudou desde a última leitura; sem mudança, vale a nuvem. */
-  var K_CD = 'loc6_cd', K_EQ = 'loc6_eq', K_AEX = 'vops_aero_extra';
+  var K_CD = 'loc6_cd', K_EQ = 'loc6_eq', K_AEX = 'vops_aero_extra', K_TX = 'vops_texto';
   function ajKey(uid) { return 'loc6u_' + uid + '_aj'; }
   function ajLimpa(o) {
     o = o || {}; var eq = {}, L = function (v) { return Array.isArray(v) ? v : []; }, vistos = {};
     Object.keys(o.equipes && typeof o.equipes === 'object' ? o.equipes : {}).slice(0, 200).forEach(function (u) { if (Array.isArray(o.equipes[u])) eq[u] = o.equipes[u].slice(0, 3).map(function (x) { return String(x == null ? '' : x).slice(0, 80); }); });
-    return { destinos: limpaLista(L(o.destinos)), equipes: eq, aeroportos: L(o.aeroportos).filter(function (b) { return b && /^S[A-Z]{3}$/.test(b.icao) && !vistos[b.icao] && (vistos[b.icao] = 1); }).map(function (b) { return { icao: b.icao, nome: String(b.nome || b.icao).slice(0, 40) }; }).slice(0, 100) };
+    var tx = root && root.VOPSTexto ? root.VOPSTexto.limpa(o.texto) : null, r = { destinos: limpaLista(L(o.destinos)), equipes: eq, aeroportos: L(o.aeroportos).filter(function (b) { return b && /^S[A-Z]{3}$/.test(b.icao) && !vistos[b.icao] && (vistos[b.icao] = 1); }).map(function (b) { return { icao: b.icao, nome: String(b.nome || b.icao).slice(0, 40) }; }).slice(0, 100) };
+    if (tx) r.texto = tx;   /* emojis do texto de desembarque: vale a escolha mais nova */
+    return r;
   }
-  function ajLocal() { return ajLimpa({ destinos: jget(K_CD, []), equipes: jget(K_EQ, {}), aeroportos: jget(K_AEX, []) }); }
+  function ajLocal() { return ajLimpa({ destinos: jget(K_CD, []), equipes: jget(K_EQ, {}), aeroportos: jget(K_AEX, []), texto: jget(K_TX, null) }); }
   function ajJunta(base, l, r) {
     var eq = Object.assign({}, l.equipes, r.equipes);
     if (base) Object.keys(l.equipes).forEach(function (u) { if (chash(l.equipes[u]) !== chash((base.equipes || {})[u] || null)) eq[u] = l.equipes[u]; });
-    return ajLimpa({ destinos: r.destinos.concat(l.destinos), equipes: eq, aeroportos: r.aeroportos.concat(l.aeroportos) });
+    return ajLimpa({ destinos: r.destinos.concat(l.destinos), equipes: eq, aeroportos: r.aeroportos.concat(l.aeroportos), texto: l.texto && (!r.texto || l.texto.em > r.texto.em) ? l.texto : r.texto });
   }
   function ajGrava(m) {
     internalWrite++;
-    try { [[K_CD, m.destinos], [K_EQ, m.equipes], [K_AEX, m.aeroportos]].forEach(function (x) { var s = JSON.stringify(x[1]), a = store.get(x[0]); if (a !== s && (a != null || s.length > 2)) store.set(x[0], s); }); } finally { internalWrite--; }
+    try { [[K_CD, m.destinos], [K_EQ, m.equipes], [K_AEX, m.aeroportos]].forEach(function (x) { var s = JSON.stringify(x[1]), a = store.get(x[0]); if (a !== s && (a != null || s.length > 2)) store.set(x[0], s); });
+      if (m.texto && chash(m.texto) !== chash(jget(K_TX, null))) { jset(K_TX, m.texto); root.VOPSTexto.pinta(); } } finally { internalWrite--; }
     try { if (root && root.loadDests) root.loadDests(); } catch (e) {}
   }
   function applyAjRemote(remote) {
@@ -1195,7 +1198,7 @@
   }
 
   /* Dados do aparelho que também são de cada conta. Ao entrar outra conta, os da anterior ficam guardados e voltam com ela. */
-  var K_CONTA = ['loc6_key', 'loc6_since', 'vops_avisos_v1', 'vops_preposto_nome', 'vops_preposto_profile_v1', 'vops_vinculo_v1', 'vops_chave_emp', 'vops_sem_senha', 'loc6_cd', 'loc6_eq', 'vops_aero_extra', 'vops_offvoos_link', 'vops_aero_keys', 'vops_tempo_reg'];
+  var K_CONTA = ['loc6_key', 'loc6_since', 'vops_avisos_v1', 'vops_preposto_nome', 'vops_preposto_profile_v1', 'vops_vinculo_v1', 'vops_chave_emp', 'vops_sem_senha', 'loc6_cd', 'loc6_eq', 'vops_aero_extra', 'vops_offvoos_link', 'vops_aero_keys', 'vops_tempo_reg', 'vops_texto'];
   function contaKey(uid) { return 'loc6u_' + uid + '_ap'; }
   function dadosConta() { var o = {}; K_CONTA.forEach(function (k) { var v = store.get(k); if (v != null) o[k] = v; }); return o; }
   function trocaConta(uid) {
@@ -2212,7 +2215,7 @@
             if (!internalWrite && st.uid && this === root.localStorage) {
               if (isFlightKey(key)) touch(key.slice(K_FLIGHT.length));
               else if (key === K_PM || key === K_PMD || key === K_CE || key === K_CG) schedulePrefs();
-              else if (key === K_PV || key === K_CM || key === K_CD || key === K_EQ || key === K_AEX || key === K_OFV || key === K_AERO) scheduleMeta();
+              else if (key === K_PV || key === K_CM || key === K_CD || key === K_EQ || key === K_AEX || key === K_TX || key === K_OFV || key === K_AERO) scheduleMeta();
             }
           } catch (e) {}
           return r;

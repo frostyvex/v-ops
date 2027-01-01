@@ -1,4 +1,4 @@
-/* V-OPS 4.68.0 · Uso e erros: junta, no aparelho, as telas abertas, os voos assumidos (sem passageiros) e os erros do dia,
+/* V-OPS 4.69.0 · Uso e erros: junta, no aparelho, as telas abertas, os voos assumidos (sem passageiros) e os erros do dia,
    e envia um resumo por conta, aparelho e dia para /uso. Só administradores leem. A tela deles fica em vops-contas.js.
    Nunca entram: nome, telefone ou documento de passageiro, texto digitado, chaves e links completos. */
 (function (root, factory) {
@@ -171,7 +171,7 @@
     }));
   }
 
-  /* A pessoa lê a linha sobre uso, voos assumidos e erros na tela de entrada (vops-cloud.js). O aviso grande saiu na 4.68.0, a pedido do dono. */
+  /* A pessoa lê a linha sobre uso, voos assumidos e erros na tela de entrada (vops-cloud.js). O aviso grande saiu na 4.69.0, a pedido do dono. */
   function inicia() {
     if (!eu()) return;
     try { root.localStorage.removeItem('vops_uso_aviso_v1'); } catch (e) { /* sobra da versão antiga */ }
