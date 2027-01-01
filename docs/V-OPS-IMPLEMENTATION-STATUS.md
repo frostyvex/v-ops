@@ -289,6 +289,12 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - A aba Chegadas é recusada. Instalar: Dashboard, Colar, "instale o botão do painel".
 - Testado em Chromium com o gerenciador de scripts simulado; falta o Tampermonkey real.
 
+## 4.76.0 · Botão Recarregar no cabeçalho
+- `recarregar()` no `index.html`, ao lado do nome (no computador, no começo da barra). Baixa de novo a página e os módulos com `cache:'reload'`, porque o GitHub Pages deixa o navegador reaproveitar arquivos por 10 minutos, e só então recarrega.
+- Volta para a mesma tela, sem a abertura, com o texto que estava digitado. Isso passa por `vops_volta` no `sessionStorage`, apagado na volta. Senhas não entram.
+- Sem internet não recarrega. A conferência é um `HEAD`, que o `sw.js` não responde com a cópia.
+- Testado só em Chromium (`recarregar-4_76_0.test.py`); falta Firefox no Android e Safari no iPhone de verdade.
+
 ## 4.75.0 · Painel da Petrobras também no celular
 - Seta "Petrobras" no Dashboard: com o script, abre o painel; sem ele, mostra a instalação do aparelho (Tampermonkey no computador e no Firefox do Android; Userscripts no Safari do iPhone).
 - No celular o site mostra uma versão sem o aeroporto e com parte dos voos; copiar e colar não serve. No toque em "Enviar", o script troca a marca `phone` por `desktop` no `body`, o próprio site busca a lista mais uma vez e desenha a tabela completa. Não desfaz, para o site não buscar de novo.

@@ -619,6 +619,11 @@ h2{font-size:25px}
 }
 /* No celular a hora aparece inteira; a bolinha verde continua dizendo que está no ar. */
 @media (max-width:479px){.hstat .op{font-size:0;gap:0}.hstat .op #vnet{font-size:15px}#vclk{color:var(--tx)}}
+/* Recarregar: colado no nome V-OPS; no computador, no começo da barra. */
+#top .brand{margin-right:0}
+#top #vrec{min-width:40px;min-height:40px;padding:8px;margin-right:auto;box-shadow:none}
+#vrec svg.i{width:20px;height:20px}
+@media (min-width:768px){#top #vrec{margin-right:0}}
 /* Menu lateral em três blocos; tudo cabe sem rolar num notebook comum. */
 #vsn{padding:12px 12px}
 #vsn .brand{margin:0 0 4px;padding:6px 8px}
@@ -728,7 +733,7 @@ button.rm:hover:not(:disabled):not(.cf){background:#B3263E;border-color:transpar
 .car.fech>*:not(.row:first-child):not(.blk-r){display:none!important}
 .cd.car .blk-t{flex:none;width:40px;min-width:40px;min-height:40px;padding:0;box-shadow:none}
 </style><noscript><style>#vops-splash{display:none}</style></noscript></head><body><div id="vops-splash" aria-hidden="true"><div class="vs-bg"></div><video id="vops-sv" muted autoplay loop playsinline preload="auto" poster="splash-poster.jpg" disablepictureinpicture disableremoteplayback tabindex="-1"><source src="splash.mp4" type="video/mp4"></video></div>
-<script>(function(){var s=document.getElementById("vops-splash");if(!s)return;var MIN=3000,TC="#1e1064",mt=document.querySelector('meta[name=theme-color]'),old=mt&&mt.getAttribute("content"),gone=0,dom=0,
+<script>(function(){var s=document.getElementById("vops-splash");if(!s)return;try{if(sessionStorage.getItem("vops_volta")){s.parentNode.removeChild(s);return}}catch(e){}/* veio do botão Recarregar: sem abertura */var MIN=3000,TC="#1e1064",mt=document.querySelector('meta[name=theme-color]'),old=mt&&mt.getAttribute("content"),gone=0,dom=0,
 rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 if(mt)mt.setAttribute("content",TC);
 var sv=document.getElementById("vops-sv");if(sv){sv.muted=true;if(rm){sv.removeAttribute("autoplay");try{sv.pause()}catch(e){}}else{try{var pp=sv.play();if(pp&&pp.catch)pp.catch(function(){})}catch(e){}}}
@@ -776,7 +781,7 @@ setTimeout(hide,8000)})();</script>
 <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 21h16"/></symbol>
 <symbol id="i-car" viewBox="0 0 24 24"><path d="M4 17v-5l2-5h12l2 5v5"/><path d="M3 17h18v2H3z"/><path d="M7 13h.01M17 13h.01"/></symbol>
 </svg>
-<div id="hd"><div id="top"><button class="brand brand-h" onclick="nav('inicio')" aria-label="V-OPS, Flight and Ground Operations. Ir para o Início"><img class="logo" src="icon-192-v2.png" alt="" width="44" height="44"><span><b>V-OPS</b><small>Flight &amp; Ground Operations</small></span></button><div class="hstat"><span class="op"><i class="dot" aria-hidden="true"></i>Operacional<span id="vnet" hidden>&nbsp;· sem internet</span></span><time id="vclk"></time></div><div id="vops-sync" class="vsync" data-s="idle" hidden></div><div id="vops-user" hidden></div><button id="zm" class="icb zb" onclick="zoomBy(-1)" aria-label="Diminuir o tamanho da interface" title="Diminuir interface">A<small>−</small></button><button id="zp" class="icb zb" onclick="zoomBy(1)" aria-label="Aumentar o tamanho da interface" title="Aumentar interface">A<small>+</small></button><button id="vbell" class="icb" onclick="toast('Sem avisos no momento')" aria-label="Avisos: nenhum aviso no momento" title="Avisos"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg></button><button id="vops-diag-open" class="icb vops-diag-open" type="button" aria-label="Abrir diagnóstico do V-OPS" title="Diagnóstico · logs e erros"><svg class="i" aria-hidden="true"><use href="#i-bug"/></svg><span id="vops-diag-count" hidden></span></button><button id="th" class="icb" onclick="theme()"></button></div><div id="fb"></div></div>
+<div id="hd"><div id="top"><button class="brand brand-h" onclick="nav('inicio')" aria-label="V-OPS, Flight and Ground Operations. Ir para o Início"><img class="logo" src="icon-192-v2.png" alt="" width="44" height="44"><span><b>V-OPS</b><small>Flight &amp; Ground Operations</small></span></button><button id="vrec" class="icb" type="button" onclick="recarregar()" aria-label="Recarregar e buscar a versão mais nova" title="Recarregar e buscar a versão mais nova"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button><div class="hstat"><span class="op"><i class="dot" aria-hidden="true"></i>Operacional<span id="vnet" hidden>&nbsp;· sem internet</span></span><time id="vclk"></time></div><div id="vops-sync" class="vsync" data-s="idle" hidden></div><div id="vops-user" hidden></div><button id="zm" class="icb zb" onclick="zoomBy(-1)" aria-label="Diminuir o tamanho da interface" title="Diminuir interface">A<small>−</small></button><button id="zp" class="icb zb" onclick="zoomBy(1)" aria-label="Aumentar o tamanho da interface" title="Aumentar interface">A<small>+</small></button><button id="vbell" class="icb" onclick="toast('Sem avisos no momento')" aria-label="Avisos: nenhum aviso no momento" title="Avisos"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg></button><button id="vops-diag-open" class="icb vops-diag-open" type="button" aria-label="Abrir diagnóstico do V-OPS" title="Diagnóstico · logs e erros"><svg class="i" aria-hidden="true"><use href="#i-bug"/></svg><span id="vops-diag-count" hidden></span></button><button id="th" class="icb" onclick="theme()"></button></div><div id="fb"></div></div>
 <nav id="vsn" aria-label="Menu principal"></nav>
 <main id="app"></main>
 <div id="vops-conf" hidden style="max-width:900px;margin:10px auto 0;padding:0 16px"></div>
@@ -2642,6 +2647,31 @@ if(ID&&S.m){S.ok?app():rev()}else if(ID)home();else inicio();
   if(r){n=+r.headers.get('X-Total')||1;f=new File([await r.blob()],decodeURIComponent(r.headers.get('X-Nome')||'manifesto.pdf'),{type:r.headers.get('Content-Type')||''})}
   await caches.delete('vops-compartilhado')}}catch(e){}
  if(!q)return;nav('novo');pdfBox();if(q==='copiado')pdfPedeColar();else if(q==='abrir'&&window.launchQueue)launchQueue.setConsumer(async p=>{const h=p&&p.files||[];if(!h.length)return;try{pdfImport(await h[0].getFile(),h.length)}catch(e){pdfMsg('err','Não consegui abrir o PDF. Toque em Escolher PDF.')}});/* PC: Abrir com > V-OPS */else if(f)pdfImport(f,n);else pdfMsg('err','O PDF compartilhado não chegou. Compartilhe de novo ou toque em Escolher PDF.')})();
+
+/* ══ RECARREGAR (botão ao lado do nome): o "Ctrl+F5" do celular. Baixa de novo a página e os módulos sem usar a cópia guardada
+   (o GitHub Pages deixa o navegador reaproveitar por 10 min), recarrega e volta para a mesma tela com o que estava digitado.
+   O HEAD não passa pelo sw.js, que sem internet responderia com a cópia: é ele que diz se há internet de verdade. */
+let RECA=0;
+async function recarregar(){if(RECA)return;const b=$('#vrec'),off='Sem internet agora. Nada mudou, tente de novo daqui a pouco.';
+ if(navigator.onLine===false)return toast(off);
+ RECA=1;b.classList.add('is-loading');b.setAttribute('aria-busy','true');
+ const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),15000),o={cache:'reload',signal:ac.signal},pega=async u=>{const r=await fetch(u,o);if(!r.ok)throw Error(r.status);return r.text()};
+ try{const h=await fetch('versao.js',{method:'HEAD',cache:'no-store',signal:ac.signal});if(!h.ok)throw Error(h.status);
+  const [,t]=await Promise.all([pega('./'),pega('index.html')]);
+  await Promise.all([...new DOMParser().parseFromString(t,'text/html').querySelectorAll('script[src]')].map(x=>x.getAttribute('src')).filter(u=>!/^(https?:)?\/\//.test(u)).map(pega));
+ }catch(e){RECA=0;b.classList.remove('is-loading');b.removeAttribute('aria-busy');return toast(off)}finally{clearTimeout(tm)}
+ try{navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})}catch(e){}
+ try{const a=document.activeElement;if(a&&a.blur)a.blur();
+  const sc=document.querySelector('#app>.screen'),c={};
+  if(!VIVO())document.querySelectorAll('#app textarea[id],#app input[id]').forEach(x=>{if(x.value&&!/^(checkbox|radio|file|password|range|hidden)$/.test(x.type))c[x.id]=x.value});
+  sessionStorage.setItem('vops_volta',JSON.stringify({de:window.VOPS_VERSAO||'',v:$('#vod')?'dash':sc?sc.dataset.view:ID?'':'voos',mt:!!$('#mt'),y:scrollY,c}))}catch(e){}
+ location.reload()}
+window.vopsRecarregar=recarregar; /* nome público: outros módulos (aviso de versão nova) chamam por aqui */
+addEventListener('load',()=>{let o=null;try{o=JSON.parse(sessionStorage.getItem('vops_volta')||'null');sessionStorage.removeItem('vops_volta')}catch(e){}if(!o)return;
+ try{if(o.mt&&ID&&!$('#mt'))home(true);else if(['dash','voos','prox','cfg','unid','manual','comm'].includes(o.v))nav(o.v);
+  Object.keys(o.c||{}).forEach(k=>{const x=document.getElementById(k);if(x&&!x.value){x.value=o.c[k];x.dispatchEvent(new Event('input',{bubbles:true}))}});
+  setTimeout(()=>scrollTo(0,o.y||0),60)}catch(e){}
+ const v=window.VOPS_VERSAO||'';toast(o.de&&o.de!==v?'V-OPS atualizado para a versão '+v:'Você já está na versão mais nova: '+v)});
 
 /* ══ FAIXA DE IDENTIFICAÇÃO DO VOO (fbar): unidade · local · horário · prefixo. Mantém uma única linha no celular. ══ */
 function fbar(){const f=$('#fb'),t=$('#hd');if(!f||!t)return;const m=S.m||{};let g=[];
