@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.92.0)
+# V-OPS · Estado da implementação (4.93.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -292,6 +292,10 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - O botão de colar, que se chamava "Atualizar", agora é "Colar".
 - Corrigido: com os blocos que recolhem abertos (4.59.0 em diante), o Dashboard recebia a leitura nova mas não redesenhava sozinho.
 - `tests/_apoio.py`: o bloqueio de internet não funcionava em máquina com proxy próprio; agora usa um proxy que não existe.
+
+## 4.93.0 · Scripts no iPhone
+- Conexões explica a instalação pelo Userscripts (extensão no Safari, página de código, ícone ao lado do endereço). Pelo ícone da tela de início, manda abrir no Safari, porque ali o iPhone não roda scripts.
+- O Userscripts roda o código com `Function()`, como a casca, e só entrega `GM.*`. Teste imitado no Chromium: `tests/scripts-iphone-4_93_0.test.py`.
 
 ## 4.92.0 · Unidades por dono do poço
 - A tela Unidades agrupa por dono do poço (Petrobras, Equinor, TotalEnergies, depois os outros em ordem alfabética) e, dentro, por empresa: MODEC e SBM pela operadora; nas demais, quem atende (`porDono` em `vops-cadastro.js`). Dono novo no cadastro vira grupo sozinho.
