@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.88.0)
+# V-OPS · Estado da implementação (4.89.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -292,6 +292,9 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - O botão de colar, que se chamava "Atualizar", agora é "Colar".
 - Corrigido: com os blocos que recolhem abertos (4.59.0 em diante), o Dashboard recebia a leitura nova mas não redesenhava sozinho.
 - `tests/_apoio.py`: o bloqueio de internet não funcionava em máquina com proxy próprio; agora usa um proxy que não existe.
+
+## 4.89.0 · Cabeçalho sem enfeite
+- Saiu o "Operacional", que era texto fixo. No lugar fica o estado real: a sincronização da conta (`#vops-sync`) ou, sem rede, "Sem internet" (`#vnet`). A hora fica embaixo, em qualquer largura, e deixou de sumir no tablet.
 
 ## 4.87.0 · Atualizar script vai direto ao Tampermonkey no Firefox
 - `vops-instalar.js` é o caminho único: pega o clique de qualquer `<a href="….user.js">` e o `VOPSInstalar.abrir(url)`. Nunca usar `window.open` nem `location` para um `.user.js`.
