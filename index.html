@@ -8,26 +8,26 @@
 ["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(x){x.preventDefault()},{passive:false})});
 document.addEventListener("touchmove",function(x){if(x.touches&&x.touches.length>1)x.preventDefault()},{passive:false});
 document.addEventListener("dblclick",function(x){x.preventDefault()},{passive:false});</script>
-<script src="versao.js?v=4.100.0"></script>
+<script src="versao.js?v=4.101.0"></script>
 <script src="firebase-config.js"></script>
 <script src="preposto.js"></script>
-<script src="vops-empresas.js?v=4.100.0"></script>
-<script src="./vops-diagnostics.js?v=4.100.0" defer></script>
-<script src="./v-drops.js?v=4.100.0" defer></script>
-<script src="desembarque-imagem.js?v=4.100.0"></script>
+<script src="vops-empresas.js?v=4.101.0"></script>
+<script src="./vops-diagnostics.js?v=4.101.0" defer></script>
+<script src="./v-drops.js?v=4.101.0" defer></script>
+<script src="desembarque-imagem.js?v=4.101.0"></script>
 <script src="planilha-operacional.js"></script>
-<script src="vops-programacao.js?v=4.100.0"></script>
-<script src="vops-aero.js?v=4.100.0"></script>
-<script src="vops-tempo.js?v=4.100.0"></script>
-<script src="vops-texto.js?v=4.100.0"></script>
-<script src="vops-cadastro.js?v=4.100.0"></script>
-<script src="vops-dashboard.js?v=4.100.0"></script>
-<script src="vops-uso.js?v=4.100.0"></script>
-<script src="vops-perfil.js?v=4.100.0"></script>
-<script src="vops-contas.js?v=4.100.0"></script>
-<script src="vops-instalar.js?v=4.100.0"></script>
-<script src="vops-pendencias.js?v=4.100.0"></script>
-<script src="vops-avisos.js?v=4.100.0"></script>
+<script src="vops-programacao.js?v=4.101.0"></script>
+<script src="vops-aero.js?v=4.101.0"></script>
+<script src="vops-tempo.js?v=4.101.0"></script>
+<script src="vops-texto.js?v=4.101.0"></script>
+<script src="vops-cadastro.js?v=4.101.0"></script>
+<script src="vops-dashboard.js?v=4.101.0"></script>
+<script src="vops-uso.js?v=4.101.0"></script>
+<script src="vops-perfil.js?v=4.101.0"></script>
+<script src="vops-contas.js?v=4.101.0"></script>
+<script src="vops-instalar.js?v=4.101.0"></script>
+<script src="vops-pendencias.js?v=4.101.0"></script>
+<script src="vops-avisos.js?v=4.101.0"></script>
 <script>try{if(window.VOPS_FIREBASE&&VOPS_FIREBASE.apiKey)document.documentElement.dataset.vopsGate='1'}catch(e){}</script>
 <style>
 /* ═══ V-OPS 1.1 · IDENTIDADE VISUAL (glassmorphism com moderação) ═══
@@ -527,7 +527,7 @@ animation:vopsSplashOut .01s linear 9s forwards}
 .cm22-act button{flex:1 1 0;min-width:0;min-height:42px;padding:6px 6px;font-size:clamp(12px,3.4vw,14px);gap:5px;white-space:nowrap}
 .cm22-act svg{width:16px;height:16px;flex:none}
 
-/* V-OPS 4.100.0 · editor do modelo mestre de desembarque */
+/* V-OPS 4.101.0 · editor do modelo mestre de desembarque */
 .vops-disemb-image-preview{display:block;width:100%;max-width:620px;height:auto;margin:14px auto 8px;border:1px solid var(--bd);border-radius:14px;background:#F2F4F7;box-shadow:var(--sh2)}
 .vops-disemb-image-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .vops-disemb-image-actions button{flex:1 1 180px}
@@ -1990,15 +1990,17 @@ function vopsImgEstado(built){
  const p=window.VOPSDesembarquePreview;return p&&p.url&&p.signature===JSON.stringify(built.data)?'pronta':window.__vopsImgFalha===g.s?'falha':'abrindo';
 }
 function vopsImgVelha(){const g=vopsImgReg()||{};return `<div class="w" role="status"><span>Os dados mudaram depois da imagem gerada ${vopsImgHora(g.g)}. ${g.c||g.v||g.e?'A que você já copiou, salvou ou enviou está desatualizada. ':''}Gere de novo.</span></div>`}
+/* O Firefox do Android só copia texto: a área de transferência dele recusa PNG sempre (widget/android/nsClipboard.cpp), e ele também não compartilha arquivos. */
+const semCopiaImg=()=>/Android/.test(navigator.userAgent)&&/Firefox\//.test(navigator.userAgent);
 function vopsImgSaida(built){
  const e=vopsImgEstado(built),g=vopsImgReg()||{},gerar=t=>built.ok?`<div class="vops-disemb-image-actions"><button class="p" onclick="gerarImagemDesembarque()">${t}</button></div>`:'';
  if(e==='nova')return `<div class="sm" style="margin-top:10px">Imagem ainda não gerada.</div>`+gerar('Gerar imagem');
  if(e==='velha')return vopsImgVelha()+gerar('Gerar de novo');
  if(e==='falha')return `<div class="w" role="status">Não consegui reabrir a imagem.</div>`+gerar('Gerar de novo');
  const selo=(ts,sim,nao)=>`<span class="vops-img-selo${ts?' ok':''}">${ts?'✓ '+sim+' '+vopsImgHora(ts):'○ '+nao}</span>`;
- const selos=`<div class="vops-img-selos" role="status">${selo(g.g,'Gerada','')}${selo(g.c,'Copiada','Não copiada')}${selo(g.v,'Salva','Não salva')}${semDes()?'':selo(g.e,'No V-Drops','Não enviada ao V-Drops')}</div>`;
+ const selos=`<div class="vops-img-selos" role="status">${selo(g.g,'Gerada','')}${semCopiaImg()?'':selo(g.c,'Copiada','Não copiada')}${selo(g.v,'Salva','Não salva')}${semDes()?'':selo(g.e,'No V-Drops','Não enviada ao V-Drops')}</div>`;
  if(e==='abrindo'){setTimeout(vopsImgVolta,0);return selos+`<div class="sm" style="margin-top:10px">Abrindo a imagem…</div>`}
- return selos+`<img id="vops-disemb-image-preview" class="vops-disemb-image-preview" src="${window.VOPSDesembarquePreview.url}" width="1200" height="${window.VOPSDesembarquePreview.h}" alt="Imagem do desembarque"><div id="vops-disemb-download-actions" class="vops-disemb-image-actions"><button class="p" onclick="copiarImagemDesembarqueTeams()">Copiar imagem para o Teams</button>${semDes()?'':'<button class="p" onclick="enviarImagemDesembarqueVDrops()">↗ Enviar imagem ao V-Drops</button>'}<button onclick="baixarImagemDesembarque()">⬇ Salvar imagem (PNG)</button>${semDes()?'':'<button onclick="colarImagemDesembarqueVDrops()">Colar imagem da área de transferência</button>'}</div><div class="vops-disemb-image-note">${semDes()?'Sem desembarque, a imagem serve para o tópico do voo no Teams e não vai para o formulário.</div>':`“Copiar imagem para o Teams” serve para colar no tópico do voo. “Enviar imagem ao V-Drops” deixa a imagem pronta para anexar no formulário do Teams.</div>`}`;
+ return selos+`<img id="vops-disemb-image-preview" class="vops-disemb-image-preview" src="${window.VOPSDesembarquePreview.url}" width="1200" height="${window.VOPSDesembarquePreview.h}" alt="Imagem do desembarque"><div id="vops-disemb-download-actions" class="vops-disemb-image-actions">${semCopiaImg()?'':'<button class="p" onclick="copiarImagemDesembarqueTeams()">Copiar imagem para o Teams</button>'}${semDes()?'':'<button class="p" onclick="enviarImagemDesembarqueVDrops()">↗ Enviar imagem ao V-Drops</button>'}<button${semCopiaImg()?' class="p"':''} onclick="baixarImagemDesembarque()">⬇ Salvar imagem (PNG)</button>${semDes()?'':'<button onclick="colarImagemDesembarqueVDrops()">Colar imagem da área de transferência</button>'}</div><div class="vops-disemb-image-note">${semCopiaImg()?'O Firefox no Android não copia imagens. Para pôr no tópico do voo, toque em Salvar imagem e anexe pelo Teams. ':''}${semDes()?'Sem desembarque, a imagem serve para o tópico do voo no Teams e não vai para o formulário.</div>':`${semCopiaImg()?'':'“Copiar imagem para o Teams” serve para colar no tópico do voo. '}“Enviar imagem ao V-Drops” deixa a imagem pronta para anexar no formulário do Teams.</div>`}`;
 }
 function vopsImgResumo(built){const e=vopsImgEstado(built),g=vopsImgReg()||{};return e==='nova'?'não gerada':e==='velha'?'desatualizada':['gerada',g.c&&'copiada',g.v&&'salva',g.e&&'no V-Drops'].filter(Boolean).join(' · ')}
 /* Troca só o resultado e o resumo, sem redesenhar os campos que a pessoa pode estar preenchendo. */
@@ -2046,14 +2048,14 @@ async function copiarImagemDesembarqueTeams(){
   await navigator.clipboard.write([new ClipboardItem({'image/png':p.blob})]);
   window.VOPSDiagnostics?.log('SUCCESS','TEAMS','Imagem PNG copiada para a área de transferência.');
   vopsImgMarca('c');toast('Imagem copiada. Abra o tópico do voo no Teams e cole a imagem.');
- }catch(e){window.VOPSDiagnostics?.log('ERROR','TEAMS','Falha ao copiar a imagem para o Teams.',{error:e&&e.message?e.message:String(e)});console.error('V-OPS · Clipboard imagem:',e);toast(e&&e.message?e.message:'Não foi possível copiar a imagem. Use Salvar imagem (PNG).')}
+ }catch(e){window.VOPSDiagnostics?.log('ERROR','TEAMS','Falha ao copiar a imagem para o Teams.',{error:e&&e.message?e.message:String(e)});toast(e&&e.name!=='NotAllowedError'&&e.message?e.message:'O navegador não deixou copiar a imagem. Use Salvar imagem (PNG) e anexe no Teams.')}
 }
 async function carregarApiVDrops(){
  if(window.VDrops&&typeof window.VDrops.sendImage==='function')return window.VDrops;
  if(window.__vopsVDropsLoading)return window.__vopsVDropsLoading;
  window.__vopsVDropsLoading=new Promise((resolve,reject)=>{
   const base=new URL('./',location.href);
-  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.100.0');src.searchParams.set('retry',String(Date.now()));
+  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.101.0');src.searchParams.set('retry',String(Date.now()));
   const script=document.createElement('script');script.src=src.href;script.async=true;
   window.VOPSDiagnostics?.log('INFO','V-DROPS','Tentando carregar o módulo de integração.',{file:src.pathname});
   script.onload=()=>{if(window.VDrops&&typeof window.VDrops.sendImage==='function'){window.VOPSDiagnostics?.log('SUCCESS','V-DROPS','Módulo carregado sob demanda.',{version:window.VDrops.version||'unknown'});resolve(window.VDrops)}else{const error='O arquivo v-drops.js foi carregado, mas não registrou a API. Verifique se o arquivo corresponde à versão do index.html.';window.VOPSDiagnostics?.log('ERROR','V-DROPS',error,{file:src.pathname});reject(new Error(error))}};
@@ -2168,15 +2170,26 @@ let syncTxt='';
 /* Cada empresa tem a sua planilha (vops-empresas.js). Vazio = a empresa da pessoa não tem planilha, ou a senha salva é de outra empresa. */
 const syncUrl=()=>!SYNC_URL?'':window.VOPSEmpresas?VOPSEmpresas.planilha():SYNC_URL;
 function qPush(it){try{const q=LS('loc6_q');q.push(it);localStorage.setItem('loc6_q',JSON.stringify(q.slice(-500)))}catch(e){}clearTimeout(qPush.t);qPush.t=setTimeout(()=>syncNow(),1500)}
-async function syncNow(){const url=syncUrl();if(!url||(window.VOPSEmpresas&&!VOPSEmpresas.chaveVale()))return;let key='';try{key=localStorage.getItem('loc6_key')||''}catch(e){}if(!key)return;const q=LS('loc6_q');
- try{const r=await fetch(url,{method:'POST',body:JSON.stringify({key,op:'sync',since:+localStorage.getItem('loc6_since')||0,push:q})}),j=await r.json();
+/* Uma sincronização por vez. Ao voltar para o app, o relógio e o "voltei" chamavam juntos: a fila ia em dobro e a segunda resposta podia tirar da fila o que ainda não tinha ido.
+   Quem chega no meio espera e roda logo depois (pode ser senha ou empresa nova). */
+let syncVez=null,syncMais=false;
+async function syncNow(){
+ if(syncVez){syncMais=true;return syncVez}
+ syncVez=(async()=>{do{syncMais=false;await syncFaz()}while(syncMais)})().finally(()=>{syncVez=null});
+ return syncVez}
+async function syncFaz(){clearTimeout(syncFaz.t);const url=syncUrl();if(!url||(window.VOPSEmpresas&&!VOPSEmpresas.chaveVale()))return;let key='';try{key=localStorage.getItem('loc6_key')||''}catch(e){}if(!key)return;const q=LS('loc6_q');
+ const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),45000);/* o script da planilha pode esperar até 20 s a vez dele */
+ try{const r=await fetch(url,{method:'POST',signal:ac.signal,body:JSON.stringify({key,op:'sync',since:+localStorage.getItem('loc6_since')||0,push:q})}),j=await r.json();
   if(url!==syncUrl()||key!==(localStorage.getItem('loc6_key')||''))return;/* trocou de empresa ou de senha no meio: a resposta é da planilha antiga */
   if(!j.ok){syncTxt=j.err==='chave'?'⚠️ Chave da equipe incorreta. Toque em Trocar chave. O link do Offvoos não vai aqui: ele tem um cartão próprio, Offvoos automático.':'⚠️ Erro no servidor';return syncUI()}
   const pm=LS('loc6_pm');(j.pm||[]).forEach(x=>{const c=pm[x.k];if(c&&(c.u||0)>(x.u||0))return;if(x.e||x.c||x.t)pm[x.k]={e:x.e||undefined,c:x.c||undefined,t:x.t||undefined,n:x.n,d:docKey(x.d)||undefined,u:x.u};else delete pm[x.k]});
   localStorage.setItem('loc6_pm',JSON.stringify(pm));
   (j.ce||[]).forEach(n=>{if(okE(n)&&!EMPRESAS.some(x=>nz(x)===nz(n))){EMPRESAS.push(n);COMP.push(n);const L=LS('loc6_ce');L.push(n);localStorage.setItem('loc6_ce',JSON.stringify(L))}});rebuildEN();
-  window.VOPSCloud&&VOPSCloud.senhaAceita&&VOPSCloud.senhaAceita();localStorage.setItem('loc6_since',String(j.now));localStorage.setItem('loc6_q',JSON.stringify(LS('loc6_q').slice(q.length)));syncTxt='✅ Sincronizado às '+nowHM();syncUI()}
- catch(e){syncTxt='Sem conexão: o que você editar fica salvo aqui e é enviado depois';syncUI()}}
+  window.VOPSCloud&&VOPSCloud.senhaAceita&&VOPSCloud.senhaAceita();localStorage.setItem('loc6_since',String(j.now));const foi=new Set(q.map(x=>JSON.stringify(x)));localStorage.setItem('loc6_q',JSON.stringify(LS('loc6_q').filter(x=>!foi.has(JSON.stringify(x)))));syncFaz.n=0;syncTxt='✅ Sincronizado às '+nowHM();syncUI()}
+ catch(e){syncTxt='Sem conexão: o que você editar fica salvo aqui e é enviado depois';syncUI();
+  /* logo depois de voltar ao app a internet do celular ainda está acordando: tenta mais uma vez em 5 s, sem esperar os 2 min */
+  if(!syncFaz.n&&document.visibilityState==='visible'&&navigator.onLine!==false){syncFaz.n=1;syncFaz.t=setTimeout(()=>syncNow(),5000)}else syncFaz.n=0}
+ finally{clearTimeout(tm)}}
 const ehLink=v=>/^\s*https?:|script\.google|\?k=/i.test(v||'');
 try{if(ehLink(localStorage.getItem('loc6_key')))localStorage.removeItem('loc6_key')}catch(e){}
 function syncChave(){const v=$('#sk').value.trim(),m=t=>{const e=document.getElementById('sk-st');if(e)e.textContent=t};if(!v)return m('Digite a chave da equipe.');if(ehLink(v))return m('Isso é um link, não a chave da equipe. O link do Offvoos vai no cartão "Offvoos automático", mais acima nesta tela.');try{localStorage.setItem('loc6_key',v);window.VOPSEmpresas&&VOPSEmpresas.marcaChave()}catch(e){}syncTxt='';syncNow();syncUI()}
@@ -2192,7 +2205,7 @@ if(SYNC_URL){setTimeout(syncNow,1200);setInterval(()=>{if(document.visibilitySta
 /* ══ COMPARTILHAR: abre a folha de compartilhamento do aparelho com o texto pronto ══ */
 async function wa(t){t=String(t||'');try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}cpy(t);toast('Compartilhar indisponível aqui. Texto copiado.')}
 /* ══ APP INSTALÁVEL / OFFLINE (PWA): só funciona quando a página está num endereço https (GitHub Pages). ══ */
-try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js?v=4.100.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js?v=4.101.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
 /* ══ SEÇÃO 22 · V-OPS 1.1 · CAMADA VISUAL (menu, cabeçalho, ícones e telas de apoio)
    SÓ apresentação e navegação. Chama funções que já existiam (lista, rst, tab, novo, freeMd, freeLo, rev, theme,
    syncCard). NÃO toca em leitura de manifesto, check-in, status, desembarque, regras, cálculos,

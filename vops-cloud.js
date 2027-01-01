@@ -369,6 +369,7 @@
       setMeta: function (uid, name, data) { return setDoc(doc(db, 'users', uid, 'meta', name), data); },
       /* Leitura do Offvoos compartilhada: /offvoos/ajuste (liga e desliga) e um documento por aeroporto. */
       watchOffvoos: function (id, cb, onErr) { return onSnapshot(doc(db, 'offvoos', id), function (s) { if (!(s.metadata && s.metadata.hasPendingWrites)) cb(s.exists() ? s.data() : null); }, onErr); },
+      getOffvoos: function (id) { return getDoc(doc(db, 'offvoos', id)).then(function (s) { return s.exists() ? s.data() : null; }); },
       setOffvoos: function (id, data) { return setDoc(doc(db, 'offvoos', id), data); },
       /* Contas: presença, bloqueio e etiqueta de mensalidade. A hora é sempre a do servidor. */
       marcaConta: function (uid, d, reserva) {   /* sem o nome de preposto, fica o que já estava; conta nova usa o do e-mail */
@@ -1229,11 +1230,11 @@
 
   /* ── programação do Offvoos para a equipe ──
      Quem carrega (script ou colar) grava; os outros só leem daqui, sem link nem chave. Só funciona com o ajuste ligado por um administrador. */
-  var ofv = { ligado: false, semRegra: false, icao: '', ts: {}, fim: null };
+  var ofv = { ligado: false, semRegra: false, icao: '', ts: {}, vai: {}, fim: null };
   function ofvPinta() { try { if (root && root.VOPSDashboard && root.VOPSDashboard.pintaEquipe) root.VOPSDashboard.pintaEquipe(); } catch (e) {} }
   function ofvSolta() { if (ofv.fim) { try { ofv.fim(); } catch (e) {} } ofv.fim = null; ofv.icao = ''; }
   function startOffvoos() {
-    ofvSolta(); ofv.ligado = false; ofv.semRegra = false; ofv.ts = {};
+    ofvSolta(); ofv.ligado = false; ofv.semRegra = false; ofv.ts = {}; ofv.vai = {};
     if (!st.adapter || !st.adapter.watchOffvoos) return;
     st.unsub.push(function () { ofvSolta(); ofv.ligado = false; });
     st.unsub.push(st.adapter.watchOffvoos('ajuste', function (d) {
@@ -1258,7 +1259,15 @@
   function ofvEnviar(icao, dia, ts, voos) {
     if (!ofv.ligado || !st.uid || !(ts > (ofv.ts[icao] || 0))) return Promise.resolve(false);
     var txt = JSON.stringify(voos); if (txt.length > 200000) return Promise.resolve(false);
-    return st.adapter.setOffvoos(icao, { schema: SCHEMA, ts: ts, dia: dia, txt: txt }).then(function () { ofv.ts[icao] = Math.max(ts, ofv.ts[icao] || 0); return true; }).catch(function () { return false; });   /* recusado: alguém já mandou uma leitura mais nova */
+    if (ofv.vai[icao] >= ts) return Promise.resolve(false);   /* esta leitura já está indo */
+    ofv.vai[icao] = ts;
+    var uid = st.uid, fim = function (r) { if (ofv.vai[icao] === ts) delete ofv.vai[icao]; return r; };
+    /* Ao abrir o app ainda não se sabe o que já está na nuvem. Sem olhar antes, a mesma leitura era reenviada a cada abertura, e as regras recusavam. */
+    return Promise.resolve(ofv.ts[icao] == null ? st.adapter.getOffvoos(icao) : null).then(function (d) {
+      if (d && typeof d.ts === 'number') ofv.ts[icao] = Math.max(d.ts, ofv.ts[icao] || 0);
+      if (!ofv.ligado || st.uid !== uid || !(ts > (ofv.ts[icao] || 0))) return false;
+      return st.adapter.setOffvoos(icao, { schema: SCHEMA, ts: ts, dia: dia, txt: txt }).then(function () { ofv.ts[icao] = Math.max(ts, ofv.ts[icao] || 0); return true; });
+    }).then(fim, function () { return fim(false); });   /* sem internet, ou alguém mandou uma leitura mais nova no meio */
   }
   function ofvLigar(sim) {
     if (!isAdmin() || !st.adapter || !st.adapter.setOffvoos) return Promise.reject(new Error('sem permissão'));
