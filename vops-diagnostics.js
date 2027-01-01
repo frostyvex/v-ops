@@ -233,7 +233,7 @@
         const level = String(item.level || 'INFO').toUpperCase();
         const allowedLevel = levels.includes(level) ? level : 'INFO';
         const stage = String(item.stage || 'GERAL').slice(0, 70);
-        const message = String(item.message || 'Evento do Assistant').slice(0, 500);
+        const message = String(item.message || 'Evento do script do V-Drops').slice(0, 500);
         log(allowedLevel, 'ASSISTANT · ' + stage, message, item.details || {});
       });
       if (assistantSeen.size > 500) assistantSeen.clear();

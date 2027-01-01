@@ -331,3 +331,10 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Confere as versões publicadas ao abrir, ao voltar para o app e no máximo a cada 10 minutos.
 - Aviso novo: um `add(...)` em `montar`, com o destino do botão (`#id` de um cartão das Configurações, um `.user.js` ou `recarregar`).
 - Testado em Chromium com os scripts simulados; falta Tampermonkey real, Firefox no Android e iPhone.
+
+## V-OPS Scripts nas Conexões
+- Um cartão, "V-OPS Scripts no Tampermonkey", com V-Drops (`#ast-st`) e Painel da Petrobras (`#ptb-st`). Os dois usam `scriptCard` em `v-drops.js`: situação, versão, instalar ou atualizar.
+- Na tela, "Assistant" virou "script do V-Drops". O `@name` e o `@namespace` dos scripts não mudaram: o gerenciador identifica o script por eles, e trocar criaria uma segunda cópia em quem já instalou.
+- Quem não usa o V-Drops vê só a parte da Petrobras.
+- "Empresas que você ensinou" saiu das Conexões e fica nas listas da Administração, só para administrador. O aprendizado (`loc6_ce`) não mudou.
+- Teste: `conexoes-scripts-4_84_0.test.py`.
