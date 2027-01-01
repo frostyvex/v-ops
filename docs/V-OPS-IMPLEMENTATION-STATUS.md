@@ -97,6 +97,12 @@ Validado só no Chromium. Edge, Firefox, Safari e celulares reais não foram tes
 - iPhone: o Safari não aceita `share_target`. Um atalho do app Atalhos copia o PDF em Base64 e abre `?compartilhado=copiado`; um toque em "Usar o PDF copiado" lê. Colar esse texto no campo 1 também funciona. Não testado em iPhone real.
 - O Assistant (Tampermonkey) não roda no Chrome do Android: o voo criado lá segue pela conta Google e o V-Drops é feito no Firefox.
 
+## Situação do link do Offvoos (4.52.0)
+
+- O cartão "Offvoos automático" diz se o link está certo, falhando ou ausente, e qual aeroporto falha. Regra em `VOPSProgramacao.situacaoOffvoos`; só lê o que o script já guardou, sem abrir o Offvoos.
+- Falha: link recusado, script sem resposta, leitura parada há mais de 30 min entre 5h30 e 20h, ou recusa do Offvoos. À noite, ficar sem leitura é normal.
+- Com o app aberto, confere a cada 10 min e avisa o administrador na segunda falha seguida, uma vez por dia para cada motivo. Com o app fechado não há aviso.
+
 ## Versão das regras do Firebase (4.46.0)
 
 - Configurações mostra, só para administrador, se as regras publicadas são as do repositório, com botão para copiar. Ao mudar `firestore.rules`, troque a versão na primeira linha e em `match /regras/{versao}`.

@@ -401,23 +401,56 @@ body:has(#vod) #v-drops-launch{display:none!important}
     if (!u || auto.on || !b.off || (!forcar && t - auto.ts < 3 * 60000) || root.navigator.onLine === false) return Promise.resolve(false);
     auto.on = true; auto.ts = t;
     return busca(u, b).then(function (j) {
-      if (!j.ok) { auto.erro = j.err === 'link' ? 'O link não foi aceito. Confira em Configurações.' : 'Este aeroporto não está ligado no script.'; return; }
-      auto.erro = j.erro || ''; if (!j.dados) { auto.erro = auto.erro || 'O script ainda não leu nenhuma página hoje.'; return; }
+      var a = P.situacaoOffvoos([{ nome: b.nome, j: j }], Date.now()); auto.erro = a.s === 'ok' ? '' : a.t;
+      if (!j.ok || !j.dados) return;
       outros().then(function () { if (emTodos() && livre()) render(); });
     }).catch(function () { auto.erro = 'Sem resposta do script da sua conta Google.'; }).then(function () { auto.on = false; if (livre()) render(); return !auto.erro; });
   }
   function livre() { var v = doc.getElementById('vod'); return v && !st.dlg && !v.contains(doc.activeElement) && !v.querySelector('details[open]'); }
+  /* ---------- o link está certo? Confere os aeroportos do script sem abrir o Offvoos: só lê o que o script já guardou ---------- */
+  var sit = { s: '', t: '', itens: [], at: 0, on: false, seguidas: 0 }, K_SIT = 'vops_ofv_aviso';
+  function soAdm() { try { return !!root.VOPSCloud.isAdmin(); } catch (e) { return false; } }
+  function confere() {
+    var u = link(); if (sit.on) return Promise.resolve(sit);
+    if (!u) { sit.s = 'sem'; sit.itens = []; pintaSit(); return Promise.resolve(sit); }
+    if (root.navigator.onLine === false) { sit.s = 'rede'; sit.itens = []; pintaSit(); return Promise.resolve(sit); }
+    sit.on = true; sit.at = Date.now(); pintaSit();
+    return Promise.all(A.bases().filter(function (b) { return b.off; }).map(function (b) { vez[b.icao] = Date.now(); return busca(u, b).catch(function () { return null; }).then(function (j) { return { nome: b.nome, j: j }; }); })).then(function (L) {
+      sit.on = false; if (link() !== u) return confere();   /* trocou o link no meio */
+      var r = P.situacaoOffvoos(L, Date.now()); sit.s = r.s; sit.t = r.t; sit.itens = r.itens; sit.seguidas = r.s === 'ruim' ? sit.seguidas + 1 : 0;
+      pintaSit(); return sit;
+    });
+  }
+  function pintaSit() { var e = doc.getElementById('ofv-sit'); if (e) e.innerHTML = sitHTML(); }
+  function sitHTML() {
+    var q = function (h, ruim) { return '<div class="' + (ruim ? 'w' : 'sm') + '" style="margin:10px 0"><div style="width:100%">' + h + '</div></div>'; }, b = '<div style="margin-top:8px"><button onclick="VOPSDashboard.confereLink()">Conferir de novo</button></div>';
+    if (sit.on) return q('Conferindo o link…');
+    if (!link() || sit.s === 'sem') return q('<b>Sem link nesta conta.</b> A leitura automática está desligada. Cole o link abaixo para ligar.', 1);
+    if (sit.s === 'rede') return q('Sem internet para conferir o link agora.' + b);
+    if (!sit.s) return '';
+    var it = sit.itens.length ? '<ul style="margin:6px 0 0;padding-left:20px">' + sit.itens.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '';
+    return sit.s === 'ok' ? q('<b style="font-size:16px">Link certo ✓</b><br>' + esc(sit.t) + it) : q('<b>' + (sit.s === 'ruim' ? 'Offvoos automático falhando' : 'Link certo, mas com falhas') + '</b><br>' + esc(sit.t) + it + b, 1);
+  }
+  /* Com o app aberto: confere a cada 10 minutos e avisa o administrador na segunda falha seguida, uma vez por dia para cada motivo. */
+  function vigia() {
+    if (sit.on || !link() || !soAdm() || Date.now() - sit.at < 6e5) return Promise.resolve(false);
+    return confere().then(function () {
+      var c = hoje() + sit.t; if (sit.s !== 'ruim' || sit.seguidas < 2 || readJson(K_SIT, '') === c) return false;
+      try { root.localStorage.setItem(K_SIT, JSON.stringify(c)); } catch (e) {}
+      avisar('Offvoos automático falhando', sit.t); return true;
+    });
+  }
   /* Cartão de Configurações: só para o administrador. A equipe só recebe se ele ligar. */
   function cartaoAuto() {
     var adm = false; try { adm = !!root.VOPSCloud.isAdmin(); } catch (e) {} if (!adm && !link()) return '';
-    return '<div class="cd"><b>Offvoos automático</b><p class="sm" style="margin-top:6px">Um script na sua conta Google lê o Offvoos a cada 10 minutos e o V-OPS recebe sozinho. Este link é só seu: não passe para ninguém.</p><label class="sm" for="ofv-link">Link do seu script</label><input id="ofv-link" type="password" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec?k=…" value="' + esc(link()) + '"><div class="row" style="margin-top:8px"><button class="p" onclick="VOPSDashboard.salvarLink()">Salvar e testar</button><a href="https://github.com/frostyvex/v-ops/blob/site/apps-script-offvoos.gs" target="_blank" rel="noopener noreferrer">Ver o script e o passo a passo</a></div><div id="ofv-st" class="sm" role="status"></div><div id="ofv-eq">' + equipeHTML() + '</div></div>';
+    return '<div class="cd"><b>Offvoos automático</b><p class="sm" style="margin-top:6px">Um script na sua conta Google lê o Offvoos a cada 10 minutos e o V-OPS recebe sozinho. Este link é só seu: não passe para ninguém.</p><div id="ofv-sit" role="status">' + sitHTML() + '</div><label class="sm" for="ofv-link">Link do seu script</label><input id="ofv-link" type="password" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec?k=…" value="' + esc(link()) + '"><div class="row" style="margin-top:8px"><button class="p" onclick="VOPSDashboard.salvarLink()">Salvar e testar</button><a href="https://github.com/frostyvex/v-ops/blob/site/apps-script-offvoos.gs" target="_blank" rel="noopener noreferrer">Ver o script e o passo a passo</a></div><div id="ofv-st" class="sm" role="status"></div><div id="ofv-eq">' + equipeHTML() + '</div></div>';
   }
   function salvarLink() {
     var u = doc.getElementById('ofv-link').value.trim(), e = doc.getElementById('ofv-st');
     if (u && !linkOk(u)) { e.textContent = 'Esse não é o link completo. Ele termina em /exec?k= e uma chave.'; return Promise.resolve(false); }
     try { if (u) root.localStorage.setItem(K_LINK, u); else root.localStorage.setItem(K_LINK, ''); } catch (x) { e.textContent = 'Não foi possível salvar neste aparelho.'; return Promise.resolve(false); }
-    auto.erro = ''; if (!u) { e.textContent = 'Leitura automática desligada na sua conta.'; return Promise.resolve(true); }
-    e.textContent = 'Testando…'; return puxar(true).then(function (ok) { var g = P.ler(A.atual().icao, hoje()); e.textContent = ok ? 'Funcionando.' + (g ? ' ' + g.flights.length + ' voos de hoje, lidos às ' + hm(g.ts) + '.' : '') : auto.erro || 'Não deu para testar agora.'; return ok; });
+    auto.erro = ''; sit.s = ''; sit.seguidas = 0; if (!u) { e.textContent = ''; confere(); return Promise.resolve(true); }
+    e.textContent = 'Salvo.'; return confere().then(function () { puxar(true); return sit.s === 'ok'; });
   }
 
   /* ---------- ações ---------- */
@@ -482,7 +515,7 @@ body:has(#vod) #v-drops-launch{display:none!important}
       if (e.target.value === '+') { e.target.value = emTodos() ? '*' : A.atual().icao; janela('base', '<h3>Outro aeroporto</h3><label class="sm">Código ICAO</label><input id="vod-icao" maxlength="4" placeholder="SBSV"><label class="sm">Nome</label><input id="vod-nome" maxlength="40" placeholder="Salvador"><div id="vod-er" role="alert"></div><div class="row" style="margin-top:12px">' + btn('novabase', 'Adicionar', 'check', 'p') + btn('fechar', 'Cancelar', 'x') + '</div>'); return; }
       trocar(e.target.value);
     });
-    setInterval(function () { var v = doc.getElementById('vod'); if (doc.hidden || !P || !A) return; puxar(); if (!v || !livre()) return; render(); clima(); }, 60000);
+    setInterval(function () { var v = doc.getElementById('vod'); if (doc.hidden || !P || !A) return; puxar(); vigia(); if (!v || !livre()) return; render(); clima(); }, 60000);
     doc.addEventListener('visibilitychange', function () { if (!doc.hidden && P && A) puxar(); });
     setTimeout(function () { if (P && A) puxar(); }, 4000);
   }
@@ -492,5 +525,5 @@ body:has(#vod) #v-drops-launch{display:none!important}
     var d = st.dia; st.dia = hoje();
     try { return dados().mine.map(function (r) { var m = r.own.m, f = r.own.f; return { id: r.own.id, num: String(r.v.num || (/^[\w\-]{1,20}$/.test(m.atend || '') ? m.atend : '')).slice(0, 20), un: nomeDest(r.v).slice(0, 40), ac: String(r.v.prefix || '').slice(0, 20), cia: String(r.v.cia || '').slice(0, 40), etd: String(r.etd || '').slice(0, 5), sit: r.txt, ida: (f.ida || []).length, ret: (f.ret || []).length }; }); } finally { st.dia = d; }
   }
-  root.VOPSDashboard = { usoHoje: usoHoje, open: open, render: render, refresh: render, openFlight: openFlight, newFlight: newFlight, copy: copy, assumir: assumir, colar: lerProg, cartaoAuto: cartaoAuto, salvarLink: salvarLink, puxar: puxar, recebe: recebe, pintaEquipe: pintaEquipe, ligarEquipe: ligarEquipe, avisos: avisos, selecionar: function (k) { st.sel = k; render(); }, dados: function () { return dados(); }, estado: st };
+  root.VOPSDashboard = { usoHoje: usoHoje, open: open, render: render, refresh: render, openFlight: openFlight, newFlight: newFlight, copy: copy, assumir: assumir, colar: lerProg, confereLink: confere, vigia: vigia, cartaoAuto: cartaoAuto, salvarLink: salvarLink, puxar: puxar, recebe: recebe, pintaEquipe: pintaEquipe, ligarEquipe: ligarEquipe, avisos: avisos, selecionar: function (k) { st.sel = k; render(); }, dados: function () { return dados(); }, estado: st };
 })(typeof window !== 'undefined' ? window : null, typeof document !== 'undefined' ? document : null);
