@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.90.0)
+# V-OPS · Estado da implementação (4.91.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -374,3 +374,8 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Código novo que põe foco em campo do formulário deve passar por `withoutKeyboard`.
 - O painel dentro do formulário passou a se chamar V-Drops. `@name` e `@namespace` ficam iguais, para o Tampermonkey não criar segunda cópia.
 - Teste: `tests/vdrops-teclado-4_88_0.test.py` (Chromium, formulário simulado); falta o teclado real no tablet com Firefox e no celular.
+
+## 4.91.0 · Seta da Petrobras cai direto no painel (script 1.3.0)
+- Às vezes o site ignora o endereço do painel e para na página inicial dele (visto pelo Caio no tablet; não reproduzido aqui). A seta do Dashboard marca `data-abriu` na ponte; por até 60 segundos, se a página inicial aparecer, o script toca uma vez no ícone "Painel de Voos" dela. Sem a marca, não leva ninguém.
+- Tablet em pé: o site não mostra Partidas e Chegadas, e o botão Enviar não aparecia. Agora aparece também quando há cartões de voo no endereço do painel.
+- Só o núcleo mudou: quem tem o script 1.2.0 recebe sozinho ao abrir o V-OPS.
