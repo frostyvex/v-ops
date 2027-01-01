@@ -128,11 +128,29 @@
     f[id] = h; jset(K_FORA, f); confere();
     if (root.toast) root.toast(id === 'ast-falta' ? 'Escondido. Para instalar depois, vá em Configurações, Conexões.' : 'Escondido até amanhã.');
   }
+  /* Versão nova no ar: atualiza sozinho quando ninguém está usando (3 min sem mexer, ou 1 min fora da tela) e sem janela aberta.
+     Uma tentativa por versão a cada 30 min, para nunca ficar recarregando sem parar. */
+  var mexeu = Date.now(), saiu = 0, K_AUTO = 'vops_auto';
+  function ocupado() {
+    return [].some.call(DOC.querySelectorAll('#vsheet:not([hidden]),[data-fora],#v-drops-modal,#v-drops-paste-modal,.vod-ov,#vops-diag-panel,#vops-cf,#vops-mig,#vops-imp-prev,html[data-vops-gate] body'), function (e) { return e.getClientRects().length > 0; });
+  }
+  function podeJa(t) { return DOC.hidden ? saiu && t - saiu > 6e4 : t - mexeu > 18e4; }
+  function autoAtualiza() {
+    var v = pub.app, t = Date.now(), ja = {};
+    if (!v || !novo(v, String(root.VOPS_VERSAO || '')) || root.navigator.onLine === false || !podeJa(t) || ocupado()) return false;
+    try { ja = JSON.parse(root.sessionStorage.getItem(K_AUTO)) || {}; } catch (e) {}
+    if (ja.v === v && t - ja.t < 18e5) return false;
+    try { root.sessionStorage.setItem(K_AUTO, JSON.stringify({ v: v, t: t })); } catch (e) { return false; }
+    recarregar(); return true;
+  }
   function volta() { if (!DOC.hidden) publicadas().then(confere); }
   function liga() {
     publicadas().then(confere);
     setTimeout(confere, 9000);                         /* os scripts do navegador já tiveram tempo de responder */
-    setInterval(function () { if (DOC.hidden) return; volta(); tenta(function () { root.VOPSContas.confereRegras(); }); }, 30000);
+    ['pointerdown', 'keydown', 'input', 'wheel', 'touchstart'].forEach(function (n) { DOC.addEventListener(n, function () { mexeu = Date.now(); }, { capture: true, passive: true }); });
+    DOC.addEventListener('visibilitychange', function () { saiu = DOC.hidden ? Date.now() : 0; });
+    if (DOC.hidden) saiu = Date.now();
+    setInterval(function () { publicadas().then(autoAtualiza); if (DOC.hidden) return; volta(); tenta(function () { root.VOPSContas.confereRegras(); }); }, 30000);
     DOC.addEventListener('visibilitychange', volta);
   }
   if (DOC.readyState === 'complete') liga(); else root.addEventListener('load', liga);

@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.105.0)
+# V-OPS · Estado da implementação (4.106.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -303,6 +303,11 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 ## 4.93.0 · Scripts no iPhone
 - Conexões explica a instalação pelo Userscripts (extensão no Safari, página de código, ícone ao lado do endereço). Pelo ícone da tela de início, manda abrir no Safari, porque ali o iPhone não roda scripts.
 - O Userscripts roda o código com `Function()`, como a casca, e só entrega `GM.*`. Teste imitado no Chromium: `tests/scripts-iphone-4_93_0.test.py`.
+
+## 4.106.0 · Atualização sozinha
+- Ao entrar, o sw.js novo pergunta a versão a cada aba aberta do navegador; a que não responde é anterior à 4.106.0 e recarrega (`renovaAntigas`). Aparelho em que só há aba velha aberta muda quando o navegador conferir o sw.js (ao abrir o V-OPS, ou em até cerca de um dia).
+- Daí em diante a página se atualiza sozinha (`autoAtualiza`, vops-pendencias.js): versão nova publicada, sem uso por 3 min ou 1 min fora da tela, sem janela aberta; volta para a mesma tela.
+- Recarregar não sai da conta nem mexe na fila de envio. Teste: `tests/atualiza-sozinho-4_106_0.test.py`.
 
 ## 4.105.0 · Menos leituras e gravações no Firebase
 - Voos: o aparelho guarda até quando já viu (`loc6u_{uid}_v`) e escuta só `upd >` esse momento menos 2 h. Lê todos na primeira vez, uma vez por semana e quando falta algum que já tinha vindo. Antes, cada abertura depois de 30 min parado lia todos os voos. `listVoos` tem de usar a mesma consulta da escuta: assim a conferência não gasta leitura. Na consulta parcial, `removed` não é exclusão.

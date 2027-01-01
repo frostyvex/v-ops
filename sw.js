@@ -1,8 +1,8 @@
-/* V-OPS 4.105.0 · Service worker de produção.
+/* V-OPS 4.106.0 · Service worker de produção.
    Service worker: deixa o painel funcionar sem internet.
    Estratégia: tenta a internet primeiro (pega a versão nova); se estiver offline, usa a cópia guardada.
    Para forçar atualização em todos os aparelhos, troque o número SÓ em versao.js (único lugar da versão). */
-importScripts('versao.js?v=4.105.0');
+importScripts('versao.js?v=4.106.0');
 const VERSAO = 'v-ops-' + self.VOPS_VERSAO;
 const CACHE = 'vops-prod-' + VERSAO; // Cache da aplicação operacional (isolado do Beta)
 const ARQUIVOS = ['./', './index.html', './versao.js', './preposto.js', './vops-empresas.js', './vops-diagnostics.js', './v-drops.js', './desembarque-imagem.js', './planilha-operacional.js', './vops-programacao.js', './vops-aero.js', './vops-tempo.js', './vops-texto.js', './vops-cadastro.js', './vops-dashboard.js', './vops-uso.js', './vops-perfil.js', './vops-contas.js', './vops-instalar.js', './vops-pendencias.js', './vops-avisos.js', './vops-cloud.js', './firebase-config.js', './manifest.webmanifest', './manifest-pc.webmanifest', './assistant/vops-assistant.user.js', './splash-poster.jpg', './splash-bg.jpg', './apple-touch-icon-v2.png', './favicon-64-v2.png', './icon-192-v2.png', './icon-512-v2.png', './icon-maskable-192-v2.png', './icon-maskable-512-v2.png', './vendor/pdfjs/pdf.min.mjs', './vendor/pdfjs/pdf.worker.min.mjs'];
@@ -16,7 +16,19 @@ self.addEventListener('activate', e => {
       .then(ks => Promise.all(ks.filter(k => k.startsWith('vops-prod-') && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
+  renovaAntigas();   /* fora do waitUntil: enquanto a ativação não termina, as páginas ficam esperando */
 });
+/* Aba aberta numa versão velha continua rodando o código velho até recarregar. Da 4.106.0 em diante a página responde
+   e se atualiza sozinha na hora certa (vops-pendencias.js). Quem não responde é mais antiga: recarrega aqui.
+   Recarregar não mexe no que está salvo nem na fila de envio, que ficam no localStorage. */
+async function renovaAntigas() {
+  const L = await self.clients.matchAll({ type: 'window' });
+  await Promise.all(L.map(c => new Promise(fim => {
+    const k = new MessageChannel(), t = setTimeout(async () => { try { await c.navigate(c.url); } catch (x) {} fim(); }, 8000);
+    k.port1.onmessage = () => { clearTimeout(t); fim(); };
+    c.postMessage({ vopsVersao: 1 }, [k.port2]);
+  })));
+}
 /* PDF vindo do menu Compartilhar do celular (share_target do manifest). Fica só neste aparelho, numa caixa à parte,
    até o index.html abrir o Novo voo; lá ele é lido e apagado na hora. Nada vai para a internet. */
 const CAIXA = 'vops-compartilhado';
