@@ -63,7 +63,7 @@ assert(assistant.includes('detectModecTarget() || await waitForModecForm()'), 'A
 assert.strictEqual(detect(form('TT-Jacarepagu-MV24', '8C866DEF-12FF-47F3-B4B2-46B587C1F789')), null);
 assert.strictEqual(detect(page('TT-Jacarepagu-MV23') + '?ListId=%7B8C866DEF-12FF-47F3-B4B2-46B587C1F789%7D'), null);
 
-assert(assistant.includes("const VERSION = '0.3.13'"));
+assert(assistant.includes("const VERSION = '0.3.14'"));
 assert(assistant.includes("String(payload.target?.unit || '').trim().toUpperCase() === activeModecTarget.unit"));
 assert(assistant.includes("String(payload.fields?.unidade || '').trim().toUpperCase() !== String(payload.target?.unit || '').trim().toUpperCase()"), 'package unit must agree with the actual flight field');
 assert(assistant.includes("target:{company:'MODEC',unit:String(payload.target.unit).trim().toUpperCase(),listId:normalizeListId(expectedTarget.listId)}"));

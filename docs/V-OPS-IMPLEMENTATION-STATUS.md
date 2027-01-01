@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.67.0)
+# V-OPS · Estado da implementação (4.68.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -202,7 +202,7 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Monitor: contagens por aparelho e dia dentro de `telas` em `/uso` (chaves `s…`), sem regra nova do Firestore. Em Contas, Uso: soma e média por iPhone, Android e computador; período de 30 dias, que é o tempo que os resumos ficam guardados. Não guarda texto, nome nem voo.
 - Testes: `tests/sync-4_58_0.test.js` e `tests/sync-4_58_0.test.py`. Só Chromium; iPhone e Android reais dependem de teste manual.
 
-## Emojis do texto de desembarque (4.67.0)
+## Emojis do texto de desembarque (4.68.0)
 
 - `vops-texto.js`: cada pessoa escolhe os emojis de carro, passageiro, destino e finalizado em Configurações, Você, ou em "Trocar emojis" no próprio texto. Só muda o texto; a imagem não usa emojis.
 - Fica em `vops_texto` e na conta, em `/users/{uid}/meta/ajustes` (`texto`, com a hora em `em`): vale a escolha mais nova. Não muda `firestore.rules`.
@@ -256,3 +256,10 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Texto que diz que não houve logística muda a resposta do desembarque MODEC para Não, com Desfazer. No modo livre, gera a arte do Não direto.
 - Texto de retorno ao hotel é lido, mas não gera a arte, que fala em pouso.
 - GIG, SDU, NR e Novo Rio viram o nome do cadastro (`rpDest`). Outros destinos ficam como foram escritos.
+
+## Ver a imagem do desembarque no V-Drops e no formulário (4.67.0 · V-Drops 0.1.13 · Assistant 0.3.14)
+- O V-Drops mostra a imagem do voo num bloco que recolhe, com hora de envio, prazo e toque para ampliar. Ao abrir, ele pergunta ao Assistant (`vops-assistant-get-image`) e mostra a imagem que está mesmo guardada, só se for do voo aberto.
+- No formulário, o painel do Assistant mostra a imagem que está esperando e, depois de anexar, lê de volta o arquivo do campo de anexos e mostra esse arquivo. Desenha em canvas, sem depender de endereço de imagem.
+- Depois de anexar, a imagem continua sendo apagada do Assistant; fica só o voo e a hora (`vops-assistant-live-image-done-v1`, vale 12 horas) para o V-Drops dizer que já foi anexada.
+- Anexada não quer dizer salva: quem salva é a pessoa.
+- Teste: `tests/vdrops-ver-imagem-4_67_0.test.py` (app e formulário falsos, sem rede).

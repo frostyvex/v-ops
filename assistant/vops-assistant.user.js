@@ -3,7 +3,7 @@
 // @namespace    https://frostyvex.github.io/vops-assistant
 // @updateURL    https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js
 // @downloadURL  https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js
-// @version      0.3.13
+// @version      0.3.14
 // @description  V-OPS Assistant MODEC: preenchimento assistido e anexo; nunca salva o formulário.
 // @match        https://frostyvex.github.io/v-ops/*
 // @match        https://modec.sharepoint.com/*
@@ -21,10 +21,11 @@
 (async function () {
   'use strict';
 
-  const VERSION = '0.3.13';
+  const VERSION = '0.3.14';
   const STORE_KEY = 'vops-assistant-demo-payload-v1';
   const LIVE_STORE_KEY = 'vops-assistant-live-payload-v1';
   const IMAGE_STORE_KEY = 'vops-assistant-live-image-v1';
+  const IMAGE_DONE_KEY = 'vops-assistant-live-image-done-v1';
   const BETA_PAGE = false;
   const VOPS_PAGE = location.hostname === 'frostyvex.github.io' && (document.querySelector('script[src*=\"v-drops.js\"]') !== null || (document.title.includes('V-OPS') && document.querySelector('link[rel=\"manifest\"]') !== null) || /^\/v-ops(?:\/|$)/i.test(location.pathname));
   const SHAREPOINT_HOST = location.hostname === 'modec.sharepoint.com';
@@ -383,8 +384,26 @@
         return;
       }
       const safe = {schema:'vops-assistant-image/1',mode:'IMAGE',createdAt:Date.now(),expiresAt:Math.min(Number(payload.expiresAt)||Date.now()+MAX_AGE_MS,Date.now()+MAX_AGE_MS),fileName:String(payload.fileName||'relatorio-desembarque.png').replace(/[^a-zA-Z0-9._-]/g,'_'),dataUrl,meta:payload.meta||{}};
-      try { await gmSet(IMAGE_STORE_KEY,safe); diagnostic('SUCCESS','ANEXO V-DROPS','Imagem armazenada temporariamente no gerenciador.',{fileName:safe.fileName,sizeKB:Math.round(dataUrl.length*0.75/1024),ttlMinutes:15}); emit('vops-assistant-image-saved',{ok:true,fileName:safe.fileName,expiresAt:safe.expiresAt}); }
+      try { await gmSet(IMAGE_STORE_KEY,safe); await gmDelete(IMAGE_DONE_KEY); diagnostic('SUCCESS','ANEXO V-DROPS','Imagem armazenada temporariamente no gerenciador.',{fileName:safe.fileName,sizeKB:Math.round(dataUrl.length*0.75/1024),ttlMinutes:15}); emit('vops-assistant-image-saved',{ok:true,fileName:safe.fileName,expiresAt:safe.expiresAt}); }
       catch(error){diagnostic('ERROR','ANEXO V-DROPS','Falha ao armazenar imagem.',{error:errorText(error)});emit('vops-assistant-image-saved',{ok:false,error:errorText(error)});}
+    });
+
+    // Devolve ao V-OPS a imagem que está mesmo guardada, só para o voo que perguntou, para a pessoa conferir.
+    listen('vops-assistant-get-image', async event => {
+      const atendimentoId = String(parseDetail(event).atendimentoId || '');
+      try {
+        const image = await gmGet(IMAGE_STORE_KEY, null);
+        if (atendimentoId && image && image.schema === 'vops-assistant-image/1' && Number(image.expiresAt) > Date.now() && String(image.meta?.atendimentoId || '') === atendimentoId) {
+          emit('vops-assistant-image-current', { ok: true, atendimentoId, dataUrl: image.dataUrl, createdAt: image.createdAt, expiresAt: image.expiresAt });
+          return;
+        }
+        const done = await gmGet(IMAGE_DONE_KEY, null);
+        const attached = !!done && String(done.atendimentoId || '') === atendimentoId && Date.now() - Number(done.at) < 12 * 60 * 60 * 1000;
+        emit('vops-assistant-image-current', { ok: false, atendimentoId, attachedAt: attached ? Number(done.at) : 0 });
+      } catch (error) {
+        diagnostic('WARN', 'ANEXO V-DROPS', 'Não foi possível ler a imagem guardada.', { error: errorText(error) });
+        emit('vops-assistant-image-current', { ok: false, atendimentoId });
+      }
     });
 
     listen('vops-assistant-clear-demo', async () => {
@@ -509,9 +528,11 @@
       .muted{color:#d1c6e1;font-size:11px;margin:8px 0}.rows{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.item{background:#342747;border:1px solid #514064;border-radius:8px;padding:7px;min-width:0}.k{color:#c0afd9;font-size:10px}.v{font-weight:700;overflow-wrap:anywhere;font-size:12px;margin-top:2px}
       .result{margin-top:10px;background:#173b32;color:#c7f6e8;border-radius:8px;padding:8px;font-size:11px}.actions{display:flex;gap:8px;margin-top:10px}.btn{border:0;border-radius:9px;padding:10px 12px;min-height:44px;font-weight:800;cursor:pointer;font-size:14px}.btn:disabled{opacity:.55;cursor:wait}.fill{background:#65DCC0;color:#211A2E;width:100%}.attach{background:#a78bfa;color:#211A2E;width:100%}.secondary{background:#493c59;color:#fff;width:100%}.hint{font-size:10px;color:#cfc4dc;line-height:1.45;margin-top:7px}.clear{background:#A78BFA;color:#211A2E}.close{background:#493c59;color:#fff}.fill-result{margin-top:8px;background:#30233e;border:1px solid #514064;border-radius:8px;padding:8px;color:#e8def6;font-size:13px;line-height:1.45}.preflight{margin-top:8px;border:1px solid #514064;border-radius:8px;padding:9px;font-size:13px;line-height:1.5;white-space:pre-line;color:#e8def6;background:#241c30}.preflight-ready{border-color:#65DCC0;background:#173b32;color:#c7f6e8}.preflight-blocked{border-color:#d9a441;background:#3b2d18;color:#ffe3a8}.empty{padding:14px;color:#e1d9ec}.hidden{display:none!important}.reopen-wrap{display:flex;justify-content:flex-end}.reopen{background:#5426A8;color:#fff;border:1px solid #A78BFA;border-radius:10px;padding:11px 15px;font-weight:800;font-size:12px;box-shadow:0 8px 24px #0005;cursor:pointer;min-width:104px;min-height:42px}.reopen:focus-visible{outline:3px solid #65DCC0;outline-offset:2px}
       .diag{margin-top:10px;border:1px solid #514064;border-radius:9px;background:#191322;padding:8px}.diag-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:11px}.diag-count{color:#c0afd9;font-weight:500}.diag-log{margin:7px 0 0;max-height:135px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:10px/1.45 ui-monospace,Consolas,monospace;color:#ddd2eb}.diag-actions{display:flex;gap:6px;margin-top:7px}.diag-actions .btn{flex:1;font-size:10px;padding:7px 5px}
+      .shot{display:flex;gap:10px;align-items:center;margin-top:10px;background:#30233e;border:1px solid #514064;border-radius:9px;padding:8px;font-size:13px;line-height:1.45;color:#e8def6}.shot.ok{border-color:#65DCC0}.shot-open{flex:0 0 42%;padding:0;border:0;border-radius:7px;background:#F2F4F7;overflow:hidden;cursor:zoom-in;line-height:0}.shot-open canvas{display:block;width:100%;height:auto;max-height:200px;object-fit:contain}.shot-text{min-width:0;overflow-wrap:anywhere}
+      .zoom{position:fixed;inset:0;z-index:2;background:#090611f2;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px}.zoom-bar{flex:none;display:flex;gap:10px}.zoom-box{min-height:0;max-width:100%;overflow:auto;background:#F2F4F7;border-radius:9px;line-height:0}.zoom canvas{display:block;max-width:100%;max-height:calc(100vh - 90px);max-height:calc(100dvh - 90px);cursor:zoom-in}.zoom.real canvas{max-width:none;max-height:none;cursor:zoom-out}
     </style>
     <div class="panel" role="status" aria-live="polite">
-      <div class="head"><span class="brand">V-OPS Assistant</span><span class="beta">V-OPS 0.3.13 · PRODUÇÃO</span></div>
+      <div class="head"><span class="brand">V-OPS Assistant</span><span class="beta">V-OPS 0.3.14 · PRODUÇÃO</span></div>
       <div class="body" id="content"><div class="empty">Verificando se há um pacote aguardando…</div></div>
       <div class="foot hidden" id="foot"></div>
     </div>
@@ -1111,6 +1132,96 @@
   // Texto do campo Desembarque depois do anexo: no voo transferido, mantém o do retorno ao hotel.
   let textAfterAttach = 'Anexado, demais informações no print';
 
+  const clock = ts => new Date(ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+  // Mostra a imagem no painel. Desenha em canvas porque a página do Teams pode bloquear imagem por endereço.
+  async function showShot(file, text, done) {
+    const box = root.getElementById('shot');
+    if (!box) return;
+    const canvas = await imageFileToCanvas(file);
+    box.textContent = '';
+    box.className = `shot${done ? ' ok' : ''}`;
+    const open = document.createElement('button');
+    open.type = 'button'; open.className = 'shot-open'; open.setAttribute('aria-label', 'Ampliar a imagem');
+    open.appendChild(canvas);
+    open.addEventListener('click', () => openZoom(canvas));
+    const label = document.createElement('div');
+    label.className = 'shot-text';
+    label.textContent = `${text} Toque na imagem para ampliar.`;
+    box.append(open, label);
+  }
+
+  function showShotText(text) {
+    const box = root.getElementById('shot');
+    if (!box) return;
+    box.className = 'shot';
+    box.textContent = text;
+  }
+
+  function openZoom(source) {
+    const layer = document.createElement('div');
+    layer.className = 'zoom';
+    layer.setAttribute('role', 'dialog');
+    layer.setAttribute('aria-label', 'Imagem ampliada');
+    layer.innerHTML = '<div class="zoom-bar"><button class="btn close" type="button" id="zoom-size">Tamanho real</button><button class="btn clear" type="button" id="zoom-close">Fechar</button></div><div class="zoom-box"></div>';
+    const copy = document.createElement('canvas');
+    copy.width = source.width; copy.height = source.height;
+    copy.getContext('2d').drawImage(source, 0, 0);
+    layer.querySelector('.zoom-box').appendChild(copy);
+    const size = layer.querySelector('#zoom-size');
+    const toggle = () => { size.textContent = layer.classList.toggle('real') ? 'Caber na tela' : 'Tamanho real'; };
+    size.addEventListener('click', toggle);
+    copy.addEventListener('click', toggle);
+    layer.querySelector('#zoom-close').addEventListener('click', () => layer.remove());
+    layer.addEventListener('click', event => { if (event.target === layer) layer.remove(); });
+    root.appendChild(layer);
+    layer.querySelector('#zoom-close').focus();
+  }
+
+  // Imagem guardada do V-Drops, já conferida: mesmo atendimento, mesma unidade e dentro do prazo.
+  async function receivedImage(payload) {
+    const image = await gmGet(IMAGE_STORE_KEY, null);
+    if (!image || image.schema !== 'vops-assistant-image/1') throw new Error('Nenhuma imagem válida do V-Drops foi encontrada. Gere e envie novamente pelo V-OPS.');
+    if (!Number.isFinite(Number(image.expiresAt)) || Number(image.expiresAt) <= Date.now()) {
+      await gmDelete(IMAGE_STORE_KEY);
+      throw new Error('A imagem do V-Drops expirou. Gere e envie novamente pelo V-OPS.');
+    }
+    const imageAttendance = String(image.meta?.atendimentoId || '');
+    const packageAttendance = String(payload.meta?.atendimentoId || '');
+    if (!imageAttendance || !packageAttendance || imageAttendance !== packageAttendance) throw new Error('Não foi possível confirmar que a imagem pertence a este atendimento. Volte ao V-OPS e envie a imagem do atendimento atual.');
+    const imageUnit = String(image.meta?.unit || '').trim().toUpperCase();
+    const targetUnit = String(payload.target?.unit || '').trim().toUpperCase();
+    const fieldUnit = String(payload.fields?.unidade || '').trim().toUpperCase();
+    if (!imageUnit || !targetUnit || !fieldUnit || imageUnit !== targetUnit || imageUnit !== fieldUnit) throw new Error('Não foi possível confirmar que a imagem pertence a esta unidade. Volte ao V-OPS e envie a imagem do atendimento atual.');
+    const comma = image.dataUrl.indexOf(',');
+    const binary = atob(image.dataUrl.slice(comma+1));
+    const bytes = new Uint8Array(binary.length); for(let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
+    const file = new File([bytes], image.fileName || downloadFileName(payload.fields?.atendimento), {type:'image/png',lastModified:Date.now()});
+    return { file, createdAt: Number(image.createdAt) || 0, key: `${imageAttendance}|${image.createdAt}` };
+  }
+
+  let shownImage = '';
+  let attachedNow = false;
+
+  // Roda também ao voltar para a aba: a imagem pode ter sido enviada depois dos dados.
+  async function refreshReceivedImage(payload) {
+    if (!payload || payload.meta?.disembarkKind === 'nao' || !root.getElementById('shot')) return;
+    try {
+      const image = await gmGet(IMAGE_STORE_KEY, null);
+      if (!image) {
+        if (!attachedNow) { shownImage = ''; showShotText('Nenhuma imagem do V-Drops esperando. Envie pelo V-OPS ou escolha um print do aparelho.'); }
+        return;
+      }
+      const received = await receivedImage(payload);
+      if (received.key === shownImage) return;
+      await showShot(received.file, `Imagem recebida do V-Drops às ${clock(received.createdAt)}. Ainda não foi anexada.`, false);
+      shownImage = received.key;
+      attachedNow = false;
+    } catch (error) {
+      if (!attachedNow) { shownImage = ''; showShotText(errorText(error)); }
+    }
+  }
+
   async function attachImageFile(file, downloadIfUnavailable = false) {
     diagnostic('INFO', 'ANEXO', 'Iniciando transferência do arquivo para Attachments.', {
       fileName: file?.name || 'sem nome', type: file?.type || 'desconhecido',
@@ -1143,6 +1254,15 @@
     diagnostic('SUCCESS', 'ANEXO', 'Arquivo confirmado no controle Attachments.', {
       fileName: file.name, sizeKB: Math.round(file.size / 1024)
     });
+    // Lê de volta o arquivo que ficou no formulário: o que aparece no painel é o que foi anexado de verdade.
+    try {
+      const inForm = Array.from(input.files).find(f => f.name === file.name);
+      attachedNow = true;
+      await showShot(inForm, `✓ Esta é a imagem que entrou no formulário às ${clock(Date.now())}.`, true);
+    } catch (error) {
+      diagnostic('WARN', 'ANEXO', 'Não foi possível mostrar a imagem anexada.', { error: errorText(error) });
+      showShotText('A imagem foi anexada, mas não consegui mostrá-la aqui. Abra o anexo no formulário para conferir.');
+    }
     const visibleOnForm = (document.body.innerText || '').includes(file.name);
     const desembarqueControl = getLabelledControl('Desembarque');
     if (desembarqueControl && isWritableTextControl(desembarqueControl)) {
@@ -1637,8 +1757,9 @@
 
     // Voltar à aba com o mesmo pacote não redesenha o painel: preserva resultados e print em andamento.
     const packageKey = payload ? [payload.mode, payload.createdAt, payload.meta?.atendimentoId || ''].join('|') : 'none';
-    if (packageKey === renderedPackage) return;
+    if (packageKey === renderedPackage) { await refreshReceivedImage(payload); return; }
     renderedPackage = packageKey;
+    shownImage = ''; attachedNow = false;
     const isLive = !!payload && payload.mode === 'LIVE';
     const kind = payload?.meta?.disembarkKind || '';
     const noImage = kind === 'nao';
@@ -1695,8 +1816,9 @@
       <div class="preflight" id="preflight-result">A conferência verifica os 19 campos obrigatórios, mensagens de validação e a consistência do anexo de desembarque. Não salva o formulário.</div>
       ${noImage ? '<div class="fill-result">Voo sem desembarque MODEC: não precisa anexar imagem.</div>' : ''}
       <div class="${noImage ? 'hidden' : ''}">
-      <div class="actions"><button class="btn attach" id="pick-image" ${match ? '' : 'disabled'}>Selecionar print do aparelho/computador e recortar</button></div>
-      <div class="actions"><button class="btn secondary" id="attach-vdrops-image" ${match ? '' : 'disabled'}>Anexar imagem recebida do V-Drops</button></div>
+      <div class="shot" id="shot">Conferindo se há imagem do V-Drops…</div>
+      <div class="actions"><button class="btn attach" id="attach-vdrops-image" ${match ? '' : 'disabled'}>Anexar imagem recebida do V-Drops</button></div>
+      <div class="actions"><button class="btn secondary" id="pick-image" ${match ? '' : 'disabled'}>Selecionar print do aparelho/computador e recortar</button></div>
       ${captureAction}
       <div class="hint">${captureHint} O arquivo é encaminhado ao controle Attachments desta lista; o item continua sem ser salvo.</div>
       <div class="actions"><button class="btn secondary hidden" id="retry-attach">Tentar anexar print preparado</button></div>
@@ -1778,25 +1900,10 @@
     if (vDropsImageButton) vDropsImageButton.addEventListener('click', async () => {
       vDropsImageButton.disabled = true; vDropsImageButton.textContent = 'Preparando anexo…';
       try {
-        const image = await gmGet(IMAGE_STORE_KEY, null);
-        if (!image || image.schema !== 'vops-assistant-image/1') throw new Error('Nenhuma imagem válida do V-Drops foi encontrada. Gere e envie novamente pelo V-OPS.');
-        if (!Number.isFinite(Number(image.expiresAt)) || Number(image.expiresAt) <= Date.now()) {
-          await gmDelete(IMAGE_STORE_KEY);
-          throw new Error('A imagem do V-Drops expirou. Gere e envie novamente pelo V-OPS.');
-        }
-        const imageAttendance = String(image.meta?.atendimentoId || '');
-        const packageAttendance = String(payload.meta?.atendimentoId || '');
-        if (!imageAttendance || !packageAttendance || imageAttendance !== packageAttendance) throw new Error('Não foi possível confirmar que a imagem pertence a este atendimento. Volte ao V-OPS e envie a imagem do atendimento atual.');
-        const imageUnit = String(image.meta?.unit || '').trim().toUpperCase();
-        const targetUnit = String(payload.target?.unit || '').trim().toUpperCase();
-        const fieldUnit = String(payload.fields?.unidade || '').trim().toUpperCase();
-        if (!imageUnit || !targetUnit || !fieldUnit || imageUnit !== targetUnit || imageUnit !== fieldUnit) throw new Error('Não foi possível confirmar que a imagem pertence a esta unidade. Volte ao V-OPS e envie a imagem do atendimento atual.');
-        const comma = image.dataUrl.indexOf(',');
-        const binary = atob(image.dataUrl.slice(comma+1));
-        const bytes = new Uint8Array(binary.length); for(let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
-        const file = new File([bytes], image.fileName || downloadFileName(payload.fields?.atendimento), {type:'image/png',lastModified:Date.now()});
+        const { file } = await receivedImage(payload);
         const result = await attachImageFile(file, false);
         await gmDelete(IMAGE_STORE_KEY);
+        await gmSet(IMAGE_DONE_KEY, { atendimentoId: String(payload.meta?.atendimentoId || ''), at: Date.now() });
         attachOutput.textContent = `Imagem do V-Drops encaminhada ao formulário do Teams: ${result.name} (${Math.max(1,Math.round(result.size/1024))} KB). Confira se o arquivo aparece em Attachments. O item ainda não foi salvo.`;
         diagnostic('SUCCESS','ANEXO V-DROPS','Imagem transferida do V-OPS e anexada ao controle do formulário do Teams.',{fileName:result.name,sizeKB:Math.round(result.size/1024)});
       } catch(error) {
@@ -1829,6 +1936,8 @@
         }
       });
     }
+
+    refreshReceivedImage(payload);
 
     root.getElementById('clear').addEventListener('click', async () => {
       diagnostic('INFO', 'PACOTE', 'Usuário solicitou limpeza do pacote recebido.');
