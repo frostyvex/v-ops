@@ -5,7 +5,7 @@
 importScripts('versao.js?v=4.87.0');
 const VERSAO = 'v-ops-' + self.VOPS_VERSAO;
 const CACHE = 'vops-prod-' + VERSAO; // Cache da aplicação operacional (isolado do Beta)
-const ARQUIVOS = ['./', './index.html', './versao.js', './preposto.js', './vops-empresas.js', './vops-diagnostics.js', './v-drops.js', './desembarque-imagem.js', './planilha-operacional.js', './vops-programacao.js', './vops-aero.js', './vops-tempo.js', './vops-texto.js', './vops-cadastro.js', './vops-dashboard.js', './vops-uso.js', './vops-perfil.js', './vops-contas.js', './vops-pendencias.js', './vops-cloud.js', './firebase-config.js', './manifest.webmanifest', './manifest-pc.webmanifest', './assistant/vops-assistant.user.js', './splash-poster.jpg', './splash-bg.jpg', './apple-touch-icon-v2.png', './favicon-64-v2.png', './icon-192-v2.png', './icon-512-v2.png', './icon-maskable-192-v2.png', './icon-maskable-512-v2.png', './vendor/pdfjs/pdf.min.mjs', './vendor/pdfjs/pdf.worker.min.mjs'];
+const ARQUIVOS = ['./', './index.html', './versao.js', './preposto.js', './vops-empresas.js', './vops-diagnostics.js', './v-drops.js', './desembarque-imagem.js', './planilha-operacional.js', './vops-programacao.js', './vops-aero.js', './vops-tempo.js', './vops-texto.js', './vops-cadastro.js', './vops-dashboard.js', './vops-uso.js', './vops-perfil.js', './vops-contas.js', './vops-pendencias.js', './vops-avisos.js', './vops-cloud.js', './firebase-config.js', './manifest.webmanifest', './manifest-pc.webmanifest', './assistant/vops-assistant.user.js', './splash-poster.jpg', './splash-bg.jpg', './apple-touch-icon-v2.png', './favicon-64-v2.png', './icon-192-v2.png', './icon-512-v2.png', './icon-maskable-192-v2.png', './icon-maskable-512-v2.png', './vendor/pdfjs/pdf.min.mjs', './vendor/pdfjs/pdf.worker.min.mjs'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS.map(a => new Request(a, { cache: 'no-cache' })))).then(() => self.skipWaiting()));
@@ -32,6 +32,22 @@ async function recebePdf(r) {
   } catch (x) {}
   return Response.redirect(new URL(volta, self.registration.scope).href, 303);
 }
+/* Aviso mandado pelo script do Google com o V-OPS fechado. O navegador exige mostrar algo a cada envio, mesmo se o texto não vier. */
+self.addEventListener('push', e => {
+  let m = {}; try { m = e.data.json() || {}; } catch (x) {}
+  e.waitUntil(self.registration.showNotification(String(m.h || 'Há um aviso no V-OPS'), {
+    body: String(m.x || (m.h ? '' : 'Toque para ver.')), tag: String(m.i || 'vops'), icon: 'icon-192-v2.png', badge: 'favicon-64-v2.png', lang: 'pt-BR', data: { v: m.v || '', a: m.a || '' }
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const d = e.notification.data || {}, v = /^[0-9A-Za-z][\w-]{0,79}$/.test(d.v || '') ? d.v : '';
+  e.waitUntil(self.clients.matchAll({ type: 'window' }).then(L => {
+    const c = L.filter(x => x.url.split(/[?#]/)[0].replace(/index\.html$/, '') === self.registration.scope)[0];
+    if (c) { if (v) c.postMessage({ vopsAviso: v, aba: d.a }); return c.focus(); }
+    return self.clients.openWindow('./' + (v ? '?aviso=' + encodeURIComponent(v) + '&aba=' + (d.a === 'md' ? 'md' : 'st') : ''));
+  }));
+});
 self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method === 'POST' && r.url === new URL('./compartilhar', self.registration.scope).href) { e.respondWith(recebePdf(r)); return; }

@@ -29,6 +29,7 @@
     if (e.nuvem) add('nuvem', 'Seus dados não estão subindo para a nuvem', 'Continuam salvos neste aparelho. ' + e.nuvem, 'Abrir a conta', '#vops-cfg');
     if (e.chave) add('chave', 'Senha da planilha da equipe incorreta', 'O cadastro da equipe não está atualizando neste aparelho.', 'Trocar a senha', '#sy');
     if (e.adm && e.regras) add('regras-' + e.regras, 'Falta publicar as regras do Firebase', 'A ' + e.regras + ' ainda não está no ar.', 'Ver como publicar', '#vops-regras-cfg');
+    if (e.adm && e.avisos) add('avisos-' + e.avisos, 'Falta atualizar o script do Google', e.avisos === 'instalar' ? 'O script novo está lá, mas falta executar a função "instalar".' : 'Sem a versão nova, os avisos não chegam com o V-OPS fechado.', 'Ver como fazer', '#ofv-sit');
     if (e.adm && e.offvoos) add('offvoos', 'Offvoos automático falhando', e.offvoos, 'Conferir o link', '#ofv-sit');
     return L;
   }
@@ -71,7 +72,7 @@
       vdrops: tenta(function () { return root.VOPSEmpresas.usaVDrops(); }) !== false,
       nuvem: errNuvem && Date.now() - errNuvem > 6e4 ? String(s.msg || 'Falha na sincronização.') : '',
       chave: tenta(function () { return /incorreta/.test(syncTxt); }) === true, /* eslint-disable-line no-undef */
-      adm: adm, regras: adm && tenta(function () { return root.VOPSContas.regrasVelhas(); }), offvoos: adm && tenta(function () { return root.VOPSDashboard.offvoosRuim(); })
+      adm: adm, regras: adm && tenta(function () { return root.VOPSContas.regrasVelhas(); }), avisos: adm && tenta(function () { return root.VOPSAvisos.scriptVelho(); }), offvoos: adm && tenta(function () { return root.VOPSDashboard.offvoosRuim(); })
     };
   }
   /* Recalcula; se mudou, atualiza o número do sininho e avisa uma vez por dia o que é novo. */
