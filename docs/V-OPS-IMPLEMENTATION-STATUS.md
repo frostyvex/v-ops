@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.78.0)
+# V-OPS · Estado da implementação (4.79.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -119,7 +119,7 @@ Validado só no Chromium. Edge, Firefox, Safari e celulares reais não foram tes
 - `vops-perfil.js`: cartão de perfil (capa, foto, nome, e-mail, cargo, voos de hoje). Usado em "Sua conta" e no perfil que o administrador abre tocando no nome, no menu lateral ou em Contas.
 - O nome no topo e em Contas é o de preposto. Cada conta grava o próprio em `/contas/{uid}.nome`; quem ainda não abriu a 4.74.0 segue com o nome do e-mail. Nome só sugerido (conta nova num aparelho usado) não sobe: `VOPSPreposto.daConta()`.
 - `/perfis/{uid}`: foto (JPEG 256 x 256), capa (JPEG 900 x 260 ou o nome de um desenho de `CAPAS`), cargo e endereço da foto do e-mail. Cada conta grava só o próprio; administradores leem. Exige as regras 4.74.0; sem elas o resto funciona e a troca de imagem avisa.
-- Antes de salvar (4.78.0), a pessoa ajusta a imagem: arrastar, zoom pela barra, roda do mouse ou dois dedos (`ajusta`). A capa tem sempre a proporção 900 x 260, então o que ela vê no ajuste é o que aparece em qualquer aparelho.
+- Antes de salvar (4.79.0), a pessoa ajusta a imagem: arrastar, zoom pela barra, roda do mouse ou dois dedos (`ajusta`). A capa tem sempre a proporção 900 x 260, então o que ela vê no ajuste é o que aparece em qualquer aparelho.
 - Imagem de outra conta só entra na tela por `fotoOk`, `googleOk` e `capa`.
 - No perfil, cada etiqueta abre a janela que já existia e volta ao perfil. Conta bloqueada tem "Pagou, e liberar o acesso". Testes: `perfil-4_74_0` (js e py) e `regras-4_74_0.emulador.js`.
 
