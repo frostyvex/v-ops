@@ -52,6 +52,7 @@ try:
     ok('cargo e foto do e-mail sobem',pg.evaluate("B.perfis.chefe&&B.perfis.chefe.cargo==='Preposto'&&/googleusercontent/.test(B.perfis.chefe.google)&&B.perfis.chefe.foto===''"),pg.evaluate("JSON.stringify(B.perfis.chefe)"))
     pg.locator('#vops-user button').click(); m=pg.locator('#pf-meu')
     ok('cartão tem nome, cargo, empresa e e-mail',all(x in m.inner_text() for x in ['Geralt de Rívia','Preposto','Locatrans','MODEC','frostyvex@']),m.inner_text())
+    ok('administrador tem badge e assinatura',m.locator('.pf-adm').count()==1 and 'Desenvolvido pela @frostyvex' in m.inner_text())
     troca(pg); ok('foto salva pequena e quadrada',pg.evaluate("VOPSPerfil.fotoOk(B.perfis.chefe.foto)!==''&&B.perfis.chefe.foto.length<60000") and pg.evaluate("new Promise(r=>{const i=new Image();i.onload=()=>r(i.width+'x'+i.height);i.src=B.perfis.chefe.foto})")=='256x256')
     ok('foto nova aparece no topo',pg.locator('#vops-user img[src^="data:image/jpeg"]').count()==1); foto(pg,'1-sua-conta')
     # ajuste: imagem com a metade esquerda vermelha e a direita azul, e uma faixa verde no alto
@@ -80,6 +81,7 @@ try:
     pg.locator('#vsn-contas .ct-mini',has_text='Ekko').click() if pg.locator('#vsn-contas .ct-mini',has_text='Ekko').count() else pg.evaluate("VOPSContas.perfil('ekko')")
     f=pg.locator('#ct-perfil'); ok('perfil mostra as etiquetas',all(x in f.inner_text() for x in ['Ekko de Zaun','Analista','Locatrans','Vencida desde','Banida','Adicionar equipe','Atendendo 3 voos hoje']),f.inner_text())
     ok('foto falsa de outra conta não roda nada',pg.evaluate("!window.furo") and f.locator('img').count()==1 and f.locator('.pf-av img').count()==0); foto(pg,'2-perfil-vencido')
+    ok('perfil de quem não é administrador não tem badge',f.locator('.pf-adm,.pf-dev').count()==0)
     f.get_by_text('Vencida desde').click(); foto(pg,'3-marcar-pago'); pg.locator('#ct-modal').get_by_text('Pagou, e liberar o acesso').click(); pg.wait_for_timeout(200)
     ok('pagou e liberou num toque',pg.evaluate("B.mensalidade.ekko.tipo==='pago'&&/-09$/.test(B.mensalidade.ekko.ate)&&B.acesso.ekko.estado==='liberado'")); ok('volta para o perfil já atualizado','Paga até' in f.inner_text() and 'Liberado' in f.inner_text(),f.inner_text())
     f.get_by_text('Adicionar equipe').click(); pg.locator('#ct-eq label',has_text='SBM').click(); pg.locator('#ct-modal').get_by_text('Salvar',exact=True).click(); pg.wait_for_timeout(200)
@@ -95,10 +97,13 @@ try:
     cd=c.context.new_cdp_session(c); T=lambda t,d: cd.send('Input.dispatchTouchEvent',{'type':t,'touchPoints':[{'x':X+a,'y':Y,'id':i} for i,a in enumerate(d)]})
     T('touchStart',[-40,40]); [T('touchMove',[-40-k,40+k]) for k in (15,30,45,60)]; T('touchEnd',[]); c.wait_for_timeout(100); z=float(c.locator('.pf-z input').input_value()); ok('pinça com dois dedos dá zoom',2<z<3,z)
     ok('tela de ajuste cabe no celular',c.evaluate("(r=>r.top>=0&&r.bottom<=innerHeight&&r.right<=innerWidth)(document.querySelector('#pf-corte .cd').getBoundingClientRect())")); foto(c,'6b-celular-ajustar'); usar(c); ok('conta comum troca a foto',c.evaluate("VOPSPerfil.fotoOk(B.perfis.jinx.foto)!==''")); ok('celular sem rolagem lateral',c.evaluate("document.documentElement.scrollWidth<=innerWidth&&document.querySelector('#vops-acc .cd').scrollWidth<=document.querySelector('#vops-acc .cd').clientWidth")); foto(c,'6-celular-sua-conta'); c.evaluate("document.documentElement.dataset.t='d'"); foto(c,'8-escuro')
+    c.evaluate("VOPSPreposto.set('Adm Jinx',Object.assign(VOPSPreposto.perfil(),{funcao:'ADM'}))"); c.wait_for_timeout(200); ok('digitar ADM no nome e no cargo não dá a badge','Adm Jinx' in c.locator('#pf-meu').inner_text() and c.locator('.pf-adm,.pf-dev').count()==0)
     c.evaluate("VOPSContas.perfil('ekko')"); ok('conta comum não abre perfil de ninguém',c.locator('#ct-modal').count()==0)
-    a=abre(390,844,'chefe'); a.evaluate("nav('contas')"); a.wait_for_timeout(200); a.evaluate("VOPSContas.perfil('ekko')"); a.wait_for_timeout(100); ok('perfil cabe no celular',a.evaluate("document.querySelector('#ct-modal .cd').scrollWidth<=document.querySelector('#ct-modal .cd').clientWidth")); foto(a,'7-celular-perfil')
+    a=abre(390,844,'chefe'); a.locator('#vops-user button').click(); foto(a,'9-celular-adm'); a.evaluate("VOPSCloud.closeAccount()"); a.evaluate("nav('contas')"); a.wait_for_timeout(200); a.evaluate("VOPSContas.perfil('ekko')"); a.wait_for_timeout(100); ok('perfil cabe no celular',a.evaluate("document.querySelector('#ct-modal .cd').scrollWidth<=document.querySelector('#ct-modal .cd').clientWidth")); foto(a,'7-celular-perfil')
     # antes de publicar as regras
     s=abre(1280,900,'chefe',sem=True); ok('sem as regras novas, as contas continuam aparecendo','Jinx' in s.locator('#vsn-contas').inner_text()); s.locator('#vops-user button').click(); troca(s); ok('e a troca de foto avisa','não foi liberada' in s.evaluate("document.body.innerText"))
+    # segunda conta de administrador: vem da lista /admins, sem o e-mail no código
+    k=abre(1280,900,'jinx'); k.locator('#vops-user button').click(); antes=k.locator('.pf-adm').count(); k.evaluate("VOPSCloud._adapter().getAdmin=async()=>true;VOPSCloud.core.loadAdmin()"); k.wait_for_timeout(200); ok('administrador extra ganha a badge quando a lista confirma',antes==0 and k.locator('.pf-adm').count()==1)
     # conta nova num aparelho que era de outra pessoa
     n=abre(1280,900,'chefe'); n.evaluate("localStorage.setItem('vops_preposto_profile_v1',JSON.stringify({name:'Geralt de Rívia',updatedAt:0}))"); ok('nome de quem usou antes não vale para a conta nova',n.evaluate("VOPSPreposto.daConta()")=='')
     ok('sem erro de JavaScript',not errs,str(errs[:3])); b.close()

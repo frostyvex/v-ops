@@ -37,11 +37,12 @@
     return '<span class="pf-av' + (classe ? ' ' + classe : '') + '" aria-hidden="true">' + esc((String(nome || '').trim() || '?').slice(0, 1).toUpperCase()) +
       (f ? '<img src="' + esc(f) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + '</span>';
   }
-  /* p = { nome, email, tags: [cargo, empresa, equipe], d (foto e capa), voos, sobre (botão no lugar do avatar), canto (botão ao lado do nome), extra } */
+  /* adm = administrador de verdade (lista do Firebase), nunca algo que a pessoa digita: põe a badge e a assinatura.
+     p = { nome, email, adm, tags: [cargo, empresa, equipe], d (foto e capa), voos, sobre (botão no lugar do avatar), canto (botão ao lado do nome), extra } */
   function banner(p) {
     var v = voosTxt(p.voos), tags = (p.tags || []).filter(Boolean);
-    return '<div class="pf"><div class="pf-capa"><img src="' + esc(capa(p.d)) + '" alt=""></div><div class="pf-c"><div class="pf-l">' + (p.sobre || avatar(p.nome, p.d, 'g')) + (v ? '<span class="pf-v' + (p.voos ? ' on' : '') + '">' + v + '</span>' : '') + '</div><div class="pf-h"><div><div class="pf-n">' + esc(p.nome) + '</div><div class="sm">' + esc(p.email) + '</div></div>' + (p.canto || '') + '</div>' +
-      (tags.length ? '<div class="pf-g">' + tags.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' : '') + (p.extra || '') + '</div></div>';
+    return '<div class="pf"><div class="pf-capa"><img src="' + esc(capa(p.d)) + '" alt=""></div><div class="pf-c"><div class="pf-l">' + (p.sobre || avatar(p.nome, p.d, 'g')) + (v ? '<span class="pf-v' + (p.voos ? ' on' : '') + '">' + v + '</span>' : '') + '</div><div class="pf-h"><div><div class="pf-n">' + esc(p.nome) + (p.adm ? ' <span class="pf-adm" title="Administrador do V-OPS"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V5z" fill="currentColor"/><path d="M8.3 12l2.7 2.7 4.9-5" fill="none" stroke="#5B2BA8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>ADM</span>' : '') + '</div><div class="sm">' + esc(p.email) + '</div></div>' + (p.canto || '') + '</div>' +
+      (tags.length ? '<div class="pf-g">' + tags.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' : '') + (p.extra || '') + (p.adm ? '<div class="pf-dev">Desenvolvido pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></div>' : '') + '</div></div>';
   }
   var puro = { fotoOk: fotoOk, googleOk: googleOk, foto: foto, avatar: avatar, banner: banner, capa: capa, CAPAS: CAPAS, voosTxt: voosTxt };
   if (!root || !DOC) return puro;
@@ -51,6 +52,7 @@
     '.cd.pf-m{padding:0}.pf-m>h3{display:none}.pf-m .pf-i{padding:0 18px 18px}.pf-m #ct-perfil+button{margin:10px 18px 18px!important;width:calc(100% - 36px)!important}' +
     '.pf-capa{position:relative;aspect-ratio:900/260;background:#3B1785}.pf-capa>img{display:block;width:100%;height:100%;object-fit:cover}.pf-c{padding:0 18px 14px;overflow-wrap:anywhere}.pf-l{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:-50px;position:relative}.pf-n{font-size:24px;font-weight:800;line-height:1.2;letter-spacing:-.3px}' +
     '.pf-v{display:inline-flex;align-items:center;gap:8px;padding:6px 13px;border-radius:999px;font-size:14px;font-weight:700;background:var(--sf);border:1px solid var(--bd)}.pf-v.on::before{content:"";width:9px;height:9px;border-radius:50%;background:#1fae7a;box-shadow:0 0 0 3px rgba(31,174,122,.25)}' +
+    '.pf-adm{display:inline-flex;align-items:center;gap:5px;vertical-align:3px;padding:4px 11px 4px 7px;border-radius:999px;background:linear-gradient(120deg,#4A1F98,#7C4DFF);color:#fff;font-size:14px;font-weight:800;letter-spacing:.5px;line-height:1.2;white-space:nowrap}.pf-adm svg{width:17px;height:17px}.pf-dev{margin-top:10px;font-size:14px;font-weight:600;color:var(--mu)}.pf-dev a{display:inline-block;padding:3px 0;font-weight:800;color:var(--p2)}[data-t=d] .pf-dev a{color:var(--li)}' +
     '.pf-g{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.pf-g span{padding:4px 12px;border-radius:999px;font-size:14px;font-weight:700;background:rgba(124,77,255,.14)}' +
     'button.pf-f{position:relative;flex:none;display:block;width:100px;height:100px;min-height:0;padding:0;border:0;border-radius:50%;background:none;box-shadow:none}.pf-f i{position:absolute;right:0;bottom:0;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--p2);color:#fff;border:3px solid var(--cd)}.pf-f i svg{width:16px;height:16px}' +
     '.pf-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}.pf-h>div{min-width:0}button.pf-k{flex:none;min-height:42px;padding:6px 16px;border-radius:999px;font-size:15px;box-shadow:none}.pf-k svg.i{width:16px;height:16px}' +
@@ -177,7 +179,7 @@
   function miolo() {
     var x = u(); if (!x) return '';
     var m = meu(), p = P() ? P().perfil() : {}, E = root.VOPSEmpresas, v = E && E.vinculo(), eq = v ? E.nomes(v) : [], nm = nome(), off = enviando ? ' disabled' : '', lapis = '<svg class="i" aria-hidden="true"><use href="#i-pencil"/></svg>';
-    var topo = banner({ nome: nm, email: x.email || '', tags: [cargo(), (v && v.nome) || p.empresa].concat(eq), d: m, voos: hoje(),
+    var topo = banner({ nome: nm, email: x.email || '', adm: !!(N().isAdmin && N().isAdmin()), tags: [cargo(), (v && v.nome) || p.empresa].concat(eq), d: m, voos: hoje(),
       canto: editando ? '' : '<button class="pf-k" onclick="VOPSPerfil.editar(true)">' + lapis + 'Editar perfil</button>',
       sobre: '<button class="pf-f" aria-label="Trocar a foto" title="Trocar a foto" onclick="VOPSPerfil.escolher()"' + off + '>' + avatar(nm, m, 'g') + '<i aria-hidden="true">' + lapis + '</i></button>' });
     if (!editando) return topo;
@@ -200,5 +202,5 @@
     editar(false); mudou(); toast('Perfil salvo.'); return true;
   }
   estilo();
-  return Object.assign(puro, { entrou: entrou, saiu: saiu, mudou: mudou, meu: meu, nome: nome, cartao: cartao, escolher: escolher, escolherCapa: escolherCapa, usarCapa: usarCapa, tirar: tirar, editar: editar, voltar: function () { editar(false); }, salvar: salvar, estilo: estilo });
+  return Object.assign(puro, { entrou: entrou, saiu: saiu, mudou: mudou, pinta: pinta, meu: meu, nome: nome, cartao: cartao, escolher: escolher, escolherCapa: escolherCapa, usarCapa: usarCapa, tirar: tirar, editar: editar, voltar: function () { editar(false); }, salvar: salvar, estilo: estilo });
 });
