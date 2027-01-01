@@ -37,5 +37,5 @@ t('empresa: mesma etiqueta com grafias diferentes, e mensalidade paga por ela', 
   const L = V.montar(o, { agora: h, eu: '', principal: () => false }), g = u => L.find(x => x.uid === u), E = V.empresas(L, o.mensalidade, h);
   assert(g('a').porEmp && g('a').et.k === 'ruim' && g('b').et.k === 'ok' && !g('c').empresa); assert(E.length === 1 && E[0].n === 2 && E[0].pagas === 1 && E[0].et.k === 'ruim');
 });
-t('o app avisa a pessoa e guarda o arquivo para uso sem internet', () => { assert(fs.readFileSync(R('vops-cloud.js'), 'utf8').includes('O administrador vê um resumo do uso')); assert(!fs.readFileSync(R('vops-cloud.js'), 'utf8').includes('ninguém vê os dados')); assert(fs.readFileSync(R('sw.js'), 'utf8').includes("'./vops-uso.js'")); });
+t('o app avisa a pessoa e guarda o arquivo para uso sem internet', () => { assert(fs.readFileSync(R('vops-cloud.js'), 'utf8').includes('O V-OPS registra uso, voos assumidos e erros para melhorar, sem nomes de passageiros.')); assert(!fs.readFileSync(R('vops-cloud.js'), 'utf8').includes('ninguém vê os dados')); assert(fs.readFileSync(R('sw.js'), 'utf8').includes("'./vops-uso.js'")); });
 console.log(n + ' verificações');

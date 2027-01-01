@@ -1,4 +1,4 @@
-/* V-OPS 4.43.0 · Uso e erros: junta, no aparelho, as telas abertas, os voos assumidos (sem passageiros) e os erros do dia,
+/* V-OPS 4.69.0 · Uso e erros: junta, no aparelho, as telas abertas, os voos assumidos (sem passageiros) e os erros do dia,
    e envia um resumo por conta, aparelho e dia para /uso. Só administradores leem. A tela deles fica em vops-contas.js.
    Nunca entram: nome, telefone ou documento de passageiro, texto digitado, chaves e links completos. */
 (function (root, factory) {
@@ -7,7 +7,7 @@
   if (root) root.VOPSUso = api;
 })(typeof window !== 'undefined' ? window : null, function (root) {
   'use strict';
-  var DOC = root && root.document, K = 'vops_uso_v1', K_AV = 'vops_uso_aviso_v1', MAX_ERR = 40, DIAS = 3, ESPERA = 110000;
+  var DOC = root && root.document, K = 'vops_uso_v1', MAX_ERR = 40, DIAS = 3, ESPERA = 110000;
   var TELAS = { dash: 'Dashboard', inicio: 'Início', novo: 'Novo voo', vdrops: 'V-Drops', unid: 'Unidades', voos: 'Voos', prox: 'Próximos voos', cfg: 'Configurações', contas: 'Contas', manual: 'Atendimento manual', comm: 'Comunicações', checkin: 'Check-in', status: 'Status', desemb: 'Desembarque' };
 
   /* Monitor de sincronização: só contagens, guardadas junto com as telas (campo `telas`), para não exigir regra nova do Firestore. */
@@ -157,7 +157,7 @@
     return { uid: eu(), dev: N().dev(), dia: dia, versao: String(root.VOPS_VERSAO || '').slice(0, 20), nav: a.nav, so: a.so, apar: a.apar, ast: assistant(), base: String(base || '').slice(0, 4), emp: String(p.empresa || '').slice(0, 60), telas: h.telas || {}, voos: h.voos || [], erros: (h.erros || []).slice(0, MAX_ERR), ult: h.ult || 0 };
   }
   function envia(ja) {
-    var u = eu(), t = Date.now(); if (!u || !ler(K_AV, {})[u] || root.navigator.onLine === false || t < parado || !ja && t - tentou < ESPERA) return Promise.resolve();
+    var u = eu(), t = Date.now(); if (!u || root.navigator.onLine === false || t < parado || !ja && t - tentou < ESPERA) return Promise.resolve();
     tentou = t;
     var vs = voos(), tudo;
     noDia(function (h, x) {
@@ -168,32 +168,17 @@
     return Promise.all(Object.keys(tudo || {}).map(function (d) {
       var r = resumo(d, tudo[d]), s = JSON.stringify(r), k = u + d; if (enviado[k] === s) return null;
       return N().enviar(r).then(function () { enviado[k] = s; }, function () { parado = Date.now() + 1800000; });   /* regra ainda não publicada: tenta de novo em 30 min */
-    })).then(pinta);
+    }));
   }
 
-  /* ───────── aviso à pessoa ───────── */
-  var TXT = 'O administrador do V-OPS vê quando você está online, as telas que você abre, os voos que você assume (número, unidade, aeronave, horário, situação e quantidade de passageiros), a empresa do seu perfil, seu aparelho e navegador, os erros que acontecem e quantas vezes o app salvou, enviou ou pode ter perdido uma mudança (só a contagem). Serve para corrigir e melhorar o app. Este resumo não leva nome, telefone nem documento de passageiros, e é apagado depois de 30 dias.';
+  /* A pessoa lê a linha sobre uso, voos assumidos e erros na tela de entrada (vops-cloud.js). O aviso grande saiu na 4.69.0, a pedido do dono. */
   function inicia() {
-    var u = eu(), av = ler(K_AV, {}), e = DOC.getElementById('uso-aviso'); if (!u) { if (e) e.remove(); return; }
-    if (e && (av[u] === 2 || e.dataset.u !== u)) e.remove();
-    if (av[u] !== 2 && !DOC.getElementById('uso-aviso')) {
-      var app = DOC.getElementById('app'); if (!app) return;
-      e = DOC.createElement('div'); e.id = 'uso-aviso'; e.className = 'cd'; e.dataset.u = u; e.setAttribute('role', 'note'); e.style.margin = '12px 16px';
-      e.innerHTML = '<b>O que o administrador vê</b><p class="sm" style="margin-top:6px">' + TXT + '</p><button class="p" onclick="VOPSUso.entendi()">Entendi</button>';
-      app.parentNode.insertBefore(e, app); av[u] = 1; grava(K_AV, av);
-    }
+    if (!eu()) return;
+    try { root.localStorage.removeItem('vops_uso_aviso_v1'); } catch (e) { /* sobra da versão antiga */ }
     setTimeout(function () { envia(); }, 8000);
   }
-  function entendi() { var av = ler(K_AV, {}), e = DOC.getElementById('uso-aviso'); if (eu()) { av[eu()] = 2; grava(K_AV, av); } if (e) e.remove(); }
-  function cartaoH() {
-    if (!eu()) return '';
-    var h = (ler(K, {})[eu()] || {})[iso(new Date())] || {}, r = resumo(iso(new Date()), h), T = telasUsadas([r]), li = function (t, v) { return '<div class="sm"><b>' + t + ':</b> ' + String(v).replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) + '</div>'; };
-    return '<div class="cd"><b>O que o administrador vê</b><p class="sm" style="margin-top:6px">' + TXT + '</p><details><summary>Ver o meu resumo de hoje</summary><div style="margin-top:8px">' + li('Aparelho', [r.apar, r.so, r.nav].join(', ')) + li('Assistant', r.ast || 'não detectado') + li('Aeroporto', r.base || 'nenhum') +
-      li('Telas', T.map(function (t) { return t.t + ' (' + t.n + ')'; }).join(', ') || 'nenhuma') + li('Salvar e sincronizar', (sincronia([r])[0] || {}).txt || 'nada a contar') + li('Voos', voosDe([r]).map(function (v) { return [v.etd, v.un, v.ac, v.sit].filter(Boolean).join(' '); }).join('; ') || 'nenhum') + li('Erros', r.erros.map(function (x) { return x.m + ' (' + x.n + ')'; }).join('; ') || 'nenhum') + '</div></details></div>';
-  }
-  function pinta() { var e = DOC.getElementById('uso-cfg'); if (e && !e.querySelector('details[open]')) e.innerHTML = cartaoH(); }
 
   try { if (root.navigator.userAgentData && root.navigator.userAgentData.getHighEntropyValues) root.navigator.userAgentData.getHighEntropyValues(['model', 'platformVersion']).then(function (x) { extra = { modelo: x.model || '', so: x.platformVersion ? String(parseInt(x.platformVersion, 10)) : '' }; }, function () {}); } catch (e) { /* navegador sem essa informação */ }
   setInterval(function () { if (!DOC.hidden) envia(); }, 60000);
-  return Object.assign(pura, { tela: tela, conta: conta, registra: registra, aviso: aviso, inicia: inicia, entendi: entendi, envia: envia, cartao: cartaoH, assistant: assistant });
+  return Object.assign(pura, { tela: tela, conta: conta, registra: registra, aviso: aviso, inicia: inicia, envia: envia, assistant: assistant });
 });

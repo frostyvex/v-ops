@@ -27,9 +27,10 @@ try:
         pg.goto(f'http://localhost:{PORT}/index.html'); pg.wait_for_timeout(900); pg.evaluate("document.getElementById('vops-splash')&&document.getElementById('vops-splash').remove()"); pg.evaluate(NUVEM,[eu,uso,sem]); pg.wait_for_timeout(1800); return pg
     def foto(pg,n):
         if FOTOS: pg.wait_for_timeout(2600); pg.screenshot(path=f'{FOTOS}/{n}.png')
-    j=abre(390,844,'jinx',escala=2); av=j.locator('#uso-aviso')
-    ok('a pessoa é avisada do que o administrador vê',av.is_visible() and 'O administrador do V-OPS vê' in av.inner_text()); foto(j,'1-aviso')
-    av.get_by_text('Entendi').click(); ok('Entendi fecha e não volta',j.evaluate("VOPSUso.inicia(),!document.getElementById('uso-aviso')"))
+    j=abre(390,844,'jinx',escala=2)
+    ok('sem aviso do administrador ao entrar','administrador vê' not in j.locator('body').inner_text())
+    e=b.new_context(viewport={'width':390,'height':844},service_workers='block',device_scale_factor=2).new_page(); e.route('**/*',lambda r:r.continue_() if '//localhost' in r.request.url else r.abort()); e.goto(f'http://localhost:{PORT}/index.html'); e.wait_for_timeout(1500); e.evaluate("document.getElementById('vops-splash')?.remove();VOPSCloud.renderGate&&VOPSCloud.renderGate()")
+    ok('a tela de entrada diz que há registro de uso, voos assumidos e erros','registra uso, voos assumidos e erros' in e.evaluate("document.getElementById('vops-gate')?.textContent||''"),e.evaluate("document.body.innerText.slice(0,300)")); foto(e,'1-entrada'); e.close()
     j.evaluate("""()=>{const d=new Date(),br=[String(d.getDate()).padStart(2,'0'),String(d.getMonth()+1).padStart(2,'0'),d.getFullYear()].join('/');
       const m={unit:'MV27',prefix:'PR-JAX',date:br,etd:'10:30',cia:'OMNI',atend:'1234567'},f=JSON.parse(JSON.stringify(S));Object.assign(f,{m:Object.assign({},f.m,m),ok:true,tab:'ck',al:[],ida:[{n:'VI DE ZAUN',e:'MMS',d:'123-45',tel:'21999990000'},{n:'EKKO FIRELIGHT',e:'ASA'}],ret:[{n:'SILCO UNDERCITY',e:'MMS'}]});
       localStorage.setItem('loc6_abc1',JSON.stringify(f));localStorage.setItem('loc6i',JSON.stringify([{id:'abc1',u:'MV27',d:br}]))}""")
@@ -43,10 +44,10 @@ try:
     ok('telas contadas',r['telas'].get('dash')==2 and r['telas'].get('voos')==1,r['telas'])
     ok('erro repetido em uma linha com três vezes',any(e['n']==3 and 'JSON' in e['m'] for e in r['erros']),r['erros']); ok('falha vista na tela também conta',any(e['a']=='TELA' for e in r['erros']),r['erros'])
     n=j.evaluate("(async()=>{let q=0;const a=VOPSCloud.uso.enviar;VOPSCloud.uso.enviar=x=>{q++;return a(x)};await VOPSUso.envia(true);await VOPSUso.envia(true);return q})()"); ok('sem novidade, não grava de novo',n==0,n)
-    j.evaluate("nav('cfg')"); ok('a pessoa vê o próprio resumo em Configurações',j.locator('#uso-cfg details').count()==1); ok('conta comum não abre Uso nem Erros',j.evaluate("nav('contas'),VOPSContas.aba('erros'),document.getElementById('ct-tela').textContent.includes('Só o administrador')"))
+    j.evaluate("nav('cfg')"); ok('Configurações sem o cartão do administrador','administrador vê' not in j.locator('#app').inner_text()); ok('conta comum não abre Uso nem Erros',j.evaluate("nav('contas'),VOPSContas.aba('erros'),document.getElementById('ct-tela').textContent.includes('Só o administrador')"))
     # um segundo usuário, com versão velha, e um texto malicioso
     v=json.loads(json.dumps(r)); v.update(uid='astarion',dev='dx',versao='4.41.0',ast='0.3.1',apar='computador',so='Windows 11',nav='Edge 140',emp='Locatrans',voos=[{'id':'z','num':'7654321','un':'P-74','ac':'PR-VEN','cia':'CHC','etd':'09:10','sit':'Voando','ida':12,'ret':11}]); v['erros'].append({'a':'<img src=x data-furo>','m':'<i data-furo></i> tela travou','d':'','n':4,'de':r['ult'],'ate':r['ult'],'tela':'vdrops','v':'4.41.0'}); uso['astarion_dx_'+r['dia']]=v
-    pg=abre(1280,900,'chefe',uso,escala=2); pg.evaluate("VOPSUso.entendi();nav('contas')"); pg.wait_for_timeout(200); T=pg.locator('#ct-tela')
+    pg=abre(1280,900,'chefe',uso,escala=2); pg.evaluate("nav('contas')"); pg.wait_for_timeout(200); T=pg.locator('#ct-tela')
     def empresa(nome,emp,paga):
         T.locator('.ct',has_text=nome).get_by_text('Empresa',exact=True).click(); pg.locator('#ct-modal .row').get_by_text(emp,exact=True).click(); pg.select_option('#ct-paga',paga)
         if nome=='Jinx': foto(pg,'2-empresa')

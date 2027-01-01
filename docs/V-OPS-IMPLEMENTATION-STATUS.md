@@ -74,7 +74,7 @@ Validado só no Chromium. Edge, Firefox, Safari e celulares reais não foram tes
 - `/etiquetas/{uid}`: empresa da pessoa e quem paga (`pessoa` ou `empresa`). A mensalidade da empresa fica em `/mensalidade/emp-{código}`. Nada é bloqueado sozinho.
 - `/uso/{uid}_{aparelho}_{dia}`: resumo gravado pela própria conta (`vops-uso.js`), no máximo a cada 2 minutos e só quando muda: telas abertas, voos assumidos, aparelho, navegador, versões e até 40 erros agrupados.
 - Não vai para `/uso`: nome, telefone ou documento de passageiro, texto entre aspas, links completos e chaves. `limpa()` faz a limpeza por padrões; ao mexer nela, rode `tests/uso-4_43_0.test.js`.
-- A pessoa é avisada antes do primeiro envio e vê o próprio resumo em Configurações.
+- Desde a 4.69.0, o aviso "O que o administrador vê" saiu, por decisão do dono. Fica uma linha na tela de entrada: uso, voos assumidos e erros. Se o resumo passar a levar mais do que isso, a linha tem de mudar junto. Não escrever ali que ninguém vê os voos.
 - O que passa de 30 dias é apagado quando um administrador abre Uso ou Erros.
 
 ## Leitura de manifestos (4.43.2)
