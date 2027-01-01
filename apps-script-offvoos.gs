@@ -17,7 +17,7 @@
  * Para desligar: execute a função "desligar".
  */
 const PAGINAS = ['jacarepagua', 'marica', 'cabo-frio', 'macae', 'sao-tome', 'vitoria'];   // apague os que não usar
-const MINUTOS = 10, HORA_INI = 5, HORA_FIM = 20, FUSO = 'America/Sao_Paulo';
+const MINUTOS = 10, ESPERA_MIN = 3, HORA_INI = 5, HORA_FIM = 20, FUSO = 'America/Sao_Paulo';
 
 function instalar() {
   const p = PropertiesService.getScriptProperties();
@@ -42,24 +42,41 @@ function ler() {
   lerAgora_();
 }
 function lerAgora_() {
-  const c = CacheService.getScriptCache();
   let parou = '';   // se o site recusar, não insiste nas outras páginas
   PAGINAS.forEach((pg, i) => {
-    let erro = parou;
-    if (!parou) try {
-      if (i) Utilities.sleep(1500);
-      const r = UrlFetchApp.fetch('https://offvoos.com.br/' + pg, { muteHttpExceptions: true }), st = r.getResponseCode();
-      if (st === 200) {
-        const voos = extrair(r.getContentText('UTF-8'));
-        if (voos.length) c.put('v_' + pg, JSON.stringify({ ts: Date.now(), voos: voos }), 21600);
-        else erro = 'A página abriu, mas não achei voos.';
-      } else {
-        erro = 'O Offvoos respondeu ' + st + '.';
-        if (st === 403 || st === 429) { parou = erro; PropertiesService.getScriptProperties().setProperty('PAUSA', String(Date.now() + 3600000)); }
-      }
-    } catch (e) { erro = 'Não consegui abrir o Offvoos.'; }
-    c.put('e_' + pg, erro || '-', 21600);
+    if (parou) { CacheService.getScriptCache().put('e_' + pg, parou, 21600); return; }
+    if (i) Utilities.sleep(1500);
+    parou = lerPagina_(pg);
   });
+}
+/* Lê uma página. Devolve o motivo se o site recusou e a leitura precisa parar. */
+function lerPagina_(pg) {
+  const c = CacheService.getScriptCache();
+  let erro = '', parou = '';
+  try {
+    const r = UrlFetchApp.fetch('https://offvoos.com.br/' + pg, { muteHttpExceptions: true }), st = r.getResponseCode();
+    if (st === 200) {
+      const voos = extrair(r.getContentText('UTF-8'));
+      if (voos.length) c.put('v_' + pg, JSON.stringify({ ts: Date.now(), voos: voos }), 21600);
+      else erro = 'A página abriu, mas não achei voos.';
+    } else {
+      erro = 'O Offvoos respondeu ' + st + '.';
+      if (st === 403 || st === 429) { parou = erro; PropertiesService.getScriptProperties().setProperty('PAUSA', String(Date.now() + 3600000)); }
+    }
+  } catch (e) { erro = 'Não consegui abrir o Offvoos.'; }
+  c.put('e_' + pg, erro || '-', 21600);
+  return parou;
+}
+/* Botão "Atualizar" do V-OPS: lê um aeroporto na hora. O Offvoos se atualiza a cada 3 minutos, então antes disso vale a leitura guardada. */
+function naHora_(pg) {
+  if (Number(PropertiesService.getScriptProperties().getProperty('PAUSA')) > Date.now()) return;
+  const t = LockService.getScriptLock(); if (!t.tryLock(15000)) return;
+  try {
+    const c = CacheService.getScriptCache(), v = JSON.parse(c.get('v_' + pg) || '{}');
+    if (Date.now() - Math.max(Number(v.ts) || 0, Number(c.get('a_' + pg)) || 0) < ESPERA_MIN * 60000) return;
+    c.put('a_' + pg, String(Date.now()), 600);
+    lerPagina_(pg);
+  } finally { t.releaseLock(); }
 }
 function limpo_(s) { return String(s || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim(); }
 /* Uma linha da tabela por voo. Só o que o V-OPS usa. */
@@ -76,7 +93,8 @@ function doGet(e) {
   const q = (e && e.parameter) || {}, k = PropertiesService.getScriptProperties().getProperty('CHAVE');
   if (!k || q.k !== k) return saida({ ok: false, err: 'link' });
   if (PAGINAS.indexOf(q.b) < 0) return saida({ ok: false, err: 'base' });
+  if (q.agora === '1') naHora_(q.b);
   const c = CacheService.getScriptCache(), v = c.get('v_' + q.b), er = c.get('e_' + q.b);
-  return saida({ ok: true, base: q.b, dados: v ? JSON.parse(v) : null, erro: er && er !== '-' ? er : '' });
+  return saida({ ok: true, naHora: true, base: q.b, dados: v ? JSON.parse(v) : null, erro: er && er !== '-' ? er : '' });
 }
 if (typeof module !== 'undefined') module.exports = { extrair: extrair };

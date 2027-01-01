@@ -24,6 +24,7 @@ main:has(#vod){max-width:1560px;padding-top:20px}
 #vod h2{margin:0;font-size:clamp(23px,2.4vw,30px)}#vod .vhead p{margin:3px 0 0;color:var(--mu)}
 #vod .vsrc{display:flex;gap:8px;align-items:center}
 #vod .pill{display:flex;align-items:center;gap:10px;border:1px solid var(--vb);border-radius:14px;padding:7px 14px;background:var(--v1)}#vod .pill b,#vod .pill small{display:block}
+#vod .pill .ja{margin-left:auto;min-height:40px;padding:6px 12px;background:var(--v1);color:var(--tx);white-space:nowrap}
 #vod .pill.ok{border-color:var(--vg);background:var(--vgb)}#vod .pill.ok b{color:var(--vg)}#vod .pill.old b{color:var(--vy)}
 #vod .stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:18px}
 #vod .stat{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,var(--v2),var(--v1));border:1px solid var(--vb);border-radius:14px;padding:12px}
@@ -203,11 +204,12 @@ main:has(#vod){max-width:1560px;padding-top:20px}
   function cab(d) {
     var h = new Date().getHours(), n = '', pf = {}; try { n = root.VOPSPreposto.get().split(' ')[0]; pf = root.VOPSPreposto.perfil(); } catch (e) {}
     var g = d.g, idade = g ? (Date.now() - g.ts) / 60000 : 0, velho = g && st.dia === hoje() && idade > 30;
-    var pill = g ? '<span class="pill ' + (velho ? 'old' : 'ok') + '">' + ic(velho ? 'clock' : 'check') + '<span><b>Offvoos · ' + (g.src === 'offvoos-servidor' ? 'automático' : g.src === 'offvoos-equipe' ? 'equipe' : g.src === 'varios' ? 'várias leituras' : 'colado') + '</b><small>' + (d.todos ? g.n + ' de ' + d.todos.length + ' aeroportos · ' + (g.n > 1 ? 'mais antiga ' : '') : '') + (P.iso(new Date(g.ts)) === hoje() ? 'às ' + hm(g.ts) : 'em ' + P.br(P.iso(new Date(g.ts)))) + (velho ? ' · há ' + dur(idade) : '') + '</small></span></span>' : '<span class="pill">' + ic('alert') + '<span><b>Programação não carregada</b><small>Cole a página do Offvoos</small></span></span>';
+    var ja = link() && st.dia === hoje() && (d.todos || d.base.off) ? '<button type="button" class="ja" data-vod="ofvja"' + (auto.ja ? ' disabled' : '') + ' title="Ler o Offvoos agora">' + ic('refresh') + '<span>' + (auto.ja ? 'Lendo…' : 'Atualizar') + '</span></button>' : '';
+    var pill = g ? '<span class="pill ' + (velho ? 'old' : 'ok') + '">' + ic(velho ? 'clock' : 'check') + '<span><b>Offvoos · ' + (g.src === 'offvoos-servidor' ? 'automático' : g.src === 'offvoos-equipe' ? 'equipe' : g.src === 'varios' ? 'várias leituras' : 'colado') + '</b><small>' + (d.todos ? g.n + ' de ' + d.todos.length + ' aeroportos · ' + (g.n > 1 ? 'mais antiga ' : '') : '') + (P.iso(new Date(g.ts)) === hoje() ? 'às ' + hm(g.ts) : 'em ' + P.br(P.iso(new Date(g.ts)))) + (velho ? ' · há ' + dur(idade) : '') + '</small></span>' + ja + '</span>' : '<span class="pill">' + ic('alert') + '<span><b>Programação não carregada</b><small>' + (ja ? 'Toque em Atualizar ou cole a página' : 'Cole a página do Offvoos') + '</small></span>' + ja + '</span>';
     if (auto.erro && link()) pill += '<span class="pill old">' + ic('alert') + '<span><b>Leitura automática parada</b><small>' + esc(auto.erro) + '</small></span></span>';
     if (d.pt) { var df = d.prog.filter(function (r) { return r.dif && r.dif.length; }).length, cf = d.prog.filter(function (r) { return r.dif && !r.dif.length; }).length, so = d.prog.filter(function (r) { return r.v.soPt; }).length;
       pill += '<span class="pill' + (df ? ' old' : '') + '">' + ic(df ? 'alert' : 'check') + '<span><b>Petrobras · ' + (g ? df ? df + (df === 1 ? ' diferença' : ' diferenças') : cf ? 'confere' : 'colado' : 'colado') + '</b><small>' + [(P.iso(new Date(d.pt.ts)) === hoje() ? 'das ' : 'de ' + P.br(P.iso(new Date(d.pt.ts))) + ' ') + hm(d.pt.ts), g && cf ? cf + (cf === 1 ? ' igual' : ' iguais') : '', so ? so + ' só nele' : ''].filter(Boolean).join(' · ') + '</small></span></span>'; }
-    return '<div class="vhead"><div><h2>' + (h < 5 ? 'Boa noite' : h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite') + (n ? ', ' + esc(n) : '') + '</h2><p>' + esc([pf.funcao, pf.empresa].filter(Boolean).join(' · ')) + (pf.funcao || pf.empresa ? ' · ' : '') + 'Visão operacional de ' + esc(d.base.nome) + '</p></div><div class="vsrc">' + pill + btn('colar', g ? 'Atualizar' : 'Colar programação', 'refresh', g ? '' : 'p') + '</div></div>';
+    return '<div class="vhead"><div><h2>' + (h < 5 ? 'Boa noite' : h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite') + (n ? ', ' + esc(n) : '') + '</h2><p>' + esc([pf.funcao, pf.empresa].filter(Boolean).join(' · ')) + (pf.funcao || pf.empresa ? ' · ' : '') + 'Visão operacional de ' + esc(d.base.nome) + '</p></div><div class="vsrc">' + pill + btn('colar', g ? 'Colar' : 'Colar programação', 'copy', g ? '' : 'p') + '</div></div>';
   }
   function stats(d) {
     var a = d.prog, c = function (f) { return a.filter(f).length; };
@@ -399,8 +401,8 @@ main:has(#vod){max-width:1560px;padding-top:20px}
       vez[b.icao] = Date.now(); return p.then(function () { return busca(u, b); }).catch(function () {});
     }, Promise.resolve());
   }
-  function busca(u, b) {
-    return root.fetch(u + '&b=' + b.off, { credentials: 'omit', referrerPolicy: 'no-referrer' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
+  function busca(u, b, ja) {
+    return root.fetch(u + '&b=' + b.off + (ja ? '&agora=1' : ''), { credentials: 'omit', referrerPolicy: 'no-referrer' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
       if (!j.ok || !j.dados) return j;
       var ds = P.doServidor(j.dados.voos); Object.keys(ds).forEach(function (d) { var g = P.ler(b.icao, d); if (!g || g.ts < j.dados.ts) guardar(b.icao, d, { src: 'offvoos-servidor', ts: j.dados.ts, ignorados: 0, flights: ds[d] }); });
       manda(b.icao, hoje()); return j;
@@ -432,7 +434,26 @@ main:has(#vod){max-width:1560px;padding-top:20px}
       outros().then(function () { if (emTodos() && livre()) render(); });
     }).catch(function () { auto.erro = 'Sem resposta do script da sua conta Google.'; }).then(function () { auto.on = false; if (livre()) render(); return !auto.erro; });
   }
-  function livre() { var v = doc.getElementById('vod'); return v && !st.dlg && !v.contains(doc.activeElement) && !v.querySelector('details[open]'); }
+  /* Botão "Atualizar" do quadrinho do Offvoos: pede ao script para ler agora. O script decide se já passou tempo suficiente. */
+  function atualizarJa() {
+    var u = link(), bs = (emTodos() ? A.bases() : [A.atual()]).filter(function (b) { return b.off; }); if (!u || auto.ja || !bs.length) return Promise.resolve(false);
+    if (root.navigator.onLine === false) { say('Sem internet agora.'); return Promise.resolve(false); }
+    var antes = {}, L = []; bs.forEach(function (b) { var g = P.ler(b.icao, hoje()); antes[b.icao] = g ? g.ts : 0; });
+    auto.ja = true; render();
+    return bs.reduce(function (p, b) {
+      return p.then(function () { return busca(u, b, true); }).catch(function () { return null; }).then(function (j) { vez[b.icao] = Date.now(); L.push({ b: b, j: j && j.ok ? j : null }); });
+    }, Promise.resolve()).then(function () {
+      auto.ja = false; if (doc.getElementById('vod')) render();
+      var ts = L.map(function (x) { return x.j && x.j.dados ? +x.j.dados.ts : 0; }).filter(Boolean), nov = L.filter(function (x) { return x.j && x.j.dados && +x.j.dados.ts > antes[x.b.icao]; }).length;
+      var ruim = L.filter(function (x) { return !x.j || x.j.erro; }), h = ts.length ? hm(Math.min.apply(null, ts)) : '', velho = L.some(function (x) { return x.j && !x.j.naHora; });
+      if (!ts.length) say('Não consegui atualizar o Offvoos agora.' + (ruim[0] && ruim[0].j ? ' ' + ruim[0].j.erro : ''));
+      else if (ruim.length) say('Não consegui atualizar: ' + ruim.map(function (x) { return x.b.nome; }).join(', ') + '. Fica a última leitura.');
+      else if (velho) say('Última leitura do script: ' + h + '. Para ler na hora, troque o script no Google pela versão nova.');
+      else say(nov ? 'Offvoos atualizado às ' + h + '.' : 'Já estava atualizado. Última leitura às ' + h + '.');
+      return !ruim.length;
+    });
+  }
+  function livre() { var v = doc.getElementById('vod'); return v && !st.dlg && !v.contains(doc.activeElement) && !v.querySelector('details[open]:not(.blk)'); }   /* os blocos de recolher (.blk) ficam abertos o tempo todo: não podem travar a atualização */
   /* ---------- o link está certo? Confere os aeroportos do script sem abrir o Offvoos: só lê o que o script já guardou ---------- */
   var sit = { s: '', t: '', itens: [], at: 0, on: false, seguidas: 0 }, K_SIT = 'vops_ofv_aviso';
   function soAdm() { try { return !!root.VOPSCloud.isAdmin(); } catch (e) { return false; } }
@@ -525,7 +546,7 @@ main:has(#vod){max-width:1560px;padding-top:20px}
     grupo: function (a) { st.fechado[a] = !st.fechado[a]; render(); },
     dia: function (a) { if (a === '0') st.dia = hoje(); else { var x = new Date(st.dia + 'T12:00:00'); x.setDate(x.getDate() + +a); st.dia = P.iso(x); } st.sel = ''; render(); },
     soeste: function (a) { trocar(a); },
-    colar: dlgColar, fechar: fechar, novo: newFlight, assumir: assumir, copiar: copy,
+    ofvja: atualizarJa, colar: dlgColar, fechar: fechar, novo: newFlight, assumir: assumir, copiar: copy,
     progde: function (a) { var t = doc.getElementById('vod-tx'); if (t && A.base(a)) lerProg(t.value, a); },
     lerprog: function () { lerProg(doc.getElementById('vod-tx').value); },
     metar: function () { var b = A.atual(); janela('metar', '<h3>Colar METAR ou TAF de ' + esc(b.icao) + '</h3><p class="sm">Cole a mensagem como ela vem na REDEMET. Só aceito a do próprio aeroporto.</p><textarea id="vod-tx" placeholder="METAR ' + esc(b.icao) + ' ..."></textarea><div id="vod-er" role="alert"></div><div class="row" style="margin-top:12px">' + btn('lermetar', 'Usar', 'check', 'p') + btn('fechar', 'Cancelar', 'x') + '</div>'); },
