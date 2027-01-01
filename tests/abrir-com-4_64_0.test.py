@@ -1,5 +1,5 @@
-"""V-OPS 4.47.1: PC, "Abrir com > V-OPS" (file_handlers). Simula a entrega do arquivo (launchQueue); o menu do sistema só dá para testar à mão.
-Uso: python3 tests/abrir-com-4_47_1.test.py <pasta-do-app> [porta]"""
+"""V-OPS 4.64.0: PC, "Abrir com > V-OPS" (file_handlers). Simula a entrega do arquivo (launchQueue); o menu do sistema só dá para testar à mão.
+Uso: python3 tests/abrir-com-4_64_0.test.py <pasta-do-app> [porta]"""
 import sys,subprocess,time; ROOT=sys.argv[1]; PORT=sys.argv[2] if len(sys.argv)>2 else '9480'
 from playwright.sync_api import sync_playwright
 import _apoio

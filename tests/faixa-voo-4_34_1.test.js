@@ -30,8 +30,9 @@ test('faixa não permite quebra de linha em telas estreitas', () => {
 test('mobile reduz espaçamento e tipografia sem criar segunda linha', () => {
   const css = html.match(/\/\* 4\.34\.1 · faixa de identificação[\s\S]*?\/\* ── Menu lateral/)[0];
   assert(css.includes('@media (max-width:479px)'));
-  assert(css.includes('font-size:clamp(10px,3.35vw,13px)'));
-  assert(css.includes('gap:3px'));
+  /* 4.60: os blocos dividem a largura e a letra é a maior que couber */
+  assert(css.includes('@media (max-width:1023px)'));
+  assert(html.includes('f.style.fontSize'));
 });
 
 test('fbar gera apenas os quatro segmentos, sem elemento de quebra artificial', () => {
@@ -44,8 +45,8 @@ test('fbar gera apenas os quatro segmentos, sem elemento de quebra artificial', 
 
 test('mantém identificação e título da aba para voo em operação', () => {
   const js = html.match(/function fbar\(\)[\s\S]*?document\.body\.style\.paddingTop=t\.offsetHeight\+'px'\}/)[0];
-  assert(js.includes("['p',m.unit]"));
-  assert(js.includes("['c',m.unit&&UN[m.unit]"));
+  assert(js.includes("['p',m.unit==='BAC'?'Bacalhau':m.unit]"));
+  assert(js.includes("['c',m.unit&&m.unit!=='BAC'&&UN[m.unit]"));
   assert(js.includes("['s',m.etd]"));
   assert(js.includes("['b',m.prefix]"));
   assert(js.includes("' — V-OPS'"));

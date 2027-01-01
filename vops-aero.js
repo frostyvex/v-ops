@@ -1,5 +1,5 @@
 /* V-OPS 4.37.0 · Aeroportos, METAR/TAF (REDEMET) e NOTAM (AISWEB).
-   As chaves ficam só neste aparelho, nunca no repositório nem na nuvem. Sem chave, dá para colar o METAR/TAF à mão.
+   As chaves ficam no aparelho e na área da própria pessoa na nuvem (meta/senhas), nunca no repositório. Sem chave, dá para colar o METAR/TAF à mão.
    METAR e TAF nunca dizem se o aeroporto está aberto. Sem NOTAM de fechamento o estado é "Indeterminado", não "Aberto". */
 (function (root, factory) {
   var api = factory(root);

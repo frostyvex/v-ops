@@ -8,7 +8,7 @@ G="document.getElementById('vops-gate')&&document.getElementById('vops-gate').re
 SPLASH="[...document.querySelectorAll('body *')].forEach(e=>{if(e.id==='vops-splash')e.style.display='none'})"
 SETUP="""()=>{home();ex();go();S.ok=true;S.tab='md';
  S.ret=[{n:'Mei Hatsume',e:'Modec',c:''},{n:'Armin Arlert',e:'Modec',c:''},{n:'Park Chan-Yeol',e:'Modec',c:''}];
- S.ida=[{n:'Warwick Lobao De Zaun',e:'Priner',c:''},{n:'Ana Silva',e:'Acme',c:''}];S.cars=[];S.radio=null;save();app()}"""
+ S.ida=[{n:'Warwick Lobao De Zaun',e:'Priner',c:''},{n:'Ana Silva',e:'Acme',c:''}];S.cars=[];S.radio=null;S.desModec='sim';save();app()}"""
 LISTA=['Mei Hatsume','Armin Arlert','Park Chan-Yeol','Warwick Lobao De Zaun','Ana Silva','Ana Souza Silva','Rui Ayaki','José da Silva Neto']
 FN="l=>{const f=fn(l,%s);return f?f[0]:null}"%str(LISTA)
 ROWS="S.pp.rows.map(r=>[r.n,r.c,r.d,!!r.u])"

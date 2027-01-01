@@ -24,7 +24,7 @@ try:
       ok(tag+'--z = 1',pg.evaluate("document.documentElement.style.getPropertyValue('--z')")=='')
       info=pg.evaluate(INFO)
       ok(tag+'3 cartões, cada um com uma .vrow (a antiga linha .row não é mais usada nos botões)',len(info)==3 and pg.evaluate("document.querySelectorAll('#lv .cd .row').length")==0,str(len(info)))
-      ok(tag+'voos normais têm 3 botões (Abrir, Relatório, Apagar) e o livre tem 2 (Abrir, Apagar)',[r['n'] for r in info]==[3,3,2] or sorted(r['n'] for r in info)==[2,3,3],str([r['txt'] for r in info]))
+      ok(tag+'voos normais têm 3 botões (Abrir, Relatório, Apagar) e o livre tem 2 (Abrir, Apagar)',sorted(len([t for t in r['txt'] if t]) for r in info)==[2,3,3],str([r['txt'] for r in info]))
       for i,r in enumerate(info):
         ok(tag+f'.vrow #{i+1}: todos os botões com o mesmo top',len(set(r['tops']))==1,str(r['tops']))
         ok(tag+f'.vrow #{i+1}: scrollWidth <= clientWidth',r['sw']<=r['cw'],f"{r['sw']} vs {r['cw']}")

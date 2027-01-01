@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.47.1)
+# V-OPS · Estado da implementação (4.64.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -22,10 +22,10 @@ Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
 ## Regras que o código segue
 - Na tela, sempre "formulário do Teams". "SharePoint" só no código: os usuários não conhecem esse nome.
-- O link da leitura automática fica em `vops_offvoos_link`, só no aparelho, e nunca vai para o repositório. Se o Offvoos recusar (403/429), o script para por 1 hora; não contornar.
+- O link da leitura automática fica em `vops_offvoos_link` e na conta da pessoa (ver 4.50.0), e nunca vai para o repositório. Se o Offvoos recusar (403/429), o script para por 1 hora; não contornar.
 - METAR/TAF não dizem se o aeroporto está aberto. Só NOTAM em vigor, do próprio aeródromo, muda o estado; sem isso é "Indeterminado".
 - METAR com mais de 90 minutos aparece como vencido. METAR de outro aeródromo é recusado.
-- Chaves ficam em `vops_aero_keys`, só no aparelho. Nunca no repositório nem na nuvem.
+- Chaves ficam em `vops_aero_keys` e na conta da pessoa (ver 4.50.0). Nunca no repositório.
 - A programação fica em `vops_prog_v1`, só no aparelho, por 7 dias. Não contém passageiros.
 - Voo assumido guarda `orig.num`; é por ele que continua ligado à programação depois do manifesto.
 - Juntar manifesto nunca apaga check-in, no-show, carros ou passageiros; diferenças viram avisos e dá para cancelar.
@@ -40,6 +40,7 @@ Os endereços ficam em `TARGETS` (`v-drops.js`) e `MODEC_TARGETS` (`assistant/vo
 - MV22: sem código da lista (ListId). Só é reconhecida pelo caminho `Lists/Status de Voos/NewForm.aspx`.
 - As demais usam `_layouts/15/listform.aspx` com o ListId. O `RootFolder` do programa antigo vinha cortado em várias e foi deixado de fora.
 - Em 2026-12-31, sem login, os 15 sites existiam. Os formulários em si não foram abertos.
+- Assistant 0.3.10: continua conferindo o endereço depois de aberto, aceita a página da lista onde o caminho é conhecido e o código informado pela própria página. Se houver dados esperando e a página não for reconhecida, mostra um aviso com diagnóstico.
 - Não deduzir endereço de unidade nova pelo padrão das outras.
 
 ## Testes
@@ -49,13 +50,13 @@ Validado só no Chromium. Edge, Firefox, Safari e celulares reais não foram tes
 ## Contas (4.39.0)
 
 - Administradores extras: documento `/admins/{e-mail}` criado no console do Firebase. O e-mail não vai para o código. Exige publicar `firestore.rules`.
-- Voos, passageiros, perfil, avisos e chave da equipe ficam separados por conta no mesmo aparelho. Programação do aeroporto, link do Offvoos e chaves REDEMET/AISWEB são do aparelho.
+- Voos, passageiros, perfil, avisos e chave da equipe ficam separados por conta no mesmo aparelho. Desde a 4.50.0, também destinos digitados, equipe das unidades, aeroportos incluídos, link do Offvoos e chaves REDEMET/AISWEB. Só a programação do aeroporto é do aparelho.
 - "Sair" guarda a cópia da conta no aparelho; "Sair e apagar deste aparelho" remove tudo e só aparece quando não há nada pendente.
 
 ## Offvoos para a equipe (4.41.0)
 
 - `/offvoos/ajuste` liga e desliga (só administrador, desligado de início). `/offvoos/{ICAO}` guarda a leitura mais nova de cada aeroporto. Exige publicar `firestore.rules`.
-- Só recebe quem está em `/equipe` ou é administrador. O link e a chave do script nunca vão para a nuvem.
+- Só recebe quem está em `/equipe` ou é administrador. O link e a chave do script nunca vão para a equipe.
 
 ## Contas, castigo e mensalidade (4.42.0)
 
@@ -95,20 +96,144 @@ Validado só no Chromium. Edge, Firefox, Safari e celulares reais não foram tes
 - Android: `share_target` no manifest. O `sw.js` recebe o POST em `./compartilhar`, guarda o PDF na caixa `vops-compartilhado` e abre `?compartilhado=1`; o `index.html` abre o Novo voo, usa o `pdfImport()` de sempre e apaga a caixa. Exige o app instalado pelo Chrome (ou Samsung Internet). O Firefox não oferece isso.
 - O POST nunca deve sair do aparelho: quem responde é o service worker. Não trocar o `action` sem trocar o `sw.js`.
 - iPhone: o Safari não aceita `share_target`. Um atalho do app Atalhos copia o PDF em Base64 e abre `?compartilhado=copiado`; um toque em "Usar o PDF copiado" lê. Colar esse texto no campo 1 também funciona. Não testado em iPhone real.
-- PC (4.47.1): `file_handlers` põe o V-OPS no "Abrir com" de PDFs, com o app instalado em navegador Chromium que aceite. Sem instalar, arrastar o PDF para o Novo voo.
+- PC (4.64.0): `file_handlers` põe o V-OPS no "Abrir com" de PDFs, com o app instalado em navegador Chromium que aceite. Sem instalar, arrastar o PDF para o Novo voo.
 - O Assistant (Tampermonkey) não roda no Chrome do Android: o voo criado lá segue pela conta Google e o V-Drops é feito no Firefox.
+
+## Situação do link do Offvoos (4.53.0)
+
+- O cartão "Offvoos automático" diz se o link está certo, falhando ou ausente, e qual aeroporto falha. Regra em `VOPSProgramacao.situacaoOffvoos`; só lê o que o script já guardou, sem abrir o Offvoos.
+- Falha: link recusado, script sem resposta, leitura parada há mais de 30 min entre 5h30 e 20h, ou recusa do Offvoos. À noite, ficar sem leitura é normal.
+- Com o app aberto, confere a cada 10 min e avisa o administrador na segunda falha seguida, uma vez por dia para cada motivo. Com o app fechado não há aviso.
 
 ## Versão das regras do Firebase (4.46.0)
 
-- A tela Contas mostra se as regras publicadas são as do repositório, com botão para copiar. Ao mudar `firestore.rules`, troque a versão na primeira linha e em `match /regras/{versao}`.
+- Configurações mostra, só para administrador, se as regras publicadas são as do repositório, com botão para copiar. Ao mudar `firestore.rules`, troque a versão na primeira linha e em `match /regras/{versao}`.
 - Conferir de fora, sem conta: abrir `https://firestore.googleapis.com/v1/projects/v-ops-8aa9f/databases/(default)/documents/regras/VERSAO`. Resposta 404 = publicada; 403 = não publicada.
 
 ## Primeiro acesso por empresa e equipe (4.45.0)
 
-- `vops-empresas.js`. Depois da conta Google, a pessoa informa nome, empresa, uma ou mais equipes e a senha da planilha da empresa. Só aparece de novo se faltar algo (aparelho novo pede só a senha). Exige publicar `firestore.rules`.
+- `vops-empresas.js`. Depois da conta Google, a pessoa informa nome, empresa, uma ou mais equipes e a senha da planilha da empresa. Só aparece de novo se faltar algo (desde a 4.50.0, aparelho novo não pede nada se a conta já tem tudo). Exige publicar `firestore.rules`.
 - `/empresas/{código}`: nome, equipes (com "usa V-Drops") e link do script. Qualquer conta que entra lê; só administrador grava, na aba Empresas da tela Contas. A Locatrans existe no código e usa `SYNC_URL` enquanto não tiver link próprio.
-- A senha é a `CHAVE` do `apps-script.gs` da planilha de cada empresa. Fica em `loc6_key`, só no aparelho; `vops_chave_emp` diz de qual empresa ela é. Ao trocar de empresa, a fila vai para a planilha antiga e a senha é solta.
+- A senha é a `CHAVE` do `apps-script.gs` da planilha de cada empresa. Fica em `loc6_key` e na conta da pessoa; `vops_chave_emp` diz de qual empresa ela é. Ao trocar de empresa, a fila vai para a planilha antiga e a senha é solta.
 - Empresa nova: planilha nova, `apps-script.gs` colado sem mudança, `CHAVE` própria, implantar e colar o link na aba Empresas.
 - `/vinculos/{uid}`: empresa e equipes de cada pessoa. Vale a mudança mais nova, dela ou do administrador. Só organiza a tela; não dá acesso a dados.
 - V-Drops, Assistant e o passo do Tampermonkey só aparecem para equipe marcada com V-Drops.
 - Cadastro de passageiros na nuvem: `/pax` é da Locatrans; o das outras fica em `/empresas/{código}/pax`. Quem decide é o campo `emp` de `/equipe/{e-mail}`, gravado só pelo administrador; sem o campo, é Locatrans.
+
+## Dados da pessoa na conta (4.50.0)
+
+Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não muda `firestore.rules`.
+- `preposto`: nome, função, empresa e aeroporto. Vale o último salvo; chega na hora aos aparelhos abertos. Aparelho que nunca leu a conta lê antes de gravar.
+- `ajustes`: destinos digitados, analista e planner por unidade, aeroportos incluídos. Listas se somam.
+- `senhas`: senha da planilha (só sobe depois que a planilha aceita), link do Offvoos, chaves REDEMET/AISWEB. O dono do projeto no Firebase consegue ver pelo console; outros usuários e administradores do app, não.
+- Continuam do aparelho: tema, tamanho da interface, cartões abertos ou fechados, lembretes adiados e programação do aeroporto.
+- Corrigido: a lista `loc6_cd` era confundida com um voo e podia aparecer em outro aparelho como "Voo sem dados". O documento antigo `voos/cd` é lido uma vez como destinos e ignorado na lista.
+
+## Offvoos colado no aeroporto certo (4.49.0)
+
+- Cada voo vai para o aeroporto escrito nele ("Maricá → "). Serve a página de um aeroporto ou a de todos os voos (`/voos`, onze bases). Aeroporto que não está no V-OPS fica fora, e a mensagem diz quantos foram.
+- Sem origem no voo e sem "PARTINDO DE" na página, o app pergunta de qual aeroporto é. Não supõe mais o aeroporto aberto na tela.
+- Voo com o selo 🆕 era perdido sem aviso e agora é lido. "Mudança de base" (só a aeronave viaja) não entra na lista nem conta como não lido.
+- O script `apps-script-offvoos.gs` já lia cada aeroporto na própria página; conferido com as seis páginas reais em 2026-12-31.
+
+## Todos os aeroportos juntos (4.51.0)
+- Primeira opção do seletor do Dashboard. Fica em `vops_dash_todos`, só no aparelho; o aeroporto escolhido antes continua em `vops_aero_sel`.
+- Cada voo mostra de qual aeroporto sai. Busca, operadora, "Meus voos", assumir e painel da Petrobras funcionam igual. A aeronave é comparada só com os voos do mesmo aeroporto.
+- A hora do Offvoos é a da leitura mais antiga. Aeroporto sem programação carregada aparece pelo nome, para ninguém achar que não há voos.
+- METAR, TAF e NOTAM completos só na tela de um aeroporto. Em "Todos" aparece um resumo por aeroporto.
+- Com o link do script ou com a equipe ligada, os outros aeroportos são lidos no máximo a cada 10 minutos.
+
+## Tempo geral sem METAR (4.52.0)
+- `vops-tempo.js`. O cartão do topo do Dashboard mostra a previsão da MET Norway quando não há METAR válido, e em "Todos os aeroportos". METAR válido sempre toma o lugar.
+- É previsão de modelo, não observação. A tela diz "não é METAR" e nada do resto do app usa esse dado.
+- Fonte: https://docs.api.met.no/doc/TermsOfService . Uso comercial permitido, com crédito (CC BY 4.0). O limite é de 20 consultas por segundo somando todo mundo; cada aparelho respeita o `Expires`. Se o uso crescer muito, os termos pedem um servidor no meio.
+- O Open-Meteo grátis foi descartado: não aceita aplicativo com assinatura.
+- Lugar: o do aeroporto aberto. Com permissão, a região da pessoa arredondada a 0,1 grau, em `vops_tempo_reg`, separada por conta. Como o navegador consulta direto, a MET Norway vê o IP e o ponto arredondado.
+
+## Conforto visual (4.54.0)
+
+- Regras novas num bloco só, no fim do `<style>` do `index.html` ("4.54.0 · conforto visual"). Mexer ali primeiro. Base: texto de 14px ou mais (exceto menus do celular e faixa do voo), botão de 40px ou mais, contorno de campo com contraste de 3:1 (`--bi`), texto com 4,5:1.
+- Ícone só quando diz algo: `decBtn` não põe mais a seta genérica. Ícones novos: `i-grid`, `i-ship`, `i-bug`, `i-send`, `i-up`.
+- O botão flutuante do V-Drops não existe mais. No lugar, "Formulário do Teams" na linha da data do voo (`.vinf`), que funciona também com o voo finalizado.
+- Celular: cabeçalho em duas linhas, menu de baixo com uma palavra por botão, "Mais" em duas colunas. `abrirMais()` remonta a folha, porque o sininho usa a mesma (antes, "Mais" abria os avisos depois de abrir o sininho).
+- Início, menu lateral e Configurações em blocos com título. Unidades em linhas que abrem. Um só seletor Modec | Locatrans (`.segd`).
+- V-Drops e colar imagem seguem o modo claro ou escuro; campos com nome legível (`ROTULO` em `v-drops.js`). Os nomes técnicos enviados ao Assistant não mudaram.
+- Teste: `tests/visual-4_54_0.test.py`. Só Chromium; Safari, Firefox e aparelho real dependem de teste manual.
+
+## Fechar tocando fora (4.55.0)
+
+- Um só lugar no `index.html` fecha qualquer janela quando a pessoa toca fora da caixa. Usa o botão Fechar ou Cancelar da própria janela.
+- Não fecha se algo foi digitado ou marcado e se perderia: mostra um aviso. No V-Drops não há essa trava, porque lá nada é digitado.
+- Janela nova: classe `vops-ov` ou atributo `data-fora`. As telas de entrada e de preposto não fecham assim, de propósito.
+- Na escolha entre duas versões de um voo, tocar fora não decide nada; o aviso continua na tela.
+- Teste: `tests/fechar-fora-4_55_0.test.py`.
+
+## Preenchimento do formulário do Teams (4.55.1 · V-Drops 0.1.11 · Assistant 0.3.11)
+
+- Malote, no-show, material e transferido são obrigatórios: sem resposta no voo, o V-Drops pergunta e não envia. "Não" manda "Não se aplica." na descrição; "Sim" sem descrição também é perguntado. As respostas valem só para o envio, não mudam o voo.
+- Observações vazias vão como "Não se aplica." e podem ser editadas no V-Drops.
+- BAC, MV20, MV22, MV23, MV24, MV26, MV27 e MV30 abrem pela página da lista. As outras sete abrem pelo código da lista, porque o caminho da página não está confirmado; o Assistant reconhece os dois jeitos em todas.
+- Preposto: o Assistant entra e sai do campo mesmo sem sugestão na lista de pessoas, e avisa para conferir o nome nesse caso.
+- 4.55.2 · Assistant 0.3.12: o formulário só guarda o texto quando se entra no campo e sai dele. O Assistant faz esse gesto em todos os campos de texto, de novo depois da imagem e na conferência final. Se a pessoa tocar em Salvar e o aviso ainda aparecer em campo preenchido, ele confirma o campo e pede para tocar em Salvar outra vez. Ele nunca salva.
+- Teste real do Caio na MV23 (Assistant 0.3.11, tablet): preencheu, anexou a imagem e salvou, com aviso de campo em branco nos textos. A correção da 0.3.12 só foi testada em página simulada no Chromium.
+
+## Arte de desembarque v3 (4.56.0)
+- `desembarque-imagem.js`: largura fixa de 1200, altura conforme os carros (não é mais quadrada); PNG sai com o dobro da resolução e o PDF segue a proporção.
+- Todo texto é medido antes (`textWidth`, `fitSize`, `fitBlock`). Nomes têm um tamanho só na arte, de 34 a 28; abaixo disso quebram em duas linhas. Destino quebra dentro da caixa.
+- Linhas novas: `serviceLine` (atendimento, data, tipo, saída prevista) e `subtitle` (unidade), montadas em `vopsVisualLinhas` e editáveis no editor.
+- Quem está sem OS aparece na faixa amarela e entra no total, com a contagem ao lado.
+- Teste: `tests/desembarque-arte-v3.test.js`.
+
+## Imagem do desembarque guardada (4.62.0)
+- `S.dImg` no voo: assinatura dos dados (`s`), hora em que gerou (`g`), copiou (`c`), salvou (`v`) e enviou ao V-Drops (`e`). Vai para a conta junto com o voo.
+- A imagem em si não é guardada: ao reabrir o voo, neste ou em outro aparelho, `vopsImgVolta` a refaz dos mesmos dados.
+- Dados mudaram depois: a imagem some e um aviso diz que ela está desatualizada, inclusive a cópia já mandada.
+- Gerar recolhe a edição. O cartão inteiro também recolhe.
+- Teste: `tests/desembarque-guardada-4_62_0.test.py`.
+
+## Sincronização dos voos e monitor (4.58.0)
+
+- Causa dos avisos falsos de "voo alterado em dois aparelhos": o Firestore devolve os campos em ordem alfabética e o app comparava o texto cru. Voos idênticos pareciam diferentes, e cada aparelho reenviava os voos a cada 15 s. Comparar sempre com `assina` (conteúdo) ou `parecidos` (ignora campo vazio e hora de finalizar), nunca com `hash` direto.
+- `loc6u_{uid}_h` guarda a assinatura da última versão igual nos dois lados. Só um lado mudou: vale ele, sem perguntar. Os dois mudaram: principal + cópia e a pergunta, com a lista do que é diferente (`difs`).
+- A aba aberta (`TELA`) não é dado do voo: não é enviada e não muda quando chega algo da nuvem.
+- Cópia idêntica ao principal, no aparelho e na nuvem, sai sozinha (`juntaCopias`).
+- Frequência: mudança sobe em 900 ms e ao sair do app; o que falhou é tentado a cada 15 s; conferência completa a cada 1 min no iPhone e iPad e 15 min no Android e no computador. Sem nada pendente, os 15 s não usam a internet.
+- Ao sair do app, o campo que está sendo digitado é salvo (`guardaDigitando`).
+- Monitor: contagens por aparelho e dia dentro de `telas` em `/uso` (chaves `s…`), sem regra nova do Firestore. Em Contas, Uso: soma e média por iPhone, Android e computador; período de 30 dias, que é o tempo que os resumos ficam guardados. Não guarda texto, nome nem voo.
+- Testes: `tests/sync-4_58_0.test.js` e `tests/sync-4_58_0.test.py`. Só Chromium; iPhone e Android reais dependem de teste manual.
+
+## Blocos que recolhem (4.59.0)
+
+- `bloco(chave, título, resumo, conteúdo, aberto)` no `index.html` desenha qualquer bloco que recolhe. O resumo aparece no bloco fechado. Se falta algo (vermelho), aparece também aberto.
+- Onde: Status (todos os blocos, planilha já começa fechada), Desembarque (decolagem, pouso, OS, previsão colada e cada carro), Locatrans, retorno do Check-in, listas de voos do dia e as partes das Configurações.
+- `cpyB(chave, texto)` copia, recolhe e anota a hora no voo (`S.cop`). Só anota quando a cópia deu certo. Se o texto mudar depois, o resumo diz "Mudou depois de copiar".
+- Aberto ou fechado fica em `vops_blk`, só no aparelho, por voo. Abrir e fechar não altera o voo nem sincroniza.
+- A colagem da OS e os dados da Locatrans recolhem sozinhos depois de lidos. Com erro ou dado faltando, continuam abertos.
+- O bloco "Imagem do desembarque" é tratado à parte e não usa `bloco`.
+- Teste: `tests/recolher-4_59_0.test.py`.
+
+## Faixa do voo, nome da unidade e mais blocos que recolhem (4.63.0)
+
+- Faixa do voo (`#fb`): abaixo de 1024px os blocos dividem a largura toda com espaço igual, e `fbar` escolhe a maior letra que cabe (11 a 18px no celular, até 20px no tablet). No computador continua centralizada.
+- `unNome(código)` e `tituloVoo(título)`: na tela, a unidade é sempre "MV27 Caraguatatuba". Bacalhau fica só "Bacalhau". A nuvem gravava o código e o aparelho gravava o nome; o dado salvo não muda, só a exibição. Mensagens, Teams e planilha não usam essas funções.
+- Os avisos diziam "FPCA"; agora dizem "MV27 Caraguatatuba".
+- `grupo(chave, título, conteúdo, aberto)`: recolhe um grupo sem cartão. Usado no Início, no Manual, nos dias de Meus voos e Próximos. Em Meus voos, dias antigos começam fechados; na busca, tudo aparece.
+- Meus voos: "Copiar todos os voos do dia" fica em cada dia, antes dos voos (`planDia`), e copia só os voos daquele dia. Some durante a busca.
+- Check-in: a lista da Ida recolhe, e a "lista curta" esconde Editar, Copiar e Tirar (`@pax`, por aparelho).
+- Dashboard: alertas, condição do aeroporto, aeroportos e comunicação rápida usam `rec()`.
+- Tablet em pé (768 a 899px): o botão de tema mostra só o ícone, para não cobrir o relógio.
+- Teste: `tests/faixa-nome-4_63_0.test.py`.
+
+## Voo sem desembarque MODEC (4.62.0)
+- `S.desModec` = `sim` ou `nao`; ausente se ninguém respondeu. Ler por `window.vopsDesembarque(voo)`: `transferido`, `nao`, `sim` ou vazio. Voo antigo com carro, OS lida ou relatório colado conta como `sim`.
+- No Não, a aba mostra só a pergunta, o pouso, a arte própria (`noDisembark`) e o texto. Carros e edição continuam guardados. A situação da imagem do Não fica em `S.dImg.n`.
+- A imagem do Não não é oferecida ao V-Drops: no formulário vai só a observação.
+- Locatrans tem pergunta própria: `S.desLoc`, lida por `window.vopsDesembarqueLoc(voo)`. Sem resposta vale `nao`, a menos que já haja dados da Locatrans no voo. Não vira pendência.
+- Teste: `tests/desembarque-sem-4_62_0.test.py`.
+
+## Transferido e sem desembarque no formulário do Teams (4.61.0 · V-Drops 0.1.12 · Assistant 0.3.13)
+
+- Transferido sai do voo: transferência usada (`S.tr`) = Sim; desembarque feito ou dispensado (`S.desModec` ou carro/relatório, via `window.vopsDesembarque`) = Não. Os dois sinais juntos, ou nenhum: o V-Drops pergunta.
+- O que a pessoa responde no V-Drops fica no voo, em `S.vd`, e vale mais que o automático. Ligar ou desfazer a transferência apaga só a resposta antiga sobre isso.
+- Transferido: Desembarque e Observações falam do retorno ao hotel no anexo, com aviso se a imagem ainda não foi enviada. Sem desembarque: os dois campos levam a frase, e o Assistant não oferece imagem.
+- Os botões "Limpar dados recebidos" e "Ocultar" ficam fixos embaixo da janela do Assistant.

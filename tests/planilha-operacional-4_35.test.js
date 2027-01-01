@@ -129,7 +129,7 @@ test('index adiciona a exportação no final da aba Status, após a área de sta
   const st=html.slice(html.indexOf('function st(){'),html.indexOf('/* ══ SEÇÃO 17'));
   assert(st.includes('${opPlanilhaCard()}'));
   assert(st.indexOf("<div id=\"trout\">") < st.indexOf('${opPlanilhaCard()}'));
-  assert(html.includes('id="op-planilha-card"'));
+  assert(html.includes("id:'op-planilha-card'"));
 });
 test('lista de voos oferece botão quadrado para copiar TSV antes de abrir o atendimento', () => {
   assert(html.includes('class=\"op-planilha-quick\"'));
@@ -165,8 +165,8 @@ test('função do botão quadrado copia um único registro válido diretamente c
 test('botão quadrado permanece 44px fixo na linha de ações do cartão do voo', () => {
   assert(html.includes('.vrow button.op-planilha-quick{flex:0 0 44px;width:44px;min-width:44px;max-width:44px;min-height:44px;height:44px'));
 });
-test('interface informa 14 colunas, 13 TABs, preview, observação e seleção de vários atendimentos', () => {
-  for (const text of ['14 colunas por registro','13 TABs por linha','Conferência dos dados','op-planilha-observations','Incluir outros atendimentos salvos','Copiar linha deste atendimento','registros em sequência','opPlanilhaEditCell','opPlanilhaObservationToggle']) assert(html.includes(text));
+test('interface sem jargão: preview, observação e seleção de vários atendimentos', () => {
+  for (const text of ['nesta cópia','Conferência dos dados','op-planilha-observations','Incluir outros atendimentos salvos','Copiar linha deste atendimento','registros em sequência','opPlanilhaEditCell','opPlanilhaObservationToggle']) assert(html.includes(text));
   assert(!html.includes('— vazio —'));
   assert(html.includes('aria-label=\"Prévia editável das 14 colunas'));
   assert(html.includes('data-label=\"${E(api.columns[i])}\"'));
@@ -178,10 +178,10 @@ test('módulo entra no HTML e no cache offline do service worker', () => {
   assert(sw.includes("'./planilha-operacional.js'"));
 });
 test('lista inicial contém a ação para copiar todos os voos de hoje', () => {
-  assert(html.includes('function opPlanilhaTodayRecords()'));
-  assert(html.includes('function opPlanilhaCopyToday()'));
+  assert(html.includes('function opPlanilhaTodayRecords(dia)'));
+  assert(html.includes('function opPlanilhaCopyToday(dia)'));
   assert(html.includes('Copiar todos os voos do dia'));
-  assert(html.includes('opPlanilhaCopyToday()'));
+  assert(html.includes('planDia(d,G[d])'));
 });
 test('prévia deixa campos editáveis e mantém observação com controle Sim/Não por voo', () => {
   assert(html.includes('function opPlanilhaEditCell(id,index,value)'));

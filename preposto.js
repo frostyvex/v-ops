@@ -1,4 +1,4 @@
-/* V-OPS 4.31.3 · Identificação local do preposto.
+/* V-OPS 4.31.3 · Identificação do preposto. Desde a 4.50.0 o perfil é da conta: a cópia do aparelho só serve para abrir sem internet.
    Mantém o perfil separado dos registros operacionais e expõe uma única fonte
    de consulta para os módulos integrados: window.VOPSPreposto.get(). */
 (function (root) {
@@ -56,9 +56,10 @@
     }
     try {
       root.localStorage.setItem(KEY, name);
-      var profile = Object.assign(extras(dados || readProfile()), { name: name, updatedAt: Date.now() });
+      var antes = readProfile(), profile = Object.assign(extras(dados || antes), { name: name, updatedAt: Date.now() });
+      if (antes && antes.syncedAt) profile.syncedAt = antes.syncedAt;
       root.localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-      syncToCloud(profile);
+      if (profile.syncedAt) syncToCloud(profile); else syncCloud();   /* aparelho que ainda não leu a conta: lê antes de gravar, para não apagar o que já está lá */
       return { ok: true, name: name };
     } catch (e) {
       return { ok: false, error: 'Não foi possível salvar neste aparelho. Verifique o armazenamento do navegador e tente novamente.' };
@@ -67,7 +68,25 @@
 
   function readProfile() { try { var p=JSON.parse(root.localStorage.getItem(PROFILE_KEY)||'null'); if(p&&isValid(p.name))return p; } catch(e) {} var n=get(); return n?{name:n,updatedAt:0}:null; }
   function syncToCloud(profile) { try { var C=root.VOPSCloud; if(C&&typeof C.savePrepostoProfile==='function') C.savePrepostoProfile(profile).then(function(r){ if(r&&r.ok){ var f=readProfile(); if(f&&f.name===profile.name&&f.updatedAt===profile.updatedAt){f.syncedAt=Date.now();root.localStorage.setItem(PROFILE_KEY,JSON.stringify(f));} } }); } catch(e) {} }
-  function syncCloud() { var C=root.VOPSCloud; if(!C||typeof C.getPrepostoProfile!=='function')return Promise.resolve({ok:false}); return C.getPrepostoProfile().then(function(remote){ var local=readProfile(); if(remote&&isValid(remote.name)&&(!local||(Number(remote.updatedAt)||0)>(Number(local.updatedAt)||0))){ root.localStorage.setItem(KEY,remote.name);root.localStorage.setItem(PROFILE_KEY,JSON.stringify(remote));return {ok:true,source:'cloud'}; } if(local&&isValid(local.name)){syncToCloud(local);return {ok:true,source:'local'};}return {ok:false}; }).catch(function(){return {ok:false,localOnly:true};}); }
+  function syncCloud() { var C=root.VOPSCloud; if(!C||typeof C.getPrepostoProfile!=='function')return Promise.resolve({ok:false}); return C.getPrepostoProfile().then(juntaNuvem).catch(function(){return {ok:false,localOnly:true};}); }
+  /* Vale o perfil salvo por último. Num aparelho que nunca leu a conta, os campos vazios são completados com os da nuvem. */
+  function juntaNuvem(remote) {
+    var local = readProfile(), x, r = remote && isValid(remote.name) ? remote : null;
+    if (r && (!local || (Number(r.updatedAt) || 0) > (Number(local.updatedAt) || 0))) { guardaDaNuvem(r, local); return { ok: true, source: 'cloud' }; }
+    if (!local || !isValid(local.name)) return { ok: false };
+    if (r && !local.syncedAt) { x = extras(r); ['funcao', 'empresa', 'base'].forEach(function (k) { if (!local[k] && x[k]) local[k] = x[k]; }); root.localStorage.setItem(PROFILE_KEY, JSON.stringify(local)); }
+    if (!r || (Number(local.updatedAt) || 0) > (Number(r.updatedAt) || 0)) syncToCloud(local);
+    else if (!local.syncedAt) { local.syncedAt = Date.now(); root.localStorage.setItem(PROFILE_KEY, JSON.stringify(local)); }
+    return { ok: true, source: 'local' };
+  }
+  function guardaDaNuvem(r, antes) {
+    var p = Object.assign(extras(r), { name: normalize(r.name), updatedAt: Number(r.updatedAt) || 0, syncedAt: Date.now() }), velho = Object.assign(extras(antes), { name: antes ? antes.name : '' });
+    root.localStorage.setItem(KEY, p.name); root.localStorage.setItem(PROFILE_KEY, JSON.stringify(p));
+    if (p.base && p.base !== velho.base) { try { root.VOPSAero.escolher(p.base); } catch (e) {} }
+    /* Configurações aberta: mostra o que chegou, sem mexer em campo que a pessoa está mudando. */
+    if (!root.document) return;
+    [['vops-preposto-settings-name', 'name'], ['vops-perfil-funcao', 'funcao'], ['vops-perfil-empresa', 'empresa'], ['vops-perfil-base', 'base']].forEach(function (c) { var e = root.document.getElementById(c[0]); if (e && e.value === velho[c[1]]) e.value = p[c[1]]; });
+  }
 
   function showGate() {
     var gate = root.document && root.document.getElementById('vops-preposto-gate');
@@ -107,7 +126,7 @@
     var p = perfil(), bases = []; try { bases = root.VOPSAero.bases(); } catch (e) {}
     return '<div class="cd" id="vops-preposto-profile">' +
       '<b>Meu perfil</b><!-- Perfil do Preposto -->' +
-      '<p class="sm" style="margin-top:6px">Seu nome vai para os formulários do Teams, planilhas e relatórios. O perfil fica neste aparelho e, com a conta V-OPS conectada, acompanha você nos outros.</p>' +
+      '<p class="sm" style="margin-top:6px">Seu nome vai para os formulários do Teams, planilhas e relatórios. O perfil fica salvo na sua conta e aparece em todos os aparelhos em que você entrar com o mesmo e-mail.</p>' +
       '<label class="sm" for="vops-preposto-settings-name">Nome e sobrenome (obrigatório)</label>' +
       '<input id="vops-preposto-settings-name" type="text" maxlength="80" autocomplete="name" autocapitalize="words" spellcheck="true" placeholder="Ex.: Ana da Silva" value="' + escapeHTML(name) + '">' +
       '<label class="sm" for="vops-perfil-funcao">Função</label><input id="vops-perfil-funcao" maxlength="40" placeholder="Ex.: Preposto" value="' + escapeHTML(p.funcao) + '">' +
@@ -159,7 +178,7 @@
     settingsCard: settingsCard,
     saveSettings: saveSettings,
     showGate: showGate,
-    init: init, syncCloud: syncCloud
+    init: init, syncCloud: syncCloud, recebe: juntaNuvem
   };
 
   root.VOPSPreposto = api;

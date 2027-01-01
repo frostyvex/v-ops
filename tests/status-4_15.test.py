@@ -13,7 +13,7 @@ SEED="""()=>{const d=new Date(),pad=n=>String(n).padStart(2,'0');const hoje=pad(
  localStorage.setItem('loc6i',JSON.stringify([{id:'a',t:'MV27',d:'',a:'',h:'',f:0,z:0}]))}"""
 res=[];errs=[]
 def ok(n,c,d=''): res.append(bool(c)); print(('OK   ' if c else 'FALHA'),n,d)
-TIT="t=>[...document.querySelectorAll('#v .cd')].filter(c=>{const b=c.querySelector(':scope > b');return b&&b.textContent.trim()===t})"
+TIT="t=>[...document.querySelectorAll('#v .cd')].filter(c=>{const b=c.querySelector(':scope > b,:scope > summary b');return b&&b.textContent.trim()===t})"
 try:
   with sync_playwright() as pw:
     b=pw.chromium.launch(); ctx=b.new_context(viewport={'width':390,'height':900})

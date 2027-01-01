@@ -60,14 +60,16 @@
   function abrir() {
     var l = lista(), hoje = root.VOPSProgramacao.iso(new Date()), adm = admin(), un = {}, ac = {}; try { un = UN; ac = AC; } catch (e) {} /* eslint-disable-line no-undef */
     var at = Object.keys(un).concat(l.map(function (r) { return r.ativo; })).filter(function (x, i, a) { return a.indexOf(x) === i; });
-    var h = '<h2>Unidades e empresas</h2><p class="sm">Dono do poço, operadora da unidade e empresa de prepostos são papéis diferentes. O que ainda não foi confirmado aparece assim.</p>' + (adm ? '<div class="row"><button class="p" onclick="VOPSCadastro.editar()">Registrar empresa em uma unidade</button></div>' : '<p class="sm">Só a conta administrativa edita este cadastro.</p>');
+    var h = '<h2>Unidades e empresas</h2><p class="sm">Toque em uma unidade para ver quem contrata, quem opera e quem atende. À direita aparece o dono do poço.</p>' + (adm ? '<div class="row"><button class="p" onclick="VOPSCadastro.editar()">Registrar empresa em uma unidade</button></div>' : '<p class="sm">Só a conta administrativa edita este cadastro.</p>');
     var cartao = function (k) {
       var r = vigente(l, k, hoje), ant = l.filter(function (x) { return x.ativo === k && x !== r; }), u = un[k];
-      return '<div class="cd"><b>' + esc(k) + (u && u[1] && u[1] !== k ? ' · ' + esc(u[1]) : '') + '</b> <span class="sm">' + (u ? root.VOPSProgramacao.grupo(k) + (u[2] ? ' · voo de ' + esc(u[2]) : '') : '') + '</span>' + (r ? linhas(r) : '<div class="sm">Empresas ainda não cadastradas.</div>')
-        + (ant.length ? '<details><summary class="sm">Histórico (' + ant.length + ')</summary>' + ant.map(linhas).join('<hr>') + '</details>' : '') + (adm ? '<div class="row" style="margin-top:8px"><button onclick="VOPSCadastro.editar(\'' + esc(k).replace(/&#39;/g, '') + '\')">Editar</button></div>' : '') + '</div>';
-    }, foi = at.filter(function (k) { return SAIRAM.indexOf(k) >= 0; });
-    h += at.filter(function (k) { return SAIRAM.indexOf(k) < 0; }).map(cartao).join('') + (foi.length ? '<details><summary>Já foram embora (' + foi.length + ')</summary>' + foi.map(cartao).join('') + '</details>' : '');
-    h += '<h2 style="margin-top:22px">Aeronaves</h2><div class="cd">' + Object.keys(ac).sort().map(function (p) { return '<div class="sm"><b>' + esc(p) + '</b> · ' + esc(ac[p][0]) + ' · ' + esc(ac[p][1]) + '</div>'; }).join('') + (adm ? '<div class="row" style="margin-top:8px"><button onclick="nav(\'cfg\')">Editar em Configurações</button></div>' : '') + '</div>';
+      return '<details class="und"><summary><b>' + esc(k) + (u && u[1] && u[1] !== k ? ' · ' + esc(u[1]) : '') + '</b><span>' + (r ? esc(r.contratante || '') : 'a cadastrar') + '</span></summary>' + (u && u[2] ? '<div class="sm">Tempo de voo: <b>' + esc(u[2]) + '</b></div>' : '') + (r ? linhas(r) : '<div class="sm">Empresas ainda não cadastradas.</div>')
+        + (ant.length ? '<details><summary class="sm">Histórico (' + ant.length + ')</summary>' + ant.map(linhas).join('<hr>') + '</details>' : '') + (adm ? '<div class="row" style="margin-top:8px"><button onclick="VOPSCadastro.editar(\'' + esc(k).replace(/&#39;/g, '') + '\')">Editar</button></div>' : '') + '</details>';
+    }, grade = function (a) { return '<div class="unl">' + a.map(cartao).join('') + '</div>'; }, foi = at.filter(function (k) { return SAIRAM.indexOf(k) >= 0; });
+    var fica = at.filter(function (k) { return SAIRAM.indexOf(k) < 0; });
+    ['MODEC', 'SBM', 'Outros'].forEach(function (g) { var a = fica.filter(function (k) { return (un[k] ? root.VOPSProgramacao.grupo(k) : 'Outros') === g; }); if (a.length) h += '<h3 class="sec">' + g + ' (' + a.length + ')</h3>' + grade(a); });
+    h += foi.length ? '<details class="und"><summary><b>Já foram embora</b><span>' + foi.length + '</span></summary>' + grade(foi) + '</details>' : '';
+    h += '<h3 class="sec">Aeronaves</h3><details class="und"><summary><b>Todas as aeronaves</b><span>' + Object.keys(ac).length + '</span></summary><div class="acl">' + Object.keys(ac).sort().map(function (p) { return '<div class="sm"><b>' + esc(p) + '</b> · ' + esc(ac[p][0]) + ' · ' + esc(ac[p][1]) + '</div>'; }).join('') + '</div>' + (adm ? '<div class="row" style="margin-top:8px"><button onclick="nav(\'cfg\')">Editar em Configurações</button></div>' : '') + '</details>';
     root.scr('unid', h);
   }
   function editar(k) {

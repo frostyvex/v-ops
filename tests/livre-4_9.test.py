@@ -74,7 +74,7 @@ try:
     ok('Escolher nome sem empresa conhecida limpa o campo',ev(pg,"(()=>{PAXR=[{n:'Fulano Sem Nada',e:'',c:'',t:'',d:''}];document.querySelector('#meida').value='Resto';acNomePick(0,'ida');return document.querySelector('#meida').value})()")=='')
 
     # ---------- Desembarque: cartões ----------
-    pg.evaluate("S.tab='md';save();app()"); pg.wait_for_timeout(400)
+    pg.evaluate("S.tab='md';S.desModec='sim';save();app()"); pg.wait_for_timeout(400)
     pg.evaluate("S.cars=[{n:'144',p:[{n:'',d:'',s:0}]}];save();md()"); pg.wait_for_timeout(300)
     ok('Cartão: passageiro e destino são <input> com datalist (sem select)',ev(pg,"(()=>{const a=document.querySelector('#cn0_0'),d=document.querySelector('#cd0_0');return a.tagName==='INPUT'&&a.getAttribute('list')==='dl-p'&&d.tagName==='INPUT'&&d.getAttribute('list')==='dl-d'&&!document.querySelector('.cd select.big')})()"))
     ok('Cartão: sem <select> de passageiro/destino dentro do carro',ev(pg,"document.querySelectorAll('#v .cd .px select').length")==0)

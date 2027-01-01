@@ -1,4 +1,4 @@
-"""V-OPS 4.46.0: a tela Contas mostra se as regras publicadas no Firebase estão em dia. Nuvem de mentira.
+"""V-OPS 4.46.0: Configurações mostra, só para administrador, se as regras publicadas no Firebase estão em dia. Nuvem de mentira.
 Uso: python3 tests/regras-versao-4_46_0.test.py <pasta-do-app> [porta] [pasta-das-fotos]"""
 import sys,subprocess,time,re
 from playwright.sync_api import sync_playwright
@@ -20,13 +20,15 @@ try:
     def abre(mail):
         cx=b.new_context(viewport={'width':1100,'height':760},service_workers='block',device_scale_factor=2 if FOTOS else 1,permissions=['clipboard-read','clipboard-write']); cx.route('**/*',rota)
         pg=cx.new_page(); pg.set_default_timeout(5000); pg.on('pageerror',lambda e:errs.append(str(e))); pg.goto(f'http://localhost:{PORT}/index.html'); pg.wait_for_timeout(700)
-        pg.evaluate("document.getElementById('vops-splash')?.remove()"); pg.evaluate(NUVEM,mail); pg.wait_for_timeout(400); pg.evaluate("nav('contas')"); pg.wait_for_timeout(600); return pg
-    pg=abre('frostyvex@gmail.com'); T=pg.locator('#ct-tela')
+        pg.evaluate("document.getElementById('vops-splash')?.remove()"); pg.evaluate(NUVEM,mail); pg.wait_for_timeout(400); pg.evaluate("nav('cfg')"); pg.wait_for_timeout(600); return pg
+    pg=abre('frostyvex@gmail.com'); T=pg.locator('#vops-regras-cfg')
     ok('regras antigas: avisa qual falta','falta publicar a '+V in T.inner_text(),T.inner_text()[:200]); ok('pergunta pela versão do repositório',urls and urls[0].endswith('/regras/'+V),urls)
+    ok('fica no bloco Administração',pg.evaluate("!!document.getElementById('vops-regras-cfg').closest('#cfg-adm')"))
     if FOTOS: pg.screenshot(path=FOTOS+'/1-falta-publicar.png')
     T.get_by_text('Copiar regras').click(); pg.wait_for_timeout(200); ok('copia o arquivo inteiro',pg.evaluate('navigator.clipboard.readText()').replace('\r','')==TXT)
     st[0]=404; T.get_by_text('Conferir de novo').click(); pg.wait_for_timeout(400); ok('regras novas: mostra a versão em dia',V+' ✓' in T.inner_text())
-    if FOTOS: pg.screenshot(path=FOTOS+'/2-em-dia.png')
+    if FOTOS: T.scroll_into_view_if_needed(); pg.evaluate('scrollBy(0,200)'); pg.wait_for_timeout(200); pg.screenshot(path=FOTOS+'/2-em-dia.png')
+    pg.evaluate("nav('contas')"); pg.wait_for_timeout(200); ok('saiu da tela Contas','Regras do Firebase' not in pg.locator('#ct-tela').inner_text()); pg.evaluate("nav('cfg')")
     st[0]=500; pg.evaluate('VOPSContas.confereRegras(true)'); pg.wait_for_timeout(400); ok('falha de rede não vira "falta publicar"','Não consegui conferir' in T.inner_text())
     n=len(urls); pg=abre('jinx@zaun.test'); ok('quem não é administrador não vê nem consulta','Regras do Firebase' not in pg.locator('body').inner_text() and len(urls)==n)
     ok('sem erro de JavaScript',not errs,errs); b.close()

@@ -53,6 +53,7 @@ try:
   page.evaluate("abrirVoo('a')"); page.wait_for_timeout(500); page.evaluate(GATE); page.evaluate("tab('st')"); page.wait_for_timeout(250)
   ok('cartão da planilha aparece na aba Status',page.locator('#op-planilha-card').count()==1)
   ok('cartão da planilha fica depois do bloco de status e desembarque',page.evaluate("document.querySelector('#op-planilha-card')===document.querySelector('#v').lastElementChild"))
+  page.locator('#op-planilha-card>summary').click(); page.wait_for_timeout(80)  # 4.57: o bloco começa recolhido
   ok('prévia mostra exatamente 14 colunas',page.locator('#op-planilha-table-wrap thead th').count()==14)
   ok('observação sem informação fica visualmente em branco',page.locator('#op-planilha-table-wrap tbody tr').count()==1 and page.locator('#op-planilha-table-wrap tbody tr td').nth(13).inner_text().strip()=='')
   current=page.evaluate("VOPSPlanilhaOperacional.buildRecord(S,{aircraftCatalog:{},unitCatalog:{BAC:['BAC','Bacalhau','2:40']},preposto:VOPSPreposto.get()}).values")
@@ -64,7 +65,7 @@ try:
   page.locator('#op-planilha-observations .op-planilha-observation-item .seg2 button').first.click(); page.wait_for_timeout(80)
   page.locator('#op-planilha-observations textarea').fill('Conferido no Aerojac'); page.locator('#op-planilha-observations textarea').blur(); page.wait_for_timeout(100)
   ok('observação ligada em Sim aparece na coluna 14 da prévia',page.locator('#op-planilha-table-wrap tbody tr').first.locator('td').nth(13).inner_text()=='Conferido no Aerojac')
-  page.locator('#op-planilha-card summary').click(); page.wait_for_timeout(80)
+  page.locator('#op-planilha-card .blk-c summary').click(); page.wait_for_timeout(80)
   page.locator('.op-planilha-source input[value="b"]').check(); page.wait_for_timeout(120)
   ok('selecionar segundo atendimento adiciona outra linha',page.locator('#op-planilha-table-wrap tbody tr').count()==2)
   ok('botão em lote informa dois registros',page.get_by_role('button',name='Copiar 2 registros em sequência').count()==1)

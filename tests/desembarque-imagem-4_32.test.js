@@ -8,7 +8,7 @@ const sample = API.fromVehicles({
   ] }]
 });
 const model = API.createSVG(sample);
-assert.strictEqual(model.width, model.height);
+assert(model.width === 1200 && model.height > 600);
 assert(model.svg.includes('DESEMBARQUE'));
 assert(model.svg.includes('CARRO'));
 assert(sample.footer.includes('Geralt de Rívia'));
