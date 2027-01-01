@@ -39,7 +39,11 @@ with sync_playwright() as pw:
       with c.expect_page() as n: p.locator('[data-vod=ptabre]').first.click()
       ok('[navegador] a Petrobras continua em outra aba','petrobras' in n.value.url and gm.get('vops-mesma-janela')=='0',gm.get('vops-mesma-janela')); c.close(); continue
     with c.expect_page() as n: p.click('#vd-form-link')
-    ok('[ícone] o Teams abre à parte, para o Salvar funcionar','sharepoint' in n.value.url and p.url.endswith('#a'),p.url); n.value.close(); p.click('#vd-close')
+    ok('[ícone] o Teams abre à parte, para o Salvar funcionar','sharepoint' in n.value.url and p.url.endswith('#a'),p.url)
+    t=n.value; t.wait_for_load_state(); t.evaluate(GM+AS); t.click('#vops-assistant-beta-host #back'); t.wait_for_selector('#vops-drops-salvo >> text=Toque no X lá em cima'); t.wait_for_timeout(1000)
+    ok('[ícone] voltar do Teams manda tocar no X e não abre um segundo V-Ops','sharepoint' in t.url and len(c.pages)==2,t.url); t.screenshot(path='/tmp/salvo_x.png')
+    a=json.loads(gm['vops-assistant-live-payload-v1']); gm['vops-assistant-live-pending-v1']=json.dumps({'atendimentoId':'a','at':a['createdAt'],'withX':True,'label':'MV27'}); t.reload(); t.evaluate(GM+AS)
+    t.click('#vops-drops-salvo >> text=Sim, foi salvo'); t.wait_for_selector('#vops-drops-salvo >> text=✓ Formulário salvo'); ok('[ícone] depois de salvar, também manda tocar no X','Toque no X' in t.inner_text('#vops-drops-salvo .caixa') and not t.query_selector('#vops-drops-salvo >> text=Voltar ao V-OPS')); t.close(); p.click('#vd-close')
     p.evaluate("location.hash=''"); p.wait_for_timeout(200); p.evaluate("nav('dash')"); p.locator('[data-vod=ptabre]').first.click(); p.wait_for_url('**/transporteaereo.petrobras.com.br/**')
     ok('[ícone] a Petrobras abre na mesma janela',len(c.pages)==1); p.evaluate(GM+PT); p.click('#vops-painel-botao > button'); p.wait_for_selector('text=2 voos prontos'); ok('[ícone] o painel diz para voltar',True)
     p.get_by_role('button',name='Voltar ao V-OPS').click(); p.wait_for_url(BASE+'**'); app()
