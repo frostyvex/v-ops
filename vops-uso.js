@@ -93,6 +93,14 @@
     if (/gen_204|splash\.mp4/.test(d)) return R('normal', 'Arquivo sem importância para o uso (vídeo de abertura ou medição do Google).', 'Nada.');
     if (http === 429 || /resource-exhausted|quota exceeded|limite gr[áa]tis/i.test(t) && !/storage/i.test(t)) return R('limite', 'O limite grátis do Firebase acabou no dia.', 'Esperar o limite voltar (até 5h). Se repetir em vários dias, ver o que está gastando.');
     if (/QuotaExceeded|sem espaço|exceeded the quota/i.test(t)) return R('defeito', 'O espaço do navegador para o V-OPS encheu: o que foi digitado pode não ter sido salvo.', 'Apagar voos antigos do aparelho depois de conferir que subiram para a nuvem.');
+    if (/FORMULÁRIO · /.test(a)) {
+      if (/não localizado/i.test(t)) return R('defeito', 'O script não achou este campo no formulário do Teams: o formulário mudou, ou ainda estava carregando.', 'Abrir o formulário da unidade e conferir se o campo existe com esse nome. Se mudou, ajustar o script.');
+      if (/PÁGINA DO TEAMS/.test(a)) return R('defeito', 'O script não reconheceu ou não leu a página do formulário.', 'Conferir se o endereço da unidade mudou.');
+      if (/ANEXO|CAPTURA|RECORTE/.test(a)) return R('script', 'A imagem não entrou no formulário do Teams.', 'Anexar a imagem à mão e ver no detalhe o motivo.');
+      if (/exige revisão|revisão manual|PREPOSTO/i.test(t)) return R('script', 'O Teams não aceitou o valor deste campo, ou a opção não existe na lista.', 'Conferir o campo à mão. Se for sempre na mesma unidade, comparar as opções do formulário com as do V-OPS.');
+      if (/CONFERÊNCIA/.test(a) || /PREENCHIMENTO|RENDERIZAÇÃO|JAVASCRIPT|PROMISE/.test(a)) return R('defeito', 'O script do V-Drops falhou no meio do trabalho.', 'Ver os passos antes do erro para saber em que campo parou.');
+      return R('script', 'O script do V-Drops não completou este passo no formulário do Teams.', 'Conferir o formulário à mão e ver os passos antes.');
+    }
     if (/permission-denied|insufficient permissions/i.test(t) || http === 403 && /firestore/i.test(d)) return R('defeito', 'As regras do Firebase recusaram: regra antiga no ar, conta sem acesso ou envio fora do formato.', 'Conferir em Configurações se as regras estão em dia e se a conta está liberada.');
     if (/já existe o|não está ativo nesta página|script (?:do v-drops )?(?:desatualizado|não)/i.test(t)) return R('script', 'O script do V-Drops está faltando, parado ou numa versão antiga neste navegador.', 'Atualizar o script pelo sininho e recarregar o V-OPS.');
     if (/NotAllowedError|clipboard|não deixou copiar/i.test(t)) return R('aviso', 'O navegador não deixou copiar: falta permissão ou ele não copia imagem (Firefox no Android).', 'Usar Salvar imagem, ou Chrome.');

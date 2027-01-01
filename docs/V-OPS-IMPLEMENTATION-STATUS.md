@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.113.0)
+# V-OPS · Estado da implementação (4.114.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -509,5 +509,10 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Erro anterior ao carregamento do diagnóstico fica em `VOPS_CEDO` (início do index.html). Tela travada por 3 s ou mais vira `DESEMPENHO` (só Chromium).
 - Sininho do administrador: erro novo do tipo "Precisa de conserto". No máximo uma leitura dos resumos do dia por hora, e nenhuma com o limite do Firebase estourado.
 - A conferência da versão das regras insistia a cada 30 s quando o Firebase estava no limite (HTTP 429). Agora espera 30 min; em dia, confere a cada 6 h.
-- Não cobre: o que falha dentro do formulário do Teams fica só no painel do script, naquela página.
 - Testes: `tests/erros-4_113_0.test.js` e `.test.py`.
+
+## 4.114.0 · Falhas do formulário do Teams no registro de erros (V-Drops 0.3.22)
+- O script guarda as falhas do formulário no gerenciador (`vops-assistant-form-errors-v1`: até 20, por 3 dias) e as entrega quando o V-OPS abre ou volta à tela, no mesmo navegador. Lá entram no registro normal, com área `ASSISTANT · FORMULÁRIO · …`, unidade, campo, passos e versão do script.
+- Nunca leva valor de campo. Erro da própria página da Microsoft e campo obrigatório que a pessoa ainda não preencheu ficam de fora.
+- Só o núcleo mudou: quem já tem o script com casca (0.3.16 ou mais novo) recebe sozinho.
+- Teste: `tests/erros-formulario-4_114_0.test.py`.

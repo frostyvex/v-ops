@@ -3,7 +3,7 @@
 // @namespace    https://frostyvex.github.io/vops-assistant
 // @updateURL    https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js
 // @downloadURL  https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js
-// @version      0.3.21
+// @version      0.3.22
 // @description  V-OPS Assistant MODEC: preenchimento assistido e anexo; nunca salva o formulário.
 // @match        https://frostyvex.github.io/v-ops/*
 // @match        https://modec.sharepoint.com/*
@@ -23,20 +23,21 @@
    Só o que muda o cabeçalho (@match, @grant) ou a casca exige instalar de novo: aí, e só aí, aumente CASCA nos dois scripts. */
 (async function () {
   'use strict';
-  const NOME = 'vdrops', ARQUIVO = 'vops-assistant.user.js', MINHA = '0.3.21', CASCA = 1;
+  const NOME = 'vdrops', ARQUIVO = 'vops-assistant.user.js', MINHA = '0.3.22', CASCA = 1;
   const SITE = 'https://frostyvex.github.io/v-ops/', GUARDA = 'nucleo-' + NOME, MARCA = 'data-nucleo-' + NOME;
   const embutido = function (GM, GM_info, GM_getValue, GM_setValue, GM_deleteValue, GM_addValueChangeListener, window) {
 /*NUCLEO>*/
 (async function () {
   'use strict';
 
-  const VERSION = '0.3.21';
+  const VERSION = '0.3.22';
   const STORE_KEY = 'vops-assistant-demo-payload-v1';
   const LIVE_STORE_KEY = 'vops-assistant-live-payload-v1';
   const IMAGE_STORE_KEY = 'vops-assistant-live-image-v1';
   const IMAGE_DONE_KEY = 'vops-assistant-live-image-done-v1';
   const PENDING_KEY = 'vops-assistant-live-pending-v1';
   const SAVED_KEY = 'vops-assistant-live-saved-v1';
+  const FORM_ERRORS_KEY = 'vops-assistant-form-errors-v1';
   const BETA_PAGE = false;
   const VOPS_PAGE = location.hostname === 'frostyvex.github.io' && (document.querySelector('script[src*=\"v-drops.js\"]') !== null || (document.title.includes('V-OPS') && document.querySelector('link[rel=\"manifest\"]') !== null) || /^\/v-ops(?:\/|$)/i.test(location.pathname));
   const SHAREPOINT_HOST = location.hostname === 'modec.sharepoint.com';
@@ -74,6 +75,7 @@
     };
     diagnosticLog.push(entry);
     if (diagnosticLog.length > 120) diagnosticLog.splice(0, diagnosticLog.length - 120);
+    keepFormError(entry);
 
     // Na página Beta, expõe somente dados técnicos e mensagens sem valores de campos.
     if ((BETA_PAGE || VOPS_PAGE) && typeof bridge !== 'undefined' && bridge) {
@@ -85,6 +87,43 @@
       try { diagnosticRender(); } catch (_) {}
     }
     return entry;
+  }
+
+  // Falhas dentro do formulário do Teams ficam guardadas no gerenciador até o V-OPS abrir e levar ao registro de erros.
+  // Só nome do campo, motivo e passos: nunca o valor de um campo nem o que está entre aspas.
+  let formErrorsChain = Promise.resolve();
+  function keepFormError(entry) {
+    if (!SHAREPOINT_HOST || !/^(ERROR|WARN)$/.test(entry.level)) return;
+    const d = entry.details || {}, ours = /user\.?script|user\.js|extension/i;
+    if (/^(ERRO JAVASCRIPT|PROMISE)$/.test(entry.stage) && !ours.test(String(d.file || '') + String(d.origin || ''))) return; // erro da própria página da Microsoft
+    if (/^Pendência no campo obrigatório/.test(entry.message)) return; // a pessoa ainda não terminou de preencher
+    if (entry.level === 'WARN' && !/exige revisão|Revisão manual|não editável|não reconhecid|Não foi possível/i.test(entry.message)) return;
+    const clean = value => String(value == null ? '' : value).replace(/"[^"]*"|“[^”]*”/g, '"…"').slice(0, 300);
+    let unit = '';
+    try { unit = String(activeModecTarget?.unit || ''); } catch (_) {}
+    const now = Date.now(), details = {};
+    ['error', 'reason', 'path', 'line', 'column', 'type', 'sizeKB'].forEach(key => { if (d[key] !== undefined) details[key] = typeof d[key] === 'number' ? d[key] : clean(d[key]); });
+    if (d.file) details.file = clean(d.file);
+    const item = {
+      form: true, id: 'form-' + entry.id, time: now, level: entry.level, stage: entry.stage, message: clean(entry.message), details, version: VERSION,
+      steps: diagnosticLog.slice(0, -1).filter(x => !/^(ERRO JAVASCRIPT|PROMISE)$/.test(x.stage)).slice(-8).map(x => `${Math.max(0, Math.round((now - Date.parse(x.time)) / 1000))} s antes: ${clean(x.message).slice(0, 80)}`),
+      state: `no formulário do Teams${unit ? ' da ' + unit : ''}, ${navigator.onLine === false ? 'sem internet' : 'com internet'}, janela ${window.innerWidth}x${window.innerHeight}, script ${VERSION} pelo ${handlerName()}`
+    };
+    formErrorsChain = formErrorsChain.then(async () => {
+      const list = (await gmGet(FORM_ERRORS_KEY, null) || []).filter(x => x && now - x.time < 3 * 864e5);
+      if (list.some(x => x.stage === item.stage && x.message === item.message && now - x.time < 10 * 60 * 1000)) return;
+      await gmSet(FORM_ERRORS_KEY, list.concat(item).slice(-20));
+    }).catch(() => {});
+  }
+
+  async function deliverFormErrors() {
+    try {
+      const list = await gmGet(FORM_ERRORS_KEY, null);
+      if (!Array.isArray(list) || !list.length) return;
+      await gmDelete(FORM_ERRORS_KEY);
+      diagnosticLog.push(...list);
+      diagnostic('INFO', 'FORMULÁRIO DO TEAMS', `${list.length} falha(s) do formulário recebida(s).`);
+    } catch (_) {}
   }
 
   function errorText(error) {
@@ -303,6 +342,9 @@
     diagnostic('INFO', 'INICIALIZAÇÃO', 'Userscript executado na página Beta.', {
       version: VERSION, manager: handlerName(), browser: runtimeBrowser()
     });
+    deliverFormErrors();
+    window.addEventListener('focus', deliverFormErrors);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) deliverFormErrors(); });
     listen('vops-assistant-ping', () => {
       diagnostic('INFO', 'COMUNICAÇÃO', 'Pedido de verificação recebido da página Beta.');
       emit('vops-assistant-pong', { ok: true, version: VERSION, manager: handlerName() });
@@ -2247,7 +2289,7 @@
     });
   });
   window.addEventListener('unhandledrejection', event => {
-    diagnostic('ERROR', 'PROMISE', errorText(event.reason));
+    diagnostic('ERROR', 'PROMISE', errorText(event.reason), { origin: String(event.reason?.stack || '') });
   });
   render().catch(error => diagnostic('ERROR', 'RENDERIZAÇÃO', 'Falha ao montar o painel.', { error: errorText(error) }));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });

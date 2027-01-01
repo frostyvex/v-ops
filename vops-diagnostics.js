@@ -105,16 +105,17 @@
   }
   const vezes = item => item.n > 1 ? ' (' + item.n + ' vezes, a última às ' + new Date(item.fim).toLocaleTimeString('pt-BR') + ')' : '';
 
-  function log(level, area, message, details, erro) {
+  function log(level, area, message, details, erro, form) {
     const item = {
-      time: Date.now(),
+      time: form && form.time || Date.now(),
       level: levels.includes(String(level).toUpperCase()) ? String(level).toUpperCase() : 'INFO',
       area: redact(area || 'Aplicação'),
       message: redact(message || ''),
       details: safeDetails(details),
       page: location.pathname || '/'
     };
-    if (item.level === 'ERROR' || item.area === 'TELA' || item.area === 'DESEMPENHO') { try { item.ctx = contexto(erro || new Error()); } catch (_) {} }
+    if (form) item.ctx = { pilha: [], passos: form.passos, estado: form.estado };   /* veio do formulário do Teams: passos e estado de lá */
+    else if (item.level === 'ERROR' || item.area === 'TELA' || item.area === 'DESEMPENHO') { try { item.ctx = contexto(erro || new Error()); } catch (_) {} }
     const antes = repetida(item);
     if (antes) { antes.n = (antes.n || 1) + 1; antes.fim = item.time; if (item.ctx) antes.ctx = item.ctx; } else entries.push(item);
     save();
@@ -304,7 +305,9 @@
         const allowedLevel = levels.includes(level) ? level : 'INFO';
         const stage = String(item.stage || 'GERAL').slice(0, 70);
         const message = String(item.message || 'Evento do script do V-Drops').slice(0, 500).replace(/\bpágina Beta\b/g, 'página do V-OPS');   /* texto antigo do script */
-        log(allowedLevel, 'ASSISTANT · ' + stage, message, item.details || {});
+        const limpo = t => root.VOPSUso && root.VOPSUso.limpa ? root.VOPSUso.limpa(t) : redact(t);
+        if (item.form) log(allowedLevel, 'ASSISTANT · FORMULÁRIO · ' + stage, limpo(message), item.details || {}, null, { time: Math.min(Date.now(), Number(item.time) || Date.now()), passos: (Array.isArray(item.steps) ? item.steps : []).slice(0, 8).map(limpo), estado: limpo(item.state) });
+        else log(allowedLevel, 'ASSISTANT · ' + stage, message, item.details || {});
       });
       if (assistantSeen.size > 500) assistantSeen.clear();
     };
