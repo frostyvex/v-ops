@@ -30,14 +30,13 @@ assert.strictEqual(explicit.malote, 'Não');
 assert.strictEqual(explicit.noShow, 'Sim');
 assert.strictEqual(explicit.material, 'Não');
 assert.strictEqual(explicit.transferido, 'Não');
-assert.strictEqual(window.VDrops.version, '0.1.10');
+assert.strictEqual(window.VDrops.version, '0.1.11');
 assert(drops.includes("Object.assign({},meta||{},{source:'V-OPS',atendimentoId,unit})"), 'image identity must override optional metadata');
 assert(drops.includes("if(!atendimentoId||!unit)throw Error("), 'image transfer requires a confirmed operation identity');
 
-assert(assistant.includes('// @version      0.3.10'));
-assert(assistant.includes("const VERSION = '0.3.10'"));
-assert(assistant.includes("if (!match) {"), 'unmatched people-picker text must stop automatic completion');
-assert(assistant.includes("nenhuma sugestão correspondente apareceu no diretório"));
+assert(assistant.includes('// @version      0.3.11'));
+assert(assistant.includes("const VERSION = '0.3.11'"));
+assert(assistant.includes('confirmando o nome pela entrada e saída do campo'), 'unmatched preposto still goes through the focus/blur confirmation');
 assert(assistant.includes('imageUnit !== targetUnit || imageUnit !== fieldUnit'), 'image must match both package unit values');
 assert(assistant.includes('await gmDelete(IMAGE_STORE_KEY);'), 'expired image payload is cleared');
 

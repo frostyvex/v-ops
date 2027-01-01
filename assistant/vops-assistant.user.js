@@ -3,7 +3,7 @@
 // @namespace    https://frostyvex.github.io/vops-assistant
 // @updateURL    https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js
 // @downloadURL  https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js
-// @version      0.3.10
+// @version      0.3.11
 // @description  V-OPS Assistant MODEC: preenchimento assistido e anexo; nunca salva o formulário.
 // @match        https://frostyvex.github.io/v-ops/*
 // @match        https://modec.sharepoint.com/*
@@ -21,7 +21,7 @@
 (async function () {
   'use strict';
 
-  const VERSION = '0.3.10';
+  const VERSION = '0.3.11';
   const STORE_KEY = 'vops-assistant-demo-payload-v1';
   const LIVE_STORE_KEY = 'vops-assistant-live-payload-v1';
   const IMAGE_STORE_KEY = 'vops-assistant-live-image-v1';
@@ -31,20 +31,20 @@
   const MV23_LIST_ID = '7DF668AF-10ED-41F0-B197-60DA80BCE846';
   const MODEC_TARGETS = {
     BAC: { listId:'B9786853-2C4A-402F-9BF6-A4EA74403B36', site:'/teams/TT-Jacarepagu-BACALHAU', modernPath:'/teams/TT-Jacarepagu-BACALHAU/Lists/Status de Voos/NewForm.aspx' },
-    MV15: { listId:'AE2DEB22-8D27-48EB-BD4C-E2D2177C31CE', site:'/teams/TT-FaroldeSoTom-MV15MV18MV33' },
-    MV18: { listId:'E544208F-4AFC-4089-99AD-A5F4E722122B', site:'/teams/TT-FaroldeSoTom-MV18' },
+    MV15: { listId:'AE2DEB22-8D27-48EB-BD4C-E2D2177C31CE', site:'/teams/TT-FaroldeSoTom-MV15MV18MV33', modernPath:'/teams/TT-FaroldeSoTom-MV15MV18MV33/Lists/Status de Voos/NewForm.aspx' },
+    MV18: { listId:'E544208F-4AFC-4089-99AD-A5F4E722122B', site:'/teams/TT-FaroldeSoTom-MV18', modernPath:'/teams/TT-FaroldeSoTom-MV18/Lists/Status de Voos/NewForm.aspx' },
     MV20: { listId:'6C09042E-7B86-4881-B97D-CAE2C26B7557', site:'/teams/TT-Jacarepagu-MV20', modernPath:'/teams/TT-Jacarepagu-MV20/Lists/Status de Voos/NewForm.aspx' },
     MV22: { listId:'', site:'/teams/TT-Jacarepagu-MV22', modernPath:'/teams/TT-Jacarepagu-MV22/Lists/Status de Voos/NewForm.aspx' },
     MV23: { listId:MV23_LIST_ID, site:'/teams/TT-Jacarepagu-MV23', modernPath:'/teams/TT-Jacarepagu-MV23/Lists/Status de Voos/NewForm.aspx' },
     MV24: { listId:'B916B26E-62EE-4110-92C5-01B30476DFE1', site:'/teams/TT-Jacarepagu-MV24', modernPath:'/teams/TT-Jacarepagu-MV24/Lists/Status de Voos/NewForm.aspx' },
     MV26: { listId:'8C866DEF-12FF-47F3-B4B2-46B587C1F789', site:'/teams/TT-Jacarepagu-MV26', modernPath:'/teams/TT-Jacarepagu-MV26/Lists/Status de Voos/NewForm.aspx' },
     MV27: { listId:'C597CD08-13CC-4C46-B4B7-C37E5F855EAE', site:'/teams/TT-Jacarepagu-MV27', modernPath:'/teams/TT-Jacarepagu-MV27/Lists/Status de Voos/NewForm.aspx' },
-    MV29: { listId:'D427FB76-D8E3-4D96-B08C-633C95832749', site:'/teams/TT-Maca-MV29' },
+    MV29: { listId:'D427FB76-D8E3-4D96-B08C-633C95832749', site:'/teams/TT-Maca-MV29', modernPath:'/teams/TT-Maca-MV29/Lists/Status de Voos/NewForm.aspx' },
     MV30: { listId:'47B2A38D-3F3F-4400-86D5-3BCCF93A0D36', site:'/teams/TT-Jacarepagu-MV30', modernPath:'/teams/TT-Jacarepagu-MV30/Lists/Status de Voos/NewForm.aspx' },
-    MV31: { listId:'FB3C4305-EADB-4333-8E62-54A49889D897', site:'/teams/TT-CaboFrio-MV31' },
-    MV32: { listId:'E11050F8-93F7-44D9-8E19-F07C827DF3F8', site:'/teams/TT-Maric-MV32' },
-    MV33: { listId:'B8ED4674-DBCD-4E56-8A72-4C99E63EE3E6', site:'/teams/TT-FaroldeSoTom-MV33' },
-    TEMIS: { listId:'DD36107B-3018-4374-805C-9372059B9D6D', site:'/teams/TT-Jacarepagu-TEMIS' }
+    MV31: { listId:'FB3C4305-EADB-4333-8E62-54A49889D897', site:'/teams/TT-CaboFrio-MV31', modernPath:'/teams/TT-CaboFrio-MV31/Lists/Status de Voos/NewForm.aspx' },
+    MV32: { listId:'E11050F8-93F7-44D9-8E19-F07C827DF3F8', site:'/teams/TT-Maric-MV32', modernPath:'/teams/TT-Maric-MV32/Lists/Status de Voos/NewForm.aspx' },
+    MV33: { listId:'B8ED4674-DBCD-4E56-8A72-4C99E63EE3E6', site:'/teams/TT-FaroldeSoTom-MV33', modernPath:'/teams/TT-FaroldeSoTom-MV33/Lists/Status de Voos/NewForm.aspx' },
+    TEMIS: { listId:'DD36107B-3018-4374-805C-9372059B9D6D', site:'/teams/TT-Jacarepagu-TEMIS', modernPath:'/teams/TT-Jacarepagu-TEMIS/Lists/Status de Voos/NewForm.aspx' }
   };
   const MAX_AGE_MS = 15 * 60 * 1000;
   const diagnosticLog = [];
@@ -485,24 +485,33 @@
 
   const shadowHost = document.createElement('div');
   shadowHost.id = 'vops-assistant-beta-host';
-  shadowHost.style.cssText = 'position:fixed;z-index:2147483647;right:12px;bottom:12px;width:min(370px,calc(100vw - 24px));font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;';
+  shadowHost.style.cssText = 'position:fixed;z-index:2147483647;right:12px;bottom:12px;width:min(390px,calc(100vw - 24px));font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;';
   (document.body || document.documentElement).appendChild(shadowHost);
   const root = shadowHost.attachShadow({ mode: 'open' });
   // Se o formulário redesenhar a página e levar a janela junto, ela volta.
   setInterval(() => { if (!shadowHost.isConnected) (document.body || document.documentElement).appendChild(shadowHost); }, 1000);
 
+  // Altura que cabe na parte visível da tela: no tablet, 100vh conta também o que as barras do navegador escondem.
+  const fitPanel = () => {
+    const visible = Math.min(window.innerHeight || 640, window.visualViewport ? window.visualViewport.height : Infinity);
+    shadowHost.style.setProperty('--vops-h', `${Math.max(220, Math.min(620, Math.floor(visible - 24)))}px`);
+  };
+  fitPanel();
+  window.addEventListener('resize', fitPanel);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', fitPanel);
+
   root.innerHTML = `
     <style>
-      *{box-sizing:border-box}.panel{background:#211A2E;color:#fff;border:1px solid #A78BFA;border-radius:16px;box-shadow:0 12px 36px #0005;overflow:hidden;font-size:13px}
+      *{box-sizing:border-box}.panel{background:#211A2E;color:#fff;border:1px solid #A78BFA;border-radius:16px;box-shadow:0 12px 36px #0005;overflow:hidden;font-size:14px;display:flex;flex-direction:column;max-height:var(--vops-h,80vh)}
       .head{padding:12px 14px;background:linear-gradient(110deg,#5426A8,#7041C6);display:flex;align-items:center;justify-content:space-between;gap:8px}
       .brand{font-weight:800;font-size:14px}.beta{font-size:10px;border:1px solid #ffffff80;border-radius:999px;padding:3px 7px}
-      .body{padding:13px 14px;max-height:calc(100vh - 62px);overflow:auto}.warning{background:#513d1d;color:#ffe5b5;border:1px solid #97713a;padding:8px 9px;border-radius:9px;font-weight:800;font-size:11px;letter-spacing:.02em}
+      .head{flex:none}.body{padding:13px 14px;overflow:auto;min-height:0;overscroll-behavior:contain}.dados{margin-top:10px}.dados summary{cursor:pointer;padding:10px 0;font-weight:700}.warning{background:#513d1d;color:#ffe5b5;border:1px solid #97713a;padding:8px 9px;border-radius:9px;font-weight:800;font-size:11px;letter-spacing:.02em}
       .muted{color:#d1c6e1;font-size:11px;margin:8px 0}.rows{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.item{background:#342747;border:1px solid #514064;border-radius:8px;padding:7px;min-width:0}.k{color:#c0afd9;font-size:10px}.v{font-weight:700;overflow-wrap:anywhere;font-size:12px;margin-top:2px}
-      .result{margin-top:10px;background:#173b32;color:#c7f6e8;border-radius:8px;padding:8px;font-size:11px}.actions{display:flex;gap:8px;margin-top:10px}.btn{border:0;border-radius:9px;padding:9px 11px;font-weight:800;cursor:pointer;font-size:12px}.btn:disabled{opacity:.55;cursor:wait}.fill{background:#65DCC0;color:#211A2E;width:100%}.attach{background:#a78bfa;color:#211A2E;width:100%}.secondary{background:#493c59;color:#fff;width:100%}.hint{font-size:10px;color:#cfc4dc;line-height:1.45;margin-top:7px}.clear{background:#A78BFA;color:#211A2E}.close{background:#493c59;color:#fff}.fill-result{margin-top:8px;background:#30233e;border:1px solid #514064;border-radius:8px;padding:8px;color:#e8def6;font-size:11px;line-height:1.45}.preflight{margin-top:8px;border:1px solid #514064;border-radius:8px;padding:9px;font-size:11px;line-height:1.5;white-space:pre-line;color:#e8def6;background:#241c30}.preflight-ready{border-color:#65DCC0;background:#173b32;color:#c7f6e8}.preflight-blocked{border-color:#d9a441;background:#3b2d18;color:#ffe3a8}.empty{padding:14px;color:#e1d9ec}.hidden{display:none!important}.reopen-wrap{display:flex;justify-content:flex-end}.reopen{background:#5426A8;color:#fff;border:1px solid #A78BFA;border-radius:10px;padding:11px 15px;font-weight:800;font-size:12px;box-shadow:0 8px 24px #0005;cursor:pointer;min-width:104px;min-height:42px}.reopen:focus-visible{outline:3px solid #65DCC0;outline-offset:2px}
+      .result{margin-top:10px;background:#173b32;color:#c7f6e8;border-radius:8px;padding:8px;font-size:11px}.actions{display:flex;gap:8px;margin-top:10px}.btn{border:0;border-radius:9px;padding:10px 12px;min-height:44px;font-weight:800;cursor:pointer;font-size:14px}.btn:disabled{opacity:.55;cursor:wait}.fill{background:#65DCC0;color:#211A2E;width:100%}.attach{background:#a78bfa;color:#211A2E;width:100%}.secondary{background:#493c59;color:#fff;width:100%}.hint{font-size:10px;color:#cfc4dc;line-height:1.45;margin-top:7px}.clear{background:#A78BFA;color:#211A2E}.close{background:#493c59;color:#fff}.fill-result{margin-top:8px;background:#30233e;border:1px solid #514064;border-radius:8px;padding:8px;color:#e8def6;font-size:13px;line-height:1.45}.preflight{margin-top:8px;border:1px solid #514064;border-radius:8px;padding:9px;font-size:13px;line-height:1.5;white-space:pre-line;color:#e8def6;background:#241c30}.preflight-ready{border-color:#65DCC0;background:#173b32;color:#c7f6e8}.preflight-blocked{border-color:#d9a441;background:#3b2d18;color:#ffe3a8}.empty{padding:14px;color:#e1d9ec}.hidden{display:none!important}.reopen-wrap{display:flex;justify-content:flex-end}.reopen{background:#5426A8;color:#fff;border:1px solid #A78BFA;border-radius:10px;padding:11px 15px;font-weight:800;font-size:12px;box-shadow:0 8px 24px #0005;cursor:pointer;min-width:104px;min-height:42px}.reopen:focus-visible{outline:3px solid #65DCC0;outline-offset:2px}
       .diag{margin-top:10px;border:1px solid #514064;border-radius:9px;background:#191322;padding:8px}.diag-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:11px}.diag-count{color:#c0afd9;font-weight:500}.diag-log{margin:7px 0 0;max-height:135px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:10px/1.45 ui-monospace,Consolas,monospace;color:#ddd2eb}.diag-actions{display:flex;gap:6px;margin-top:7px}.diag-actions .btn{flex:1;font-size:10px;padding:7px 5px}
     </style>
     <div class="panel" role="status" aria-live="polite">
-      <div class="head"><span class="brand">V-OPS Assistant</span><span class="beta">V-OPS 0.3.10 · PRODUÇÃO</span></div>
+      <div class="head"><span class="brand">V-OPS Assistant</span><span class="beta">V-OPS 0.3.11 · PRODUÇÃO</span></div>
       <div class="body" id="content"><div class="empty">Verificando se há um pacote aguardando…</div></div>
     </div>
     <div class="reopen-wrap hidden" id="reopen-wrap"><button class="reopen" id="reopen" type="button" aria-label="Reexibir V-OPS Assistant">Reexibir</button></div>`;
@@ -790,24 +799,28 @@
 
     diagnostic('INFO', 'PREPOSTO', 'Iniciando preenchimento do preposto.');
     try { control.scrollIntoView({ block: 'center', behavior: 'instant' }); } catch (_) {}
+    try { control.focus({ preventScroll: true }); } catch (_) {}
     setTextControlValue(control, String(value));
-    await wait(1100);
 
-    // Primeiro tenta selecionar uma correspondência real oferecida pelo diretório.
+    // Espera a lista de pessoas responder; em rede lenta ela demora mais de um segundo.
     const wanted = normalizeLabel(value);
-    const options = visibleOptions();
-    const match = options.find(o => normalizeLabel(o.innerText || o.textContent).includes(wanted));
+    let options = [], match = null;
+    for (let attempt = 0; attempt < 10 && !match; attempt++) {
+      await wait(300);
+      options = visibleOptions();
+      match = options.find(o => normalizeLabel(o.innerText || o.textContent).includes(wanted)) || null;
+    }
 
-    if (!match) {
-      diagnostic('WARN', 'PREPOSTO', 'Nenhuma sugestão correspondente foi detectada; preenchimento automático interrompido.', {
+    if (match) {
+      diagnostic('INFO', 'PREPOSTO', 'Sugestão correspondente localizada no diretório MODEC.');
+      match.click();
+      await wait(300);
+      control = getLabelledControl(labelText) || control;
+    } else {
+      diagnostic('WARN', 'PREPOSTO', 'Nenhuma sugestão correspondente foi detectada; confirmando o nome pela entrada e saída do campo.', {
         suggestionCount: options.length
       });
-      return { ok: false, reason: 'nenhuma sugestão correspondente apareceu no diretório; selecione o preposto manualmente' };
     }
-    diagnostic('INFO', 'PREPOSTO', 'Sugestão correspondente localizada no diretório MODEC.');
-    match.click();
-    await wait(300);
-    control = getLabelledControl(labelText) || control;
 
     // Tanto com sugestão quanto sem sugestão, executa o ciclo de foco/saída.
     // É justamente a ação manual que estava removendo o alerta no formulário.
@@ -833,14 +846,14 @@
     }
 
     markControl(committed.control);
-    diagnostic('SUCCESS', 'PREPOSTO', 'Sugestão do diretório selecionada e campo confirmado após saída de foco.', {
-        suggestionClicked: true,
+    diagnostic('SUCCESS', 'PREPOSTO', 'Campo confirmado após saída de foco.', {
+        suggestionClicked: Boolean(match),
         valueRetained: true,
         validationErrorVisible: false
       });
     return {
       ok: true,
-      note: 'sugestão do diretório selecionada e campo confirmado após saída de foco'
+      fromDirectory: Boolean(match)
     };
   }
 
@@ -868,7 +881,7 @@
       { label: 'Desembarque', key: 'desembarque' },
       { label: 'Observações', key: 'observacoes' }
     ];
-    const filled = [], missing = [], manual = [];
+    const filled = [], missing = [], manual = [], notes = [];
 
     const personControl = getLabelledControl('Preposto Responsável 1');
     const personToken = personControl ? selectedPersonText(personControl) : '';
@@ -972,7 +985,19 @@
     diagnostic(filled.length === 19 ? 'SUCCESS' : 'WARN', 'PREENCHIMENTO', `Preenchimento concluído: ${filled.length}/19 campos reconhecidos.`, {
       filled: filled.length, missing: missing.length, manual: manual.length, preserved: preserved.length
     });
-    return { total: 19, filled, missing, manual, preserved };
+    // Preencher os outros campos pode fazer o aviso de "em branco" voltar no preposto: confirma de novo no fim.
+    if (person.ok && !personToken) {
+      const last = getLabelledControl('Preposto Responsável 1');
+      if (last && peoplePickerValidationState(last, 'Preposto Responsável 1').errorVisible) {
+        const again = await commitPeoplePicker(last, 'Preposto Responsável 1', String(fields.preposto || ''));
+        if (again.state.errorVisible) {
+          filled.splice(filled.indexOf('Preposto Responsável 1'), 1);
+          manual.push('Preposto Responsável 1: o aviso de campo em branco voltou; toque no campo e depois fora dele');
+        }
+      }
+    }
+    if (person.ok && person.fromDirectory === false) notes.push('Preposto: o nome foi escrito, mas não apareceu na lista de pessoas da MODEC. Confira antes de salvar.');
+    return { total: 19, filled, missing, manual, preserved, notes };
   }
 
   function findAttachmentInput() {
@@ -1300,7 +1325,8 @@
     'Desembarque',
     'Horário Decolagem',
     'Horário Pouso',
-    'Observações'
+    'Observações',
+    'Voo Transferido?'
   ];
 
   function readFieldValue(control) {
@@ -1378,7 +1404,7 @@
         continue;
       }
 
-      const value = readFieldValue(control);
+      const value = readFieldValue(control) || (label === 'Preposto Responsável 1' ? selectedPersonText(control) : '');
       const empty = isPlaceholderFieldValue(value);
       const validation = genericFieldValidationState(control, label);
 
@@ -1416,17 +1442,6 @@
       diagnostic('SUCCESS', 'CONFERÊNCIA', 'Arquivo de imagem detectado na área Attachments.', {
         source: attachment.source, count: attachment.count
       });
-    }
-
-    // Voo Transferido? é opcional no formulário; sua ausência não bloqueia a revisão.
-    const transferControl = getLabelledControl('Voo Transferido?');
-    if (transferControl && isPlaceholderFieldValue(readFieldValue(transferControl))) {
-      warnings.push({
-        label: 'Voo Transferido?',
-        status: 'warning',
-        message: 'Campo opcional sem seleção; confirme se deve permanecer assim.'
-      });
-      diagnostic('WARN', 'CONFERÊNCIA', 'Campo opcional Voo Transferido? está sem seleção.');
     }
 
     const passed = checks.filter(item => item.status === 'ok').length;
@@ -1580,13 +1595,13 @@
     box.innerHTML = `
       <div class="warning">${isLive ? 'DADOS REAIS DO V-OPS · CONFIRA TUDO ANTES DE SALVAR' : 'DADOS FICTÍCIOS · PREENCHIMENTO SOB COMANDO · NÃO ENVIAR'}</div>
       <div class="muted">${match ? 'Lista '+esc(activeModecTarget.unit)+' reconhecida. Pacote completo recebido.' : 'A lista aberta não corresponde ao destino do pacote recebido.'}</div>
-      <div class="rows">${rows}</div>
       <div class="result">${match ? '✓ Comunicação V-OPS → assistente → formulário do Teams confirmada para '+esc(activeModecTarget.unit)+'.' : '⚠ Confira se abriu a lista correta para '+esc(payload.target?.unit || 'a unidade')+'.'}<br>O preenchimento e o anexo só acontecem quando você clicar nos botões. O assistente nunca clica em Salvar.</div>
       <div class="actions"><button class="btn fill" id="fill" ${match ? '' : 'disabled'}>Preencher campos obrigatórios</button></div>
       <div class="fill-result" id="fill-result">Pronto para preencher os 19 campos mapeados. Depois execute a conferência final.</div>
+      <details class="dados"><summary>Ver os dados recebidos</summary><div class="rows">${rows}</div></details>
       <div class="actions"><button class="btn secondary hidden" id="replace-existing" ${match ? '' : 'disabled'}>Substituir os campos mantidos pelos dados do V-OPS</button></div>
       <div class="actions"><button class="btn secondary" id="preflight" ${match ? '' : 'disabled'}>Conferir formulário antes de salvar</button></div>
-      <div class="preflight" id="preflight-result">A conferência verifica os 18 campos obrigatórios, mensagens de validação e a consistência do anexo de desembarque. Não salva o formulário.</div>
+      <div class="preflight" id="preflight-result">A conferência verifica os 19 campos obrigatórios, mensagens de validação e a consistência do anexo de desembarque. Não salva o formulário.</div>
       <div class="actions"><button class="btn attach" id="pick-image" ${match ? '' : 'disabled'}>Selecionar print do aparelho/computador e recortar</button></div>
       <div class="actions"><button class="btn secondary" id="attach-vdrops-image" ${match ? '' : 'disabled'}>Anexar imagem recebida do V-Drops</button></div>
       ${captureAction}
@@ -1618,6 +1633,7 @@
         replaceButton.classList.toggle('hidden', !result.preserved.length);
         if (result.missing.length) lines.push(`Sem dado ou não localizados: ${result.missing.join(' · ')}`);
         if (result.manual.length) lines.push(`Revisão manual necessária: ${result.manual.join(' · ')}`);
+        lines.push(...(result.notes || []));
         lines.push('Datas, horários, listas e textos foram apenas preparados para revisão. Nenhum salvamento foi realizado.');
         output.textContent = lines.join('\n');
         output.style.whiteSpace = 'pre-line';
