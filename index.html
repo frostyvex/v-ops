@@ -8,21 +8,21 @@
 ["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(x){x.preventDefault()},{passive:false})});
 document.addEventListener("touchmove",function(x){if(x.touches&&x.touches.length>1)x.preventDefault()},{passive:false});
 document.addEventListener("dblclick",function(x){x.preventDefault()},{passive:false});</script>
-<script src="versao.js?v=4.65.0"></script>
+<script src="versao.js?v=4.66.0"></script>
 <script src="firebase-config.js"></script>
 <script src="preposto.js"></script>
-<script src="vops-empresas.js?v=4.65.0"></script>
-<script src="./vops-diagnostics.js?v=4.65.0" defer></script>
-<script src="./v-drops.js?v=4.65.0" defer></script>
-<script src="desembarque-imagem.js?v=4.65.0"></script>
+<script src="vops-empresas.js?v=4.66.0"></script>
+<script src="./vops-diagnostics.js?v=4.66.0" defer></script>
+<script src="./v-drops.js?v=4.66.0" defer></script>
+<script src="desembarque-imagem.js?v=4.66.0"></script>
 <script src="planilha-operacional.js"></script>
-<script src="vops-programacao.js?v=4.65.0"></script>
-<script src="vops-aero.js?v=4.65.0"></script>
-<script src="vops-tempo.js?v=4.65.0"></script>
-<script src="vops-cadastro.js?v=4.65.0"></script>
-<script src="vops-dashboard.js?v=4.65.0"></script>
-<script src="vops-uso.js?v=4.65.0"></script>
-<script src="vops-contas.js?v=4.65.0"></script>
+<script src="vops-programacao.js?v=4.66.0"></script>
+<script src="vops-aero.js?v=4.66.0"></script>
+<script src="vops-tempo.js?v=4.66.0"></script>
+<script src="vops-cadastro.js?v=4.66.0"></script>
+<script src="vops-dashboard.js?v=4.66.0"></script>
+<script src="vops-uso.js?v=4.66.0"></script>
+<script src="vops-contas.js?v=4.66.0"></script>
 <script>try{if(window.VOPS_FIREBASE&&VOPS_FIREBASE.apiKey)document.documentElement.dataset.vopsGate='1'}catch(e){}</script>
 <style>
 /* ═══ V-OPS 1.1 · IDENTIDADE VISUAL (glassmorphism com moderação) ═══
@@ -527,7 +527,7 @@ animation:vopsSplashOut .01s linear 9s forwards}
 .cm22-act button{flex:1 1 0;min-width:0;min-height:42px;padding:6px 6px;font-size:clamp(12px,3.4vw,14px);gap:5px;white-space:nowrap}
 .cm22-act svg{width:16px;height:16px;flex:none}
 
-/* V-OPS 4.65.0 · editor do modelo mestre de desembarque */
+/* V-OPS 4.66.0 · editor do modelo mestre de desembarque */
 .vops-disemb-image-preview{display:block;width:100%;max-width:620px;height:auto;margin:14px auto 8px;border:1px solid var(--bd);border-radius:14px;background:#F2F4F7;box-shadow:var(--sh2)}
 .vops-disemb-image-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .vops-disemb-image-actions button{flex:1 1 180px}
@@ -1786,7 +1786,7 @@ function vopsVisualBase(){
  }
  let base;
  if(S.rpManualActive&&String(S.rpManualTx||'').trim()){
-  base=API.parseManual(S.rpManualTx,{prefix:S.m&&S.m.prefix,arrivalTime:pouso(),preposto:preposto,...vopsVisualLinhas()}).data;
+  base=rpManualLido().data;
  }else{
   const C=(S.cars||[]).map(c=>({number:c.n,passengers:(c.p||[]).filter(p=>p.n).map(p=>({name:p.n,destination:p.d,status:p.s===2?'Dispensou o carro':''}))}));
   const assigned=C.flatMap(c=>c.passengers.map(p=>p.name));
@@ -1799,7 +1799,7 @@ function vopsVisualBase(){
  }
  const edit=S.vopsVisualEdit.data||base;
  const vehicles=(edit.vehicles||[]).map(v=>({number:v.number,passengers:(v.groups||[]).flatMap(g=>(g.passengers||[]).map(p=>({name:p.name,destination:g.destination,status:p.status||''})))}));
- const data=API.fromVehicles({prefix:edit.prefix,arrivalTime:edit.arrivalTime,vehicles:vehicles,pendingPassengers:edit.pendingPassengers||[],preposto:edit.preposto,subtitle:edit.subtitle,serviceLine:edit.serviceLine,company:edit.company,branding:edit.branding});
+ const data=API.fromVehicles({prefix:edit.prefix,arrivalTime:edit.arrivalTime,vehicles:vehicles,pendingPassengers:edit.pendingPassengers||[],preposto:edit.preposto,subtitle:edit.subtitle,serviceLine:edit.serviceLine,company:edit.company,branding:edit.branding,noDisembark:edit.noDisembark,hotelReturn:edit.hotelReturn});
  const errors=API.validationErrors(data);
  return {ok:!errors.length,data:data,errors:errors,sourceSignature:sourceSignature};
 }
@@ -1910,7 +1910,7 @@ async function carregarApiVDrops(){
  if(window.__vopsVDropsLoading)return window.__vopsVDropsLoading;
  window.__vopsVDropsLoading=new Promise((resolve,reject)=>{
   const base=new URL('./',location.href);
-  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.65.0');src.searchParams.set('retry',String(Date.now()));
+  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.66.0');src.searchParams.set('retry',String(Date.now()));
   const script=document.createElement('script');script.src=src.href;script.async=true;
   window.VOPSDiagnostics?.log('INFO','V-DROPS','Tentando carregar o módulo de integração.',{file:src.pathname});
   script.onload=()=>{if(window.VDrops&&typeof window.VDrops.sendImage==='function'){window.VOPSDiagnostics?.log('SUCCESS','V-DROPS','Módulo carregado sob demanda.',{version:window.VDrops.version||'unknown'});resolve(window.VDrops)}else{const error='O arquivo v-drops.js foi carregado, mas não registrou a API. Verifique se o arquivo corresponde à versão do index.html.';window.VOPSDiagnostics?.log('ERROR','V-DROPS',error,{file:src.pathname});reject(new Error(error))}};
@@ -1941,9 +1941,31 @@ function rp(){
  const image=rpImageBox(),textPanel=rpManualTextPanel();
  return image+(textPanel?fold('Versão textual alternativa',textPanel,0):'');
 }
-function rpManualBox(){return fold('Já tenho o desembarque completo pronto? Colar aqui',`<div class="sm">Já organizou o desembarque em outra IA ou ferramenta? Cole aqui o relatório final inteiro. Pode conter quantos carros forem necessários. Depois de aplicar o texto, o V-OPS tentará identificar os grupos de passageiros e destinos para gerar a imagem. Para uma associação segura, use blocos como <b>Carro 146</b>, nomes iniciados por <b>🚹</b> e cada destino iniciado por <b>📍</b>; também aceita linhas <b>Nome | Destino</b>. A versão textual é preservada. Imagens e capturas de tela ainda não têm leitura OCR nesta versão; cole o texto extraído delas.</div><textarea id="rp-manual-input" rows="8" aria-label="Cole o relatório completo do desembarque" style="min-height:180px" placeholder="Cole aqui o relatório completo, incluindo todos os carros, passageiros e destinos..." oninput="rpManualInput(this)">${E(S.rpManualTx||'')}</textarea><div class="sm" id="rp-manual-state" aria-live="polite">${S.rpManualActive?'Este texto está sendo usado no relatório completo.':'O relatório automático continua ativo até você escolher usar este texto.'}</div><div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="p" onclick="rpManualUse()">${S.rpManualActive?'Atualizar relatório com este texto':'Usar este texto no relatório'}</button>${S.rpManualActive?'<button onclick="rpManualOff()">Voltar ao relatório automático</button>':''}<button onclick="rpManualClear()">Limpar texto</button></div>`,0)}
-function rpManualInput(el){S.rpManualTx=String(el.value||'');S.vopsVisualEdit=null;save();if(S.rpManualActive){window.RP=S.rpManualTx;const p=document.getElementById('rp-manual-preview');if(p)p.textContent=window.RP;if(window.VOPSDesembarquePreview&&window.VOPSDesembarquePreview.url)URL.revokeObjectURL(window.VOPSDesembarquePreview.url);window.VOPSDesembarquePreview=null;const card=document.getElementById('vops-disemb-image-card');if(card)card.remove()}}
-function rpManualUse(){S.vopsVisualEdit=null;if(!String(S.rpManualTx||'').trim()){toast('Cole o desembarque completo antes de aplicar.');return}S.rpManualActive=1;save();md();toast('Relatório manual aplicado.')}
+/* Leitura do texto colado. GIG, SDU e NR viram o nome do cadastro; o resto do destino fica como a pessoa escreveu. */
+const rpDestK=x=>nz(x).replace(/[()–—-]/g,' ').replace(/\b(gig|sdu)\b(?=\s*$)/,'').replace(/^\s*aeroporto\b/,'').replace(/\s+/g,' ').trim();
+function rpDest(x){const k=nz(x).trim(),ab={gig:DESTS[6],sdu:DESTS[7],nr:DESTS[0],'novo rio':DESTS[0]};if(ab[k])return ab[k];const q=rpDestK(x),d=q&&DESTS.find(v=>rpDestK(v)===q);return d||(x===x.toUpperCase()||x===x.toLowerCase()?fd(x):x)}
+function rpManualLido(){const preposto=window.VOPSPreposto&&typeof VOPSPreposto.get==='function'?VOPSPreposto.get():'';
+ return VOPSDesembarqueImagem.parseManual(S.rpManualTx,{prefix:S.m&&S.m.prefix,arrivalTime:pouso(),preposto:preposto,...vopsVisualLinhas(),formatName:n=>n===n.toUpperCase()||n===n.toLowerCase()?T(n):n,formatDestination:rpDest,isDestination:x=>{const q=rpDestK(x);return !!q&&DESTS.some(v=>rpDestK(v)===q)}})}
+/* O que foi entendido do texto, antes de gerar a imagem. */
+function rpManualResumo(){
+ if(!String(S.rpManualTx||'').trim()||!window.VOPSDesembarqueImagem)return '';
+ const r=rpManualLido(),d=r.data,P=d.vehicles.flatMap(v=>v.groups.flatMap(g=>g.passengers.map(p=>({...p,d:g.destination})))),q=(n,a,b)=>n+' '+(n===1?a:b),L=l=>l.map(E).join(', '),av=[];
+ if(d.noDisembark)return '<b>Entendi: não houve desembarque MODEC neste voo.</b>';
+ const V=d.vehicles,sn=V.filter(v=>v.number==='SEM NÚMERO').length,sd=P.filter(p=>!p.d).map(p=>p.name),di=P.filter(p=>p.status).map(p=>p.name);
+ if(!P.length)av.push('Não encontrei passageiros neste texto.');
+ if(S.m&&S.m.prefix&&r.foundPrefix&&r.foundPrefix!==S.m.prefix.toUpperCase())av.push('A aeronave do texto é '+E(r.foundPrefix)+', e a deste voo é '+E(S.m.prefix)+'.');
+ if(sn)av.push('O texto não diz o número do carro'+(sn>1?' em '+sn+' grupos':'')+'.');
+ if(r.emptyVehicles.length)av.push('Carro sem passageiro: '+L(r.emptyVehicles)+'.');
+ if(sd.length)av.push('Sem destino: '+L(sd)+'.');
+ if(r.unread.length)av.push('Não usei: '+r.unread.map(x=>'“'+E(x)+'”').join(', ')+'.');
+ if(d.hotelReturn&&!S.tr)av.push(E(r.errors[0]));
+ return (P.length?`<b>Entendi: ${q(V.length,'carro','carros')} e ${q(P.length,'passageiro','passageiros')}${di.length?', '+q(di.length,'dispensou','dispensaram')+' o carro':''}.</b>`:'')+av.map(x=>`<div class="w">${x}</div>`).join('')}
+function rpManualBox(){return fold('Já tenho o desembarque completo pronto? Colar aqui',`<div class="sm">Cole o desembarque inteiro, do jeito que você escreve. O V-OPS lê os carros, os nomes e os destinos para montar a imagem, e mostra abaixo o que entendeu. O seu texto fica como está.</div><textarea id="rp-manual-input" rows="8" aria-label="Cole o relatório completo do desembarque" style="min-height:180px" placeholder="Cole aqui o relatório completo, incluindo todos os carros, passageiros e destinos..." oninput="rpManualInput(this)">${E(S.rpManualTx||'')}</textarea><div id="rp-manual-lido" aria-live="polite">${rpManualResumo()}</div><div class="sm" id="rp-manual-state" aria-live="polite">${S.rpManualActive?'Este texto está sendo usado no relatório completo.':'O relatório automático continua ativo até você escolher usar este texto.'}</div><div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="p" onclick="rpManualUse()">${S.rpManualActive?'Atualizar relatório com este texto':'Usar este texto no relatório'}</button>${S.rpManualActive?'<button onclick="rpManualOff()">Voltar ao relatório automático</button>':''}<button onclick="rpManualClear()">Limpar texto</button></div>`,0)}
+function rpManualInput(el){S.rpManualTx=String(el.value||'');S.vopsVisualEdit=null;save();const li=document.getElementById('rp-manual-lido');if(li)li.innerHTML=rpManualResumo();if(S.rpManualActive){window.RP=S.rpManualTx;const p=document.getElementById('rp-manual-preview');if(p)p.textContent=window.RP;if(window.VOPSDesembarquePreview&&window.VOPSDesembarquePreview.url)URL.revokeObjectURL(window.VOPSDesembarquePreview.url);window.VOPSDesembarquePreview=null;const card=document.getElementById('vops-disemb-image-card');if(card)card.remove()}}
+function rpManualUse(){S.vopsVisualEdit=null;if(!String(S.rpManualTx||'').trim()){toast('Cole o desembarque completo antes de aplicar.');return}
+ if(!S.free&&!S.tr&&window.VOPSDesembarqueImagem&&rpManualLido().data.noDisembark){const s=S,a=[S.desModec,S.rpManualActive];S.rpManualActive=0;S.desModec='nao';save();md();
+  undoBar('Sem desembarque MODEC: a resposta do voo mudou para Não',()=>{if(S!==s)return;[S.desModec,S.rpManualActive]=a;if(a[0]===undefined)delete S.desModec;save();md()});return}
+ S.rpManualActive=1;save();md();toast('Relatório manual aplicado.')}
 function rpManualOff(){S.vopsVisualEdit=null;S.rpManualActive=0;save();md();toast('Relatório automático restaurado.')}
 function rpManualClear(){const s=S,a=[S.vopsVisualEdit,S.rpManualTx,S.rpManualActive];S.vopsVisualEdit=null;S.rpManualTx='';S.rpManualActive=0;save();md();if(a[1])undoBar('Texto do desembarque apagado',()=>{if(S!==s)return;[S.vopsVisualEdit,S.rpManualTx,S.rpManualActive]=a;save();md()})}
 const segDes=()=>S.free?'':`<div class="segd"><button class="${S.tab==='md'?'on':''}" onclick="tab('md')">${S.tr?'Retorno hotel':'Modec'}</button><button class="${S.tab==='lo'?'on':''}" onclick="tab('lo')">Locatrans</button></div>`;
@@ -2027,7 +2049,7 @@ if(SYNC_URL){setTimeout(syncNow,1200);setInterval(()=>{if(document.visibilitySta
 /* ══ COMPARTILHAR: abre a folha de compartilhamento do aparelho com o texto pronto ══ */
 async function wa(t){t=String(t||'');try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}cpy(t);toast('Compartilhar indisponível aqui. Texto copiado.')}
 /* ══ APP INSTALÁVEL / OFFLINE (PWA): só funciona quando a página está num endereço https (GitHub Pages). ══ */
-try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js?v=4.65.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js?v=4.66.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
 /* ══ SEÇÃO 22 · V-OPS 1.1 · CAMADA VISUAL (menu, cabeçalho, ícones e telas de apoio)
    SÓ apresentação e navegação. Chama funções que já existiam (lista, rst, tab, novo, freeMd, freeLo, rev, theme,
    syncCard, learnedCard). NÃO toca em leitura de manifesto, check-in, status, desembarque, regras, cálculos,

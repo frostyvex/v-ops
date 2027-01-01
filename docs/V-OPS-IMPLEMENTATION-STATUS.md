@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.65.0)
+# V-OPS · Estado da implementação (4.66.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -241,3 +241,10 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 ## Link do Offvoos automático em dois campos (4.65.0)
 - `ScriptApp.getService().getUrl()`, usado pelo antigo `meuLink`, às vezes devolve um endereço que não abre quando é executado pelo editor do Google. O script agora mostra só a chave (`instalar` ou `minhaChave`), e o URL vem da tela Implantar.
 - O cartão tem um campo para o URL e outro para a chave. O link inteiro, com `?k=`, continua aceito. O que fica salvo não mudou (`vops_offvoos_link`).
+
+## Leitura do desembarque pronto, nos formatos da equipe (4.66.0)
+- `parseManual` (desembarque-imagem.js) lê destino antes ou depois dos nomes, entre parênteses ou após um traço; vários destinos no mesmo carro; nomes com marcador, qualquer emoji ou nada; Uber, táxi e van; e relatório sem carro. "Dispensou" vira situação do passageiro, não destino.
+- O que não foi entendido volta em `unread`. `rpManualResumo` mostra, abaixo do texto colado, quantos carros e passageiros foram lidos e o que falta conferir, inclusive aeronave diferente da do voo.
+- Texto que diz que não houve logística muda a resposta do desembarque MODEC para Não, com Desfazer. No modo livre, gera a arte do Não direto.
+- Texto de retorno ao hotel é lido, mas não gera a arte, que fala em pouso.
+- GIG, SDU, NR e Novo Rio viram o nome do cadastro (`rpDest`). Outros destinos ficam como foram escritos.

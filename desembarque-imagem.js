@@ -55,7 +55,7 @@
       }).filter(function (p) { return !!p.name; });
       return { number: text(v.number) || 'SEM NÚMERO', groups: destinationGroups(passengers) };
     }).filter(function (v) { return v.groups.length > 0; });
-    return {
+    var out = {
       company: text(input.company) || 'MODEC',
       branding: input.branding && typeof input.branding === 'object' ? input.branding : {},
       prefix: text(input.prefix).toUpperCase(), arrivalTime: time,
@@ -66,52 +66,130 @@
       preposto: text(input.preposto),
       footer: input.noDisembark === true ? (text(input.preposto) ? 'Atendimento realizado pelo preposto ' + text(input.preposto) + '.' : 'Atendimento realizado.') : text(input.preposto) ? 'Desembarque realizado pelo preposto ' + text(input.preposto) + '.' : 'Desembarque realizado corretamente.'
     };
+    if (input.hotelReturn === true) out.hotelReturn = true;/* só existe quando vale: a assinatura das imagens já geradas não muda */
+    return out;
   }
+  /* ── Leitura do desembarque já pronto ──
+     Cada pessoa da equipe escreve de um jeito: destino antes ou depois dos nomes, entre parênteses ou após um traço; com marcador, emoji ou nada;
+     Uber no lugar do carro; "Dispensou" depois do nome. O que não for entendido volta em `unread`, para a tela avisar. Nada é adivinhado. */
+  var SEM_NUMERO = 'SEM NÚMERO';
+  var PESSOA = /[\u{1F464}-\u{1F469}\u{1F9CD}\u{1F9D1}\u{1F471}-\u{1F478}\u{1F6B6}\u{1F64B}\u{1F6B9}\u{1F6BA}\u{1F9D4}\u{1F46E}\u{1F477}\u{1F9D3}]/u;
+  var PINO = /[\u{1F4CD}\u{1F4CC}]/u, SINAL = /[\u2705\u2714\u2611\u274C\u26A0\u2757\u2755]/u, EMOJI = /\p{Extended_Pictographic}/u;
+  var FRASE = /^(?:atendimento|desembarque|desembarcaram|inform\w+|finaliz\w+|os colaborador\w*|colaborador\w*|obrigad\w+|agrade\w+|relacao|relatorio|retorno|previsao|devido|segue\w*|bom dia|boa (?:tarde|noite)|voo|aeronave|pous\w+|todos|sem|nao (?:houve|ha|teve|havia)|att|atenciosamente|total|transporte|logistica|modec|equipe|passageiros|pax)(?![\p{L}])/u;
+  var FIM = /^(?:atendimento (?:finalizado|encerrado|concluido)|finaliz\w+|obrigad\w+|agrade\w+|att(?![\p{L}])|atenciosamente)/u;
+  var LUGAR = /(?:^|\s)(?:rodoviaria|aeroporto|hotel|shopping|residencia|hospital|pousada|terminal)(?:\s|$)|^h\.\s/;
+  var LUGAR_EXATO = /^(?:gig|sdu|nr|galeao|novo rio|santos dumont|campos|macae|niteroi|rio das ostras|casimiro de abreu|sao pedro da aldeia|itaborai|cabo frio|copacabana|ipanema)$/;
+  var SEM_LOGISTICA = /(?:^|\s)(?:sem (?:qualquer |nenhum |nenhuma |os )?(?:necessidade|colaborador|passageir|pax|logistica|transporte|demanda)|nao (?:houve|ha|haver|havia|teve|tivemos|existe|foi necessari[oa])(?: \S+){0,3}? (?:necessidade|colaborador|passageir|pax|logistica|transporte|desembarque))/;
+
+  /* Separa o que enfeita o começo da linha (emoji, marcador, traço, "1.") do texto. */
+  function manualLine(raw) {
+    var s = text(raw).replace(/[*_~`]+/g, '').trim(), mark = (s.match(/^[^\p{L}\p{N}(]+/u) || [''])[0];
+    var rest = s.slice(mark.length).trim(), num = rest.match(/^\d{1,2}\s*[.)ºª-]\s*(?=\p{L})/u);
+    if (num) { rest = rest.slice(num[0].length); mark = mark || num[0]; }
+    return { mark: mark.replace(/[\s\uFE0F\u200D]/g, ''), rest: rest.replace(/[\s\p{Extended_Pictographic}\uFE0F\u200D]+$/u, '').trim() };
+  }
+  function manualVehicle(rest) {
+    var m = rest.match(/^(?:carro|ve[ií]culo|viatura)(?![\p{L}])[\s:#.–—-]*(.*)$/iu), body = m ? m[1] : rest, n;
+    if (m && (n = body.match(/^(?:n[º°.o]?\s*)?(\d{1,4})(?!\d)(.*)$/i))) return { number: n[1], rest: n[2] };
+    if (n = body.match(/^(uber(?:\s+corporativo)?|t[aá]xi|van|micro-?[oô]nibus|[oô]nibus)\s*(?:n[º°.]?\s*)?(\d{1,4})?\s*(?=$|[:;,.(–—-])(.*)$/iu)) return { number: n[1] + (n[2] ? ' ' + n[2] : ''), rest: n[3] };
+    if (!m) return null;
+    if (n = body.match(/^(pr[oó]prio|particular|alugado)(?![\p{L}])(.*)$/iu)) return { number: n[1], rest: n[2] };
+    if (!body) return { number: SEM_NUMERO, rest: '' };
+    if (n = body.match(/^(?:sem\s+(?:n[uú]mero|identifica\S*)|s\/n)(?![\p{L}])(.*)$/iu)) return { number: SEM_NUMERO, rest: n[1] };
+    return null;
+  }
+  function isPlace(value, context) {
+    var k = key(value).replace(/[.]+$/, '');
+    return LUGAR.test(k) || LUGAR_EXATO.test(k) || !!(context.isDestination && context.isDestination(text(value)));
+  }
+  function cleanPlace(value) {
+    var s = text(value).replace(/^destinos?\s*[:–—-]?\s*/i, '').replace(/[\s.;,]+$/, '');
+    if ((s.match(/\)/g) || []).length > (s.match(/\(/g) || []).length) s = s.replace(/\)([^)]*)$/, '$1').trim();
+    return s.replace(/[\s.;,]+$/, '');
+  }
+  function isName(s) { return /^\p{L}[\p{L}\s.'’´-]*$/u.test(s) && s.split(' ').length <= 9 && s.replace(/[^\p{L}]/gu, '').length >= 3 && !FRASE.test(key(s)); }
+
   function parseManual(report, context) {
     context = context || {};
-    var lines = String(report || '').replace(/\r/g, '').split('\n');
-    var rawPrefix = '', rawTime = '', aircraftText = '';
-    lines.forEach(function (line) { if (!aircraftText && /\baeronave\b/i.test(line)) aircraftText = text(line.replace(/^[\s🛩🚁]+/u, '')); });
-    var prefixMatch = (aircraftText || String(report || '')).match(/\b([A-Z]{2}-[A-Z]{3})\b/i);
-    rawPrefix = prefixMatch ? prefixMatch[1].toUpperCase() : text(context.prefix).toUpperCase();
-    var timeMatch = (aircraftText || String(report || '')).match(/\b(\d{1,2})\s*[hH:]\s*(\d{2})\b/);
-    rawTime = timeMatch ? timeMatch[1] + ':' + timeMatch[2] : context.arrivalTime;
-    var time = formatTime(rawTime), vehicles = [], current = null, waiting = [], pending = [];
-    function flush(destination) {
-      if (!waiting.length || !current) { waiting = []; return; }
-      waiting.forEach(function (p) { p.destination = text(destination); });
-      current.passengers = current.passengers.concat(waiting); waiting = [];
+    var lines = String(report || '').replace(/\r/g, '').split('\n'), all = lines.map(text).join('\n');
+    var aircraftText = lines.map(text).find(function (l) { return /\baeronave\b/i.test(l); }) || '';
+    var landingText = aircraftText + '\n' + lines.map(text).filter(function (l) { return /(?:^|[^\p{L}])pous(?:o|ou)(?![\p{L}])/iu.test(l); }).join('\n');
+    var prefixMatch = aircraftText.match(/\b([A-Z]{2}-[A-Z]{3})\b/i) || all.match(/\b(P[PRSTU]-[A-Z]{3})\b/i);
+    var prefix = prefixMatch ? prefixMatch[1].toUpperCase() : text(context.prefix).toUpperCase();
+    var time = formatTime(landingText) || formatTime(context.arrivalTime) || formatTime(all);
+    var vehicles = [], current = null, waiting = [], before = '', loose = [], pending = [], unread = [], closed = false, label = false, last = null;
+
+    function place(value) { var s = cleanPlace(value); return s && context.formatDestination ? text(context.formatDestination(s)) : s; }
+    function flush(destination) { waiting.forEach(function (p) { p.destination = destination; }); waiting = []; }
+    function openCar(number) { flush(''); before = ''; closed = false; label = false; last = null; current = { number: number, passengers: [] }; vehicles.push(current); }
+    function drop() { unread = unread.concat(loose.map(function (p) { return p.raw; })); loose = []; }
+    function setPlace(value) {
+      var d = place(value); if (!d) return;
+      if (loose.length && (!current || closed)) { openCar(SEM_NUMERO); loose.forEach(function (p) { add(p.name, '', p.status, p.mark); }); loose = []; }
+      if (!current) openCar(SEM_NUMERO);
+      if (waiting.length) { flush(d); return; }
+      /* Sem ninguém esperando: o destino veio antes dos nomes, ou completa o que já foi dito. */
+      if (!current.passengers.length || before) { before = before && last === null ? before + ' / ' + d : d; last = null; return; }
+      var had = last && last.destination;
+      current.passengers.forEach(function (p) { if (had && p.destination === had) p.destination = had + ' / ' + d; else if (p === last) p.destination = d; });
     }
-    function ensureCar(number) { if (current) flush(''); current = { number: text(number) || 'SEM NÚMERO', passengers: [] }; vehicles.push(current); }
-    lines.forEach(function (line) {
-      var s = text(line); if (!s) return;
-      var car = s.match(/(?:🚘\s*)?\bCarro\s*(\d{2,3}|sem\s+n[uú]mero)\b/i);
-      if (car) { ensureCar(/^sem/i.test(car[1]) ? 'SEM NÚMERO' : car[1]); return; }
+    function add(name, destination, status, mark) {
+      var p = { name: context.formatName ? text(context.formatName(name)) : name, destination: destination || before, status: status, mark: mark };
+      current.passengers.push(p); last = p;
+      if (!p.destination) waiting.push(p);
+    }
+
+    lines.forEach(function (raw) {
+      var s = text(raw); if (!s) return;
+      var line = manualLine(s), rest = line.rest, mark = line.mark; if (!rest) return;
+      if (/^\(.*\)$/.test(rest)) rest = rest.slice(1, -1).trim();
+      if (label) { label = false; setPlace(rest); return; }
       var semOS = s.match(/\bsem OS identificada\s*:\s*(.+)$/i);
       if (semOS) { pending = semOS[1].replace(/\s+e\s+(?=[^,]*$)/, ',').split(',').map(text).filter(Boolean); return; }
-      if (/^Atendimento finalizado|^Desembarque realizado|^Informações de desembarque|^Previsão de retorno|^Colaboradores Modec/i.test(s)) return;
-      var destination = s.match(/^(?:📍|📌|Destino\s*:)\s*(.+)$/u);
-      if (destination) { flush(destination[1]); return; }
-      var passenger = s.match(/^(?:🚹|👤|🧍|•)\s*(.+)$/u);
-      if (passenger) {
-        if (!current) ensureCar('SEM NÚMERO');
-        var inline = passenger[1].match(/^(.+?)\s+[—–|]\s+(.+)$/);
-        if (inline) current.passengers.push({ name: text(inline[1]), destination: text(inline[2]), status: '' });
-        else waiting.push({ name: text(passenger[1]), destination: '', status: '' });
+
+      var car = manualVehicle(rest);
+      if (!car && !/dispens/i.test(rest) && (car = rest.match(/\bcarro\s*(?:n[º°.]?\s*)?(\d{2,3})\b(.*)$/i))) car = { number: car[1], rest: car[2] };
+      if (car) {
+        drop(); openCar(car.number);
+        var tail = text(car.rest).replace(/^[\s:;,.(–—-]+|[\s)]+$/g, '');
+        if (/^destino/i.test(tail) || isPlace(tail, context)) setPlace(tail);
+        else if (tail && !/^(?:temis|bac|bacalhau|mv\s?\d+|modec|sbm)$|pax|passageir/i.test(tail)) unread.push(s);
         return;
       }
-      var pair = s.match(/^(.{5,}?)\s*\|\s*(.{3,})$/);
-      if (pair && !/^(passageiro|nome)\s*\|/i.test(s)) {
-        if (!current) ensureCar('SEM NÚMERO'); flush('');
-        current.passengers.push({ name: text(pair[1]), destination: text(pair[2]), status: '' });
+      var dest = rest.match(/^\(?\s*destinos?(?![\p{L}])\s*[:–—-]?\s*(.*)$/iu);
+      if (dest) { if (cleanPlace(dest[1])) setPlace(dest[1]); else label = true; return; }
+      if (PINO.test(mark)) { setPlace(rest); return; }
+      if (/^dispens/i.test(rest)) { if (last) last.status = 'Dispensou o carro'; else unread.push(s); return; }
+      if (FRASE.test(key(rest)) && !PESSOA.test(mark)) { drop(); if (FIM.test(key(rest))) closed = true; return; }
+
+      /* Nome, com destino e "Dispensou" na mesma linha ou não. */
+      var status = '', name = rest.replace(/(?:^|[\s,;:(–—|-]+)dispens(?:ou|ado|ada|aram)(?![\p{L}]).*$/iu, function () { status = 'Dispensou o carro'; return ''; }).trim();
+      name = name.replace(/^(?:passageir[oa]|pax|nome|colaborador[a]?)\s*:\s*/i, '');
+      var inline = name.match(/^(.+?)[\s,(–—-]+destino\s*:\s*(.+)$/i) || name.match(/^(.+?)\s*\|\s*(.+)$/) || name.match(/^(.+?)\s+[–—-]\s+(.+)$/) || name.match(/^(.+?)\s*\(([^)]+)\)$/), there = '';
+      if (inline && isName(text(inline[1]))) {
+        name = text(inline[1]); there = /^(?:modec|sbm|temis|locatrans)$|^os\b/i.test(text(inline[2])) ? '' : place(inline[2]);
+      } else inline = null;
+      name = name.replace(/[\s.;,]+$/, '');
+      if (!there && !PESSOA.test(mark)) {
+        var marker = EMOJI.test(mark) && !SINAL.test(mark), prior = waiting.length ? waiting[waiting.length - 1].mark : loose.length ? loose[loose.length - 1].mark : null;
+        if (!status && (isPlace(name, context) || marker && prior !== null && prior !== mark)) { setPlace(rest); return; }
       }
+      if (!isName(name) || !mark && !there && name.indexOf(' ') < 0) { if (!/\bpous(o|ou)\b|\baeronave\b/i.test(s)) unread.push(s); return; }
+      if (current && !closed) { add(name, there, status, mark); return; }
+      if (mark || there) { var held = loose; loose = []; openCar(SEM_NUMERO); held.forEach(function (p) { add(p.name, '', p.status, p.mark); }); add(name, there, status, mark); return; }
+      loose.push({ name: name, status: status, mark: mark, raw: s });/* sem carro e sem marcador: só vale se vier um destino */
     });
-    if (current) flush('');
-    var data = fromVehicles({ prefix: rawPrefix, arrivalTime: time, vehicles: vehicles, preposto: context.preposto, subtitle: context.subtitle, serviceLine: context.serviceLine, pendingPassengers: pending, company: context.company, branding: context.branding });
-    return { ok: !!data.aircraftLine && data.vehicles.length > 0, data: data, errors: validationErrors(data) };
+    flush(''); drop();
+    var filled = vehicles.some(function (v) { return v.passengers.length; });
+    var hotel = !/\baeronave\b|\bpous(?:o|ou)\b/i.test(all) && /retorno[^\n]*hotel/i.test(all);
+    var none = !filled && !pending.length && !hotel && SEM_LOGISTICA.test(key(all));
+    var data = fromVehicles({ prefix: prefix, arrivalTime: time, vehicles: vehicles, noDisembark: none, hotelReturn: hotel, preposto: context.preposto, subtitle: context.subtitle, serviceLine: context.serviceLine, pendingPassengers: pending, company: context.company, branding: context.branding });
+    var errors = validationErrors(data);
+    return { ok: !errors.length, data: data, errors: errors, unread: none ? [] : unread, emptyVehicles: vehicles.filter(function (v) { return !v.passengers.length; }).map(function (v) { return v.number; }), foundPrefix: prefixMatch ? prefix : '' };
   }
   function validationErrors(data) {
     var errors = [];
+    if (data && data.hotelReturn) return ['Este texto é de retorno ao hotel. A imagem de desembarque informa que a aeronave pousou, por isso ela não é gerada. O texto continua pronto para copiar.'];
     if (!data || !data.prefix) errors.push('Informe ou identifique a matrícula da aeronave.');
     if (!data || !data.arrivalTime) errors.push('Informe ou identifique o horário de pouso no formato HH:MM.');
     if (!data || !data.noDisembark && (!data.vehicles || !data.vehicles.length)) errors.push('Nenhum veículo com passageiros foi identificado.');
@@ -281,11 +359,14 @@
       rect(M + 1, y + 1, W - 2 * M - 2, h - 2, 18, theme.surface, ' stroke="' + theme.border + '" stroke-width="2"');
       rect(M, y, G.tile, h, 18, navy);
       /* Ícone, CARRO e número: um conjunto centralizado no bloco azul, com o mesmo eixo. */
-      var number = row.vehicle.number === 'SEM NÚMERO' ? '—' : row.vehicle.number, numSize = fitSize(number, 104, 58);
-      var labelW = Math.max(textWidth('CARRO', 28), textWidth(number, numSize)), cx = M + G.tile / 2 - (80 + 16 + labelW) / 2;
+      var number = row.vehicle.number === SEM_NUMERO ? '—' : row.vehicle.number, title = 'CARRO', other = /^\p{L}/u.test(number);
+      /* Uber, táxi, van: o nome do transporte ocupa as duas linhas, no lugar de CARRO e número. */
+      if (other) { var words = number.toLocaleUpperCase('pt-BR').split(' '); title = words[0] === 'PRÓPRIO' || words[0] === 'PARTICULAR' || words[0] === 'ALUGADO' ? 'CARRO' : words.shift(); number = words.join(' '); }
+      var titleSz = fitSize(title, 116, 28), numSize = fitSize(number, other && /\D/.test(number) ? 116 : 104, 58);
+      var labelW = Math.max(textWidth(title, titleSz), textWidth(number, numSize)), cx = M + G.tile / 2 - (80 + 16 + labelW) / 2;
       out.push(carIcon(cx, cy, 80, white));
-      out.push(svgMid(cx + 96 + labelW / 2, cy - 27, 'CARRO', 28, white, 'middle'));
-      out.push(svgMid(cx + 96 + labelW / 2, cy + 16, number, numSize, white, 'middle'));
+      out.push(svgMid(cx + 96 + labelW / 2, number ? cy - 27 : cy, title, titleSz, white, 'middle'));
+      if (number) out.push(svgMid(cx + 96 + labelW / 2, cy + 16, number, numSize, white, 'middle'));
       rect(M + G.tile + 12, y + 14, 8, h - 28, 4, red);
 
       var total = row.groups.reduce(function (n, g) { return n + g.height; }, 0), gy = y, extra = (h - total) / row.groups.length;
