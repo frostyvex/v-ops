@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.97.0)
+# V-OPS · Estado da implementação (4.98.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -413,3 +413,6 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 ## 4.97.0 · O formulário do Teams volta a abrir à parte
 - Caso real (Caio, tablet, Firefox, ícone): com a 4.96.0, o Salvar do Teams caía em about:blank e não salvava. Na 4.95.0, à parte, salvou. A causa dentro do Teams não foi reproduzida.
 - O formulário abre sempre em `_blank`. Não voltar à mesma janela sem testar o Salvar num formulário real. A Petrobras segue na mesma janela.
+
+## 4.98.0 · Voltar do Teams pelo ícone do Firefox (V-Drops 0.3.20)
+- O V-OPS manda no pacote `meta.janelaComX` (Firefox pelo ícone). Nesse caso o script não tenta fechar nem abre o V-OPS na janela do Teams: diz para tocar no X, e o V-OPS original está atrás. Nos outros casos, o botão segue igual.

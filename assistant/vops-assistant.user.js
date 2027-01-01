@@ -3,7 +3,7 @@
 // @namespace    https://frostyvex.github.io/vops-assistant
 // @updateURL    https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js
 // @downloadURL  https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js
-// @version      0.3.19
+// @version      0.3.20
 // @description  V-OPS Assistant MODEC: preenchimento assistido e anexo; nunca salva o formulário.
 // @match        https://frostyvex.github.io/v-ops/*
 // @match        https://modec.sharepoint.com/*
@@ -23,14 +23,14 @@
    Só o que muda o cabeçalho (@match, @grant) ou a casca exige instalar de novo: aí, e só aí, aumente CASCA nos dois scripts. */
 (async function () {
   'use strict';
-  const NOME = 'vdrops', ARQUIVO = 'vops-assistant.user.js', MINHA = '0.3.19', CASCA = 1;
+  const NOME = 'vdrops', ARQUIVO = 'vops-assistant.user.js', MINHA = '0.3.20', CASCA = 1;
   const SITE = 'https://frostyvex.github.io/v-ops/', GUARDA = 'nucleo-' + NOME, MARCA = 'data-nucleo-' + NOME;
   const embutido = function (GM, GM_info, GM_getValue, GM_setValue, GM_deleteValue, GM_addValueChangeListener, window) {
 /*NUCLEO>*/
 (async function () {
   'use strict';
 
-  const VERSION = '0.3.19';
+  const VERSION = '0.3.20';
   const STORE_KEY = 'vops-assistant-demo-payload-v1';
   const LIVE_STORE_KEY = 'vops-assistant-live-payload-v1';
   const IMAGE_STORE_KEY = 'vops-assistant-live-image-v1';
@@ -484,7 +484,11 @@
   }
 
   // Igual ao botão da Petrobras: fecha esta aba se o navegador deixar; senão abre o V-OPS aqui, já no voo.
-  async function backToVops(atendimentoId) {
+  // Firefox pelo ícone: o formulário abre numa janela com X, que o navegador não deixa fechar por aqui. Abrir o V-OPS nela
+  // criaria um segundo V-OPS; o original está logo atrás, então a pessoa só toca no X.
+  const X_TEXT = 'Toque no X lá em cima, no canto da tela. O V-OPS está aberto logo atrás.';
+  async function backToVops(atendimentoId, withX) {
+    if (withX) { askBox('Para voltar ao V-OPS', X_TEXT, [['Entendi', closeAsk, true]]); return; }
     try { window.close(); } catch (_) {}
     await new Promise(resolve => setTimeout(resolve, 700));
     location.href = VOPS_URL + (/^[\w-]+$/.test(String(atendimentoId || '')) ? '#' + atendimentoId : '');
@@ -532,6 +536,7 @@
     }
     diagnostic('SUCCESS', 'FORMULÁRIO SALVO', 'A pessoa confirmou que salvou; dados do voo limpos do V-Drops.');
     onSaved();
+    if (pending.withX) { askBox('✓ Formulário salvo', 'Os dados deste voo já saíram do V-Drops. ' + X_TEXT, [['Entendi', closeAsk, true]]); return; }
     askBox('✓ Formulário salvo', 'Os dados deste voo já saíram do V-Drops. O V-OPS vai mostrar o dia e a hora em que foi salvo.', [
       ['Ficar aqui', closeAsk],
       ['Voltar ao V-OPS', () => backToVops(pending.atendimentoId), true]
@@ -2015,7 +2020,7 @@
       </section>`;
     // Fora da parte que rola, para os dois botões ficarem sempre à vista.
     foot.innerHTML = `<button class="btn clear" id="clear">${isLive ? 'Limpar dados recebidos' : 'Limpar dados de teste'}</button><button class="btn close" id="hide">Ocultar</button><button class="btn close" id="back" style="flex-basis:100%">Voltar ao V-OPS</button>`;
-    root.getElementById('back').addEventListener('click', () => backToVops(payload.meta?.atendimentoId));
+    root.getElementById('back').addEventListener('click', () => backToVops(payload.meta?.atendimentoId, payload.meta?.janelaComX === true));
 
     bindDiagnosticPanel();
     const replaceButton = root.getElementById('replace-existing');
@@ -2024,7 +2029,7 @@
       const atendimentoId = String(payload.meta?.atendimentoId || '');
       if (!isLive || !atendimentoId) return;
       filledHere = true;
-      await gmSet(PENDING_KEY, { atendimentoId, at: Date.now(), label: `${payload.target?.unit || 'Voo'}, atendimento ${payload.fields?.atendimento || ''}` });
+      await gmSet(PENDING_KEY, { atendimentoId, at: Date.now(), withX: payload.meta?.janelaComX === true, label: `${payload.target?.unit || 'Voo'}, atendimento ${payload.fields?.atendimento || ''}` });
     };
     // Campos prontos e imagem no lugar (ou sem imagem neste voo): pergunta em 3 segundos. Com sobra para ver o formulário,
     // o painel se recolhe quando não ficou nada para a pessoa resolver nele.
