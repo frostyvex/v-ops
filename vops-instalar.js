@@ -1,0 +1,51 @@
+/* V-OPS 4.87.0 · Caminho único para instalar ou atualizar um script (.user.js): vai direto à tela do Tampermonkey.
+   No Firefox, abrir o .user.js como página falha quando o Tampermonkey está adormecido (comum no celular e no tablet): aparece o código do script.
+   Por isso a página nunca é aberta: o endereço desta aba vira o do script por um instante, o Tampermonkey percebe e abre a tela dele.
+   Aberto pelo ícone da tela inicial, o Firefox põe essa tela na janela normal dele e não deixa o V-OPS trocar de janela; aí explicamos onde ela está.
+   Nunca usar window.open ou location para um .user.js. Links <a href="….user.js"> já passam por aqui. */
+(function (root, factory) {
+  var api = factory(root);
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  if (root) root.VOPSInstalar = api;
+})(typeof window !== 'undefined' ? window : null, function (root) {
+  'use strict';
+  var DOC = root && root.document, andando = false;
+  function ehScript(u) { return /\.user\.js$/i.test(String(u || '').split(/[?#]/)[0]); }
+  /* A troca de endereço só serve no Firefox e para arquivo do próprio site. Nos outros navegadores o link normal funciona. */
+  function direto(ua, u, origem) { return /Firefox\//i.test(ua) && ehScript(u) && new URL(u).origin === origem; }
+  var puro = { ehScript: ehScript, direto: direto };
+  if (!root || !DOC) return puro;
+
+  function icone() { return ['standalone', 'fullscreen', 'minimal-ui'].some(function (m) { return root.matchMedia('(display-mode: ' + m + ')').matches; }); }
+  function avisa(u, app) {
+    var d = DOC.getElementById('vops-instalar'); if (d) d.remove();
+    d = DOC.createElement('dialog'); d.id = 'vops-instalar'; d.setAttribute('aria-labelledby', 'vops-instalar-t');
+    d.style.cssText = 'box-sizing:border-box;width:min(92vw,420px);padding:18px;border:1px solid var(--bi);border-radius:16px;background:var(--sf);color:var(--tx);font:400 16px/1.45 system-ui';
+    d.innerHTML = app
+      ? '<h3 id="vops-instalar-t" style="margin:0 0 8px">Falta um toque no Firefox</h3><p style="margin:0">A tela do Tampermonkey abriu no Firefox, não aqui no V-OPS do ícone.</p><ol style="padding-left:22px;margin:10px 0"><li>Abra o <b>Firefox</b> pelo ícone dele.</li><li>A tela já está aberta, na última aba. Toque em <b>Atualizar</b> ou <b>Instalar</b>.</li><li>Volte aqui e toque em <b>Já confirmei</b>.</li></ol>'
+      : '<h3 id="vops-instalar-t" style="margin:0 0 8px">A tela do Tampermonkey não abriu?</h3><p style="margin:0 0 10px">Veja se ela está em outra aba. Se não estiver, confira se o Tampermonkey está instalado e ligado neste Firefox e tente de novo.</p>';
+    var bt = function (t, p, f) { var b = DOC.createElement('button'); b.type = 'button'; b.textContent = t; b.style.cssText = 'display:block;box-sizing:border-box;width:100%;margin-top:8px;padding:13px;border-radius:12px;font:600 15px system-ui;' + (p ? 'border:0;background:#5426A8;color:#fff' : 'background:var(--sf);color:var(--tx);border:1px solid var(--bi)'); b.onclick = function () { d.close(); d.remove(); if (f) f(); }; d.appendChild(b); };
+    bt('Já confirmei', true, function () { if (typeof root.vopsRecarregar === 'function') root.vopsRecarregar(); else root.location.reload(); });
+    bt('Tentar de novo', false, function () { abrir(u); });
+    bt('Fechar', false);
+    DOC.body.appendChild(d); d.showModal();
+  }
+  function abrir(url) {
+    var u = new URL(url, DOC.baseURI).href;
+    if (!direto(root.navigator.userAgent, u, root.location.origin)) { root.open(u, '_blank', 'noopener'); return; }
+    if (andando) return; andando = true;
+    var antes = root.location.href, H = root.history, saiu = DOC.hidden, app = icone(), marca = function () { if (DOC.hidden) saiu = true; };
+    DOC.addEventListener('visibilitychange', marca);
+    H.replaceState(H.state, '', u);
+    setTimeout(function () { if (root.location.href === u) H.replaceState(H.state, '', antes); }, 150);
+    setTimeout(function () { andando = false; DOC.removeEventListener('visibilitychange', marca); if (app || !saiu) avisa(u, app); }, app ? 700 : 3000);
+  }
+  /* Vale para todo link de script, de qualquer tela, inclusive as que ainda vão ser criadas. */
+  DOC.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest && e.target.closest('a[href]');
+    if (!a || e.defaultPrevented || !direto(root.navigator.userAgent, a.href, root.location.origin)) return;
+    e.preventDefault(); abrir(a.href);
+  }, true);
+  puro.abrir = abrir;
+  return puro;
+});

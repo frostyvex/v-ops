@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.87.0)
+# V-OPS · Estado da implementação (4.88.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -293,6 +293,12 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Corrigido: com os blocos que recolhem abertos (4.59.0 em diante), o Dashboard recebia a leitura nova mas não redesenhava sozinho.
 - `tests/_apoio.py`: o bloqueio de internet não funcionava em máquina com proxy próprio; agora usa um proxy que não existe.
 
+## 4.87.0 · Atualizar script vai direto ao Tampermonkey no Firefox
+- `vops-instalar.js` é o caminho único: pega o clique de qualquer `<a href="….user.js">` e o `VOPSInstalar.abrir(url)`. Nunca usar `window.open` nem `location` para um `.user.js`.
+- Causa: com o Tampermonkey adormecido, o Firefox abre o código como página antes de ele reagir. Pelo ícone da tela inicial é pior: a tela do Tampermonkey nasce na janela normal do Firefox e a pessoa só vê o código.
+- Agora a página do código nunca abre: o endereço da aba vira o do script por 150 ms e volta; o Tampermonkey percebe e abre a tela dele. O Firefox não deixa um site do ícone trocar de janela, então ali aparece o passo a passo.
+- Testes: `tests/instalar-script-4_87_0.test.js` (regra e busca por caminhos antigos) e `tests/manual/firefox-tampermonkey.py` (Firefox e Tampermonkey reais, acordado e adormecido).
+
 ## 4.82.0 · Cabeçalho do tablet e página nova na hora
 - `sw.js`: a página e os módulos sem `?v=` são conferidos com o site a cada abertura (`cache:'no-cache'`). Antes o navegador podia juntar página antiga com `versao.js` novo por até 10 minutos, e "Sobre" mostrava a versão nova sem as novidades.
 - A partir de 768px o cabeçalho é uma grade de uma linha: Operacional em cima, Sincronizado embaixo, hora ao lado. Claro/escuro é só o ícone. Entre 768 e 899px a hora some.
@@ -333,13 +339,6 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Aviso novo: um `add(...)` em `montar`, com o destino do botão (`#id` de um cartão das Configurações, um `.user.js` ou `recarregar`).
 - Testado em Chromium com os scripts simulados; falta Tampermonkey real, Firefox no Android e iPhone.
 
-## 4.87.0 · O teclado não pisca mais no preenchimento (Assistant 0.3.15)
-- Antes só parte dos campos entrava sem abrir o teclado. Escapavam o preposto, as listas e os campos que o formulário troca por outro ao ganhar foco.
-- `withoutKeyboard`: durante o preenchimento, `inputmode="none"` em todos os campos da página, inclusive os que aparecem no meio. No fim sai do último campo e devolve o que era. O gesto de entrar e sair do campo continua igual; é ele que faz o formulário guardar o texto.
-- Código novo que põe foco em campo do formulário deve passar por `withoutKeyboard`.
-- O painel dentro do formulário passou a se chamar V-Drops. `@name` e `@namespace` ficam iguais, para o Tampermonkey não criar segunda cópia.
-- Teste: `tests/vdrops-teclado-4_87_0.test.py` (Chromium, formulário simulado); falta o teclado real no tablet com Firefox e no celular.
-
 ## Avisos no celular com o V-OPS fechado (4.86.0)
 
 - Caminho: `vops-avisos.js` pede ao navegador um endereço de notificação e manda ao script do Google (`apps-script-offvoos.gs`, `doPost`) esse endereço, a agenda e os voos a vigiar. O gatilho `avisar`, a cada 5 minutos, cifra e manda direto ao serviço do navegador (Web Push, VAPID). Não usa Firebase Cloud Messaging, Cloud Functions nem nada pago.
@@ -358,3 +357,10 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Quem não usa o V-Drops vê só a parte da Petrobras.
 - "Empresas que você ensinou" saiu das Conexões e fica nas listas da Administração, só para administrador. O aprendizado (`loc6_ce`) não mudou.
 - Teste: `conexoes-scripts-4_85_0.test.py`.
+
+## 4.88.0 · O teclado não pisca mais no preenchimento (Assistant 0.3.15)
+- Antes só parte dos campos entrava sem abrir o teclado. Escapavam o preposto, as listas e os campos que o formulário troca por outro ao ganhar foco.
+- `withoutKeyboard`: durante o preenchimento, `inputmode="none"` em todos os campos da página, inclusive os que aparecem no meio. No fim sai do último campo e devolve o que era. O gesto de entrar e sair do campo continua igual; é ele que faz o formulário guardar o texto.
+- Código novo que põe foco em campo do formulário deve passar por `withoutKeyboard`.
+- O painel dentro do formulário passou a se chamar V-Drops. `@name` e `@namespace` ficam iguais, para o Tampermonkey não criar segunda cópia.
+- Teste: `tests/vdrops-teclado-4_88_0.test.py` (Chromium, formulário simulado); falta o teclado real no tablet com Firefox e no celular.

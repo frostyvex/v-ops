@@ -26,7 +26,7 @@ try:
       if FOTOS: p.wait_for_timeout(4500); p.screenshot(path=f'{FOTOS}/{nome}.png')
       p.evaluate("()=>{window.ab=[];window.open=(...a)=>{ab.push(a[0])}}")
       p.locator('.pd',has_text='V-Drops').locator('.ag-go').click(); p.wait_for_timeout(200)
-      ok(nome+': Atualizar abre o script do Assistant',p.evaluate("ab.join()")=='assistant/vops-assistant.user.js')
+      ok(nome+': Atualizar abre o script do Assistant',p.evaluate("ab.length==1&&ab[0].endsWith('/assistant/vops-assistant.user.js')"))
       ok(nome+': depois oferece recarregar','Já atualizei' in p.locator('.pd',has_text='V-Drops').inner_text())
       p.locator('.pd',has_text='Petrobras').locator('.ag-x').click(); p.wait_for_timeout(200)
       ok(nome+': X esconde só aquela',p.locator('#vsheet .pd').count()==2 and p.inner_text('#vbelln')=='3')

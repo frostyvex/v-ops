@@ -106,7 +106,7 @@
   function ir(id, ja) {
     var p = lista.filter(function (x) { return x.id === id; })[0]; if (!p) return;
     if (ja || p.ir === 'recarregar') return recarregar();
-    if (/\.user\.js$/.test(p.ir)) { root.open(p.ir, '_blank', 'noopener'); clicou[id] = 1; if (root.VOPSSininho) root.VOPSSininho(); return; }
+    if (/\.user\.js$/.test(p.ir)) { root.VOPSInstalar.abrir(p.ir); clicou[id] = 1; if (root.VOPSSininho) root.VOPSSininho(); return; }
     root.closeSheet();
     if (p.ir === 'petro') return root.VOPSDashboard.instalarPainel();
     root.nav('cfg');
