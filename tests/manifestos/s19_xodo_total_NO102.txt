@@ -1,0 +1,112 @@
+FLIGHT MANIFEST DATE 06/01/2027 ROUTE SBJR - Jacarepaguá > NO102 > MV27 - Cidade de Caraguatatuba > SBJR - Jacarepaguá
+SBJR - JACAREPAGUÁ > NO102 Passengers Nº
+Name 1 2 3 4 5 6 7 8
+Astarion Sombra Martelo Veneno
+Jaskier Portal Lilas Merigold
+Jinshi Varinha De Drow Fardos
+Bakugo Lilas Dos Merigold Alaude
+Lakhesis Fogo Panela
+Taeyong Flecha De Espada
+Panam Barulho Da Nomade
+Choso Infernal Company
+Plimsoll Servicos Ltda
+Priner Servicos Industriais S.A.
+Plimsoll Servicos Ltda
+Plimsoll Servicos Ltda
+Plimsoll Servicos Ltda
+Plimsoll Servicos Ltda
+Sodexo Energia E Recursos
+Sodexo Energia E Recursos
+FLIGHT NUMBER 902 - 06JAN2027
+PREFIX PR-OOV
+ETD / ETA 12:30 / 15:15
+PILOT CO-PILOT Position Document Operador Pull In Operador De Habitaculo Pintor Industrial Escalador
+Supervisor De Acesso Por Cordas Escalador Nível 3
+Supervisor Pull In Pintor Industrial Saloneiro Cozinheiro Maritimo From XK900048 SBJR Jacarepaguá XK900049 SBJR Jacarepaguá XK900050 SBJR Jacarepaguá XK900051 SBJR Jacarepaguá XK900052 SBJR Jacarepaguá XK900053 SBJR Jacarepaguá XK900054 SBJR Jacarepaguá XK900055 SBJR Jacarepaguá 624 82 Total (Pax + Lug): 706 Kg
+Cargo Nº TS
+99234 NO102 80 9 To
+MV27 - Cidade de Caraguatatuba
+MV27 - Cidade de Caraguatatuba
+MV27 - Cidade de Caraguatatuba
+MV27 - Cidade de Caraguatatuba
+MV27 - Cidade de Caraguatatuba
+MV27 - Cidade de Caraguatatuba
+NO102
+Weight (Kg)
+103 79 73 113 96 80
+Luggage (Kg)
+12 9 15 13 14 10
+Description Mru
+Sender Utec
+Company Mcdermott
+Receiver No102 Vessel Admin From SBJR - Jacarepaguá To NO102
+Weight (Kg) 2500
+Total (Cargo): 2500 Kg Total: 3206 Kg
+NO102 > MV27 - CIDADE DE CARAGUATATUBA Passengers Nº
+Name 1 2 3 4 5 6 7 8
+Doyoung Borboleta Limpeza Bambu
+Company Totalenergies
+Taeil Infinito Da Dedos Sodexo Energia E Recursos
+Astarion Sombra Martelo Veneno
+Jaskier Portal Lilas Merigold
+Jinshi Varinha De Drow Fardos
+Bakugo Lilas Dos Merigold Alaude
+Lakhesis Fogo Panela
+Plimsoll Servicos Ltda
+Priner Servicos Industriais S.A.
+Plimsoll Servicos Ltda
+Plimsoll Servicos Ltda
+Plimsoll Servicos Ltda
+Taeyong Flecha De Espada Plimsoll Servicos Ltda
+Position Document Surveyor Cozinheiro Maritimo Operador Pull In Operador De Habitaculo Pintor Industrial Escalador
+Supervisor De Acesso Por Cordas Escalador Nível 3
+Supervisor Pull In Pintor Industrial From XK900056 NO102 XK900057 NO102 XK900048 SBJR Jacarepaguá XK900049 SBJR Jacarepaguá XK900050 SBJR Jacarepaguá XK900051 SBJR Jacarepaguá XK900052 SBJR Jacarepaguá XK900053 SBJR Jacarepaguá To SBJR - Jacarepaguá SBJR - Jacarepaguá
+MV27 - Cidade de Caraguatatuba
+MV27 - Cidade de Caraguatatuba
+MV27 - Cidade de Caraguatatuba
+MV27 - Cidade de Caraguatatuba
+MV27 - Cidade de Caraguatatuba
+MV27 - Cidade de Caraguatatuba
+Weight (Kg)
+89 103 79 73 113 96 553
+Luggage (Kg)
+16 12 9 15 13 14 79Nº Name Company Position Document From To
+Weight (Kg)
+Luggage (Kg)
+Total (Pax + Lug): 632 Kg
+MV27 - CIDADE DE CARAGUATATUBA > SBJR - JACAREPAGUÁ Passengers Nº
+Name Company 1 2 3 4 5 6 7 8 9 Garen Nariz De Titan Ks Servicos Ltda - Me
+Shadowheart Dos Trovao Javali
+Ulfric Demacia Da Cogumelo Daki Relogio
+Zenitsu Fogo Dos Panela Danca
+Skwisgaar Chama Agua
+Mitsuri Martelo Veneno
+Doyoung Borboleta Limpeza Bambu
+Taeil Infinito Da Dedos
+Priner Servicos Industriais S.A.
+Priner Servicos Industriais S.A.
+Totalenergies Ks Servicos Ltda - Me
+Priner Servicos Industriais S.A.
+Ks Servicos Ltda - Me Totalenergies
+Sodexo Energia E Recursos
+Position Hidrojista Pintor
+Montador De Andaimes
+Chefe De Montagem
+Csr
+Supervisor Operacional
+Montador De Andaimes
+Hidrojista Pintor Surveyor
+Cozinheiro Maritimo
+Document From To
+XK900058 MV27 - Cidade de Caraguatatuba
+XK900059 MV27 - Cidade de Caraguatatuba
+XK900060 MV27 - Cidade de Caraguatatuba
+XK900061
+MV27 - Cidade de Caraguatatuba
+XK900062 MV27 - Cidade de Caraguatatuba
+XK900063 MV27 - Cidade de Caraguatatuba
+XK900064 MV27 - Cidade de Caraguatatuba
+XK900056 NO102 XK900057 NO102 SBJR Jacarepaguá SBJR Jacarepaguá SBJR Jacarepaguá SBJR Jacarepaguá SBJR Jacarepaguá SBJR Jacarepaguá SBJR Jacarepaguá SBJR Jacarepaguá SBJR Jacarepaguá 677 108 Total (Pax + Lug): 785 Kg
+Weight (Kg)
+91 94 66 71 102 75 89 89 Luggage (Kg)
+10 8 9 25 11 17 12 16 -

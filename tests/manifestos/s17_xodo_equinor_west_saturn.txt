@@ -1,0 +1,568 @@
+FLIGHT MANIFEST
+DATE
+05/01/2027 - Tuesday
+ROUTE
+FLIGHT NUMBER
+OMNI_050127-03
+PREFIX
+PR-OFK
+SBJR (JPA) > West Saturn > FPSO Bacalhau > SBJR (JPA)
+SBJR (JPA) > WEST SATURN
+Passengers
+Nº
+Name
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+Silco De Limpeza Bambu
+Sukuna Cupcake Hexcore Dos Relogio
+Paarthurnax Flecha Espada
+Lydia De Relogio Cobra
+Ciri Magia De Lua
+Erwin Trono Banho
+Yennefer Varinha Drow Fardos
+Vesemir Alaude Da Bruxo
+Jackie Panela Dos Danca
+Todoroki Bruxo De Barulho Nomade
+Zoltan Coelho Sol
+Tanjiro Cachecol Estrategia De
+Infinito Dedos
+Sehun Raposa Dos Arcoiris
+ETD / ETA
+14:00 / 16:35
+PILOT
+A DEFINIR
+CO-PILOT
+A DEFINIR
+Company
+Position
+Modec
+Fratelli Cosulich Do
+Brasil
+Equinor Brasil
+Techocean
+Lhr
+Priner
+Blade Energy
+Partners
+Seadrill
+Priner
+Ambipar
+Priner
+Lhr
+Seadrill
+Offshore Nurse
+Instrutor De
+Cozinha
+Consultor
+Pintor
+Technician
+Inspetor De
+Integridade
+Mpd/Pmcd
+Engineer
+Plataformista
+Inspetor De
+Integridade
+Pintor Escalador
+Inspetor De
+Integridade
+Technician
+Plataformista
+Document
+***.***.124-24
+***.***.125-25
+***.***.126-26
+***.***.127-27
+***.***.128-28
+***.***.129-29
+***.***.130-30
+***.***.131-31
+***.***.132-32
+***.***.133-33
+***.***.134-34
+***.***.135-35
+***.***.136-36
+Employee
+Number
+From
+SBJR
+(JPA)
+SBJR
+(JPA)
+SBJR
+(JPA)
+SBJR
+(JPA)
+SBJR
+(JPA)
+SBJR
+(JPA)
+SBJR
+(JPA)
+SBJR
+(JPA)
+SBJR
+(JPA)
+SBJR
+(JPA)
+SBJR
+(JPA)
+SBJR
+(JPA)
+SBJR
+(JPA)
+To
+FPSO
+Bacalhau
+FPSO
+Bacalhau
+FPSO
+Bacalhau
+West Saturn -
+West Saturn 98
+West Saturn 78
+West Saturn 77
+West Saturn 111
+West Saturn 102
+West Saturn 99
+West Saturn 91
+West Saturn -
+West Saturn 107
+998
+-
+11
+12
+15
+9
+9
+16
+17
+-
+8
+141
+Total (Pax + Lug): 1139 Kg
+Cargo
+Nº TS
+990776
+990777
+990778
+990674
+990754
+81
+16
+95
+15
+Weight
+(Kg)
+59
+Luggage
+(Kg)
+13
+Description
+Bolsa De Lona
+Bolsa De Lona
+Bolsa De Lona
+Caixa De Papelão
+Chave Catraca
+Sender
+Erwin Trono
+Zoltan Coelho
+Jackie Panela
+Toji Tamales Luz
+Lydia De Relogio Cobra
+Company
+Priner
+Priner
+Priner
+Schlumberger Onesubsea
+Techocean
+Receiver
+Erwin Trono
+Zoltan Coelho
+Jackie Panela
+Kokushibo Cupcake
+Lydia De Relogio Cobra
+From
+To
+SBJR (JPA) West Saturn
+SBJR (JPA) West Saturn
+SBJR (JPA) West Saturn
+SBJR (JPA) West Saturn
+SBJR (JPA) West Saturn
+Weight (Kg)
+10
+10
+10
+8
+2
+Total (Cargo): 40 Kg
+Total: 1179 Kg
+WEST SATURN > FPSO BACALHAU
+Passengers
+Nº
+Name
+Company
+1
+Silco De Limpeza Bambu
+Modec
+Position
+Offshore Nurse
+Document
+***.***.124-24
+Employee
+Number
+From
+SBJR
+(JPA)
+To
+FPSO
+Bacalhau
+Weight
+(Kg)
+59
+Luggage
+(Kg)
+13Nº
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+Name
+Company
+Sukuna Cupcake Hexcore Dos Relogio
+Paarthurnax Flecha Espada
+Caitlyn Arcoiris Dos Flecha
+Yuta Sombra Martelo
+Ezreal Meiofrio Gravidade
+Wyll Da Foguete Manopla
+Nobara Da Vento Dos Vampiro
+Uraraka Edicao Da Tamales
+Luz
+Dandelion Gelo Nachos
+Haechan De Cachecol Estrategia
+Fratelli Cosulich Do
+Brasil
+Equinor Brasil
+Seadrill
+Bakerhughes
+Priner
+Priner
+Schlumberger
+Onesubsea
+Techocean
+Schlumberger
+Onesubsea
+Priner
+Position
+Instrutor De
+Cozinha
+Consultor
+Plataformista
+Data Engineer
+Inspetor
+Inspetor
+Technician
+Subsea
+Pintor
+Technician
+Subsea
+Pintor Escalador
+Document
+***.***.125-25
+***.***.126-26
+***.***.137-37
+***.***.138-38
+***.***.139-39
+***.***.140-40
+***.***.141-41
+***.***.142-42
+***.***.143-43
+***.***.144-44
+Employee
+Number
+From
+SBJR
+(JPA)
+SBJR
+(JPA)
+West
+Saturn
+West
+Saturn
+West
+Saturn
+West
+Saturn
+West
+Saturn
+West
+Saturn
+West
+Saturn
+West
+Saturn
+To
+FPSO
+Bacalhau
+FPSO
+Bacalhau
+SBJR (JPA)
+SBJR (JPA)
+SBJR (JPA)
+SBJR (JPA)
+SBJR (JPA)
+SBJR (JPA)
+SBJR (JPA)
+SBJR (JPA)
+85
+90
+89
+77
+74
+74
+92
+94
+910
+9
+14
+15
+16
+14
+12
+21
+17
+162
+Total (Pax + Lug): 1072 Kg
+Cargo
+Nº TS
+990773
+990774
+990775
+81
+16
+Weight
+(Kg)
+95
+Luggage
+(Kg)
+15
+Description
+Bolsa De Lona
+Bolsa De Lona
+Bolsa De Lona
+Sender
+Wyll Da Foguete Manopla
+Ezreal Meiofrio Gravidade
+Haechan De Cachecol Estrategia
+Company
+Priner
+Priner
+Priner
+Receiver
+Wyll Da Foguete Manopla
+Ezreal Meiofrio Gravidade
+Haechan De Cachecol Estrategia
+From
+West Saturn
+West Saturn
+West Saturn
+To
+SBJR (JPA)
+SBJR (JPA)
+SBJR (JPA)
+Weight (Kg)
+8
+8
+8
+Total (Cargo): 24 Kg
+Total: 1096 Kg
+FPSO BACALHAU > SBJR (JPA)
+Passengers
+Nº
+Name
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+Viktor Espada Da Chama
+Nezuko Limpeza Bambu Nariz De
+Titan
+Sanemi Boticaria Caderno
+Caitlyn Arcoiris Dos Flecha
+Yuta Sombra Martelo
+Ezreal Meiofrio Gravidade
+Wyll Da Foguete Manopla
+Nobara Da Vento Dos Vampiro
+Uraraka Edicao Da Tamales
+Luz
+Dandelion Gelo Nachos
+Haechan De Cachecol Estrategia
+Company
+Position
+Document
+Equinor Brasil
+Modec
+Modec
+Seadrill
+Bakerhughes
+Priner
+Priner
+Schlumberger
+Onesubsea
+Techocean
+Schlumberger
+Onesubsea
+Priner
+Surf Coordinator ***.***.145-45
+Radio Operador ***.***.146-46
+Offshore Nurse
+Plataformista
+Data Engineer
+Inspetor
+Inspetor
+Technician
+Subsea
+Pintor
+Technician
+Subsea
+***.***.147-47
+***.***.137-37
+***.***.138-38
+***.***.139-39
+***.***.140-40
+***.***.141-41
+***.***.142-42
+***.***.143-43
+Pintor Escalador ***.***.144-44
+Employee
+Number
+From
+FPSO
+Bacalhau
+FPSO
+Bacalhau
+FPSO
+Bacalhau
+To
+SBJR
+(JPA)
+SBJR
+(JPA)
+SBJR
+(JPA)
+West Saturn SBJR
+(JPA)
+West Saturn SBJR
+(JPA)
+West Saturn SBJR
+(JPA)
+West Saturn SBJR
+(JPA)
+West Saturn SBJR
+(JPA)
+West Saturn SBJR
+(JPA)
+West Saturn SBJR
+(JPA)
+West Saturn SBJR
+Weight
+(Kg)
+82
+80
+89
+85
+90
+89
+77
+74
+74
+92
+94
+Luggage
+(Kg)
+16
+15
+15
+9
+14
+15
+16
+14
+12
+21
+17Nº
+Name
+Company
+Position
+Document
+Employee
+Number
+From
+To
+(JPA)
+926
+164
+Total (Pax + Lug): 1090 Kg
+Cargo
+Nº TS
+990773
+990774
+990775
+Weight
+(Kg)
+Luggage
+(Kg)
+Description
+Bolsa De Lona
+Bolsa De Lona
+Bolsa De Lona
+Sender
+Wyll Da Foguete Manopla
+Ezreal Meiofrio Gravidade
+Haechan De Cachecol Estrategia
+Company
+Priner
+Priner
+Priner
+Receiver
+Wyll Da Foguete Manopla
+Ezreal Meiofrio Gravidade
+Haechan De Cachecol Estrategia
+From
+West Saturn
+West Saturn
+West Saturn
+To
+SBJR (JPA)
+SBJR (JPA)
+SBJR (JPA)
+Weight (Kg)
+8
+8
+8
+Total (Cargo): 24 Kg
+Total: 1114 Kg

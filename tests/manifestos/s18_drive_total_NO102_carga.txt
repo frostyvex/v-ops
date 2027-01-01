@@ -1,0 +1,239 @@
+FLIGHT MANIFEST
+DATE
+06/01/2027 -
+FLIGHT NUMBER
+902 - 06JAN2027
+PREFIX
+PR-OOV
+ETD / ETA
+12:30 / 15:15
+PILOT CO-PILOT
+ROUTE
+SBJR - Jacarepaguá > NO102 > MV27 - Cidade de Caraguatatuba > SBJR - Jacarepaguá
+SBJR - JACAREPAGUÁ > NO102
+Passengers
+Nº Name Company Position Document From To Weight
+(Kg)
+Luggage
+(Kg)
+1 Astarion Sombra
+Martelo Veneno
+Plimsoll Servicos
+Ltda
+Operador Pull In XK900048 SBJR -
+Jacarepaguá
+MV27 - Cidade de
+Caraguatatuba
+103 12
+2 Jaskier Portal
+Lilas Merigold
+Priner Servicos
+Industriais S.A.
+Operador De Habitaculo XK900049 SBJR -
+Jacarepaguá
+MV27 - Cidade de
+Caraguatatuba
+79 9
+3 Jinshi Varinha De
+Drow Fardos
+Plimsoll Servicos
+Ltda
+Pintor Industrial Escalador XK900050 SBJR -
+Jacarepaguá
+MV27 - Cidade de
+Caraguatatuba
+73 15
+4 Bakugo Lilas Dos
+Merigold Alaude
+Plimsoll Servicos
+Ltda
+Supervisor De Acesso Por Cordas -
+Escalador Nível 3
+XK900051 SBJR -
+Jacarepaguá
+MV27 - Cidade de
+Caraguatatuba
+- -
+5 Lakhesis Fogo Panela Plimsoll Servicos
+Ltda
+Supervisor Pull In XK900052 SBJR -
+Jacarepaguá
+MV27 - Cidade de
+Caraguatatuba
+113 13
+6 Taeyong Flecha De
+Espada
+Plimsoll Servicos
+Ltda
+Pintor Industrial XK900053 SBJR -
+Jacarepaguá
+MV27 - Cidade de
+Caraguatatuba
+96 14
+7 Panam Barulho
+Da Nomade
+Sodexo Energia E
+Recursos
+Saloneiro XK900054 SBJR -
+Jacarepaguá
+NO102 80 10
+8 Choso Infernal Sodexo Energia E
+Recursos
+Cozinheiro Maritimo XK900055 SBJR -
+Jacarepaguá
+NO102 80 9
+624 82
+Total (Pax + Lug): 706 Kg
+Cargo
+Nº TS Description Sender Company Receiver From To Weight (Kg)
+99234 Mru Utec Mcdermott No102 Vessel Admin SBJR - Jacarepaguá NO102 2500
+Total (Cargo): 2500 Kg
+Total: 3206 Kg
+NO102 > MV27 - CIDADE DE CARAGUATATUBA
+Passengers
+Nº Name Company Position Document From To Weight
+(Kg)
+Luggage
+(Kg)
+1 Doyoung Borboleta
+Limpeza Bambu
+ Totalenergies Surveyor XK900056 NO102 SBJR - Jacarepaguá 89 16
+2 Taeil Infinito Da Dedos Sodexo Energia E
+Recursos
+Cozinheiro Maritimo XK900057 NO102 SBJR - Jacarepaguá - -
+3 Astarion Sombra
+Martelo Veneno
+Plimsoll Servicos
+Ltda
+Operador Pull In XK900048 SBJR -
+Jacarepaguá
+MV27 - Cidade de
+Caraguatatuba
+103 12
+4 Jaskier Portal Lilas
+Merigold
+Priner Servicos
+Industriais S.A.
+Operador De Habitaculo XK900049 SBJR -
+Jacarepaguá
+MV27 - Cidade de
+Caraguatatuba
+79 9
+5 Jinshi Varinha De Drow
+Fardos
+Plimsoll Servicos
+Ltda
+Pintor Industrial Escalador XK900050 SBJR -
+Jacarepaguá
+MV27 - Cidade de
+Caraguatatuba
+73 15
+6 Bakugo Lilas Dos Merigold
+Alaude
+Plimsoll Servicos
+Ltda
+Supervisor De Acesso Por Cordas -
+Escalador Nível 3
+XK900051 SBJR -
+Jacarepaguá
+MV27 - Cidade de
+Caraguatatuba
+- -
+7 Lakhesis Fogo Panela Plimsoll Servicos
+Ltda
+Supervisor Pull In XK900052 SBJR -
+Jacarepaguá
+MV27 - Cidade de
+Caraguatatuba
+113 13
+8 Taeyong Flecha De Espada Plimsoll Servicos
+Ltda
+Pintor Industrial XK900053 SBJR -
+Jacarepaguá
+MV27 - Cidade de
+Caraguatatuba
+96 14
+553 79 Nº Name Company Position Document From To Weight
+(Kg)
+Luggage
+(Kg)
+Total (Pax + Lug): 632 Kg
+MV27 - CIDADE DE CARAGUATATUBA > SBJR - JACAREPAGUÁ
+Passengers
+Nº Name Company Position Document From To Weight
+(Kg)
+Luggage
+(Kg)
+1 Garen Nariz De Titan Ks Servicos Ltda - Me Hidrojista Pintor XK900058 MV27 - Cidade de
+Caraguatatuba
+SBJR -
+Jacarepaguá
+91 10
+2 Shadowheart Dos Trovao
+Javali
+Priner Servicos
+Industriais S.A.
+Montador De
+Andaimes
+XK900059 MV27 - Cidade de
+Caraguatatuba
+SBJR -
+Jacarepaguá
+94 8
+3 Ulfric Demacia Da Cogumelo Priner Servicos
+Industriais S.A.
+Chefe De
+Montagem
+XK900060 MV27 - Cidade de
+Caraguatatuba
+SBJR -
+Jacarepaguá
+66 9
+4 Daki Relogio Totalenergies Csr XK900061 MV27 - Cidade de
+Caraguatatuba
+SBJR -
+Jacarepaguá
+71 25
+5 Zenitsu Fogo Dos Panela
+Danca
+Ks Servicos Ltda - Me Supervisor
+Operacional
+XK900062 MV27 - Cidade de
+Caraguatatuba
+SBJR -
+Jacarepaguá
+102 11
+6 Skwisgaar Chama
+Agua
+Priner Servicos
+Industriais S.A.
+Montador De
+Andaimes
+XK900063 MV27 - Cidade de
+Caraguatatuba
+SBJR -
+Jacarepaguá
+75 17
+7 Mitsuri Martelo Veneno Ks Servicos Ltda - Me Hidrojista Pintor XK900064 MV27 - Cidade de
+Caraguatatuba
+SBJR -
+Jacarepaguá
+89 12
+8 Doyoung Borboleta Limpeza
+Bambu
+ Totalenergies Surveyor XK900056 NO102 SBJR -
+Jacarepaguá
+89 16
+9 Taeil Infinito Da Dedos Sodexo Energia E
+Recursos
+Cozinheiro
+Maritimo
+XK900057 NO102 SBJR -
+Jacarepaguá
+- -
+677 108
+Total (Pax + Lug): 785 Kg Cargo Item
+Nº TS Description Sender Company Receiver From To Weight (Kg)
+99234 Mru Utec Mcdermott No102 Vessel Admin SBJR - Jacarepaguá NO102 2500
+Item Description Serial Number Part Number Quantity
+1 MRU 1
