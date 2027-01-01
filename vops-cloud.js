@@ -1673,7 +1673,7 @@
       '<div class="gate-card">' +
       (st.bloq ? bloqueioHTML(st.bloq) + '</div></div>' :
       '<h2>Entrar na sua conta</h2>' +
-      '<p class="sm">O acesso serve para guardar seus voos na nuvem e abrir os mesmos registros em outros aparelhos. Cada conta Google tem o seu próprio espaço, e as outras pessoas não veem os seus voos. O V-OPS registra uso e erros para melhorar, sem dados de passageiros.</p>' +
+      '<p class="sm">O acesso serve para guardar seus voos na nuvem e abrir os mesmos registros em outros aparelhos. Cada conta Google tem o seu próprio espaço. O V-OPS registra uso, voos assumidos e erros para melhorar, sem nomes de passageiros.</p>' +
       (pend
         ? '<div class="w" style="margin-top:12px">A configuração do Firebase ainda não foi preenchida neste site. Enquanto isso, o V-OPS funciona somente neste aparelho.</div>' +
           '<button class="p" style="width:100%;margin-top:12px" disabled>Entrar com Google</button>' +

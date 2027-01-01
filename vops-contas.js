@@ -187,10 +187,14 @@
     var D = docs(pessoa), alvo = pessoa ? L.filter(function (x) { return x.uid === pessoa; }) : L, T = U.telasUsadas(D);
     return (pessoa ? '<div class="row"><button onclick="VOPSContas.verUso(\'\')">← Todas as pessoas</button></div>' : '') + barraPeriodo() +
       '<div class="cd"><b>Telas mais abertas</b>' + (T.length ? barras(T) : '<p class="sm">Nada neste período.</p>') + '</div>' + cartaoSync(D) + alvo.map(function (x) {
-        var d = D.filter(function (y) { return y.uid === x.uid; }).sort(function (a, b) { return (b.ult || 0) - (a.ult || 0); }), n = d.reduce(function (t, y) { return t + (Array.isArray(y.erros) ? y.erros : []).reduce(function (q, e) { return q + (Number(e && e.n) || 0); }, 0); }, 0), ap = {};
+        var d = D.filter(function (y) { return y.uid === x.uid; }).sort(function (a, b) { return (b.ult || 0) - (a.ult || 0); }), n = d.reduce(function (t, y) { return t + (Array.isArray(y.erros) ? y.erros : []).reduce(function (q, e) { return q + (Number(e && e.n) || 0); }, 0); }, 0), dias = {}, ap = {};
         if (!d.length) return pessoa ? '<div class="cd"><b>' + esc(x.nome) + '</b><p class="sm">Nada neste período. A pessoa precisa abrir o V-OPS 4.43.0 ou mais novo.</p></div>' : '';
-        d.forEach(function (y) { ap[y.dev] = ap[y.dev] || y; });
+        d.forEach(function (y) { (dias[y.dia] = dias[y.dia] || []).push(y); ap[y.dev] = ap[y.dev] || y; });
         return '<div class="cd"><h3 class="ct-h">' + ponto(x) + '<span>' + esc(x.nome) + '</span></h3><div class="sm">' + esc([x.empresa || (d[0].emp ? 'no perfil: ' + d[0].emp : 'sem empresa'), d[0].base ? 'vendo ' + d[0].base : '', d[0].ult ? 'mexeu por último às ' + U.hm(d[0].ult) + (longo() ? ' de ' + curta(d[0].dia) : '') : '', n ? pl(n, 'erro', 'erros') : 'sem erros'].filter(Boolean).join(' · ')) + '</div>' +
+          Object.keys(dias).sort().reverse().map(function (k) {
+            var v = U.voosDe(dias[k]); if (!v.length) return longo() ? '' : '<p class="sm">Nenhum voo assumido.</p>';
+            return '<div class="ct-voos"><b>' + (longo() ? 'Voos de ' + curta(k) : 'Voos assumidos') + '</b>' + v.map(function (f) { return '<div class="ct-voo"><b>' + esc(f.etd || '--:--') + '</b><span>' + esc([f.un, f.ac, f.num].filter(Boolean).join(' · ')) + '</span><span class="sm">' + esc(f.sit + (f.ida || f.ret ? ' · ' + f.ida + ' ida, ' + f.ret + ' retorno' : ' · sem manifesto')) + '</span></div>'; }).join('') + '</div>';
+          }).join('') +
           (pessoa ? '' : '<p class="sm">Usou: ' + esc(U.telasUsadas(d).slice(0, 5).map(function (t) { return t.t + ' (' + t.n + ')'; }).join(', ') || 'só abriu o app') + '</p>') +
           Object.keys(ap).map(function (k) { var y = ap[k]; return '<div class="sm">' + esc([y.apar, y.so, y.nav, U.appTxt(y.versao, root.VOPS_VERSAO), U.astTxt(y.ast, astPub)].join(' · ')) + '</div>'; }).join('') + '</div>';
       }).join('');

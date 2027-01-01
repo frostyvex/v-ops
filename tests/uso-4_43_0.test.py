@@ -30,7 +30,7 @@ try:
     j=abre(390,844,'jinx',escala=2)
     ok('sem aviso do administrador ao entrar','administrador vê' not in j.locator('body').inner_text())
     e=b.new_context(viewport={'width':390,'height':844},service_workers='block',device_scale_factor=2).new_page(); e.route('**/*',lambda r:r.continue_() if '//localhost' in r.request.url else r.abort()); e.goto(f'http://localhost:{PORT}/index.html'); e.wait_for_timeout(1500); e.evaluate("document.getElementById('vops-splash')?.remove();VOPSCloud.renderGate&&VOPSCloud.renderGate()")
-    ok('a tela de entrada diz que há registro de uso e erros','registra uso e erros' in e.evaluate("document.getElementById('vops-gate')?.textContent||''"),e.evaluate("document.body.innerText.slice(0,300)")); foto(e,'1-entrada'); e.close()
+    ok('a tela de entrada diz que há registro de uso, voos assumidos e erros','registra uso, voos assumidos e erros' in e.evaluate("document.getElementById('vops-gate')?.textContent||''"),e.evaluate("document.body.innerText.slice(0,300)")); foto(e,'1-entrada'); e.close()
     j.evaluate("""()=>{const d=new Date(),br=[String(d.getDate()).padStart(2,'0'),String(d.getMonth()+1).padStart(2,'0'),d.getFullYear()].join('/');
       const m={unit:'MV27',prefix:'PR-JAX',date:br,etd:'10:30',cia:'OMNI',atend:'1234567'},f=JSON.parse(JSON.stringify(S));Object.assign(f,{m:Object.assign({},f.m,m),ok:true,tab:'ck',al:[],ida:[{n:'VI DE ZAUN',e:'MMS',d:'123-45',tel:'21999990000'},{n:'EKKO FIRELIGHT',e:'ASA'}],ret:[{n:'SILCO UNDERCITY',e:'MMS'}]});
       localStorage.setItem('loc6_abc1',JSON.stringify(f));localStorage.setItem('loc6i',JSON.stringify([{id:'abc1',u:'MV27',d:br}]))}""")
@@ -40,7 +40,7 @@ try:
     j.evaluate("VOPSUso.envia(true)"); j.wait_for_timeout(200); uso=j.evaluate("B.uso"); ks=list(uso); ok('um documento por conta, aparelho e dia',len(ks)==1 and ks[0].startswith('jinx_d'),ks)
     r=uso[ks[0]]; s=json.dumps(r,ensure_ascii=False); ok('nenhum dado de passageiro sai do aparelho',not any(x in s for x in ['ZAUN','EKKO','SILCO','123-45','99999']),s)
     ok('só os campos que as regras aceitam',set(r)=={'uid','dev','dia','versao','nav','so','apar','ast','base','emp','telas','voos','erros','ult'},r.keys())
-    ok('voo assumido não sai do aparelho',r['voos']==[] and 'PR-JAX' not in s and '1234567' not in s,s)
+    ok('voo assumido vai com unidade, horário e quantidades',len(r['voos'])==1 and r['voos'][0]['etd']=='10:30' and r['voos'][0]['ida']==2 and r['voos'][0]['ret']==1 and 'MV27' in r['voos'][0]['un'],r['voos'])
     ok('telas contadas',r['telas'].get('dash')==2 and r['telas'].get('voos')==1,r['telas'])
     ok('erro repetido em uma linha com três vezes',any(e['n']==3 and 'JSON' in e['m'] for e in r['erros']),r['erros']); ok('falha vista na tela também conta',any(e['a']=='TELA' for e in r['erros']),r['erros'])
     n=j.evaluate("(async()=>{let q=0;const a=VOPSCloud.uso.enviar;VOPSCloud.uso.enviar=x=>{q++;return a(x)};await VOPSUso.envia(true);await VOPSUso.envia(true);return q})()"); ok('sem novidade, não grava de novo',n==0,n)
@@ -57,7 +57,7 @@ try:
     T.locator('.ct-emp',has_text='MMS').get_by_text('Mensalidade',exact=True).click(); ok('mensalidade da empresa vale para as duas',"2 pessoas" in pg.locator('#ct-modal').inner_text()); pg.get_by_text('Não pagou').click(); pg.wait_for_timeout(150)
     ok('empresa atrasada conta uma vez',pg.evaluate("B.mensalidade['emp-mms'].tipo")=='aberto' and '1 mensalidade vencida' in pg.locator('#vsn-contas').inner_text(),pg.locator('#vsn-contas').inner_text()); foto(pg,'3-contas')
     T.locator('.ct-emp',has_text='MMS').get_by_text('Ver só esta').click(); ok('filtra por empresa',T.locator('.ct').count()==2); T.get_by_text('Ver todas').click()
-    T.get_by_role('button',name='Uso',exact=True).click(); pg.wait_for_timeout(200); t=T.inner_text(); ok('uso mostra telas e versões, sem voos nem os de versão antiga',all(x in t for x in ['Telas mais abertas','Dashboard','V-OPS 4.41.0 (desatualizado)']) and not any(x in t for x in ['P-74','PR-VEN','12 ida','Voos assumidos']),t); foto(pg,'4-uso')
+    T.get_by_role('button',name='Uso',exact=True).click(); pg.wait_for_timeout(200); t=T.inner_text(); ok('uso mostra telas, voos, situação e versões',all(x in t for x in ['Telas mais abertas','Dashboard','P-74','Voando','12 ida, 11 retorno','V-OPS 4.41.0 (desatualizado)','MV27']),t); foto(pg,'4-uso')
     T.get_by_role('button',name='Erros',exact=True).click(); pg.wait_for_timeout(300); t=T.inner_text(); ok('erros juntos por pessoa',"2 pessoas" in t and '6 vezes' in t,t); ok('texto malicioso não vira código',pg.locator('[data-furo]').count()==0)
     T.locator('details summary').first.click(); ok('compara o Assistant com o publicado','Assistant 0.3.1 (desatualizado' in T.inner_text(),T.inner_text()); pg.evaluate("B.uso.novo=Object.assign({},Object.values(B.uso)[0],{uid:'chen',dev:'dn'});VOPSContas.pinta();VOPSContas.periodo('hoje')"); ok('lista aberta continua aberta',T.locator('details[open]').count()==1); foto(pg,'5-erros')
     with pg.expect_download() as d: T.get_by_text('Baixar TXT').click()
