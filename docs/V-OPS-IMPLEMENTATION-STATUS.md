@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.54.0)
+# V-OPS · Estado da implementação (4.54.1)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -40,6 +40,7 @@ Os endereços ficam em `TARGETS` (`v-drops.js`) e `MODEC_TARGETS` (`assistant/vo
 - MV22: sem código da lista (ListId). Só é reconhecida pelo caminho `Lists/Status de Voos/NewForm.aspx`.
 - As demais usam `_layouts/15/listform.aspx` com o ListId. O `RootFolder` do programa antigo vinha cortado em várias e foi deixado de fora.
 - Em 2026-12-31, sem login, os 15 sites existiam. Os formulários em si não foram abertos.
+- Assistant 0.3.10: continua conferindo o endereço depois de aberto, aceita a página da lista onde o caminho é conhecido e o código informado pela própria página. Se houver dados esperando e a página não for reconhecida, mostra um aviso com diagnóstico.
 - Não deduzir endereço de unidade nova pelo padrão das outras.
 
 ## Testes
