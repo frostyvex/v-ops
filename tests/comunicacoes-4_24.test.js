@@ -60,7 +60,7 @@ t('(b) o flightBlocks de Comunicações usa trParts e mantém modec e equipe com
 
 /* ── (c) setDecolagem ── */
 const mkDec=(S,ID,store,deps)=>{const localStorage={getItem:k=>(k in store?store[k]:null),setItem:(k,v)=>{store[k]=String(v)}};
-  return new Function('S','ID','UN','hm','hmOkV','hmNorm','pad','localStorage','window','decApply',srcDec+';return setDecolagem')(S,ID,UN,hm,hmOkV,hmNorm,pad,localStorage,deps.window,deps.decApply)};
+  return new Function('S','ID','UN','hm','hmOkV','hmNorm','pad','localStorage','window','decApply','tvoo',srcDec+';return setDecolagem')(S,ID,UN,hm,hmOkV,hmNorm,pad,localStorage,deps.window,deps.decApply,(m,u)=>u&&u[2]||'')};
 t('(c) voo aberto: chama decApply uma vez e ignora valor repetido e valor inválido',()=>{
   const S={op21:{}},calls=[];const decApply=(v,full)=>{calls.push([v,full]);S.op21.depReal=hmNorm(v)};
   const set=mkDec(S,'a',{},{window:{},decApply});

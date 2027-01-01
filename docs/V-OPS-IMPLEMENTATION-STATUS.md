@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.108.1)
+# V-OPS · Estado da implementação (4.110.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -292,6 +292,12 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - O botão de colar, que se chamava "Atualizar", agora é "Colar".
 - Corrigido: com os blocos que recolhem abertos (4.59.0 em diante), o Dashboard recebia a leitura nova mas não redesenhava sozinho.
 - `tests/_apoio.py`: o bloqueio de internet não funcionava em máquina com proxy próprio; agora usa um proxy que não existe.
+
+## 4.109.0 · Aviso de aeroporto fora do costume
+- `m.sai` (ICAO) é de onde o voo sai: vem da programação ao assumir, do manifesto (`VOPSProgramacao.saidaDe`) ou da escolha da pessoa (`m.saiM`, que vale mais). Sem ele, procura o voo na programação guardada e, por último, usa o aeroporto do perfil como palpite (`VOPSCadastro.aeroVoo`).
+- Se não é um dos aeroportos de costume da unidade, Check-in, Status, Desembarque e Dashboard avisam para conferir o tempo de voo. Some com "Está certo" (`m.saiOk`) ou ao escrever o tempo.
+- `m.tv` é o tempo só daquele voo. `tvoo()` decide o tempo da previsão: o escrito; MV31, MV32 e MV33 saindo do Aerojac usam o antigo (`UN_OFF`); senão, `UN`.
+- Testes: `tests/aviso-aeroporto-4_109_0.test.js` e `.test.py`.
 
 ## 4.94.0 · Um botão só no formulário do Teams
 
