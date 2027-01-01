@@ -387,7 +387,7 @@ main:has(#vod){max-width:1560px;padding-top:20px}
   function dicaPainel() { return '<div style="margin:8px 0">' + btn('ptabre', temBotao() ? 'Abrir o painel e enviar' : 'Enviar com um toque', 'refresh') + '</div>'; }
   /* Seta da Petrobras: com o script instalado, abre o painel; sem ele, mostra como instalar neste aparelho. */
   function abrePainel() {
-    if (temBotao()) { if (st.dlg === 'colar') fechar(); root.open(PT, '_blank', 'noopener'); return; }
+    if (temBotao()) { if (st.dlg === 'colar') fechar(); ponte.setAttribute('data-abriu', String(Date.now())); root.open(PT, '_blank', 'noopener'); return; }
     var ua = root.navigator.userAgent, ip = /iPhone|iPad|iPod/i.test(ua) || /Macintosh/i.test(ua) && root.navigator.maxTouchPoints > 1, an = /Android/i.test(ua), ff = /Firefox\//i.test(ua), app = root.navigator.standalone === true || !!(root.matchMedia && root.matchMedia('(display-mode: standalone)').matches);
     var A1 = function (u, t) { return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + t + '</a>'; }, ext = ip ? 'Userscripts' : 'Tampermonkey';
     var on = ip && app ? 'Abra o V-OPS pelo Safari: o ícone da tela de início não aceita scripts.' : an && !ff ? 'No Android, abra o V-OPS pelo Firefox, o mesmo navegador do script do V-Drops.' : '';

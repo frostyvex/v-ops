@@ -25,7 +25,7 @@ try:
         p.evaluate("()=>{['vops-splash','vops-preposto-gate'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove()});VOPSCloud.hideGate();document.body.classList.remove('gated');nav('dash')}"); p.wait_for_timeout(200); return p
     v=app(); v.evaluate("document.querySelector('.pill [data-vod=ptabre]').click()"); ok('sem o script, a seta ensina a instalar',v.locator('#vod-ov a[href$="vops-painel-petrobras.user.js"]').count()==1)
     if FOTOS: v.wait_for_timeout(2500); v.screenshot(path=FOTOS+'/1-instalar.png')
-    v.evaluate(GM); v.evaluate(US); v.evaluate("document.querySelector('[data-vod=fechar]').click();document.querySelector('[data-vod=colar]').click()"); v.evaluate("()=>{window.ab=[];window.open=(...a)=>{ab.push(a)}}"); v.evaluate("document.querySelector('#vod-ov [data-vod=ptabre]').click()"); ok('com o script, a seta abre o painel',v.evaluate("ab.length==1&&ab[0][0].endsWith('paineldevoos&MenuName=Painel%20de%20voos')"),v.evaluate('ab')); v.evaluate("document.querySelector('[data-vod=colar]').click()")
+    v.evaluate(GM); v.evaluate(US); v.evaluate("document.querySelector('[data-vod=fechar]').click();document.querySelector('[data-vod=colar]').click()"); v.evaluate("()=>{window.ab=[];window.open=(...a)=>{ab.push(a)}}"); v.evaluate("document.querySelector('#vod-ov [data-vod=ptabre]').click()"); ok('com o script, a seta abre o painel e avisa que foi daqui',v.evaluate("Date.now()-S['vops-abriu']<5000&&ab.length==1&&ab[0][0].endsWith('paineldevoos&MenuName=Painel%20de%20voos')"),v.evaluate('ab')); v.evaluate("document.querySelector('[data-vod=colar]').click()")
     k=cx.new_page(); k.on('pageerror',lambda x:errs.append(str(x))); k.goto('https://transporteaereo.petrobras.com.br/painel'); k.evaluate(GM); k.evaluate(US)
     k.wait_for_selector('#vops-painel-botao'); k.wait_for_timeout(1800); ok('sem clique, nada é lido nem enviado',k.evaluate("Object.keys(S).length")==0)
     n=len(pedidos); k.click('#vops-painel-botao > button'); k.wait_for_timeout(200); e=k.evaluate("S['painel-envio']")
@@ -59,6 +59,12 @@ try:
     i.evaluate("document.querySelector('[data-vod=fechar]').click()"); i.evaluate(GMI); i.evaluate(US); i.evaluate("e=>{S['painel-envio']={...e,ts:Date.now()}}",e); i.wait_for_timeout(2600); ok('iPhone: V-OPS recebe ao voltar para a tela',i.locator('#vod .fl').count()==2 and i.evaluate("S['painel-resposta'].ok"))
     ok('celular sem rolagem lateral',i.evaluate('document.documentElement.scrollWidth<=innerWidth'))
     if FOTOS: i.screenshot(path=FOTOS+'/6-celular-recebido.png')
+    # a página inicial do site no lugar do painel: só leva ao painel quem veio do V-OPS, com um toque só
+    INI="()=>{document.body.className='tablet portrait';document.body.innerHTML='<a href=\"#\" onclick=\"window.foi=(window.foi||0)+1\"><img src=\"/x/GetFileURL?FileId=1Painel de Voos.png&Extension=png\"></a><a href=\"#\" onclick=\"window.errou=1\"><img src=\"/x/Meus voos.png\"></a>'}"
+    for nome,S0,quer in (('quem vem da seta vai ao painel, uma vez só',"{'vops-abriu':Date.now()}",1),('quem entrou por conta própria fica onde está','{}',None),('toque antigo na seta não vale',"{'vops-abriu':Date.now()-90000}",None)):
+        g=b.new_context(service_workers='block'); g.route('**/*',rota); y=g.new_page(); y.goto('https://transporteaereo.petrobras.com.br/inicio'); y.evaluate(INI); y.evaluate(GM); y.evaluate('()=>{window.S='+S0+'}'); y.evaluate(US); y.wait_for_timeout(1800)
+        ok(nome,y.evaluate('window.foi')==quer and y.evaluate('window.errou') is None and y.locator('#vops-painel-botao').count()==0,y.evaluate('window.foi')); g.close()
+    g=b.new_context(service_workers='block'); g.route('**/*',rota); y=g.new_page(); y.goto('https://transporteaereo.petrobras.com.br/p?PageUrl=paineldevoos'); y.evaluate("()=>{document.body.className='tablet portrait';document.body.innerHTML='<div class=\"osui-accordion-item\">Hora</div>'}"); y.evaluate(GM); y.evaluate(US); y.wait_for_timeout(900); ok('tablet em pé: o botão aparece mesmo sem Partidas e Chegadas',y.locator('#vops-painel-botao').count()==1)
     ok('nenhum erro de JavaScript',not errs,errs); b.close()
 finally: srv.terminate()
 print(sum(res),'de',len(res)); sys.exit(0 if all(res) else 1)

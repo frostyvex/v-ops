@@ -3,7 +3,7 @@
 // @namespace    https://frostyvex.github.io/v-ops-painel-petrobras
 // @updateURL    https://frostyvex.github.io/v-ops/assistant/vops-painel-petrobras.user.js
 // @downloadURL  https://frostyvex.github.io/v-ops/assistant/vops-painel-petrobras.user.js
-// @version      1.2.0
+// @version      1.3.0
 // @description  Botão no Painel de voos da Petrobras que manda a lista da tela para o V-OPS. Só lê quando a pessoa clica.
 // @match        https://transporteaereo.petrobras.com.br/*
 // @match        https://frostyvex.github.io/v-ops/*
@@ -22,7 +22,7 @@
    Só o que muda o cabeçalho (@match, @grant) ou a casca exige instalar de novo: aí, e só aí, aumente CASCA nos dois scripts. */
 (async function () {
   'use strict';
-  const NOME = 'petrobras', ARQUIVO = 'vops-painel-petrobras.user.js', MINHA = '1.2.0', CASCA = 1;
+  const NOME = 'petrobras', ARQUIVO = 'vops-painel-petrobras.user.js', MINHA = '1.3.0', CASCA = 1;
   const SITE = 'https://frostyvex.github.io/v-ops/', GUARDA = 'nucleo-' + NOME, MARCA = 'data-nucleo-' + NOME;
   const embutido = function (GM, GM_info, GM_getValue, GM_setValue, GM_deleteValue, GM_addValueChangeListener, window) {
 /*NUCLEO>*/
@@ -31,7 +31,7 @@
    Computador e Android: Tampermonkey. iPhone: Userscripts, que só tem as funções GM.* e não avisa mudanças; por isso o V-OPS também confere ao voltar para a tela. */
 (async function () {
   'use strict';
-  const VERSAO = '1.2.0', ENVIO = 'painel-envio', RESPOSTA = 'painel-resposta', VISTO = 'vops-visto', VALE = 15 * 60 * 1000;
+  const VERSAO = '1.3.0', ENVIO = 'painel-envio', RESPOSTA = 'painel-resposta', VISTO = 'vops-visto', ABRIU = 'vops-abriu', VALE = 15 * 60 * 1000;
   const VOPS = 'https://frostyvex.github.io/v-ops/';
   const le = async function (k, d) { const v = typeof GM_getValue === 'function' ? GM_getValue(k, d) : await GM.getValue(k, d); return v === undefined ? d : v; };
   const grava = async function (k, v) { return typeof GM_setValue === 'function' ? GM_setValue(k, v) : GM.setValue(k, v); };
@@ -53,6 +53,7 @@
     new MutationObserver(function () {
       try { const r = JSON.parse(no.getAttribute('data-resposta')); if (r && r.id) grava(RESPOSTA, { id: String(r.id), ok: !!r.ok, msg: String(r.msg || '').slice(0, 300) }); } catch (e) { /* resposta ilegível: o painel avisa que o V-OPS não respondeu */ }
     }).observe(no, { attributes: true, attributeFilter: ['data-resposta'] });
+    new MutationObserver(function () { grava(ABRIU, Date.now()); }).observe(no, { attributes: true, attributeFilter: ['data-abriu'] });
     no.setAttribute('data-script', VERSAO);
     ouve(ENVIO, confere);
     document.addEventListener('visibilitychange', function () { if (document.hidden) grava(VISTO, Date.now()); else confere(); });
@@ -118,6 +119,7 @@
     lendo = true; botao.disabled = true; botao.style.opacity = '.6'; diz('Lendo a lista…');
     try {
       const rs = await tabela(), n = rs.length, tx = n ? texto(rs) : '';
+      if (emChegadas()) { fim(); return diz('Você está em Chegadas. Toque em Partidas, espere a lista e envie de novo.', '#fde68a'); }
       if (!n) { fim(); return diz('A lista ainda não apareceu. Espere carregar e envie de novo.', '#fde68a'); }
       atual = Date.now() + '-' + Math.random().toString(36).slice(2, 8);
       espera = setTimeout(function () { fim(); diz(n + ' voos guardados. Volte ao V-OPS: ele recebe sozinho.', '#86efac', true); }, 2500);
@@ -140,10 +142,22 @@
     botao.addEventListener('click', enviar);
     caixa.append(fala, botao); document.body.appendChild(caixa);
   }
+  /* Às vezes o site ignora o endereço do painel e para na página inicial dele. Quem acabou de tocar na seta do V-OPS quer o painel:
+     o script toca, uma vez só, no ícone "Painel de Voos" da própria página. Quem entrou no site por conta própria não é levado a lugar nenhum. */
+  const abriu = await le(ABRIU, 0); let levar = Date.now() - abriu < 60000;
+  const noPainel = function () { return !!document.querySelector('button.btn-takeoff-land-primary') || /paineldevoos/i.test(location.href) && !!document.querySelector('.osui-accordion-item'); };
+  function atalho() {
+    if (!levar) return;
+    if (Date.now() - abriu > 60000 || noPainel() || linhas().length) { levar = false; return; }
+    const i = [...document.querySelectorAll('a img')].find(function (e) { return /painel(%20|\s)de(%20|\s)voos\.\w+/i.test(e.getAttribute('src') || ''); });
+    if (!i) return;
+    levar = false; grava(ABRIU, 0); i.closest('a').click();
+  }
   /* O site troca de tela sem recarregar: o botão só aparece quando há lista de voos. Olha a tela, não o servidor. */
   setInterval(function () {
     if (document.hidden) return;
-    const rs = linhas(), tem = rs.length > 0 || !!document.querySelector('button.btn-takeoff-land-primary'); anota(rs);
+    atalho();
+    const rs = linhas(), tem = rs.length > 0 || noPainel(); anota(rs);   /* tablet em pé: o site não mostra Partidas e Chegadas, só os cartões */
     if (tem && !caixa) monta();
     if (caixa) { if (!caixa.isConnected) document.body.appendChild(caixa); caixa.style.display = tem || atual || lendo ? 'block' : 'none'; }
   }, 500);
