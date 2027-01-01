@@ -29,8 +29,12 @@ try:
     pg=abre('frostyvex@gmail.com'); S=pg.locator('#ofv-sit'); foto=lambda k: FOTOS and (pg.evaluate("document.getElementById('vops-ofv').scrollIntoView({block:'center'})"),pg.wait_for_timeout(300),pg.locator('#vops-ofv .cd').screenshot(path=f'{FOTOS}/{k}.png'))
     ok('sem link, diz que está desligado','Sem link nesta conta' in S.inner_text(),S.inner_text()); foto('1-sem-link')
     def salva(k): pg.fill('#ofv-link',LINK+k); pg.get_by_text('Salvar e testar').first.click(); pg.wait_for_timeout(500)
-    salva('b'*32); ok('chave errada: falhando, com o que fazer','falhando' in S.inner_text() and 'meuLink' in S.inner_text(),S.inner_text()); foto('2-falhando')
+    salva('b'*32); ok('chave errada: falhando, com o que fazer','falhando' in S.inner_text() and 'minhaChave' in S.inner_text(),S.inner_text()); foto('2-falhando')
     salva('a'*32); ok('link certo','Link certo ✓' in S.inner_text() and 'às 09:55' in S.inner_text(),S.inner_text()); foto('3-certo')
+    salvo=lambda: pg.evaluate("localStorage.getItem('vops_offvoos_link')"); ST=lambda: pg.locator('#ofv-st').inner_text(); U=LINK.split('?')[0]
+    def dois(u,k): pg.evaluate("localStorage.setItem('vops_offvoos_link','')"); pg.fill('#ofv-link',u); pg.fill('#ofv-chave',k); pg.get_by_text('Salvar e testar').first.click(); pg.wait_for_timeout(500)
+    dois(U,''); ok('só o URL: pede a chave',"Falta a chave" in ST() and not salvo(),ST()); dois(U[:-4]+'dev','a'*32); ok('URL de teste é recusado','/exec' in ST() and not salvo(),ST())
+    dois(U,'a'*32); ok('URL e chave em campos separados',salvo()==LINK+'a'*32 and 'Link certo ✓' in S.inner_text(),S.inner_text()); foto('4-dois-campos')
     modo[0]='macae'; pg.evaluate("nav('inicio');nav('cfg')"); pg.wait_for_timeout(500); ok('ao abrir confere sozinho e aponta o aeroporto','com falhas' in S.inner_text() and 'Macaé: O Offvoos respondeu 403' in S.inner_text(),S.inner_text())
     modo[0]='cai'; pg.evaluate("nav('inicio')"); passo="async()=>{PULA+=601000;return VOPSDashboard.vigia()}"
     ok('primeira falha ainda não avisa',pg.evaluate(passo)==False); ok('segunda falha seguida avisa o administrador',pg.evaluate(passo)==True and 'Offvoos automático falhando' in pg.locator('body').inner_text()); ok('mesmo motivo não repete no dia',pg.evaluate(passo)==False)

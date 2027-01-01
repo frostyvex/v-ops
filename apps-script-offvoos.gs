@@ -9,9 +9,10 @@
  *
  * COMO LIGAR (uma vez só):
  *   1) Abra https://script.google.com → Novo projeto → apague o que estiver lá → cole este arquivo inteiro → Salvar.
- *   2) Escolha a função "instalar" no alto → Executar → autorize com a sua conta.
+ *   2) Escolha a função "instalar" no alto → Executar → autorize com a sua conta. Embaixo aparece a sua CHAVE: copie.
  *   3) Implantar → Nova implantação → tipo "App da Web" → Executar como: Eu · Quem pode acessar: Qualquer pessoa → Implantar.
- *   4) Escolha a função "meuLink" → Executar → copie o link que aparece no registro e cole em V-OPS → Configurações → Offvoos automático.
+ *   4) Copie o "URL do App da Web" que aparece ao implantar. Em V-OPS → Configurações → Offvoos automático, cole o URL e a chave, cada um no seu campo.
+ * Perdeu a chave? Execute "minhaChave". Perdeu o URL? Implantar → Gerenciar implantações.
  * Para mudar os aeroportos depois: edite PAGINAS, salve, execute "instalar" e, em Implantar → Gerenciar implantações → lápis, escolha Nova versão. O link continua o mesmo.
  * Para desligar: execute a função "desligar".
  */
@@ -25,13 +26,15 @@ function instalar() {
   desligar();
   ScriptApp.newTrigger('ler').timeBased().everyMinutes(MINUTOS).create();
   lerAgora_();
-  Logger.log('Ligado. Agora faça a implantação (passo 3) e depois execute "meuLink".');
+  Logger.log('Ligado. Agora faça a implantação (passo 3).');
+  minhaChave();
 }
 function desligar() { ScriptApp.getProjectTriggers().forEach(t => { if (t.getHandlerFunction() === 'ler') ScriptApp.deleteTrigger(t); }); }
-function meuLink() {
-  const u = ScriptApp.getService().getUrl();
-  Logger.log(u ? u.replace(/\/dev$/, '/exec') + '?k=' + PropertiesService.getScriptProperties().getProperty('CHAVE') : 'Falta implantar como App da Web (passo 3).');
+/* O Google às vezes devolve aqui um endereço de implantação que não abre. Por isso o script mostra só a chave, e o URL sai da tela Implantar. */
+function minhaChave() {
+  Logger.log('Sua chave (não passe para ninguém): ' + (PropertiesService.getScriptProperties().getProperty('CHAVE') || 'ainda não existe. Execute "instalar".'));
 }
+function meuLink() { minhaChave(); }   // nome antigo
 function ler() {
   const h = Number(Utilities.formatDate(new Date(), FUSO, 'H'));
   if (h < HORA_INI || h >= HORA_FIM) return;

@@ -336,7 +336,7 @@
   function situacaoOffvoos(L, agora) {
     var h = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit', hour12: false }), hh = function (t) { return h.format(new Date(t)); };
     var m = hh(agora).split(':'), min = (+m[0] % 24) * 60 + +m[1], noite = min < 330 || min >= 1200, itens = [], ult = 0, ruins = 0, vazios = 0, sem = 0;
-    if (L.some(function (x) { return x.j && x.j.err === 'link'; })) return { s: 'ruim', t: 'O script recusou o link: a chave do final está errada. No Google, execute "meuLink", copie o link inteiro e cole aqui.', itens: [] };
+    if (L.some(function (x) { return x.j && x.j.err === 'link'; })) return { s: 'ruim', t: 'O script recusou o link: a chave está errada. No Google, execute "minhaChave" (ou "instalar"), copie a chave e cole aqui.', itens: [] };
     L.forEach(function (x) {
       var j = x.j, ts = j && j.dados && +j.dados.ts || 0, vazio = !!j && /não achei voos/.test(j.erro || ''), t = ''; if (ts > ult) ult = ts;
       if (!j) { sem++; t = 'o script não respondeu'; }
@@ -346,7 +346,7 @@
       else t = (j.erro || (ts ? 'leitura parada' : 'nenhuma leitura ainda')).replace(/\.$/, '') + (ts ? ' (última às ' + hh(ts) + ')' : '');
       ruins++; itens.push(x.nome + ': ' + t + '.');
     });
-    if (L.length && sem === L.length) return { s: 'ruim', t: 'O script da sua conta Google não respondeu. O link pode estar errado ou a implantação foi apagada.', itens: [] };
+    if (L.length && sem === L.length) return { s: 'ruim', t: 'O script da sua conta Google não respondeu. Confira no Google, em Implantar e Gerenciar implantações: o URL do App da Web tem de ser o mesmo daqui, e Quem pode acessar tem de ser "Qualquer pessoa".', itens: [] };
     if (L.length && ruins === L.length) return { s: 'ruim', t: L.length > 1 ? 'Nenhum aeroporto está sendo lido.' : itens[0].slice(L[0].nome.length + 2).replace(/^./, function (c) { return c.toUpperCase(); }), itens: L.length > 1 ? itens : [] };
     if (ruins) return { s: 'parcial', t: ult ? 'Última leitura às ' + hh(ult) + '.' : '', itens: itens };
     if (vazios && vazios === L.length) return { s: 'parcial', t: 'O Offvoos abriu, mas não achei voos. Ou não há voos agora, ou a página deles mudou.', itens: [] };

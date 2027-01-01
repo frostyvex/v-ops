@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.64.0)
+# V-OPS · Estado da implementação (4.65.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -237,3 +237,7 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - O que a pessoa responde no V-Drops fica no voo, em `S.vd`, e vale mais que o automático. Ligar ou desfazer a transferência apaga só a resposta antiga sobre isso.
 - Transferido: Desembarque e Observações falam do retorno ao hotel no anexo, com aviso se a imagem ainda não foi enviada. Sem desembarque: os dois campos levam a frase, e o Assistant não oferece imagem.
 - Os botões "Limpar dados recebidos" e "Ocultar" ficam fixos embaixo da janela do Assistant.
+
+## Link do Offvoos automático em dois campos (4.65.0)
+- `ScriptApp.getService().getUrl()`, usado pelo antigo `meuLink`, às vezes devolve um endereço que não abre quando é executado pelo editor do Google. O script agora mostra só a chave (`instalar` ou `minhaChave`), e o URL vem da tela Implantar.
+- O cartão tem um campo para o URL e outro para a chave. O link inteiro, com `?k=`, continua aceito. O que fica salvo não mudou (`vops_offvoos_link`).
