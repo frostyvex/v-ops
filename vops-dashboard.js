@@ -207,8 +207,10 @@ main:has(#vod){max-width:1560px;padding-top:20px}
     var ja = link() && st.dia === hoje() && (d.todos || d.base.off) ? '<button type="button" class="ja" data-vod="ofvja"' + (auto.ja ? ' disabled aria-busy="true"' : '') + ' title="Atualizar o Offvoos agora" aria-label="' + (auto.ja ? 'Lendo o Offvoos' : 'Atualizar o Offvoos agora') + '">' + ic('refresh') + '</button>' : '';
     var pill = g ? '<span class="pill ' + (velho ? 'old' : 'ok') + '">' + ic(velho ? 'clock' : 'check') + '<span><b>Offvoos · ' + (g.src === 'offvoos-servidor' ? 'automático' : g.src === 'offvoos-equipe' ? 'equipe' : g.src === 'varios' ? 'várias leituras' : 'colado') + '</b><small>' + (d.todos ? g.n + ' de ' + d.todos.length + ' aeroportos · ' + (g.n > 1 ? 'mais antiga ' : '') : '') + (P.iso(new Date(g.ts)) === hoje() ? 'às ' + hm(g.ts) : 'em ' + P.br(P.iso(new Date(g.ts)))) + (velho ? ' · há ' + dur(idade) : '') + '</small></span>' + ja + '</span>' : '<span class="pill">' + ic('alert') + '<span><b>Programação não carregada</b><small>' + (ja ? 'Toque na seta ao lado ou cole a página' : 'Cole a página do Offvoos') + '</small></span>' + ja + '</span>';
     if (auto.erro && link()) pill += '<span class="pill old">' + ic('alert') + '<span><b>Leitura automática parada</b><small>' + esc(auto.erro) + '</small></span></span>';
+    var pj = st.dia === hoje() ? '<button type="button" class="ja" data-vod="ptabre" title="Abrir o painel da Petrobras" aria-label="Atualizar pelo painel da Petrobras">' + ic('refresh') + '</button>' : '';
+    if (!d.pt && pj) pill += '<span class="pill">' + ic('alert') + '<span><b>Petrobras</b><small>Toque na seta para conferir</small></span>' + pj + '</span>';
     if (d.pt) { var df = d.prog.filter(function (r) { return r.dif && r.dif.length; }).length, cf = d.prog.filter(function (r) { return r.dif && !r.dif.length; }).length, so = d.prog.filter(function (r) { return r.v.soPt; }).length;
-      pill += '<span class="pill' + (df ? ' old' : '') + '">' + ic(df ? 'alert' : 'check') + '<span><b>Petrobras · ' + (g ? df ? df + (df === 1 ? ' diferença' : ' diferenças') : cf ? 'confere' : 'colado' : 'colado') + '</b><small>' + [(P.iso(new Date(d.pt.ts)) === hoje() ? 'das ' : 'de ' + P.br(P.iso(new Date(d.pt.ts))) + ' ') + hm(d.pt.ts), g && cf ? cf + (cf === 1 ? ' igual' : ' iguais') : '', so ? so + ' só nele' : ''].filter(Boolean).join(' · ') + '</small></span></span>'; }
+      pill += '<span class="pill' + (df ? ' old' : '') + '">' + ic(df ? 'alert' : 'check') + '<span><b>Petrobras · ' + (g ? df ? df + (df === 1 ? ' diferença' : ' diferenças') : cf ? 'confere' : 'lida' : 'lida') + '</b><small>' + [(P.iso(new Date(d.pt.ts)) === hoje() ? 'das ' : 'de ' + P.br(P.iso(new Date(d.pt.ts))) + ' ') + hm(d.pt.ts), g && cf ? cf + (cf === 1 ? ' igual' : ' iguais') : '', so ? so + ' só nele' : ''].filter(Boolean).join(' · ') + '</small></span>' + pj + '</span>'; }
     return '<div class="vhead"><div><h2>' + (h < 5 ? 'Boa noite' : h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite') + (n ? ', ' + esc(n) : '') + '</h2><p>' + esc([pf.funcao, pf.empresa].filter(Boolean).join(' · ')) + (pf.funcao || pf.empresa ? ' · ' : '') + 'Visão operacional de ' + esc(d.base.nome) + '</p></div><div class="vsrc">' + pill + btn('colar', g ? 'Colar' : 'Colar programação', 'copy', g ? '' : 'p') + '</div></div>';
   }
   function stats(d) {
@@ -318,10 +320,10 @@ main:has(#vod){max-width:1560px;padding-top:20px}
   /* ---------- janelas ---------- */
   function fechar() { var x = doc.getElementById('vod-ov'); if (x) x.remove(); st.dlg = ''; }
   function janela(k, html) { fechar(); var x = doc.createElement('div'); x.id = 'vod-ov'; x.className = 'vod-ov'; x.innerHTML = '<div class="bxx" role="dialog" aria-modal="true">' + html + '</div>'; doc.body.appendChild(x); st.dlg = k; var f = x.querySelector('textarea,input'); if (f) f.focus(); }
-  var PT = 'https://transporteaereo.petrobras.com.br/A18040_App/Generic?PageUrl=paineldevoos&amp;MenuName=Painel%20de%20voos';
+  var PT = 'https://transporteaereo.petrobras.com.br/A18040_App/Generic?PageUrl=paineldevoos&MenuName=Painel%20de%20voos';
   function dlgColar() {
     var b = A.atual();
-    janela('colar', '<h3>Colar a programação</h3><b>Offvoos</b> <span class="mut">(principal)</span><ol style="padding-left:20px;margin:8px 0"><li>Abra a ' + (emTodos() ? 'página de ' : '<a href="https://offvoos.com.br/' + esc(b.off || '') + '" target="_blank" rel="noopener noreferrer">página de ' + esc(b.cid || b.nome) + '</a> ou a de ') + '<a href="https://offvoos.com.br/voos" target="_blank" rel="noopener noreferrer">todos os voos</a>. O V-OPS separa cada voo no aeroporto certo.</li><li>No computador: Ctrl+A e Ctrl+C. No celular: segure o dedo no texto, "Selecionar tudo", "Copiar".</li><li>Volte aqui e cole.</li></ol><b>Painel da Petrobras</b> <span class="mut">(complemento)</span><p style="margin:4px 0 10px">Abra o <a href="' + PT + '" target="_blank" rel="noopener noreferrer">Painel de voos</a>, espere a lista aparecer na aba <b>Partidas</b>, copie tudo e cole aqui também. Ele confere o Offvoos e acrescenta o que faltar, sem trocar nada.</p>' + dicaPainel() + '<textarea id="vod-tx" placeholder="Cole aqui a página inteira. O V-OPS reconhece de qual site veio." aria-label="Texto da página copiada"></textarea><div id="vod-er" role="alert" style="margin-top:6px"></div><div class="row" style="margin-top:12px">' + btn('lerprog', 'Montar a lista', 'check', 'p') + btn('fechar', 'Cancelar', 'x') + '</div>');
+    janela('colar', '<h3>Colar a programação</h3><b>Offvoos</b> <span class="mut">(principal)</span><ol style="padding-left:20px;margin:8px 0"><li>Abra a ' + (emTodos() ? 'página de ' : '<a href="https://offvoos.com.br/' + esc(b.off || '') + '" target="_blank" rel="noopener noreferrer">página de ' + esc(b.cid || b.nome) + '</a> ou a de ') + '<a href="https://offvoos.com.br/voos" target="_blank" rel="noopener noreferrer">todos os voos</a>. O V-OPS separa cada voo no aeroporto certo.</li><li>No computador: Ctrl+A e Ctrl+C. No celular: segure o dedo no texto, "Selecionar tudo", "Copiar".</li><li>Volte aqui e cole.</li></ol><b>Painel da Petrobras</b> <span class="mut">(complemento)</span>' + dicaPainel() + '<p style="margin:4px 0 10px">Ou, no computador: abra o <a href="' + esc(PT) + '" target="_blank" rel="noopener noreferrer">Painel de voos</a>, espere a lista aparecer na aba <b>Partidas</b>, copie tudo e cole aqui também. Ele confere o Offvoos e acrescenta o que faltar, sem trocar nada.</p><textarea id="vod-tx" placeholder="Cole aqui a página inteira. O V-OPS reconhece de qual site veio." aria-label="Texto da página copiada"></textarea><div id="vod-er" role="alert" style="margin-top:6px"></div><div class="row" style="margin-top:12px">' + btn('lerprog', 'Montar a lista', 'check', 'p') + btn('fechar', 'Cancelar', 'x') + '</div>');
   }
   function aviso(t) { var e = doc.getElementById('vod-er'); if (e) e.innerHTML = '<div class="w">' + esc(t) + '</div>'; else say(t); }
   function lerProg(t, de) {
@@ -352,7 +354,7 @@ main:has(#vod){max-width:1560px;padding-top:20px}
   /* Confere e guarda a lista do painel da Petrobras. Serve para o texto colado e para o botão do navegador. */
   function guardaPetro(q) {
     var nao = function (m) { return { ok: false, msg: m }; };
-    if (!q.lidos) return nao(q.fora ? 'Este painel não tem voos dos aeroportos do V-OPS agora.' : 'Reconheci o painel da Petrobras, mas não consegui ler os voos. Espere a lista carregar e tente de novo.');
+    if (!q.lidos) return nao(q.fora ? 'Este painel não tem voos dos aeroportos do V-OPS agora.' : 'Reconheci o painel da Petrobras, mas não consegui ler os voos. No celular, a página não mostra o aeroporto: use a seta da Petrobras no Dashboard. No computador, espere a lista carregar e tente de novo.');
     if (P.pareceChegadas(q)) return nao('Os horários parecem ser da aba Chegadas. No painel da Petrobras, toque em Partidas e tente de novo.');
     if (!P.gravarPt(q)) return nao('Não foi possível salvar neste aparelho.');
     var b = A.atual(), td = emTodos(), D = {}, n = 0; (td ? A.bases() : [b]).forEach(function (x) { var y = q.bases[x.icao] || {}; Object.keys(y).forEach(function (k) { D[k] = (D[k] || []).concat(y[k]); }); }); var dias = Object.keys(D).sort(); dias.forEach(function (k) { n += D[k].length; });
@@ -381,10 +383,17 @@ main:has(#vod){max-width:1560px;padding-top:20px}
       var r = recebePainel(v); ponte.setAttribute('data-resposta', JSON.stringify({ id: v.id, ok: r.ok, msg: r.msg }));
     }).observe(ponte, { attributes: true, attributeFilter: ['data-envio'] });
   }
-  function dicaPainel() {
-    if (ponte && ponte.getAttribute('data-script')) return '<p style="margin:4px 0 10px;color:var(--vg)">' + ic('check') + ' Botão instalado neste navegador: abra o painel e clique em <b>Enviar ao V-OPS</b>, sem copiar nada.</p>';
-    if (!root.matchMedia || !root.matchMedia('(pointer:fine)').matches) return '';
-    return '<p class="mut" style="margin:4px 0 10px">No computador dá para mandar com um clique: com o <a href="https://www.tampermonkey.net/" target="_blank" rel="noopener noreferrer">Tampermonkey</a> no navegador, <a href="assistant/vops-painel-petrobras.user.js" target="_blank" rel="noopener">instale o botão do painel</a> e recarregue o V-OPS.</p>';
+  function temBotao() { return !!(ponte && ponte.getAttribute('data-script')); }
+  function dicaPainel() { return '<div style="margin:8px 0">' + btn('ptabre', temBotao() ? 'Abrir o painel e enviar' : 'Enviar com um toque', 'refresh') + '</div>'; }
+  /* Seta da Petrobras: com o script instalado, abre o painel; sem ele, mostra como instalar neste aparelho. */
+  function abrePainel() {
+    if (temBotao()) { if (st.dlg === 'colar') fechar(); root.open(PT, '_blank', 'noopener'); return; }
+    var ua = root.navigator.userAgent, ip = /iPhone|iPad|iPod/i.test(ua) || /Macintosh/i.test(ua) && root.navigator.maxTouchPoints > 1, an = /Android/i.test(ua), ff = /Firefox\//i.test(ua), app = root.navigator.standalone === true || !!(root.matchMedia && root.matchMedia('(display-mode: standalone)').matches);
+    var A1 = function (u, t) { return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + t + '</a>'; }, ext = ip ? 'Userscripts' : 'Tampermonkey';
+    var on = ip && app ? 'Abra o V-OPS pelo Safari: o ícone da tela de início não aceita scripts.' : an && !ff ? 'No Android, abra o V-OPS pelo Firefox, o mesmo navegador do Assistant.' : '';
+    janela('petro', '<h3>Painel da Petrobras com um toque</h3><p style="margin:0 0 8px">Instale uma vez neste aparelho. Depois, a seta da Petrobras abre o painel e lá é só tocar em <b>Enviar ao V-OPS</b>.</p>' + (on ? '<div class="w">' + on + '</div>' : '')
+      + '<ol style="padding-left:20px;margin:8px 0"><li>' + A1(ip ? 'https://apps.apple.com/br/app/userscripts/id1463298887' : ff ? 'https://addons.mozilla.org/pt-BR/firefox/addon/tampermonkey/' : 'https://www.tampermonkey.net/', 'Instale o ' + ext) + '. Se já usa o Assistant, pule este passo.</li><li>' + A1('assistant/vops-painel-petrobras.user.js', 'Instale o botão do painel')
+      + (ip ? '. Na página que abrir, toque no ícone de extensões do Safari, em Userscripts, e confirme a instalação.' : ' e confirme em Instalar.') + '</li><li>Volte aqui e toque em Já instalei.</li></ol><div class="row" style="margin-top:12px">' + btn('recarrega', 'Já instalei', 'refresh', 'p') + btn('fechar', 'Fechar', 'x') + '</div>');
   }
 
   /* ---------- leitura automática e avisos ---------- */
@@ -575,7 +584,7 @@ main:has(#vod){max-width:1560px;padding-top:20px}
     grupo: function (a) { st.fechado[a] = !st.fechado[a]; render(); },
     dia: function (a) { if (a === '0') st.dia = hoje(); else { var x = new Date(st.dia + 'T12:00:00'); x.setDate(x.getDate() + +a); st.dia = P.iso(x); } st.sel = ''; render(); },
     soeste: function (a) { trocar(a); },
-    ofvja: atualizarJa, colar: dlgColar, fechar: fechar, novo: newFlight, assumir: assumir, copiar: copy,
+    ofvja: atualizarJa, ptabre: abrePainel, recarrega: function () { root.location.reload(); }, colar: dlgColar, fechar: fechar, novo: newFlight, assumir: assumir, copiar: copy,
     progde: function (a) { var t = doc.getElementById('vod-tx'); if (t && A.base(a)) lerProg(t.value, a); },
     lerprog: function () { lerProg(doc.getElementById('vod-tx').value); },
     metar: function () { var b = A.atual(); janela('metar', '<h3>Colar METAR ou TAF de ' + esc(b.icao) + '</h3><p class="sm">Cole a mensagem como ela vem na REDEMET. Só aceito a do próprio aeroporto.</p><textarea id="vod-tx" placeholder="METAR ' + esc(b.icao) + ' ..."></textarea><div id="vod-er" role="alert"></div><div class="row" style="margin-top:12px">' + btn('lermetar', 'Usar', 'check', 'p') + btn('fechar', 'Cancelar', 'x') + '</div>'); },
