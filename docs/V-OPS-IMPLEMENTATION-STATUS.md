@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.77.0)
+# V-OPS · Estado da implementação (4.78.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -225,7 +225,7 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Fica em `vops_texto` e na conta, em `/users/{uid}/meta/ajustes` (`texto`, com a hora em `em`): vale a escolha mais nova. Não muda `firestore.rules`.
 - `VOPSTexto.montar()` é o único lugar que escreve o texto automático. Para continuar legível ao colar de volta: a palavra "Carro" nunca sai, o destino fecha cada carro, nome e destino nunca usam o mesmo emoji, e destino sem emoji vira "Destino: ...". Quem lê é `parseManual` (`desembarque-imagem.js`).
 - Primeira linha: "Voo MV20 Santos Aeronave PR-XXX completou a missão e pousou no Aerojac aprox às HH:MM" (frase definida pelo dono do projeto).
-- Desembarque colado (4.77.0): o painel "texto manual" mostra "Como foi colado" ou "No meu padrão" (`rpManualMeu`, a partir da mesma leitura da imagem). A preferência fica em `vops_texto.colado` e na conta; quem já escolheu emojis começa no próprio padrão. Linha não entendida, falta de destino, de matrícula ou de horário viram aviso. O texto original (`S.rpManualTx`) nunca é alterado.
+- Desembarque colado (4.78.0): o painel "texto manual" mostra "Como foi colado" ou "No meu padrão" (`rpManualMeu`, a partir da mesma leitura da imagem). A preferência fica em `vops_texto.colado` e na conta; quem já escolheu emojis começa no próprio padrão. Linha não entendida, falta de destino, de matrícula ou de horário viram aviso. O texto original (`S.rpManualTx`) nunca é alterado.
 - Teste: `tests/texto-emojis.test.py`.
 
 ## Blocos que recolhem (4.59.0)
