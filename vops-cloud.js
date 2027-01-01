@@ -395,6 +395,9 @@
       setDocHora: function (col, id, d) { return setDoc(doc(db, col, id), Object.assign({ schema: SCHEMA, upd: agora() }, d)); },
       getAdmin: function (email) { return getDoc(doc(db, 'admins', email)).then(function (s) { return s.exists(); }); },
       getListas: function () { return getDoc(doc(db, 'config', 'listas')).then(function (s) { return s.exists() ? s.data() : null; }); },
+      /* Endereço do script que manda os avisos no celular (vops-avisos.js). As listas vazias são exigidas pela regra de /config. */
+      getAvisos: function () { return getDoc(doc(db, 'config', 'avisos')).then(function (s) { return s.exists() ? s.data() : null; }); },
+      setAvisos: function (d) { return setDoc(doc(db, 'config', 'avisos'), { schema: 1, empresas: [], destinos: [], url: d.url, pub: d.pub, upd: Date.now() }); },
       setListas: function (data) { return setDoc(doc(db, 'config', 'listas'), data); },
       updateMeta: function (uid, name, fn) {
         return runTransaction(db, function (tx) {
@@ -1475,7 +1478,7 @@
       var limpa = apagar && st.db && st.sdk && st.sdk.limpaCache ? st.sdk.limpaCache(st.db).catch(function () {}) : Promise.resolve();
       return limpa.then(function () { if (root && root.location) root.location.reload(); return true; });
     };
-    if (st.auth && st.sdk) return Promise.race([bate(false), new Promise(function (ok) { setTimeout(ok, 1500); })]).then(function () { soltaAcesso(); return st.sdk.signOut(st.auth); }).then(fim, function () {
+    if (st.auth && st.sdk) return Promise.race([Promise.all([bate(false), root.VOPSAvisos ? root.VOPSAvisos.sair() : null]), new Promise(function (ok) { setTimeout(ok, 1500); })]).then(function () { soltaAcesso(); return st.sdk.signOut(st.auth); }).then(fim, function () {
       toast('Não consegui sair agora. Tente de novo.'); startWatch(); if (ac.user) iniciaAcesso(ac.user); return false;
     });
     return fim();
@@ -2386,6 +2389,11 @@
     /* Resumo de uso e erros da própria conta (vops-uso.js). Conta bloqueada não tem st.uid e não envia. */
     uso: { eu: function () { return st.uid || ''; }, dev: deviceId, enviar: function (r) { return st.uid && r.uid === st.uid && st.adapter && st.adapter.setDocHora ? st.adapter.setDocHora('uso', r.uid + '_' + r.dev + '_' + r.dia, r) : Promise.reject(new Error('sem conta')); } },
     offvoos: { estado: function () { return { ligado: ofv.ligado, semRegra: ofv.semRegra }; }, ligar: ofvLigar, enviar: ofvEnviar, observar: ofvObservar },
+    avisos: {
+      token: function () { var u = st.auth && st.auth.currentUser; return u && u.uid === st.uid ? u.getIdToken() : Promise.reject(new Error('conta')); },
+      ler: function () { return st.uid && st.adapter && st.adapter.getAvisos ? st.adapter.getAvisos() : Promise.reject(new Error('conta')); },
+      gravar: function (d) { return isAdmin() ? st.adapter.setAvisos(d) : Promise.reject(new Error('sem permissão')); }
+    },
     signOutNow: signOutNow, askSignOut: askSignOut,
     continueLocal: continueLocal,
     showGate: showGate,

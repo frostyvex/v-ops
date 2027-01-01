@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.84.0)
+# V-OPS · Estado da implementação (4.85.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -332,3 +332,15 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Confere as versões publicadas ao abrir, ao voltar para o app e no máximo a cada 10 minutos.
 - Aviso novo: um `add(...)` em `montar`, com o destino do botão (`#id` de um cartão das Configurações, um `.user.js` ou `recarregar`).
 - Testado em Chromium com os scripts simulados; falta Tampermonkey real, Firefox no Android e iPhone.
+
+## Avisos no celular com o V-OPS fechado (4.85.0)
+
+- Caminho: `vops-avisos.js` pede ao navegador um endereço de notificação e manda ao script do Google (`apps-script-offvoos.gs`, `doPost`) esse endereço, a agenda e os voos a vigiar. O gatilho `avisar`, a cada 5 minutos, cifra e manda direto ao serviço do navegador (Web Push, VAPID). Não usa Firebase Cloud Messaging, Cloud Functions nem nada pago.
+- Só quatro avisos: check-in em 30 min, decolagem no horário, desembarque 30 min antes da chegada e mudança no Offvoos (horário, aeronave, cancelado, transferido, atrasado, interrompido, anexado). Pendências técnicas ficam só no sininho.
+- Nunca mandar nome nem dado de passageiro. Vão unidade, aeronave e horários.
+- `/config/avisos` guarda o URL do script e a chave pública. O administrador com link do Offvoos publica sozinho; só equipe e administradores leem. As listas vazias existem porque a regra de `/config` exige. O script confere o login lendo esse documento com o token da pessoa.
+- A chave secreta (`AVISOS`) fica só nas propriedades do script. Apagar essa propriedade desliga todos os aparelhos até cada um abrir o V-OPS.
+- Limite grátis do Apps Script: 90 min por dia de gatilhos, somando `ler` e `avisar`.
+- Com o aviso ligado no aparelho, a notificação local equivalente não sai, para não repetir.
+- Testado: cifra contra o exemplo da RFC 8291, assinatura, envio real pelo serviço da Mozilla e o service worker no Chromium. Não testado: dentro do Google, Firefox, Samsung Internet, iPhone.
+- Testes: `tests/avisos-4_85_0.test.js` e `.py`.
