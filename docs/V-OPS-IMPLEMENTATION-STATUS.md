@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.107.0)
+# V-OPS · Estado da implementação (4.108.1)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -309,6 +309,13 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 ## 4.93.0 · Scripts no iPhone
 - Conexões explica a instalação pelo Userscripts (extensão no Safari, página de código, ícone ao lado do endereço). Pelo ícone da tela de início, manda abrir no Safari, porque ali o iPhone não roda scripts.
 - O Userscripts roda o código com `Function()`, como a casca, e só entrega `GM.*`. Teste imitado no Chromium: `tests/scripts-iphone-4_93_0.test.py`.
+
+## 4.108.1 · Painel da Petrobras à noite
+- O V-OPS recusava Partidas como se fosse Chegadas quando o painel já mostrava os voos de amanhã: os transferidos guardam o número, e só eles coincidiam com a programação de hoje. `pareceChegadas` agora ignora o mesmo número visto num dia anterior.
+- Visto no painel real: à noite, Chegadas mostra os voos de amanhã com a data de hoje. Por isso data do painel anterior à conhecida continua contando como Chegadas.
+
+## 4.108.0 · Voo importado em dois aparelhos não pergunta qual fica
+- `decide`: voo de dia passado, nunca sincronizado neste aparelho e diferente do da nuvem fica com o mais completo (`flightScore`); empate, o da nuvem. Voo de hoje, futuro ou já sincronizado continua perguntando. Teste: `tests/importado-4_108_0.test.js`.
 
 ## 4.107.0 · Atualização sozinha
 - Ao entrar, o sw.js novo pergunta a versão a cada aba aberta do navegador; a que não responde é anterior à 4.107.0 e recarrega (`renovaAntigas`). Aparelho em que só há aba velha aberta muda quando o navegador conferir o sw.js (ao abrir o V-OPS, ou em até cerca de um dia).

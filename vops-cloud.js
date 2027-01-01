@@ -262,8 +262,12 @@
   }
   function desmarca(id) { var b = jget(baseKey(st.uid), {}), h = jget(sigKey(st.uid), {}); delete b[id]; delete h[id]; jset(baseKey(st.uid), b); jset(sigKey(st.uid), h); }
   /* Os dois lados são diferentes: quem mudou desde a última vez que estavam iguais? 'local', 'remote' ou 'conflito' (os dois mudaram). */
+  function diaPassou(d) { var m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(d && d.m && d.m.date || '')); return !!m && new Date(+m[3], m[2] - 1, +m[1] + 1).getTime() <= clock(); }
   function decide(id, local, rdata) {
     var h = jget(sigKey(st.uid), {})[id], visto = jget(baseKey(st.uid), {})[id];
+    /* Voo de dia que já passou e que este aparelho nunca sincronizou só aparece dos dois lados por importação de arquivo.
+       Perguntar um por um, com o ano inteiro, é inviável: fica o mais completo; empate, o da nuvem (pedido do dono, 4.108.0). */
+    if (!h && visto == null && diaPassou(local) && diaPassou(rdata)) return !parecidos(local, rdata) && flightScore(semTela(local)) > flightScore(semTela(rdata)) ? 'local' : 'remote';
     if (isBlankFlight(rdata) && !isBlankFlight(local)) return 'conflito';
     if (h ? assina(local) === h : visto && !st.dirty[id]) return 'remote';
     if (parecidos(local, rdata) || h && assina(rdata) === h) return 'local';
@@ -295,7 +299,7 @@
   }
   function cota() { var c = jget(K_COTA, null); return c && typeof c === 'object' && c.ate ? c : null; }
   function cotaHora(c) { var d = new Date(c.volta), h = new Date(clock()); return (d.toDateString() === h.toDateString() ? 'hoje' : 'amanhã') + ' por volta das ' + d.getHours() + 'h' + (d.getMinutes() ? pad(d.getMinutes()) : ''); }
-  function cotaMsg(c) { var n = st.uid ? jget(queueKey(st.uid), []).length : 0; return 'O limite grátis de hoje do Firebase acabou. Deve voltar ' + cotaHora(c) + '. ' + (n ? n + (n === 1 ? ' voo está guardado' : ' voos estão guardados') + ' neste aparelho e' : 'O que você fizer fica guardado neste aparelho e') + (n > 1 ? ' sobem sozinhos.' : ' sobe sozinho.') + ' Até lá, não saia da conta nem limpe os dados do navegador.'; }
+  function cotaMsg(c) { var n = st.uid ? jget(queueKey(st.uid), []).length : 0; return 'O limite grátis de hoje do Firebase acabou. Deve voltar até ' + cotaHora(c) + '. ' + (n ? n + (n === 1 ? ' voo está guardado' : ' voos estão guardados') + ' neste aparelho e' : 'O que você fizer fica guardado neste aparelho e') + (n > 1 ? ' sobem sozinhos.' : ' sobe sozinho.') + ' Até lá, não saia da conta nem limpe os dados do navegador.'; }
   function cotaBateu() {
     var c = cota(), t = clock(), novo = !c;
     if (c && c.ate > t) return;   /* recusa de um pedido que já estava no caminho */

@@ -218,12 +218,14 @@
     if (v.dests.length && !p.dests.some(function (d) { return v.dests.some(function (e) { return semAcento(e.c) === semAcento(d.c); }); }) && !(p.unit && p.unit === v.unit)) o.push('destino ' + p.dests.map(function (d) { return d.c; }).join(' + ') + ' (no Offvoos, ' + v.dests.map(function (d) { return d.c; }).join(' + ') + ')');
     return o;
   }
-  /* A aba Chegadas tem o mesmo desenho, com a hora do retorno. Se quase todos os voos em comum saem em outro horário, é ela. */
+  /* A aba Chegadas tem o mesmo desenho, com a hora do retorno. Se quase todos os voos em comum saem em outro horário, é ela.
+     Voo da Petrobras transferido guarda o número: achar o mesmo número num dia anterior é transferência, não prova nada.
+     O contrário conta: à noite, Chegadas mostra os voos de amanhã com a data de hoje. */
   function pareceChegadas(r) {
     var n = 0, longe = 0, X = {}, junta = function (o) { Object.keys(o).forEach(function (k) { (o[k].flights || []).forEach(function (v) { if (v.num) (X[zeros(v.num)] = X[zeros(v.num)] || []).push(k.split('|')[1] + ' ' + v.etd); }); }); };
     junta(tudoPt()); junta(tudo());
     Object.keys(r.bases).forEach(function (b) { Object.keys(r.bases[b]).forEach(function (d) { r.bases[b][d].forEach(function (p) {
-      var h = X[zeros(p.num)]; if (!h) return; n++;
+      var h = (X[zeros(p.num)] || []).filter(function (q) { return q.slice(0, 10) >= d; }); if (!h.length) return; n++;
       if (h.every(function (q) { return q.slice(0, 10) !== d || Math.abs(min(q.slice(11)) - min(p.etd)) > 60; })) longe++;
     }); }); });
     return n >= 3 && longe / n > 0.7;
