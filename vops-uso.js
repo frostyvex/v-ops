@@ -10,6 +10,23 @@
   var DOC = root && root.document, K = 'vops_uso_v1', K_AV = 'vops_uso_aviso_v1', MAX_ERR = 40, DIAS = 3, ESPERA = 110000;
   var TELAS = { dash: 'Dashboard', inicio: 'Início', novo: 'Novo voo', vdrops: 'V-Drops', unid: 'Unidades', voos: 'Voos', prox: 'Próximos voos', cfg: 'Configurações', contas: 'Contas', manual: 'Atendimento manual', comm: 'Comunicações', checkin: 'Check-in', status: 'Status', desemb: 'Desembarque' };
 
+  /* Monitor de sincronização: só contagens, guardadas junto com as telas (campo `telas`), para não exigir regra nova do Firestore. */
+  var SYNC = { sEnv: 'Voos enviados', sDemora: 'Enviados mais de 1 minuto depois da mudança', sVolta: 'Enviados só quando o app foi reaberto', sIgual: 'Diferenças resolvidas sem perguntar', sConf: 'Avisos de voo alterado em dois aparelhos', sPerda: 'Textos digitados que podem ter se perdido', sCheio: 'Falhas ao salvar por falta de espaço' };
+  function tipoAp(x) { var s = String(x && x.so || ''); return /^(iOS|iPadOS)/.test(s) ? 'iPhone e iPad' : /^Android/.test(s) ? 'Android' : 'Computador'; }
+  /* Soma e média por aparelho em cada dia de uso. ruim = texto que pode ter se perdido + falha por falta de espaço. */
+  function sincronia(docs) {
+    var T = {};
+    docs.forEach(function (x) {
+      var t = x.telas && typeof x.telas === 'object' ? x.telas : {}, k = tipoAp(x), g = T[k] || (T[k] = { n: {}, ap: {}, dias: 0 });
+      g.dias++; g.ap[x.uid + x.dev] = 1;      /* um documento = um aparelho em um dia; dia sem nada a contar também entra na média */
+      Object.keys(SYNC).forEach(function (s) { if (num(t[s])) g.n[s] = (g.n[s] || 0) + num(t[s]); });
+    });
+    return ['iPhone e iPad', 'Android', 'Computador'].filter(function (k) { return T[k] && Object.keys(T[k].n).length; }).map(function (k) {
+      var g = T[k], L = Object.keys(SYNC).filter(function (s) { return g.n[s]; }).map(function (s) { return { t: SYNC[s], n: g.n[s], media: (g.n[s] / g.dias).toFixed(1).replace('.', ',') }; });
+      return { tipo: k, aparelhos: Object.keys(g.ap).length, dias: g.dias, n: g.n, ruim: (g.n.sPerda || 0) + (g.n.sCheio || 0), linhas: L, txt: L.map(function (l) { return l.t + ': ' + l.n; }).join(', ') };
+    });
+  }
+
   function p2(n) { return String(n).padStart(2, '0'); }
   function iso(d) { return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
   function hm(ms) { var d = new Date(ms); return p2(d.getHours()) + ':' + p2(d.getMinutes()); }
@@ -101,9 +118,10 @@
       g.quem.slice(0, 40).forEach(function (q) { L.push('   - ' + q.nome + (q.empresa ? ' (' + q.empresa + ')' : '') + ': ' + vezes(q.n) + ', ' + br(q.dia) + (q.de ? ' ' + hm(q.de) + (hm(q.ate) !== hm(q.de) ? ' a ' + hm(q.ate) : '') : '') + ' · tela: ' + q.tela, '     ' + [q.apar, q.so, q.nav, appTxt(q.versao, o.app), astTxt(q.ast, o.ast)].join(' · ')); });
     });
     var T = telasUsadas(docs); if (T.length) L.push('------------------------------------------------------------', 'TELAS MAIS ABERTAS', T.map(function (t) { return '   ' + t.t + ': ' + vezes(t.n) + ', ' + t.pessoas + (t.pessoas === 1 ? ' pessoa' : ' pessoas'); }).join('\n'));
+    var Y = sincronia(docs); if (Y.length) L.push('------------------------------------------------------------', 'SALVAR E SINCRONIZAR, POR TIPO DE APARELHO', Y.map(function (y) { return '   ' + y.tipo + ' (' + y.aparelhos + (y.aparelhos === 1 ? ' aparelho' : ' aparelhos') + ')\n' + y.linhas.map(function (l) { return '     - ' + l.t + ': ' + l.n + ' (média ' + l.media + ' por aparelho, por dia)'; }).join('\n'); }).join('\n'));
     return L.join('\n') + '\n';
   }
-  var pura = { TELAS: TELAS, limpa: limpa, caminho: caminho, detalhe: detalhe, aparelho: aparelho, versaoMenor: versaoMenor, soma: soma, serve: serve, grupos: grupos, telasUsadas: telasUsadas, voosDe: voosDe, relatorio: relatorio, astTxt: astTxt, appTxt: appTxt, iso: iso, hm: hm, br: br };
+  var pura = { TELAS: TELAS, sincronia: sincronia, limpa: limpa, caminho: caminho, detalhe: detalhe, aparelho: aparelho, versaoMenor: versaoMenor, soma: soma, serve: serve, grupos: grupos, telasUsadas: telasUsadas, voosDe: voosDe, relatorio: relatorio, astTxt: astTxt, appTxt: appTxt, iso: iso, hm: hm, br: br };
   if (!root || !DOC) return pura;
 
   /* ───────── coleta no aparelho ───────── */
@@ -123,6 +141,7 @@
     if (!TELAS[n]) return; var t = Date.now(), rep = n === telaAtual && t - ultT < 1500; telaAtual = n; ultT = t;
     if (!rep) noDia(function (h) { h.telas[n] = (h.telas[n] || 0) + 1; h.ult = t; });
   }
+  function conta(k, n) { if (SYNC[k]) noDia(function (h) { h.telas[k] = (h.telas[k] || 0) + (n || 1); h.ult = h.ult || Date.now(); }); }
   function registra(item) {
     if (!item || !serve(item) || root.navigator.onLine === false && item.area === 'REDE') return;
     noDia(function (h) { soma(h.erros, { a: limpa(item.area).slice(0, 60) || 'APP', m: limpa(item.message), d: detalhe(item.details), t: item.time || Date.now(), tela: telaAtual, v: String(root.VOPS_VERSAO || '').slice(0, 20) }); });
@@ -153,7 +172,7 @@
   }
 
   /* ───────── aviso à pessoa ───────── */
-  var TXT = 'O administrador do V-OPS vê quando você está online, as telas que você abre, os voos que você assume (número, unidade, aeronave, horário, situação e quantidade de passageiros), a empresa do seu perfil, seu aparelho e navegador e os erros que acontecem. Serve para corrigir e melhorar o app. Este resumo não leva nome, telefone nem documento de passageiros, e é apagado depois de 30 dias.';
+  var TXT = 'O administrador do V-OPS vê quando você está online, as telas que você abre, os voos que você assume (número, unidade, aeronave, horário, situação e quantidade de passageiros), a empresa do seu perfil, seu aparelho e navegador, os erros que acontecem e quantas vezes o app salvou, enviou ou pode ter perdido uma mudança (só a contagem). Serve para corrigir e melhorar o app. Este resumo não leva nome, telefone nem documento de passageiros, e é apagado depois de 30 dias.';
   function inicia() {
     var u = eu(), av = ler(K_AV, {}), e = DOC.getElementById('uso-aviso'); if (!u) { if (e) e.remove(); return; }
     if (e && (av[u] === 2 || e.dataset.u !== u)) e.remove();
@@ -170,11 +189,11 @@
     if (!eu()) return '';
     var h = (ler(K, {})[eu()] || {})[iso(new Date())] || {}, r = resumo(iso(new Date()), h), T = telasUsadas([r]), li = function (t, v) { return '<div class="sm"><b>' + t + ':</b> ' + String(v).replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) + '</div>'; };
     return '<div class="cd"><b>O que o administrador vê</b><p class="sm" style="margin-top:6px">' + TXT + '</p><details><summary>Ver o meu resumo de hoje</summary><div style="margin-top:8px">' + li('Aparelho', [r.apar, r.so, r.nav].join(', ')) + li('Assistant', r.ast || 'não detectado') + li('Aeroporto', r.base || 'nenhum') +
-      li('Telas', T.map(function (t) { return t.t + ' (' + t.n + ')'; }).join(', ') || 'nenhuma') + li('Voos', voosDe([r]).map(function (v) { return [v.etd, v.un, v.ac, v.sit].filter(Boolean).join(' '); }).join('; ') || 'nenhum') + li('Erros', r.erros.map(function (x) { return x.m + ' (' + x.n + ')'; }).join('; ') || 'nenhum') + '</div></details></div>';
+      li('Telas', T.map(function (t) { return t.t + ' (' + t.n + ')'; }).join(', ') || 'nenhuma') + li('Salvar e sincronizar', (sincronia([r])[0] || {}).txt || 'nada a contar') + li('Voos', voosDe([r]).map(function (v) { return [v.etd, v.un, v.ac, v.sit].filter(Boolean).join(' '); }).join('; ') || 'nenhum') + li('Erros', r.erros.map(function (x) { return x.m + ' (' + x.n + ')'; }).join('; ') || 'nenhum') + '</div></details></div>';
   }
   function pinta() { var e = DOC.getElementById('uso-cfg'); if (e && !e.querySelector('details[open]')) e.innerHTML = cartaoH(); }
 
   try { if (root.navigator.userAgentData && root.navigator.userAgentData.getHighEntropyValues) root.navigator.userAgentData.getHighEntropyValues(['model', 'platformVersion']).then(function (x) { extra = { modelo: x.model || '', so: x.platformVersion ? String(parseInt(x.platformVersion, 10)) : '' }; }, function () {}); } catch (e) { /* navegador sem essa informação */ }
   setInterval(function () { if (!DOC.hidden) envia(); }, 60000);
-  return Object.assign(pura, { tela: tela, registra: registra, aviso: aviso, inicia: inicia, entendi: entendi, envia: envia, cartao: cartaoH, assistant: assistant });
+  return Object.assign(pura, { tela: tela, conta: conta, registra: registra, aviso: aviso, inicia: inicia, entendi: entendi, envia: envia, cartao: cartaoH, assistant: assistant });
 });
