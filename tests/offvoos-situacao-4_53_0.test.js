@@ -1,4 +1,4 @@
-/* V-OPS 4.52.0 · situação do link do Offvoos: node tests/offvoos-situacao-4_52_0.test.js */
+/* V-OPS 4.53.0 · situação do link do Offvoos: node tests/offvoos-situacao-4_53_0.test.js */
 const assert = require('assert'), P = require('../vops-programacao.js');
 const dia = Date.parse('2027-01-04T10:00:00-03:00'), noite = Date.parse('2027-01-04T21:50:00-03:00'), cedo = Date.parse('2027-01-04T05:10:00-03:00'), mi = 60000;
 const r = (ts, erro) => ({ ok: true, dados: ts ? { ts, voos: [] } : null, erro: erro || '' }), S = (js, t) => P.situacaoOffvoos(js.map((j, i) => ({ nome: ['Aerojac', 'Macaé'][i], j })), t || dia);

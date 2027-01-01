@@ -20,6 +20,7 @@ body:has(#vod) #v-drops-launch{display:none!important}
 #vod .vbase{position:relative;min-width:250px}#vod .vbase select{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}
 #vod .vbase:focus-within{outline:3px solid var(--fc);outline-offset:2px}#vod .vbase svg:last-of-type{margin-left:auto;transform:rotate(90deg)}
 #vod .vbox>button{border:0;background:transparent;box-shadow:none;padding:6px;min-width:40px;justify-content:center}
+#vod .tpo{flex:1 1 380px;max-width:560px}#vod .tpo>button.lk{margin-left:auto}#vod .tpo>span{min-width:0}#vod .tpo small{display:block}#vod .tpo a{color:inherit}#vod .tpo>button.lk{color:var(--va);font-size:13px;text-decoration:underline;white-space:normal;max-width:110px}
 #vod .vhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
 #vod h2{margin:0;font-size:clamp(23px,2.4vw,30px)}#vod .vhead p{margin:3px 0 0;color:var(--mu)}
 #vod .vsrc{display:flex;gap:8px;align-items:center}
@@ -166,12 +167,27 @@ body:has(#vod) #v-drops-launch{display:none!important}
   function achar(d) { return d.prog.concat(d.mine).filter(function (r) { return r.key === st.sel; })[0] || null; }
 
   /* ---------- telas ---------- */
+  /* Sem METAR válido, mostra a previsão geral (vops-tempo.js), sempre dizendo que não é METAR. */
+  function tempoGeral(m) {
+    var T = root.VOPSTempo, b = A.atual(), p = T && T.ponto(b), x = p && T.agora(p, Date.now()), av = m ? 'METAR vencido, de ' + hm(m.ts) : emTodos() ? '' : 'Sem METAR carregado', reg = T && T.regiao();
+    var bt = T ? btn(reg ? 'temposair' : 'tempoperto', reg ? 'Usar o aeroporto' : 'Usar minha região', '', 'lk') : '';
+    if (!x) return '<div class="vbox tpo" id="vod-tempo"><span><b>Tempo</b><small>' + (av || 'Sem previsão agora') + '</small></span>' + bt + '</div>';
+    return '<div class="vbox tpo" id="vod-tempo"><b style="font-size:21px">' + x.c + '°C</b><span><b style="font-size:14px">' + esc([x.s, p.nome].filter(Boolean).join(' · ')) + '</b><small>' + [x.v != null ? 'Vento ' + x.v + ' km/h' : '', x.u != null ? 'Umidade ' + x.u + '%' : ''].filter(Boolean).join(' · ') + '</small><small>Previsão geral, não é METAR' + (m ? ' (' + av.charAt(0) + av.slice(1) + ')' : '') + ' · <a href="https://www.met.no/en" target="_blank" rel="noopener noreferrer">MET Norway</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></small></span>' + bt + '</div>';
+  }
+  function pintaTempo() {
+    var e = doc.getElementById('vod-tempo'), a = A.dados(A.atual().icao), m = !emTodos() && a.metar ? A.metar(a.metar) : null;
+    if (e && !e.contains(doc.activeElement)) e.outerHTML = tempoGeral(m);
+  }
+  function climaGeral() {
+    if (!root.VOPSTempo || !doc.getElementById('vod-tempo')) return Promise.resolve();
+    return root.VOPSTempo.atualizar(A.atual()).then(function () { pintaTempo(); });
+  }
   function topo(d) {
     var x = new Date(st.dia + 'T12:00:00'), eh = st.dia === hoje(), td = !!d.todos, a = td ? {} : A.dados(d.base.icao), m = a.metar ? A.metar(a.metar) : null;
     var sem = x.toLocaleDateString('pt-BR', { weekday: 'long' });
     var w = m && !A.velho(m) ? '<div class="vbox"><b style="font-size:21px">' + (m.temp != null ? m.temp + '°C' : '—') + '</b><span class="mut">' + (m.vento ? 'Vento ' + A.kmh(m.vento.kt) + ' km/h' : 'Vento —') + '<br>' + (m.umid != null ? 'Umidade ' + m.umid + '%' : '') + '</span><small>METAR ' + hm(m.ts) + (a.metSrc === 'colado' ? '<br>colado' : '') + '</small></div>'
       : '<div class="vbox"><span><b>Tempo</b><small>' + (m ? 'METAR vencido, de ' + hm(m.ts) : 'Sem METAR carregado') + '</small></span></div>';
-    if (td) w = '';
+    if (td || !m || A.velho(m)) w = tempoGeral(td ? null : m);
     return '<div class="vt"><div class="vbox vbase">' + ic('home') + '<span><b>' + (td ? 'Todos os aeroportos' : esc(d.base.nome) + ' · ' + esc(d.base.icao)) + '</b><small>' + (td ? d.todos.length + ' aeroportos juntos' : esc(d.base.full)) + '</small></span>' + ic('chev') + '<select id="vod-base" aria-label="Escolher aeroporto"><option value="*"' + (td ? ' selected' : '') + '>Todos os aeroportos</option>' + A.bases().map(function (b) { return '<option value="' + b.icao + '"' + (b.icao === d.base.icao ? ' selected' : '') + '>' + esc(b.nome + ' · ' + b.icao) + '</option>'; }).join('') + '<option value="+">Outro aeroporto…</option></select></div>'
       + '<div class="vbox"><button type="button" data-vod="dia" data-arg="-1" aria-label="Dia anterior">' + ic('back') + '</button><span><b>' + (eh ? 'Hoje, ' : '') + P.br(st.dia) + '</b><small>' + sem.charAt(0).toUpperCase() + sem.slice(1) + '</small></span><button type="button" data-vod="dia" data-arg="1" aria-label="Próximo dia">' + ic('chev') + '</button>' + (eh ? '' : btn('dia', 'Hoje', '', '', false, '0')) + '</div>' + w + '</div>';
   }
@@ -486,7 +502,7 @@ body:has(#vod) #v-drops-launch{display:none!important}
     if (!id) { say('Não foi possível salvar o voo neste aparelho.'); return; }
     render(); say('Voo assumido. Agora é só colocar os passageiros.');
   }
-  function clima(f) { Promise.all([].concat(icaos()).map(function (i) { return A.atualizar(i, f); })).then(function (v) { if (v.some(Boolean) && doc.getElementById('vod')) render(); }); }
+  function clima(f) { climaGeral(); Promise.all([].concat(icaos()).map(function (i) { return A.atualizar(i, f); })).then(function (v) { if (v.some(Boolean) && doc.getElementById('vod')) render(); }); }
   function trocar(i) { porTodos(i === '*'); if (i !== '*') A.escolher(i); st.sel = ''; auto.erro = ''; render(); clima(); puxar(true); }
   var acoes = {
     sel: function (a) { st.sel = st.sel === a ? '' : a; render(); if (st.sel && root.innerWidth <= 1180) { var x = doc.querySelector('#vod aside'); if (x) x.scrollIntoView({ block: 'start', behavior: 'smooth' }); } },
@@ -500,7 +516,13 @@ body:has(#vod) #v-drops-launch{display:none!important}
     metar: function () { var b = A.atual(); janela('metar', '<h3>Colar METAR ou TAF de ' + esc(b.icao) + '</h3><p class="sm">Cole a mensagem como ela vem na REDEMET. Só aceito a do próprio aeroporto.</p><textarea id="vod-tx" placeholder="METAR ' + esc(b.icao) + ' ..."></textarea><div id="vod-er" role="alert"></div><div class="row" style="margin-top:12px">' + btn('lermetar', 'Usar', 'check', 'p') + btn('fechar', 'Cancelar', 'x') + '</div>'); },
     lermetar: function () { var r = A.colar(A.atual().icao, doc.getElementById('vod-tx').value); if (!r.ok) return aviso(r.erro); fechar(); render(); },
     novabase: function () { var r = A.incluir(doc.getElementById('vod-icao').value, doc.getElementById('vod-nome').value); if (!r.ok) return aviso(r.erro); porTodos(false); A.escolher(r.icao); st.sel = ''; fechar(); render(); clima(); },
-    tempo: function () { clima(true); }, cfg: function () { root.nav('cfg'); },
+    tempo: function () { clima(true); },
+    tempoperto: function () { janela('tempo', '<h3>Tempo da sua região</h3><p>O navegador vai pedir sua localização. O V-OPS arredonda para uma área de cerca de 11 km, guarda só neste aparelho e manda só esse ponto para o serviço de meteorologia MET Norway. A posição exata não sai daqui.</p><div id="vod-er" role="alert"></div><div class="row" style="margin-top:12px">' + btn('tempook', 'Continuar', 'check', 'p') + btn('fechar', 'Cancelar', 'x') + '</div>'); },
+    tempook: function () {
+      aviso('Procurando sua região…');
+      root.VOPSTempo.usarRegiao().then(function () { fechar(); render(); climaGeral(); }, function (e) { aviso(e && e.code === 1 ? 'A localização não foi permitida. Continuo usando o lugar do aeroporto.' : 'Não deu para achar sua região agora. Continuo usando o lugar do aeroporto.'); });
+    },
+    temposair: function () { root.VOPSTempo.esquecer(); render(); climaGeral(); }, cfg: function () { root.nav('cfg'); },
     tarefa: function (a) { try { AG21.openById(a); } catch (e) {} }, /* eslint-disable-line no-undef */
     ir: function (a) { var r = achar(dados()); if (r && r.own) openFlight(r.own.id, a); },
     largar: function () { var r = achar(dados()); if (!r || !r.own) return; if (activeId() === r.own.id && root.clr) root.clr(); root.del(r.own.id); render(); }
