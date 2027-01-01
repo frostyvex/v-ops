@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.100.0)
+# V-OPS · Estado da implementação (4.101.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -303,6 +303,11 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 ## 4.93.0 · Scripts no iPhone
 - Conexões explica a instalação pelo Userscripts (extensão no Safari, página de código, ícone ao lado do endereço). Pelo ícone da tela de início, manda abrir no Safari, porque ali o iPhone não roda scripts.
 - O Userscripts roda o código com `Function()`, como a casca, e só entrega `GM.*`. Teste imitado no Chromium: `tests/scripts-iphone-4_93_0.test.py`.
+
+## 4.101.0 · Tempo aproximado e Victory
+- `TEMPO` em `vops-cadastro.js`: mediana de decolagem até pouso nos voos de destino único do Offvoos (25/12/2026 a 01/01/2027), só para unidades sem tempo em `UN`. A tela diz "aproximado". O campo `tempo` do registro vale mais. Não entra na previsão de pouso.
+- Medição bate com `UN` em quase todas (até 8 min). Diferem: MV33 (2:50 no V-OPS, 1:08 saindo de São Tomé), MV31 (2:10 e 1:46, de Cabo Frio) e MV32 (2:10 e 1:55, de Maricá). `UN` não foi alterado.
+- Victory entrou em "Já foram embora".
 
 ## 4.100.0 · Unidades recolhidas
 - Dono do poço e empresa são blocos que recolhem e começam fechados; o aparelho lembra o que a pessoa abriu. A busca abre sozinha o que achar e, ao limpar, volta como estava.
