@@ -8,7 +8,7 @@ srv=subprocess.Popen(['python3','-m','http.server',PORT],cwd=ROOT,stdout=subproc
 NUVEM="""eu=>{const a=Date.now(),mi=60000,di=864e5,c=(email,nome,v,on)=>({email,nome,visto:a-v,criado:a-9*di,on:on!==false,versao:'4.42.0'});
  const iso=x=>{const d=new Date(a+x*di);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
  const B=window.B={contas:{chefe:c('frostyvex@gmail.com','Geralt de Rivia',0),jinx:c('jinx@zaun.test','Jinx de Zaun',mi),astarion:c('astarion@baldur.test','Astarion',2*mi),chen:c('chen@exo.test','<i data-furo></i>Chen D\\'EXO',50*mi),silco:c('silco@zaun.test','Silco',5*di)},
-  acesso:{silco:{estado:'banido'}},mensalidade:{astarion:{tipo:'pago',ate:iso(20)},chen:{tipo:'pago',ate:iso(-2)},jinx:{tipo:'isento'}},admins:{},equipe:{'jinx@zaun.test':{}},vinculos:{},config:{}},W=[];
+  acesso:{silco:{estado:'banido'}},mensalidade:{astarion:{tipo:'pago',ate:iso(20)},chen:{tipo:'pago',ate:iso(-2)},jinx:{tipo:'isento'}},admins:{},equipe:{'jinx@zaun.test':{}},vinculos:{},perfis:{},config:{}},W=[];
  const avisa=()=>W.forEach(w=>w());
  VOPSCloud._adapter({watchVoos:()=>()=>{},listVoos:async()=>[],getPrefs:async()=>null,setPrefs:async()=>{},getVoo:async()=>({exists:false}),setVoo:async()=>{},getAdmin:async()=>false,marcaConta:async()=>{},
   watchUm:(col,id,cb)=>{const f=()=>cb(B[col][id]||null);W.push(f);setTimeout(f,5);return()=>W.splice(W.indexOf(f),1)},watchLista:(col,cb)=>{const f=()=>cb(B[col]);W.push(f);setTimeout(f,5);return()=>W.splice(W.indexOf(f),1)},
