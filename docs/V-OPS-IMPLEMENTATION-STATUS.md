@@ -174,3 +174,13 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - BAC, MV20, MV22, MV23, MV24, MV26, MV27 e MV30 abrem pela página da lista. As outras sete abrem pelo código da lista, porque o caminho da página não está confirmado; o Assistant reconhece os dois jeitos em todas.
 - Preposto: o Assistant entra e sai do campo mesmo sem sugestão na lista de pessoas, e avisa para conferir o nome nesse caso.
 - Testado só em página simulada no Chromium; falta o formulário real e o Firefox do tablet.
+
+## Blocos que recolhem (4.57.0)
+
+- `bloco(chave, título, resumo, conteúdo, aberto)` no `index.html` desenha qualquer bloco que recolhe. O resumo aparece no bloco fechado. Se falta algo (vermelho), aparece também aberto.
+- Onde: Status (todos os blocos, planilha já começa fechada), Desembarque (decolagem, pouso, OS, previsão colada e cada carro), Locatrans, retorno do Check-in, listas de voos do dia e as partes das Configurações.
+- `cpyB(chave, texto)` copia, recolhe e anota a hora no voo (`S.cop`). Só anota quando a cópia deu certo. Se o texto mudar depois, o resumo diz "Mudou depois de copiar".
+- Aberto ou fechado fica em `vops_blk`, só no aparelho, por voo. Abrir e fechar não altera o voo nem sincroniza.
+- A colagem da OS e os dados da Locatrans recolhem sozinhos depois de lidos. Com erro ou dado faltando, continuam abertos.
+- O bloco "Imagem do desembarque" é tratado à parte e não usa `bloco`.
+- Teste: `tests/recolher-4_57_0.test.py`.
