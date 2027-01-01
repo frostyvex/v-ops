@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.110.0)
+# V-OPS · Estado da implementação (4.111.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -293,8 +293,8 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Corrigido: com os blocos que recolhem abertos (4.59.0 em diante), o Dashboard recebia a leitura nova mas não redesenhava sozinho.
 - `tests/_apoio.py`: o bloqueio de internet não funcionava em máquina com proxy próprio; agora usa um proxy que não existe.
 
-## 4.110.0 · Relógio UTC e Brasília
-- Dashboard mostra a hora de agora em UTC e em Brasília, com segundos (`relogio`, `andaRelogio`), para comparar com o Flightradar24 e o FlightAware. Usa o fuso certo mesmo se o aparelho estiver em outro. Teste: `tests/relogio-utc-4_110_0.test.py`.
+## 4.111.0 · Relógios UTC e Brasília no cabeçalho
+- Hora de agora em UTC e em Brasília, com segundos, lado a lado no cabeçalho de todas as telas (`horas`, `#vhoras`), para comparar com o Flightradar24 e o FlightAware. Certa mesmo se o aparelho estiver em outro fuso. Até 929px, linha própria; acima, na linha dos botões. A hora sem segundos saiu de perto da data. Na 4.110.0 ficava no Dashboard. Teste: `tests/relogio-utc-4_111_0.test.py`.
 - Offvoos: o site só mostra de 7 dias atrás até amanhã; data mais antiga no endereço cai no primeiro dia disponível (visto em 01/01/2027).
 
 ## 4.109.0 · Aviso de aeroporto fora do costume

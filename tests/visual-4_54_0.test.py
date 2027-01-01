@@ -21,8 +21,8 @@ try:
       for v in ['inicio','dash','voos','novo','prox','cfg','unid','manual']:
         pg.evaluate("v=>nav(v)",v); pg.wait_for_timeout(120); ok(tag+v+' sem rolagem lateral',pg.evaluate(LARG))
       if cel:
-        ok(tag+'cabeçalho ocupa até 110px',pg.evaluate("document.getElementById('top').offsetHeight")<=110,pg.evaluate("document.getElementById('top').offsetHeight"))
-        ok(tag+'a hora aparece inteira',pg.evaluate("(()=>{const e=document.getElementById('vclk');return e.scrollWidth<=e.clientWidth+1&&/\\d\\d:\\d\\d/.test(e.textContent)})()"))
+        ok(tag+'cabeçalho ocupa até 138px',pg.evaluate("document.getElementById('top').offsetHeight")<=138,pg.evaluate("document.getElementById('top').offsetHeight"))
+        ok(tag+'a hora aparece inteira',pg.evaluate("(()=>{const e=document.getElementById('vclk');return e.scrollWidth<=e.clientWidth+1&&/\\d\\d:\\d\\d:\\d\\d/.test(document.getElementById('vhoras').textContent)})()"))
         ok(tag+'menu de baixo: nenhum nome quebra ou vaza',pg.evaluate("[...document.querySelectorAll('.bi')].every(b=>b.scrollWidth<=b.clientWidth+1&&b.querySelector('span').getBoundingClientRect().height<24)"))
         pg.click('#vbell'); pg.wait_for_timeout(150); pg.evaluate("closeSheet()"); pg.click('#vbn [data-n=mais]'); pg.wait_for_timeout(150)
         ok(tag+'Mais mostra o menu mesmo depois de abrir o sininho','Mais opções' in pg.inner_text('#vsheet') and pg.locator('#vsheet .ni').count()==8,pg.inner_text('#vsheet')[:80]); pg.evaluate("closeSheet()")

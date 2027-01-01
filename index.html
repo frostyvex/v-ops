@@ -8,26 +8,26 @@
 ["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(x){x.preventDefault()},{passive:false})});
 document.addEventListener("touchmove",function(x){if(x.touches&&x.touches.length>1)x.preventDefault()},{passive:false});
 document.addEventListener("dblclick",function(x){x.preventDefault()},{passive:false});</script>
-<script src="versao.js?v=4.110.0"></script>
+<script src="versao.js?v=4.111.0"></script>
 <script src="firebase-config.js"></script>
 <script src="preposto.js"></script>
-<script src="vops-empresas.js?v=4.110.0"></script>
-<script src="./vops-diagnostics.js?v=4.110.0" defer></script>
-<script src="./v-drops.js?v=4.110.0" defer></script>
-<script src="desembarque-imagem.js?v=4.110.0"></script>
+<script src="vops-empresas.js?v=4.111.0"></script>
+<script src="./vops-diagnostics.js?v=4.111.0" defer></script>
+<script src="./v-drops.js?v=4.111.0" defer></script>
+<script src="desembarque-imagem.js?v=4.111.0"></script>
 <script src="planilha-operacional.js"></script>
-<script src="vops-programacao.js?v=4.110.0"></script>
-<script src="vops-aero.js?v=4.110.0"></script>
-<script src="vops-tempo.js?v=4.110.0"></script>
-<script src="vops-texto.js?v=4.110.0"></script>
-<script src="vops-cadastro.js?v=4.110.0"></script>
-<script src="vops-dashboard.js?v=4.110.0"></script>
-<script src="vops-uso.js?v=4.110.0"></script>
-<script src="vops-perfil.js?v=4.110.0"></script>
-<script src="vops-contas.js?v=4.110.0"></script>
-<script src="vops-instalar.js?v=4.110.0"></script>
-<script src="vops-pendencias.js?v=4.110.0"></script>
-<script src="vops-avisos.js?v=4.110.0"></script>
+<script src="vops-programacao.js?v=4.111.0"></script>
+<script src="vops-aero.js?v=4.111.0"></script>
+<script src="vops-tempo.js?v=4.111.0"></script>
+<script src="vops-texto.js?v=4.111.0"></script>
+<script src="vops-cadastro.js?v=4.111.0"></script>
+<script src="vops-dashboard.js?v=4.111.0"></script>
+<script src="vops-uso.js?v=4.111.0"></script>
+<script src="vops-perfil.js?v=4.111.0"></script>
+<script src="vops-contas.js?v=4.111.0"></script>
+<script src="vops-instalar.js?v=4.111.0"></script>
+<script src="vops-pendencias.js?v=4.111.0"></script>
+<script src="vops-avisos.js?v=4.111.0"></script>
 <script>try{if(window.VOPS_FIREBASE&&VOPS_FIREBASE.apiKey)document.documentElement.dataset.vopsGate='1'}catch(e){}</script>
 <style>
 /* ═══ V-OPS 1.1 · IDENTIDADE VISUAL (glassmorphism com moderação) ═══
@@ -527,7 +527,7 @@ animation:vopsSplashOut .01s linear 9s forwards}
 .cm22-act button{flex:1 1 0;min-width:0;min-height:42px;padding:6px 6px;font-size:clamp(12px,3.4vw,14px);gap:5px;white-space:nowrap}
 .cm22-act svg{width:16px;height:16px;flex:none}
 
-/* V-OPS 4.110.0 · editor do modelo mestre de desembarque */
+/* V-OPS 4.111.0 · editor do modelo mestre de desembarque */
 .vops-disemb-image-preview{display:block;width:100%;max-width:620px;height:auto;margin:14px auto 8px;border:1px solid var(--bd);border-radius:14px;background:#F2F4F7;box-shadow:var(--sh2)}
 .vops-disemb-image-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .vops-disemb-image-actions button{flex:1 1 180px}
@@ -630,16 +630,24 @@ h2{font-size:25px}
 #vrec svg.i{width:20px;height:20px}
 @media (max-width:767px){#top .brand small{display:none}}
 @media (max-width:399px){#top{gap:4px}#top .brand{gap:6px;padding:0 2px}#top .brand .logo{width:32px;height:32px}#top .brand b{font-size:20px}#top .icb{min-width:42px}#top .uchip{padding:2px}#top .hstat{padding:0}#top .vsync{gap:8px}.vsync:not([hidden])~#vclk{padding-left:22px}#top #zm,#top #zp{padding:4px 2px;gap:3px}}
+/* Relógios UTC e Brasília, lado a lado. No celular e no tablet em pé, linha própria; com espaço, na mesma linha dos botões. */
+#vhoras{display:flex;gap:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#vhoras span{display:flex;flex-direction:column;line-height:20px}
+#vhoras small{font-size:14px;font-weight:600;color:var(--mu)}#vhoras b{font-size:17px}
+@media (max-width:929px){#vhoras{order:7;flex:0 0 100%;gap:8px;min-width:0}#vhoras span{flex:1 1 0;flex-direction:row;justify-content:center;align-items:baseline;gap:8px;min-width:0}#vhoras b{font-size:16px}}
 /* Tablet e computador: uma linha só, com o estado e a hora à esquerda e os botões à direita. */
 @media (min-width:768px){
-#top{display:grid;grid-template-columns:auto auto minmax(0,1fr) repeat(6,auto);gap:0 8px;padding:10px 20px}
+#top{display:grid;grid-template-columns:auto auto auto minmax(0,1fr) repeat(6,auto);gap:0 8px;padding:10px 20px}
 #top>*{grid-row:1;align-self:center}
 #top #vrec{grid-column:1;margin-right:4px}
 #top .hstat{grid-column:2;min-height:44px;padding:0}
-#top #vops-user{grid-column:4}#top #zm{grid-column:5}#top #zp{grid-column:6}#top #vbell{grid-column:7}#top #vops-diag-open{grid-column:8}#top #th{grid-column:9}
+#top #vhoras{grid-column:3;margin-left:12px}#top #vops-user{grid-column:5}#top #zm{grid-column:6}#top #zp{grid-column:7}#top #vbell{grid-column:8}#top #vops-diag-open{grid-column:9}#top #th{grid-column:10}
 #top .icb{min-width:44px;min-height:44px;padding:8px}
 }
 @media (min-width:768px) and (max-width:1099px){:root{--sw:216px}#top{padding:10px 14px;gap:0 6px}#top .uchip{padding:3px}#top .uchip .un{display:none}}
+@media (min-width:768px) and (max-width:1199px){#top .uchip .un{display:none}}
+@media (min-width:930px) and (max-width:1099px){#top #vhoras{gap:10px;margin-left:4px}#vhoras b{font-size:15px}#top #zm,#top #zp{padding:8px 2px;gap:3px}}
+@media (min-width:768px) and (max-width:929px){#top #vhoras{grid-row:2;grid-column:1/-1;margin:6px 0 0}#top #vrec{margin-right:0}}
 @media (min-width:768px) and (max-width:899px){#top .icb{min-width:40px}#top #zm,#top #zp{padding:8px 2px;gap:3px}}
 /* Letra aumentada no A+: cabTopo() mede e solta o que não couber: o nome da pessoa e, por fim, duas linhas. */
 @media (min-width:768px){#top.ap1 .uchip .un{display:none}
@@ -811,7 +819,7 @@ setTimeout(hide,8000)})();</script>
 <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 21h16"/></symbol>
 <symbol id="i-car" viewBox="0 0 24 24"><path d="M4 17v-5l2-5h12l2 5v5"/><path d="M3 17h18v2H3z"/><path d="M7 13h.01M17 13h.01"/></symbol>
 </svg>
-<div id="hd"><div id="top"><button class="brand brand-h" onclick="nav('inicio')" aria-label="V-OPS, Flight and Ground Operations. Ir para o Início"><img class="logo" src="icon-192-v2.png" alt="" width="44" height="44"><span><b>V-OPS</b><small>Flight &amp; Ground Operations</small></span></button><button id="vrec" class="icb" type="button" onclick="recarregar()" aria-label="Recarregar e buscar a versão mais nova" title="Recarregar e buscar a versão mais nova"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button><div class="hstat"><div id="vnet" class="vsync" data-s="off" role="status" hidden><i class="dot" aria-hidden="true"></i><span>Sem internet</span></div><div id="vops-sync" class="vsync" data-s="idle" hidden></div><time id="vclk"></time></div><div id="vops-user" hidden></div><button id="zm" class="icb zb" onclick="zoomBy(-1)" aria-label="Diminuir o tamanho da interface" title="Diminuir interface">A<small>−</small></button><button id="zp" class="icb zb" onclick="zoomBy(1)" aria-label="Aumentar o tamanho da interface" title="Aumentar interface">A<small>+</small></button><button id="vbell" class="icb" onclick="toast('Sem avisos no momento')" aria-label="Avisos: nenhum aviso no momento" title="Avisos"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg></button><button id="vops-diag-open" class="icb vops-diag-open" type="button" aria-label="Abrir diagnóstico do V-OPS" title="Diagnóstico · logs e erros"><svg class="i" aria-hidden="true"><use href="#i-bug"/></svg><span id="vops-diag-count" hidden></span></button><button id="th" class="icb" onclick="theme()"></button></div><div id="fb"></div></div>
+<div id="hd"><div id="top"><button class="brand brand-h" onclick="nav('inicio')" aria-label="V-OPS, Flight and Ground Operations. Ir para o Início"><img class="logo" src="icon-192-v2.png" alt="" width="44" height="44"><span><b>V-OPS</b><small>Flight &amp; Ground Operations</small></span></button><button id="vrec" class="icb" type="button" onclick="recarregar()" aria-label="Recarregar e buscar a versão mais nova" title="Recarregar e buscar a versão mais nova"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button><div class="hstat"><div id="vnet" class="vsync" data-s="off" role="status" hidden><i class="dot" aria-hidden="true"></i><span>Sem internet</span></div><div id="vops-sync" class="vsync" data-s="idle" hidden></div><time id="vclk"></time></div><div id="vhoras" role="group" aria-label="Hora de agora"><span><small>UTC</small><b data-tz="UTC"></b></span><span><small>Brasília</small><b data-tz="America/Sao_Paulo"></b></span></div><div id="vops-user" hidden></div><button id="zm" class="icb zb" onclick="zoomBy(-1)" aria-label="Diminuir o tamanho da interface" title="Diminuir interface">A<small>−</small></button><button id="zp" class="icb zb" onclick="zoomBy(1)" aria-label="Aumentar o tamanho da interface" title="Aumentar interface">A<small>+</small></button><button id="vbell" class="icb" onclick="toast('Sem avisos no momento')" aria-label="Avisos: nenhum aviso no momento" title="Avisos"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg></button><button id="vops-diag-open" class="icb vops-diag-open" type="button" aria-label="Abrir diagnóstico do V-OPS" title="Diagnóstico · logs e erros"><svg class="i" aria-hidden="true"><use href="#i-bug"/></svg><span id="vops-diag-count" hidden></span></button><button id="th" class="icb" onclick="theme()"></button></div><div id="fb"></div></div>
 <nav id="vsn" aria-label="Menu principal"></nav>
 <main id="app"></main>
 <div id="vops-conf" hidden style="max-width:900px;margin:10px auto 0;padding:0 16px"></div>
@@ -2085,7 +2093,7 @@ async function carregarApiVDrops(){
  if(window.__vopsVDropsLoading)return window.__vopsVDropsLoading;
  window.__vopsVDropsLoading=new Promise((resolve,reject)=>{
   const base=new URL('./',location.href);
-  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.110.0');src.searchParams.set('retry',String(Date.now()));
+  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.111.0');src.searchParams.set('retry',String(Date.now()));
   const script=document.createElement('script');script.src=src.href;script.async=true;
   window.VOPSDiagnostics?.log('INFO','V-DROPS','Tentando carregar o módulo de integração.',{file:src.pathname});
   script.onload=()=>{if(window.VDrops&&typeof window.VDrops.sendImage==='function'){window.VOPSDiagnostics?.log('SUCCESS','V-DROPS','Módulo carregado sob demanda.',{version:window.VDrops.version||'unknown'});resolve(window.VDrops)}else{const error='O arquivo v-drops.js foi carregado, mas não registrou a API. Verifique se o arquivo corresponde à versão do index.html.';window.VOPSDiagnostics?.log('ERROR','V-DROPS',error,{file:src.pathname});reject(new Error(error))}};
@@ -2235,7 +2243,7 @@ if(SYNC_URL){setTimeout(syncNow,1200);setInterval(()=>{if(document.visibilitySta
 /* ══ COMPARTILHAR: abre a folha de compartilhamento do aparelho com o texto pronto ══ */
 async function wa(t){t=String(t||'');try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}cpy(t);toast('Compartilhar indisponível aqui. Texto copiado.')}
 /* ══ APP INSTALÁVEL / OFFLINE (PWA): só funciona quando a página está num endereço https (GitHub Pages). ══ */
-try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.vopsVersao&&e.ports[0])e.ports[0].postMessage(window.VOPS_VERSAO||'1')}),navigator.serviceWorker.startMessages&&navigator.serviceWorker.startMessages(),navigator.serviceWorker.register('sw.js?v=4.110.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.vopsVersao&&e.ports[0])e.ports[0].postMessage(window.VOPS_VERSAO||'1')}),navigator.serviceWorker.startMessages&&navigator.serviceWorker.startMessages(),navigator.serviceWorker.register('sw.js?v=4.111.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
 /* ══ SEÇÃO 22 · V-OPS 1.1 · CAMADA VISUAL (menu, cabeçalho, ícones e telas de apoio)
    SÓ apresentação e navegação. Chama funções que já existiam (lista, rst, tab, novo, freeMd, freeLo, rev, theme,
    syncCard). NÃO toca em leitura de manifesto, check-in, status, desembarque, regras, cálculos,
@@ -2411,7 +2419,9 @@ function themeUI(){const d=document.documentElement.dataset.t==='d',th=$('#th');
  document.querySelectorAll('[data-theme]').forEach(b=>{b.innerHTML=IC(d?'sun':'moon')+`<span>${d?'Usar o modo claro':'Usar o modo escuro'}</span>`});
  const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',d?'#211A2E':'#5426A8')}
 function tick(){const d=new Date(),e=$('#vclk');if(!e)return;
- e.textContent=d.toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','')+', '+d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' · '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}
+ e.textContent=d.toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','')+', '+d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}
+/* Hora de agora em UTC e em Brasília, com segundos: o Flightradar24 e o FlightAware mostram UTC. Certa mesmo se o aparelho estiver em outro fuso. */
+function horas(){if(document.hidden)return;const d=new Date();document.querySelectorAll('#vhoras [data-tz]').forEach(e=>{e.textContent=d.toLocaleTimeString('pt-BR',{timeZone:e.dataset.tz,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})})}
 function net(){const e=$('#vnet');if(e)e.hidden=navigator.onLine!==false}
 /* Ícone em todo botão: escolhe pelo que o botão faz (onclick) e pelo texto. Troca o emoji antigo do começo do texto pelo ícone. */
 const ICN=[[/\bdel\(|delP\(|rdDel\(|delCar\(|delPaxCar\(|delPpRow\(|descartar|apagar|remover|\.splice\(/,'trash'],[/tirar|cancelar|fechar|dispensou|\snao$|s2\([^)]*,\s*2\)/,'x'],[/finalizar\(/,'lock'],[/reabrir/,'unlock'],
@@ -2431,7 +2441,7 @@ function decBtn(b){if(b.querySelector('svg,img')||b.classList.contains('chip')||
 function decorate(){document.querySelectorAll('button').forEach(decBtn);
  document.querySelectorAll('.w').forEach(w=>{if(w.querySelector('svg'))return;const tn=[...w.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(tn&&/^[\s️]*⚠/u.test(tn.textContent)){tn.textContent=tn.textContent.replace(/^[\s️]*⚠️?\s*/u,'');const t=document.createElement('template');t.innerHTML=IC('alert');w.prepend(t.content.firstChild)}})}
 const refreshUI=()=>{try{decorate();navSync()}catch(e){}};
-buildNav();themeUI();zoomUI();tick();net();setInterval(tick,15000);addEventListener('online',net);addEventListener('offline',net);
+buildNav();themeUI();zoomUI();tick();horas();net();setInterval(tick,15000);setInterval(horas,1000);document.addEventListener('visibilitychange',horas);addEventListener('online',net);addEventListener('offline',net);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 /* Tocar fora da caixa fecha qualquer janela, pelo mesmo caminho do botão Fechar ou Cancelar dela. Se a pessoa digitou algo que se perderia, não fecha e avisa.
    O toque precisa começar e terminar fora: arrastar para selecionar texto não fecha. Janela nova: usar a classe vops-ov ou o atributo data-fora. Telas de entrada e de preposto ficam de propósito sem isso. */
