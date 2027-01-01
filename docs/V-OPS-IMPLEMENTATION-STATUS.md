@@ -106,6 +106,14 @@ Validado só no Chromium. Edge, Firefox, Safari e celulares reais não foram tes
 - Falha: link recusado, script sem resposta, leitura parada há mais de 30 min entre 5h30 e 20h, ou recusa do Offvoos. À noite, ficar sem leitura é normal.
 - Com o app aberto, confere a cada 10 min e avisa o administrador na segunda falha seguida, uma vez por dia para cada motivo. Com o app fechado não há aviso.
 
+## Perfil com capa, foto e etiquetas (4.74.0)
+
+- `vops-perfil.js`: cartão de perfil (capa, foto, nome, e-mail, cargo, voos de hoje). Usado em "Sua conta" e no perfil que o administrador abre tocando no nome, no menu lateral ou em Contas.
+- O nome no topo e em Contas é o de preposto. Cada conta grava o próprio em `/contas/{uid}.nome`; quem ainda não abriu a 4.74.0 segue com o nome do e-mail. Nome só sugerido (conta nova num aparelho usado) não sobe: `VOPSPreposto.daConta()`.
+- `/perfis/{uid}`: foto (JPEG 256 x 256), capa (JPEG 900 x 260 ou o nome de um desenho de `CAPAS`), cargo e endereço da foto do e-mail. Cada conta grava só o próprio; administradores leem. Exige as regras 4.74.0; sem elas o resto funciona e a troca de imagem avisa.
+- Imagem de outra conta só entra na tela por `fotoOk`, `googleOk` e `capa`.
+- No perfil, cada etiqueta abre a janela que já existia e volta ao perfil. Conta bloqueada tem "Pagou, e liberar o acesso". Testes: `perfil-4_74_0` (js e py) e `regras-4_74_0.emulador.js`.
+
 ## Versão das regras do Firebase (4.46.0)
 
 - Configurações mostra, só para administrador, se as regras publicadas são as do repositório, com botão para copiar. Ao mudar `firestore.rules`, troque a versão na primeira linha e em `match /regras/{versao}`.
