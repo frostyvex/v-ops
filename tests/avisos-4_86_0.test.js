@@ -1,4 +1,4 @@
-/* V-OPS 4.85.0 · avisos no celular: cifra, assinatura, agenda e envio do script do Google, com o Google simulado. Dados fictícios. */
+/* V-OPS 4.86.0 · avisos no celular: cifra, assinatura, agenda e envio do script do Google, com o Google simulado. Dados fictícios. */
 const assert = require('assert'), C = require('crypto'), fs = require('fs'), path = require('path');
 let agora = Date.UTC(2027, 0, 4, 15, 0, 0);
 const props = {}, cache = {}, enviados = []; let resposta = () => 201, conta = () => 200, chamadasConta = 0;

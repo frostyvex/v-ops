@@ -206,7 +206,7 @@
       '<button type="button" class="p" onclick="VOPSEmpresas.pronto()">' + (cel ? 'Entendi' : 'Entrar no V-OPS') + '</button>' + (cel ? '' : '<p class="sm">Pode instalar depois: os botões ficam em Configurações.</p>');
     var a = g('vops-emp-ast'); if (!a) return;
     if (root.VDrops && root.VDrops.assistantCard) root.VDrops.assistantCard(a, true);
-    else a.innerHTML = '<ol class="emp-passos"><li><a href="https://www.tampermonkey.net/" target="_blank" rel="noopener noreferrer">Instale o Tampermonkey</a> no seu navegador.</li><li><a href="https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js" target="_blank" rel="noopener noreferrer">Instale o V-OPS Assistant</a> e confirme no Tampermonkey.</li></ol>';
+    else a.innerHTML = '<ol class="emp-passos"><li><a href="https://www.tampermonkey.net/" target="_blank" rel="noopener noreferrer">Instale o Tampermonkey</a> no seu navegador.</li><li><a href="https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js" target="_blank" rel="noopener noreferrer">Instale o script do V-Drops</a> e confirme no Tampermonkey.</li></ol>';
   }
   function pronto(senhaOk) { fecha(); if (root.toast) root.toast(senhaOk === true ? 'Senha correta ✓ Bom trabalho!' : 'Tudo certo. Bom trabalho!'); }
 

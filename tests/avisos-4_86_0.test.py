@@ -1,5 +1,5 @@
-"""V-OPS 4.85.0: avisos no celular com o app fechado. Conta, script do Google e serviço de notificação simulados; o service worker é o de verdade.
-Uso: python3 tests/avisos-4_85_0.test.py <pasta-do-app> [porta] [pasta-das-fotos]"""
+"""V-OPS 4.86.0: avisos no celular com o app fechado. Conta, script do Google e serviço de notificação simulados; o service worker é o de verdade.
+Uso: python3 tests/avisos-4_86_0.test.py <pasta-do-app> [porta] [pasta-das-fotos]"""
 import sys,subprocess,time,json
 from playwright.sync_api import sync_playwright
 import _apoio  # bloqueia a rede externa e salva um preposto fictício

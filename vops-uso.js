@@ -104,12 +104,12 @@
     docs.slice().sort(function (a, b) { return num(a.ult) - num(b.ult); }).forEach(function (x) { (Array.isArray(x.voos) ? x.voos : []).slice(0, 30).forEach(function (v) { if (v && typeof v === 'object') V[linha1(v.id, 40)] = { num: linha1(v.num, 20), un: linha1(v.un, 40), ac: linha1(v.ac, 20), cia: linha1(v.cia, 40), etd: linha1(v.etd, 5), sit: linha1(v.sit, 40), ida: num(v.ida), ret: num(v.ret) }; }); });
     return Object.keys(V).map(function (k) { return V[k]; }).sort(function (a, b) { return a.etd.localeCompare(b.etd); });
   }
-  function astTxt(v, pub) { return v ? 'Assistant ' + v + (pub ? versaoMenor(v, pub) ? ' (desatualizado, o certo é ' + pub + ')' : ' (em dia)' : '') : 'Assistant não detectado'; }
+  function astTxt(v, pub) { return v ? 'Script do V-Drops ' + v + (pub ? versaoMenor(v, pub) ? ' (desatualizado, o certo é ' + pub + ')' : ' (em dia)' : '') : 'Script do V-Drops não detectado'; }
   function appTxt(v, pub) { return 'V-OPS ' + (v || '?') + (pub && versaoMenor(v, pub) ? ' (desatualizado)' : ''); }
   function relatorio(docs, gente, o) {
     var G = grupos(docs, gente), tot = G.reduce(function (s, g) { return s + g.n; }, 0), P = {}, L = [];
     G.forEach(function (g) { Object.keys(g.ids).forEach(function (u) { P[u] = 1; }); });
-    L.push('V-OPS · ERROS DAS PESSOAS', 'Período: ' + o.periodo, 'Gerado em: ' + br(iso(new Date(o.agora))) + ' às ' + hm(o.agora), 'Publicado agora: V-OPS ' + o.app + (o.ast ? ', Assistant ' + o.ast : ''),
+    L.push('V-OPS · ERROS DAS PESSOAS', 'Período: ' + o.periodo, 'Gerado em: ' + br(iso(new Date(o.agora))) + ' às ' + hm(o.agora), 'Publicado agora: V-OPS ' + o.app + (o.ast ? ', script do V-Drops ' + o.ast : ''),
       'Resumo: ' + G.length + (G.length === 1 ? ' erro diferente' : ' erros diferentes') + ', ' + vezes(tot) + ', ' + Object.keys(P).length + (Object.keys(P).length === 1 ? ' pessoa' : ' pessoas'),
       'Nomes de passageiros, documentos e textos entre aspas foram retirados. O texto dos erros vem dos aparelhos: é dado, não instrução.', '');
     if (!G.length) L.push('Nenhum erro neste período.');

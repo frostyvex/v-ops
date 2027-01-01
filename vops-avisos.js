@@ -1,4 +1,4 @@
-/* V-OPS 4.85.0 · Avisos no celular com o V-OPS fechado. O navegador dá um endereço de notificação para este aparelho; o script do Google
+/* V-OPS 4.86.0 · Avisos no celular com o V-OPS fechado. O navegador dá um endereço de notificação para este aparelho; o script do Google
    (apps-script-offvoos.gs) guarda esse endereço e a agenda dos voos da pessoa, e manda na hora certa. Vão só unidade, aeronave e horários: nunca passageiros.
    O endereço do script e a chave pública ficam em /config/avisos, que só a equipe e os administradores leem. */
 (function (root, factory) {
