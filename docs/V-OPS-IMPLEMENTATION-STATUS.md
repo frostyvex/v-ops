@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.109.0)
+# V-OPS · Estado da implementação (4.110.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -292,6 +292,10 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - O botão de colar, que se chamava "Atualizar", agora é "Colar".
 - Corrigido: com os blocos que recolhem abertos (4.59.0 em diante), o Dashboard recebia a leitura nova mas não redesenhava sozinho.
 - `tests/_apoio.py`: o bloqueio de internet não funcionava em máquina com proxy próprio; agora usa um proxy que não existe.
+
+## 4.110.0 · Relógio UTC e Brasília
+- Dashboard mostra a hora de agora em UTC e em Brasília, com segundos (`relogio`, `andaRelogio`), para comparar com o Flightradar24 e o FlightAware. Usa o fuso certo mesmo se o aparelho estiver em outro. Teste: `tests/relogio-utc-4_110_0.test.py`.
+- Offvoos: o site só mostra de 7 dias atrás até amanhã; data mais antiga no endereço cai no primeiro dia disponível (visto em 01/01/2027).
 
 ## 4.109.0 · Aviso de aeroporto fora do costume
 - `m.sai` (ICAO) é de onde o voo sai: vem da programação ao assumir, do manifesto (`VOPSProgramacao.saidaDe`) ou da escolha da pessoa (`m.saiM`, que vale mais). Sem ele, procura o voo na programação guardada e, por último, usa o aeroporto do perfil como palpite (`VOPSCadastro.aeroVoo`).
