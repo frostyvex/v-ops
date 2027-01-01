@@ -8,20 +8,20 @@
 ["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(x){x.preventDefault()},{passive:false})});
 document.addEventListener("touchmove",function(x){if(x.touches&&x.touches.length>1)x.preventDefault()},{passive:false});
 document.addEventListener("dblclick",function(x){x.preventDefault()},{passive:false});</script>
-<script src="versao.js?v=4.51.0"></script>
+<script src="versao.js?v=4.52.0"></script>
 <script src="firebase-config.js"></script>
 <script src="preposto.js"></script>
-<script src="vops-empresas.js?v=4.51.0"></script>
-<script src="./vops-diagnostics.js?v=4.51.0" defer></script>
-<script src="./v-drops.js?v=4.51.0" defer></script>
+<script src="vops-empresas.js?v=4.52.0"></script>
+<script src="./vops-diagnostics.js?v=4.52.0" defer></script>
+<script src="./v-drops.js?v=4.52.0" defer></script>
 <script src="desembarque-imagem.js"></script>
 <script src="planilha-operacional.js"></script>
-<script src="vops-programacao.js?v=4.51.0"></script>
-<script src="vops-aero.js?v=4.51.0"></script>
-<script src="vops-cadastro.js?v=4.51.0"></script>
-<script src="vops-dashboard.js?v=4.51.0"></script>
-<script src="vops-uso.js?v=4.51.0"></script>
-<script src="vops-contas.js?v=4.51.0"></script>
+<script src="vops-programacao.js?v=4.52.0"></script>
+<script src="vops-aero.js?v=4.52.0"></script>
+<script src="vops-cadastro.js?v=4.52.0"></script>
+<script src="vops-dashboard.js?v=4.52.0"></script>
+<script src="vops-uso.js?v=4.52.0"></script>
+<script src="vops-contas.js?v=4.52.0"></script>
 <script>try{if(window.VOPS_FIREBASE&&VOPS_FIREBASE.apiKey)document.documentElement.dataset.vopsGate='1'}catch(e){}</script>
 <style>
 /* ═══ V-OPS 1.1 · IDENTIDADE VISUAL (glassmorphism com moderação) ═══
@@ -270,11 +270,6 @@ span.w{display:inline-flex;align-items:center;padding:2px 10px;margin:0 4px;bord
 .sh-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
 .sh-h b{font-size:22px}
 
-/* ── Alternância Modec | Locatrans ── */
-.seg{display:flex;gap:8px;padding:6px;margin:0 0 16px;background:var(--sf);border:1px solid var(--bd);border-radius:18px}
-.seg button{flex:1 1 0;background:transparent;border-color:transparent;box-shadow:none}
-.seg button.on{background:linear-gradient(135deg,var(--pr),var(--p2));color:#fff}
-
 /* ── Telas de apoio: Início, Comunicações, Configurações ── */
 .hero{display:flex;align-items:center;gap:20px;padding:22px;margin-bottom:20px;border-radius:26px;background:linear-gradient(135deg,rgba(84,38,168,.94),rgba(112,65,198,.88));border:1px solid rgba(196,176,255,.45);box-shadow:0 14px 36px rgba(84,38,168,.30);color:#fff}
 .hero h1{margin:0;font-size:34px;letter-spacing:.03em}
@@ -294,7 +289,6 @@ span.w{display:inline-flex;align-items:center;padding:2px 10px;margin:0 4px;bord
 
 /* ── Avisos temporários ── */
 #toast{z-index:9999!important;pointer-events:none;font-size:17px!important;background:var(--dk)!important;color:#fff!important;border:1px solid rgba(167,139,250,.5);box-shadow:0 10px 28px rgba(0,0,0,.35);padding:14px 22px!important;bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
-/* Avisos e "Desfazer" ficam acima do botão flutuante do V-Drops (z-index 9998). */
 #ud{z-index:10000!important;font-size:17px!important;background:var(--dk)!important;color:#fff!important;border:1px solid rgba(167,139,250,.5);box-shadow:0 10px 28px rgba(0,0,0,.35);padding:10px 12px 10px 18px!important;bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
 #ud button{min-height:48px;padding:8px 16px!important;border-radius:12px!important;background:var(--li)!important;color:var(--dk)!important;box-shadow:none}
 
@@ -426,7 +420,7 @@ html[data-vops-gate="1"] #app,html[data-vops-gate="1"] #fb{visibility:hidden}
 .vops-ov{position:fixed;inset:0;z-index:130;background:rgba(15,10,25,.62);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
 /* V-OPS 4.31.3 · cadastro obrigatório do preposto; acima da tela de conta/nuvem. */
 #vops-preposto-gate{position:fixed;inset:0;z-index:150;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto;background:rgba(19,12,35,.76)}
-html body:has(#vops-preposto-gate:not([hidden])) #v-drops-launch,#vops-preposto-gate[hidden],html[data-vops-bloq] #vops-preposto-gate,html[data-vops-bloq] #v-drops-launch,body:has(#ct-tela) #v-drops-launch{display:none!important}
+#vops-preposto-gate[hidden],html[data-vops-bloq] #vops-preposto-gate{display:none!important}
 .preposto-gate-card{margin:auto;width:100%;max-width:480px;background:var(--cd);color:var(--tx);border:1px solid var(--bd);border-radius:22px;padding:22px;box-shadow:0 18px 54px rgba(0,0,0,.28)}
 .preposto-gate-brand{display:flex;align-items:center;gap:12px;margin-bottom:14px}
 .preposto-gate-brand img{width:54px;height:54px;border-radius:14px}
@@ -443,7 +437,7 @@ html body:has(#vops-preposto-gate:not([hidden])) #v-drops-launch,#vops-preposto-
 .emp-eq input,.emp-lin input[type=checkbox]{width:22px;height:22px;margin:0;flex:none;accent-color:#7c4dff}
 .emp-lin{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd)}.emp-lin>input{flex:1 1 150px;min-width:0;margin:0}
 .emp-passos{margin:10px 0;padding-left:22px}.emp-passos li{margin:8px 0}
-html[data-sem-vdrops] #v-drops-launch,html[data-sem-vdrops] [data-n="vdrops"],html[data-sem-vdrops] .so-vdrops{display:none!important}
+html[data-sem-vdrops] [data-n="vdrops"],html[data-sem-vdrops] .so-vdrops{display:none!important}
 #vops-preposto-gate-feedback{min-height:22px;color:var(--rd);font-weight:600}
 
 .vops-modal{max-width:560px;width:100%;max-height:calc(92vh / var(--z,1));overflow:auto}
@@ -557,6 +551,134 @@ animation:vopsSplashOut .01s linear 9s forwards}
 .vops-disemb-editor-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .vops-disemb-editor-actions button{flex:1 1 200px}
 @media(max-width:560px){.vops-disemb-editor-actions button{padding:10px 8px;font-size:15px}.vops-disemb-editor>summary{padding:14px 12px}.vops-disemb-editor-body{padding:0 12px 12px}.vops-disemb-vehicle{padding:12px}.vops-disemb-grid,.vops-disemb-group{grid-template-columns:minmax(0,1fr)}.vops-disemb-vehicle-title{flex-wrap:wrap;justify-content:space-between}.vops-disemb-vehicle-title>.vops-disemb-field{order:3;flex:1 0 100%;justify-content:space-between}.vops-disemb-vehicle-title>.vops-disemb-field input{flex:1 1 90px}}
+/* ═══ V-OPS 4.52.0 · conforto visual ═══
+   Uma escala só: textos de 14px para cima, botões de 40px para cima, contorno de campo com contraste 3:1,
+   ícone só quando ele diz algo. Vale por cima das regras antigas; mexer aqui primeiro. */
+:root{--bi:#9A84C6;--gr:#1B6B47;color-scheme:light}
+[data-t=d]{--bi:#8474B8;--gr:#65E6B4;color-scheme:dark}
+textarea,input:not([type=checkbox]),select,.px select,.big,.vops-disemb-field textarea{border-color:var(--bi)}
+.op-planilha-cell,#vod .tabs input{border-color:transparent}
+.cm22-pend,.cm22-req,.ag-atraso{color:var(--rd)}
+.ag-sev-pendente .ag-atraso{color:inherit}
+.vbell .nb{background:#B3263E;min-width:20px;height:20px;line-height:20px;font-size:12px}
+.hero p.hero-ver{color:#EDE4FF}
+.ni.dim.cur,.bi.dim.cur{color:#fff}
+.sm a,.sfoot a,.hero-ver a{display:inline-block;padding:3px 0}
+.cm22-cat .tag,.cm22-hd .tag,.ag-tipo{font-size:14px}
+.cm22-muted{font-size:14px}
+/* Caixa de marcar igual no claro e no escuro. */
+input[type=checkbox]{-webkit-appearance:none;appearance:none;display:inline-block;background:var(--cd) center/78% no-repeat;border:2px solid var(--bi);border-radius:9px;transition:none}
+input[type=checkbox]:checked{background-color:var(--p2);border-color:var(--p2);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E")}
+[data-t=d] input[type=checkbox]:checked{border-color:var(--li)}
+.hdl{display:flex;align-items:center;gap:10px}.hdl>div{flex:1;min-width:0}.hdl b{font-size:20px}
+.hdl button{min-height:40px;padding:6px 12px;font-size:15px;box-shadow:none}
+.rl button{min-height:44px;font-size:15px}
+@media (max-width:479px){.rl button svg.i{display:none}}
+#vops-cfg .row>*{flex:1 1 auto}
+/* Cabeçalho do celular: duas linhas fixas em vez de três. */
+#vops-diag-open svg.i{width:22px;height:22px}
+@media (max-width:767px){
+#top{padding:6px 12px;gap:4px 6px}
+#top::before{content:"";order:4;flex:0 0 100%;height:0;margin-top:-4px}
+#top .brand{min-height:44px;padding:0 4px}
+#top .icb{min-width:44px;min-height:44px;padding:8px}
+.hstat{order:5;flex:1 1 0;min-width:0;gap:8px;padding:0 4px;font-size:15px;justify-content:flex-start}
+#vclk{overflow:hidden;text-overflow:ellipsis}
+#top #zm,#top #zp,#top #vops-diag-open{order:6;min-width:40px;min-height:40px;box-shadow:none}
+button{min-height:48px;padding:10px 12px;gap:8px;font-size:16px}
+button svg.i{width:21px;height:21px}
+h2{font-size:25px}
+}
+/* No celular a hora aparece inteira; a bolinha verde continua dizendo que está no ar. */
+@media (max-width:479px){.hstat .op{font-size:0;gap:0}.hstat .op #vnet{font-size:15px}#vclk{color:var(--tx)}}
+/* Menu lateral em três blocos; tudo cabe sem rolar num notebook comum. */
+#vsn{padding:12px 12px}
+#vsn .brand{margin:0 0 4px;padding:6px 8px}
+#vsn .ns{gap:2px}
+#vsn .ni{min-height:42px;padding:7px 14px;gap:12px;font-size:16.5px;border-radius:12px}
+#vsn .ni svg.i{width:22px;height:22px}
+.ng{margin:10px 14px 2px;font-size:14px;font-weight:600;color:var(--mu)}
+/* Menu de baixo: uma palavra por botão, sem quebrar. */
+#vbn{gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+.bi{min-height:56px;gap:2px;font-size:clamp(12px,3.3vw,14px);letter-spacing:-.2px;white-space:nowrap}
+.bi svg.i{width:24px;height:24px}
+/* "Mais" em duas colunas: cabe inteiro, sem repetir o que já está no menu de baixo. */
+.sh-p{max-height:calc(88vh / var(--z,1));overflow:auto}
+.sh-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sh-g .ni{min-height:54px;padding:8px 12px;gap:10px;font-size:16px;text-align:left;border-color:var(--bd)}
+/* Início: cartões baixos e agrupados. */
+.hero{padding:14px 18px;gap:14px;margin-bottom:16px;border-radius:20px}
+.logo-l{width:60px;height:60px}
+.hero h1{font-size:26px}.hero p{font-size:16px;margin-top:2px}.hero p.hero-ver{margin-top:2px}
+.sec{margin:22px 0 10px;font-size:18px;line-height:1.3;font-weight:700;color:var(--mu)}
+.acts{gap:10px}
+.tile{min-height:72px;padding:11px 14px;gap:14px;border-radius:16px;box-shadow:var(--sh2)}
+.tile .ic{width:46px;height:46px;border-radius:13px}.tile .ic svg.i{width:24px;height:24px}
+.tile b{font-size:18px;line-height:1.25}.tile small{font-size:15px;line-height:1.3}
+/* Cartões que abrem e fecham (Como usar…): mais baixos. */
+.cd{margin:14px 0}
+.cd.tip{padding:6px 18px}.cd.tip[open]{padding-bottom:16px}
+.cd.tip summary{min-height:44px;font-size:17px}
+/* Passos do voo: altura de toque boa e espaço igual entre número e nome. */
+#tabs{gap:4px}
+#tabs button,#tabs .lk{min-height:44px}
+#tabs button{gap:4px;border-radius:11px}
+#tabs .lk{display:inline-flex;align-items:center;min-width:40px;border-color:var(--bd)}
+#tabs .lk svg{display:block;width:20px;height:20px}
+#tabs .lk.on{background:var(--sf);border-color:var(--li)}
+.vinf{margin:8px 2px 12px}
+@media (min-width:768px){#tabs button{font-size:15px;padding:6px 10px;gap:6px}}
+.segd{gap:6px;padding:5px;margin:0 0 14px;background:var(--sf);border:1px solid var(--bd);border-radius:15px}
+.segd button{min-height:44px;font-size:16px;border-radius:11px}
+.segd button:not(.on){background:transparent;border-color:transparent;box-shadow:none}
+/* Passageiro: nome e botões na mesma linha no computador; no celular, uma faixa baixa de botões. */
+.px{gap:8px 12px;padding:12px 0}
+.px>.ib{flex:1 1 0;flex-direction:row;min-width:0;min-height:42px;padding:6px 8px;gap:7px;box-shadow:none;font-size:15px}
+.px>.ib small{font-size:15px;color:var(--tx)}
+.px>.ib svg.i{width:19px;height:19px;color:var(--mu)}
+@media (min-width:768px){.px>label{flex:1 1 300px}.px>.ib{flex:0 0 auto;padding:6px 12px}}
+.seg2 button{font-size:15px}
+/* Desembarque: ditar e remover viram quadradinhos ao lado do campo, no computador também. */
+button.rm{font-size:0;gap:0;width:48px;min-width:48px;min-height:48px;padding:0!important;color:var(--mu);box-shadow:none}
+button.rm svg.i{width:21px;height:21px}button.rm.cf{width:auto;padding:0 8px!important}
+button.rm:hover:not(:disabled):not(.cf){background:#B3263E;border-color:transparent;color:#fff}
+#v .px .row>.mic{flex:0 0 48px;min-width:48px;max-width:48px;min-height:48px;padding:0;box-shadow:none}#v .px .row>.mic small{display:none}
+@media (max-width:640px){#v .px .row>.mic,button.rm{flex-basis:44px;width:44px;min-width:44px}}
+.row>.ag-tipo{flex:0 0 auto}
+.hdl .sm{display:block}
+.row+h2,#app>button+h2{margin-top:14px}
+.cm22-act button svg.i{width:16px;height:16px}
+.rvp>.row{margin-bottom:8px;gap:8px}
+.pgrid button{min-height:42px}
+.ag-row .ag-x{flex:0 0 40px;min-width:40px;min-height:40px;background:transparent;color:var(--rd);border-color:var(--rd)}
+.vops-disemb-image-note,.op-planilha-copy-note{font-size:14px;line-height:1.45}
+.vrow button{font-size:clamp(13px,3.5vw,15px)}
+@media (max-width:420px){.vrow button:not(.op-planilha-quick) svg.i{display:none}}
+.op-planilha-day-card p{font-size:15px}
+.op-planilha-day-card button{min-width:0}
+/* Linha da data com o V-Drops: no lugar do botão flutuante, que cobria o conteúdo. */
+.vinf{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:42px;margin:8px 0 12px 2px}
+.op-planilha-quick{color:var(--lk)}
+.vinf button{flex:none;min-height:40px;padding:6px 13px;font-size:15px;color:var(--lk);border-color:var(--bi);box-shadow:none}
+.vinf button svg.i{width:18px;height:18px}
+/* Configurações: blocos com título e atalhos no topo. */
+.cfg-i{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}
+.cfg-i button{flex:1 1 auto;min-height:42px;padding:6px 14px;font-size:15px;border-radius:999px;box-shadow:none}
+.cfg-s:not(:has(.cd)),.screen:not(:has(#cfg-adm .cd)) .cfg-i [data-k=adm]{display:none}
+.cfg-s{scroll-margin-top:12px}
+.cfg-2{display:grid;gap:0 14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+/* Unidades: uma linha por unidade, abre para ver tudo. */
+.unl{display:grid;gap:8px 12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,370px),1fr));align-items:start}
+.und{border:1px solid var(--bd);border-radius:14px;background:var(--cd);padding:0 14px}
+.und>summary{display:flex;align-items:center;gap:10px;min-height:52px;padding:7px 0;cursor:pointer;list-style:none}
+.und>summary::-webkit-details-marker{display:none}
+.und>summary b{flex:1;min-width:0;font-size:17px;line-height:1.25}
+.und>summary span{color:var(--mu);font-size:15px;text-align:right}
+.und>summary::after{content:"";flex:none;width:8px;height:8px;border-right:2.5px solid var(--mu);border-bottom:2.5px solid var(--mu);transform:rotate(45deg);transition:transform .2s}
+.und[open]>summary::after{transform:rotate(-135deg)}
+.und[open]{padding-bottom:14px}.und[open]>summary{border-bottom:1px solid var(--bd);margin-bottom:10px}
+.und>.unl{padding-top:2px}.unl+.und{margin-top:10px}
+.acl{display:grid;gap:6px 14px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
 </style><noscript><style>#vops-splash{display:none}</style></noscript></head><body><div id="vops-splash" aria-hidden="true"><div class="vs-bg"></div><video id="vops-sv" muted autoplay loop playsinline preload="auto" poster="splash-poster.jpg" disablepictureinpicture disableremoteplayback tabindex="-1"><source src="splash.mp4" type="video/mp4"></video></div>
 <script>(function(){var s=document.getElementById("vops-splash");if(!s)return;var MIN=3000,TC="#1e1064",mt=document.querySelector('meta[name=theme-color]'),old=mt&&mt.getAttribute("content"),gone=0,dom=0,
 rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -599,9 +721,14 @@ setTimeout(hide,8000)})();</script>
 <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></symbol>
 <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
 <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="7.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="4.5" rx="1.5"/><rect x="13.5" y="12" width="6.5" height="8" rx="1.5"/><rect x="4" y="15" width="6.5" height="5" rx="1.5"/></symbol>
+<symbol id="i-ship" viewBox="0 0 24 24"><path d="M3 15h18l-2.5 5h-13z"/><path d="M6 15v-4h7v4M15 15V6M15 6l-3 5M15 6l3.5 9"/></symbol>
+<symbol id="i-bug" viewBox="0 0 24 24"><rect x="7.5" y="8" width="9" height="12" rx="4.5"/><path d="M9 8a3 3 0 0 1 6 0M12 12v8M3.5 13.5h4M16.5 13.5h4M4.5 7.5l3.4 2.6M19.5 7.5l-3.4 2.6M4.5 20l3.4-2.4M19.5 20l-3.4-2.4"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3L10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 21h16"/></symbol>
 <symbol id="i-car" viewBox="0 0 24 24"><path d="M4 17v-5l2-5h12l2 5v5"/><path d="M3 17h18v2H3z"/><path d="M7 13h.01M17 13h.01"/></symbol>
 </svg>
-<div id="hd"><div id="top"><button class="brand brand-h" onclick="nav('inicio')" aria-label="V-OPS, Flight and Ground Operations. Ir para o Início"><img class="logo" src="icon-192-v2.png" alt="" width="44" height="44"><span><b>V-OPS</b><small>Flight &amp; Ground Operations</small></span></button><div class="hstat"><span class="op"><i class="dot" aria-hidden="true"></i>Operacional<span id="vnet" hidden>&nbsp;· sem internet</span></span><time id="vclk"></time></div><div id="vops-sync" class="vsync" data-s="idle" hidden></div><div id="vops-user" hidden></div><button id="zm" class="icb zb" onclick="zoomBy(-1)" aria-label="Diminuir o tamanho da interface" title="Diminuir interface">A<small>−</small></button><button id="zp" class="icb zb" onclick="zoomBy(1)" aria-label="Aumentar o tamanho da interface" title="Aumentar interface">A<small>+</small></button><button id="vbell" class="icb" onclick="toast('Sem avisos no momento')" aria-label="Avisos: nenhum aviso no momento" title="Avisos"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg></button><button id="vops-diag-open" class="icb vops-diag-open" type="button" aria-label="Abrir diagnóstico do V-OPS" title="Diagnóstico · logs e erros"><span aria-hidden="true">🐞</span><span id="vops-diag-count" hidden></span></button><button id="th" class="icb" onclick="theme()"></button></div><div id="fb"></div></div>
+<div id="hd"><div id="top"><button class="brand brand-h" onclick="nav('inicio')" aria-label="V-OPS, Flight and Ground Operations. Ir para o Início"><img class="logo" src="icon-192-v2.png" alt="" width="44" height="44"><span><b>V-OPS</b><small>Flight &amp; Ground Operations</small></span></button><div class="hstat"><span class="op"><i class="dot" aria-hidden="true"></i>Operacional<span id="vnet" hidden>&nbsp;· sem internet</span></span><time id="vclk"></time></div><div id="vops-sync" class="vsync" data-s="idle" hidden></div><div id="vops-user" hidden></div><button id="zm" class="icb zb" onclick="zoomBy(-1)" aria-label="Diminuir o tamanho da interface" title="Diminuir interface">A<small>−</small></button><button id="zp" class="icb zb" onclick="zoomBy(1)" aria-label="Aumentar o tamanho da interface" title="Aumentar interface">A<small>+</small></button><button id="vbell" class="icb" onclick="toast('Sem avisos no momento')" aria-label="Avisos: nenhum aviso no momento" title="Avisos"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg></button><button id="vops-diag-open" class="icb vops-diag-open" type="button" aria-label="Abrir diagnóstico do V-OPS" title="Diagnóstico · logs e erros"><svg class="i" aria-hidden="true"><use href="#i-bug"/></svg><span id="vops-diag-count" hidden></span></button><button id="th" class="icb" onclick="theme()"></button></div><div id="fb"></div></div>
 <nav id="vsn" aria-label="Menu principal"></nav>
 <main id="app"></main>
 <div id="vops-conf" hidden style="max-width:900px;margin:10px auto 0;padding:0 16px"></div>
@@ -739,7 +866,7 @@ function busca(v){S0.q=v;$('#lv').innerHTML=lv()}
 /* Volta da lista para o voo guardando a posição; ao voltar, a lista reabre onde estava. */
 let LSC=0,LREST=0;
 function abrirVoo(id){LSC=scrollY;LREST=1;location.hash=id}
-function lista(){const daily=opPlanilhaTodayRecords();$('#app').innerHTML=`<h2>Voos</h2><section class="cd op-planilha-day-card" id="op-planilha-day-card"><div><b>Planilha operacional · voos de hoje</b><p>${daily.length} atendimento${daily.length===1?'':'s'} operacional${daily.length===1?'':'is'} encontrado${daily.length===1?'':'s'} neste aparelho para ${new Date().toLocaleDateString('pt-BR')}. A cópia gera uma linha por voo, com as 14 colunas oficiais.</p></div><button type="button" class="p" onclick="opPlanilhaCopyToday()" ${daily.length?'':'disabled'}>▦ Copiar todos os voos do dia (${daily.length})</button></section><div class="row"><button class="p" onclick="novo()">+ Novo voo</button><button onclick="prox()">Próximos voos</button></div><div class="row" style="margin-top:8px"><button onclick="freeLo()">Locatrans (livre)</button><button onclick="freeMd()">Modec (livre)</button></div><input style="margin-top:10px" placeholder="Buscar voo, atendimento, unidade…" value="${E(S0.q)}" oninput="busca(this.value)"><div id="lv">${lv()}</div>`;if(LREST){LREST=0;requestAnimationFrame(()=>scrollTo(0,LSC))}else scrollTo(0,0)}
+function lista(){const daily=opPlanilhaTodayRecords();$('#app').innerHTML=`<h2>Meus voos</h2><div class="row"><button class="p" onclick="novo()">+ Novo voo</button><button onclick="prox()">Próximos voos</button></div><div class="row rl" style="margin-top:8px"><button onclick="freeLo()">Locatrans (livre)</button><button onclick="freeMd()">Modec (livre)</button></div><section class="cd op-planilha-day-card" id="op-planilha-day-card"><div><b>Planilha de hoje</b><p>${daily.length?'Copie e cole na planilha: vai uma linha por voo.':'Nenhum voo de hoje salvo ainda.'}</p></div><button type="button" class="p" onclick="opPlanilhaCopyToday()" ${daily.length?'':'disabled'}>Copiar todos os voos do dia (${daily.length})</button></section><input aria-label="Buscar voo" placeholder="Buscar voo, atendimento, unidade…" value="${E(S0.q)}" oninput="busca(this.value)"><div id="lv">${lv()}</div>`;if(LREST){LREST=0;requestAnimationFrame(()=>scrollTo(0,LSC))}else scrollTo(0,0)}
 /* Cartão no fim da tela de voos: empresas que VOCÊ ensinou ao editar passageiros (salvas só neste navegador).
    O botão copia a lista para você me mandar e eu colocar na LISTA DE EMPRESAS oficial. */
 function learnedCard(){const L=LS('loc6_ce');return L.length?`<div class="cd" style="margin-top:14px"><b>Empresas que você ensinou (${L.length})</b><div class="sm">Ficam salvas só neste navegador. Copie e me envie para entrarem na lista oficial.</div><div class="sm" style="margin-top:4px">${L.map(E).join(' · ')}</div><button style="margin-top:6px" onclick="cpy(LS('loc6_ce').join(String.fromCharCode(10)))">Copiar lista</button></div>`:''}
@@ -1184,7 +1311,7 @@ const tip=(t,h,o)=>`<details class="cd tip"${tipGet(t,o)?' open':''}><summary on
 const fold=(t,h,o)=>`<details class="cd tip"${tipGet(t,o)?' open':''}><summary onclick="tipSv(this,this.textContent)"><b>${t}</b></summary><div style="margin-top:10px">${h}</div></details>`;
 const tipCk=()=>tip('Como usar o Check-in','<b>Ida:</b> marque a caixinha de quem já fez check-in. <b>Retorno:</b> só para consulta. <b>Editar:</b> corrige empresa, cargo e telefone (fica salvo para os próximos voos). <b>Copiar:</b> copia "Nome — Empresa". <b>Tirar:</b> tira da lista (dá para desfazer por 10 segundos). Para incluir alguém que não está no manifesto, use "Adicionar passageiro manualmente" no fim da lista.<br>Barra lilás = adicionado por você. Barra azul = dados salvos por você.<br>Quando terminar, toque em <b>Continuar para Status do Voo</b>.<br><b>Lista do rádio:</b> no Retorno, abra "Lista de desembarque do rádio" para definir os Modec.');
 const tipSt=()=>tip('Como usar o Status do Voo','Os dados do voo vêm do manifesto. Preencha só o que é manual (horário do check-in, Troca, No-show, Material RT, Malote). Toque em <b>Gerar Status do Voo</b>: aparecem 3 textos prontos (status, motoristas e rádio); use <b>Copiar</b> em cada um. Os avisos amarelos não impedem de gerar.');
-const tipMd=()=>tip('Como usar o Desembarque','<b>1.</b> Cole o texto das OS (3Marc/WhatsApp) ou dite. <b>2.</b> Toque em <b>Ler OS</b> e confira a prévia (carro, nome, destino). <b>3.</b> Toque em <b>Confirmar e montar cartões</b>. <b>4.</b> Quando o passageiro chegar ao carro, toque em <b>Chegou</b> (ou <b>Dispensou</b>). <b>5.</b> Em <b>Modelo mestre de desembarque</b>, gere a prévia PNG, confira os passageiros e destinos e baixe a imagem para o Teams. A versão textual continua disponível como alternativa.');
+const tipMd=()=>tip('Como usar o Desembarque','<b>1.</b> Cole o texto das OS (3Marc/WhatsApp) ou dite. <b>2.</b> Toque em <b>Ler OS</b> e confira a prévia (carro, nome, destino). <b>3.</b> Toque em <b>Confirmar e montar cartões</b>. <b>4.</b> Quando o passageiro chegar ao carro, toque em <b>Chegou</b> (ou <b>Dispensou</b>). <b>5.</b> Em <b>Imagem do desembarque</b>, gere a prévia PNG, confira os passageiros e destinos e baixe a imagem para o Teams. A versão textual continua disponível como alternativa.');
 /* Voo de exemplo para treino: preenche o campo do manifesto com nomes fictícios e a data de hoje. */
 function ex(){const d=new Date(),p2=n=>String(n).padStart(2,'0'),br=p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+d.getFullYear(),y6=p2(d.getDate())+p2(d.getMonth()+1)+String(d.getFullYear()).slice(2),dw=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getDay()],
  r=(n,nm,co,cg,doc,fr,to)=>n+' '+nm+' '+co+' '+cg+' ***.***.'+doc+'\n'+fr+'\n'+to+'\n80 10\n';
@@ -1227,15 +1354,15 @@ function progAssumir(v,dia){const P=window.VOPSProgramacao,oS=S,oID=ID;const ja=
  try{ID=nid;S=parse('','');S.al=[];S.ok=true;S.tab='ck';const m=S.m,d0=(v.dests||[])[0]||{};m.atend=v.num||'';m.tipo=/^\d{6,}$/.test(m.atend)?'PE':'';m.unit=v.unit||d0.c||'';m.prefix=v.prefix||'';m.date=P.br(dia);m.etd=v.etd||'';m.cia=v.cia||(AC[m.prefix]||[])[1]||'';m.ciaSrc=v.cia?'programação':'aeronave (sugerida)';if(m.prefix&&!AC[m.prefix]&&v.model){m.nmod=v.model.replace(/^S-92A$/,'S92-A');m.ncia=m.cia}S.orig={src:'programacao',num:v.num||'',ts:Date.now()};save();if(!localStorage.getItem('loc6_'+nid))return ''}finally{S=oS;ID=oID}
  return nid}
 function rev(){const m=S.m,cia=CIAS.map(c=>c[1]);
- $('#app').innerHTML=`<div class="row" style="margin-bottom:8px"><button onclick="rst()">← Voltar para voos</button>${S.mg?`<button onclick="mgCancela()">Cancelar e manter como estava</button>`:`<button onclick="descartar()">Descartar este voo</button>`}</div><h2>Conferir</h2>${mgCard()}${S.al.map(a=>`<div class="w">⚠️ ${E(a)}</div>`).join('')}${dirCard()}<div class="cd">
+ $('#app').innerHTML=`<div class="row" style="margin-bottom:8px"><button onclick="rst()">← Meus voos</button>${S.mg?`<button onclick="mgCancela()">Cancelar e manter como estava</button>`:`<button onclick="descartar()">Descartar voo</button>`}</div><h2>Conferir</h2>${mgCard()}${S.al.map(a=>`<div class="w">⚠️ ${E(a)}</div>`).join('')}${dirCard()}<div class="cd">
  ${[['Atendimento','atend'],['Cia aérea','cia'],['Aeronave','prefix'],['Unidade (BAC, MV27...)','unit'],['Data (dd/mm/aaaa)','date'],['Saída (HH:MM)','etd']].map(f=>`<label class="sm">${f[0]}</label><input${f[1]==='etd'?' type="time"':''} value="${E(f[1]==='etd'?tv(m[f[1]]):m[f[1]])}" oninput="S.m.${f[1]}=this.value;save()">`).join('')}</div>
- <div class="cd"><b>Ida: ${S.ida.length} · Retorno: ${S.ret.length}</b><div class="sm">Corrija nomes e empresas se precisar.</div>${['ida','ret'].map(k=>`<h4>${k==='ida'?'Ida':'Retorno'}</h4>${S[k].map((p,i)=>`<div class="row"><input value="${E(p.n)}" oninput="S.${k}[${i}].n=this.value;save()"><input value="${E(p.e)}" oninput="S.${k}[${i}].e=this.value;save()"></div>`).join('')}`).join('')}</div>
+ <div class="cd rvp"><b>Ida: ${S.ida.length} · Retorno: ${S.ret.length}</b><div class="sm">Corrija nomes e empresas se precisar.</div>${['ida','ret'].map(k=>`<h4>${k==='ida'?'Ida':'Retorno'}</h4>${S[k].map((p,i)=>`<div class="row"><input value="${E(p.n)}" oninput="S.${k}[${i}].n=this.value;save()"><input value="${E(p.e)}" oninput="S.${k}[${i}].e=this.value;save()"></div>`).join('')}`).join('')}</div>
  <div class="row"><button onclick="home()">Voltar</button><button class="p" onclick="if(S.m.dir==='?'){toast('Escolha primeiro: Ida ou Retorno');return}S.ok=true;delete S.mg;delete S.mgN;delete S.jt;delete S.dup;save();app()">Confirmar</button></div>`;scrollTo(0,0)}
 const dirCard=()=>S.m.dir==='?'?`<div class="cd"><b>Esta lista é de qual sentido?</b><div class="row" style="margin-top:8px"><button class="p" onclick="dirSet(\'I\')">Ida</button><button class="p" onclick="dirSet(\'R\')">Retorno</button></div></div>`:'';
 function dirSet(d){if(S.m.dir!=='?')return;if(d==='R'){S.ret=S.ida;S.ida=[]}S.m.dir=d;S.man.troca=String(S.ida.length).padStart(2,'0')+'x'+String(S.ret.length).padStart(2,'0');S.al=S.al.filter(a=>!/^Não encontrei EMBARQUE/.test(a));if(S.mgN){const pre=S.mg;delete S.mg;delete S.mgN;mgJunta(pre)}save();rev()}
 /* ══ SEÇÃO 14 · CASCA DO APP (abas e navegação)
    app() desenha cabeçalho + abas · tab() troca de aba · rst() "Nova operação". ══ */
-function app(){const m=S.m;$('#app').innerHTML=`<div id="tabs">${S.free?'':`<button class="${S.tab==='ck'?'on':''}" onclick="tab('ck')">1 Check-in</button><button class="${S.tab==='st'?'on':''}" onclick="tab('st')">2 Status</button><button class="${S.tab==='cm'?'on':''}" onclick="tab('cm')">3 <span class="tl">Comunicações</span><span class="ts">Comun.</span></button>`}<button class="${S.tab==='md'||S.tab==='lo'?'on':''}" onclick="tab('${S.tab==='lo'?'lo':'md'}')">${S.free?'':'4 '}<span class="tl">${S.tr?'Retorno hotel':'Desembarque'}</span><span class="ts">${S.tr?'Ret. hotel':'Desemb.'}</span></button><button onclick="rst()">📋 Voos</button>${lockBtn()}</div><div id="fin" hidden></div><div class="sm">${S.free?`<b>Desembarque Modec livre · ${E(m.prefix)}</b>`:`<b>${E(m.unit)} · ${E(m.prefix)}</b> · ${E(m.date)} ${E(dow(m))} · ETD ${E(m.etd)}`}${S.fin?' · 🔒 finalizado':''}</div><div id="v"></div>`;({ck:ck,st:st,cm:cm,md:md,lo:lo}[S.tab]||ck)();scrollTo(0,0);lockFin()}
+function app(){const m=S.m;$('#app').innerHTML=`<div id="tabs">${S.free?'':`<button class="${S.tab==='ck'?'on':''}" onclick="tab('ck')">1 Check-in</button><button class="${S.tab==='st'?'on':''}" onclick="tab('st')">2 Status</button><button class="${S.tab==='cm'?'on':''}" onclick="tab('cm')">3 <span class="tl">Comunicações</span><span class="ts">Comun.</span></button>`}<button class="${S.tab==='md'||S.tab==='lo'?'on':''}" onclick="tab('${S.tab==='lo'?'lo':'md'}')">${S.free?'':'4 '}<span class="tl">${S.tr?'Retorno hotel':'Desembarque'}</span><span class="ts">${S.tr?'Ret. hotel':'Desemb.'}</span></button><button onclick="rst()">📋 Voos</button>${lockBtn()}</div><div id="fin" hidden></div><div class="sm vinf"><span>${S.free?`<b>Desembarque Modec livre · ${E(m.prefix)}</b>`:`${E(String(dow(m)||'').replace('-feira',''))}${m.date?', '+E(m.date):''}`}${S.fin?' · <b>voo finalizado</b>':''}</span>${S.free?'':`<button class="so-vdrops" onclick="abrirVDrops()">${IC('send')}<span>Formulário do Teams</span></button>`}</div><div id="v"></div>`;({ck:ck,st:st,cm:cm,md:md,lo:lo}[S.tab]||ck)();scrollTo(0,0);lockFin()}
 function tab(t){if(window.VOPSUso)VOPSUso.tela({ck:'checkin',st:'status',cm:'comm',md:'desemb',lo:'desemb'}[t]);S.tab=t;save();app()}
 function cm(){$('#v').innerHTML='<div id="cm22-root"></div>';try{COMM22.mount('cm22-root','op:'+ID)}catch(e){console.error(e)}}
 /* Descartar o voo aberto (ex.: clicou errado ao ler o manifesto): apaga e volta à lista; "Desfazer" por 10 s. */
@@ -1246,8 +1373,8 @@ function descartar(){const id=ID;ID='';S={};history.replaceState(null,'',locatio
 const OK_RX=/\b(cpy|cp|cr|wa|tab|rel|pv)\(|rst\(\)/;
 /* Cadeado na barra de abas: 🔓 finaliza com um toque (com Desfazer) · 🔒 reabre com um toque. */
 function lockBtn(){return S.fin
- ?`<button class="lk on" onclick="reabrir()" title="Voo finalizado · toque para reabrir" aria-label="Voo finalizado. Reabrir para edição">🔒</button>`
- :`<button class="lk" onclick="finalizar()" title="Finalizar voo" aria-label="Finalizar voo">🔓</button>`}
+ ?`<button class="lk on" onclick="reabrir()" title="Voo finalizado · toque para reabrir" aria-label="Voo finalizado. Reabrir para edição">${IC('lock')}</button>`
+ :`<button class="lk" onclick="finalizar()" title="Finalizar voo" aria-label="Finalizar voo">${IC('unlock')}</button>`}
 function finalizar(){S.fin=1;S.finAt=Date.now();save();app();undoBar('Voo finalizado',()=>{S.fin=0;S.reab=1;save();app()})}
 function reabrir(){S.fin=0;S.reab=1;save();app();toast('Voo reaberto para edição')}
 function noAutoFin(){if(S)S.reab=1}
@@ -1259,7 +1386,7 @@ function delPpRow(i){const r=S.pp.rows[i];if(!r)return;S.pp.rows.splice(i,1);sav
 function toggleFinById(id){if(id===ID)return S.fin?reabrir():finalizar();const oS=S,oID=ID;let now=false;try{S=JSON.parse(localStorage.getItem('loc6_'+id))||{};ID=id;if(!S.m)return;S.fin=S.fin?0:1;if(S.fin)S.finAt=Date.now();else S.reab=1;now=!!S.fin;save()}catch(e){}finally{S=oS;ID=oID}LSC=scrollY;LREST=1;lista();toast(now?'Voo finalizado':'Voo reaberto para edição')}
 function finById(id){toggleFinById(id)}
 function lockFin(){const a=document.querySelector('#app');if(!a||!a.classList)return;const on=!!(S&&S.fin&&S.m);a.classList.toggle('fin',on);if(!on)return;
- a.querySelectorAll('button,input,textarea,select').forEach(e=>{if(e.closest('#fin,.screen,.lk'))return;const oc=e.getAttribute('onclick')||'';if(e.tagName==='BUTTON'&&OK_RX.test(oc))return;e.disabled=true})}
+ a.querySelectorAll('button,input,textarea,select').forEach(e=>{if(e.closest('#fin,.screen,.lk,.vinf'))return;const oc=e.getAttribute('onclick')||'';if(e.tagName==='BUTTON'&&OK_RX.test(oc))return;e.disabled=true})}
 function rst(){ID='';S={};history.replaceState(null,'',location.pathname);lista()}
 /* ══ SEÇÃO 15 · MEMÓRIA DE EDIÇÕES, CARGOS E EDIÇÃO DE PASSAGEIRO
    COMP/CARGOS = sugestões de empresa/cargo · remember() grava o que você editou por passageiro e ensina empresas novas ·
@@ -1351,7 +1478,7 @@ const rdBox=()=>fold('Colar lista do rádio no Retorno',`<div class="sm">Cole a 
 /* Voo sem passageiros (assumido na programação ou aberto pelo planejamento): mostra o caminho para completar. */
 const mfCard=()=>S.fin?'':(S.ida.length||S.ret.length)?`<div class="row" style="margin-bottom:8px"><button onclick="mgAbrir()">Atualizar com manifesto</button></div>`:`<div class="cd"><b>Este voo ainda não tem passageiros</b><div class="sm" style="margin-top:6px">Cole o manifesto ou anexe o PDF. Se preferir, adicione um por um mais abaixo.</div><div class="row" style="margin-top:8px"><button class="p" onclick="mgAbrir()">Importar manifesto</button></div></div>`;
 function ck(){const n=S.ida.filter(p=>p.k).length,t=S.ida.length,v=S.ck2||'ida';
- const ida=`<div class="cd"><b>Check-in: <span>${n}/${t}</span></b> <span class="sm">${t-n} pendentes</span><div class="bar"><i style="width:${t?n/t*100:0}%"></i></div><button style="margin-top:8px" onclick="dupla(this,()=>{S.ida.forEach(p=>p.k=0);save();ck()})">Limpar</button></div><div class="cd">${S.ida.map((p,i)=>`<div class="px${p.ed?' ped':''}"${manSt(p)}><input type=checkbox ${p.k?'checked':''} onchange="S.ida[${i}].k=this.checked?1:0;save();ck()"><label>${pxLine('ida',i,p)}${telLn(p)}</label><button class="ib" aria-label="Editar" onclick="ed('ida',${i})">✏️<small>Editar</small></button><button class="ib" aria-label="Copiar" onclick="cp(${i})">⧉<small>Copiar</small></button>${xBtn('ida',i)}</div>`).join('')}</div>`;
+ const ida=`<div class="cd"><div class="hdl"><div><b>Check-in: <span>${n}/${t}</span></b> <span class="sm">${t-n} ${t-n===1?'pendente':'pendentes'}</span></div><button onclick="dupla(this,()=>{S.ida.forEach(p=>p.k=0);save();ck()})">Limpar</button></div><div class="bar"><i style="width:${t?n/t*100:0}%"></i></div></div><div class="cd">${S.ida.map((p,i)=>`<div class="px${p.ed?' ped':''}"${manSt(p)}><input type=checkbox ${p.k?'checked':''} onchange="S.ida[${i}].k=this.checked?1:0;save();ck()"><label>${pxLine('ida',i,p)}${telLn(p)}</label><button class="ib" aria-label="Editar" onclick="ed('ida',${i})">✏️<small>Editar</small></button><button class="ib" aria-label="Copiar" onclick="cp(${i})">⧉<small>Copiar</small></button>${xBtn('ida',i)}</div>`).join('')}</div>`;
  const ret=`<div class="cd"><b>Retorno (só visualização): ${S.ret.length} passageiros</b>${S.ret.map((p,i)=>`<div class="px${p.ed?' ped':''}"${manSt(p)}><label>${pxLine('ret',i,p)}${telLn(p)}</label><button class="ib" aria-label="Editar" onclick="ed('ret',${i})">✏️<small>Editar</small></button><button class="ib" aria-label="Copiar" onclick="cr(${i})">⧉<small>Copiar</small></button>${xBtn('ret',i)}</div>`).join('')}</div>`;
  $('#v').innerHTML=`${tipCk()}${mfCard()}${DIA.cardCheckin()}<datalist id="dl-c">${COMP.map(x=>`<option value="${E(x)}">`).join('')}</datalist><datalist id="dl-g">${CARGOS.map(x=>`<option value="${E(x)}">`).join('')}</datalist><div class="row" style="margin-bottom:8px"><button class="${v==='ida'?'on':''}" onclick="S.ck2='ida';ck()">Ida (${t})</button><button class="${v==='ret'?'on':''}" onclick="S.ck2='ret';ck()">Retorno (${S.ret.length})</button></div>`+(v==='ida'?ida+manForm('ida'):rdUI()+ret+manForm('ret')+rdBox())+`<button class="p" style="width:100%" onclick="tab('st')">Continuar para Status do Voo</button>`}
 function fixAC(){const m=S.m;if(m&&m.nmod&&!AC[m.prefix])AC[m.prefix]=[m.nmod,m.ncia||'']}
@@ -1382,14 +1509,14 @@ function opPlanilhaPreviewHTML(items){const api=window.VOPSPlanilhaOperacional;i
 function opPlanilhaWarningsHTML(items){items=items||opPlanilhaRows();const all=[];items.forEach((x,i)=>x.row.warnings.forEach(w=>all.push((items.length>1?'Registro '+(i+1)+': ':'')+w)));return all.length?`<div class="op-planilha-warnings" role="status"><b>Confira antes de copiar:</b><br>${all.map(E).join('<br>')}<br>Os campos ausentes permanecerão em branco; nenhum dado será inventado.</div>`:''}
 function opPlanilhaObsState(data){const text=String(data&&data.opPlanilhaObs||'');return {on:data&&typeof data.opPlanilhaObsOn==='boolean'?data.opPlanilhaObsOn:!!text.trim(),text:text};}
 function opPlanilhaObservationEditorsHTML(items){return `<div class="op-planilha-observations" id="op-planilha-observations"><b>Observação por atendimento</b>${items.map(x=>{const o=opPlanilhaObsState(x.data),m=x.data.m||{},label=[m.atend||x.id,m.prefix||''].filter(Boolean).join(' · ');return `<div class="op-planilha-observation-item"><div class="ocr"><span class="ocl">${E(label)}</span><div class="seg2"><button type="button" class="${o.on?'on':''}" aria-pressed="${o.on?'true':'false'}" onclick="opPlanilhaObservationToggle('${E(x.id)}',true)">Sim</button><button type="button" class="${o.on?'':'on'}" aria-pressed="${o.on?'false':'true'}" onclick="opPlanilhaObservationToggle('${E(x.id)}',false)">Não</button></div></div>${o.on?`<div class="ocx"><textarea rows="2" placeholder="Escreva a observação que deverá aparecer na planilha..." oninput="opPlanilhaObservationText('${E(x.id)}',this.value)" onblur="opPlanilhaRefreshPreview()">${E(o.text)}</textarea></div>`:''}</div>`}).join('')}</div>`;}
-function opPlanilhaCard(){const api=window.VOPSPlanilhaOperacional;if(!api)return '';const candidates=opPlanilhaCandidates(),selected=opPlanilhaSelectedIds(),items=opPlanilhaRows(),extra=selected.length,records=items.length;return `<section class="cd" id="op-planilha-card"><b>Planilha operacional</b><p class="sm op-planilha-intro">Confira e ajuste os dados antes de copiar. A tabela mantém a ordem oficial das 14 colunas; cada campo pode ser editado sem alterar o registro original do voo. Campos sem informação ficam visualmente em branco.</p><div class="op-planilha-meta"><span class="op-planilha-pill">14 colunas por registro</span><span class="op-planilha-pill">13 TABs por linha</span><span class="op-planilha-pill">${records} registro${records===1?'':'s'} na prévia</span></div>${candidates.length?`<details style="margin-top:10px"><summary class="sm" style="cursor:pointer;font-weight:700">Incluir outros atendimentos salvos (${candidates.length} disponíveis)</summary><p class="sm" style="margin:8px 0">Selecione os atendimentos que deseja copiar junto com o atual. Cada atendimento selecionado será uma nova linha.</p><div class="op-planilha-source-list">${candidates.map(x=>{const m=x.data.m||{},label=[m.atend||'Sem atendimento',m.date||'Sem data',m.unit==='BAC'?'Bacalhau':(m.unit||''),m.prefix||'Sem aeronave',m.etd||''].filter(Boolean).join(' · ');return `<label class="op-planilha-source"><input type="checkbox" value="${E(x.id)}" ${selected.includes(x.id)?'checked':''} onchange="opPlanilhaToggle('${E(x.id)}',this.checked)"><span>${E(label)}</span></label>`}).join('')}</div></details>`:'<p class="sm" style="margin-top:8px">Não há outros atendimentos operacionais salvos neste aparelho para adicionar.</p>'}<div class="sm" style="margin-top:12px"><b>Conferência dos dados</b><br>Edite diretamente os campos da tabela. A cópia será texto TABulado, nunca uma tabela Markdown.</div><div id="op-planilha-observation-editor">${opPlanilhaObservationEditorsHTML(items)}</div><div id="op-planilha-table-wrap" class="op-planilha-preview" tabindex="0" aria-label="Tabela editável com 14 colunas">${opPlanilhaPreviewHTML(items)}</div><div id="op-planilha-warnings">${opPlanilhaWarningsHTML(items)}</div><div class="op-planilha-actions"><button type="button" class="p" onclick="opPlanilhaCopy(false)">Copiar linha deste atendimento</button>${extra?`<button type="button" onclick="opPlanilhaCopy(true)">Copiar ${records} registros em sequência</button>`:''}</div><p class="op-planilha-copy-note">Ao colar no Excel ou Google Sheets, cada TAB ocupa uma coluna. A coluna OBSERVAÇÃO continua presente mesmo quando estiver desativada ou sem texto.</p><div id="op-planilha-feedback" class="sm" role="status" aria-live="polite"></div></section>`;}
+function opPlanilhaCard(){const api=window.VOPSPlanilhaOperacional;if(!api)return '';const candidates=opPlanilhaCandidates(),selected=opPlanilhaSelectedIds(),items=opPlanilhaRows(),extra=selected.length,records=items.length;return `<section class="cd" id="op-planilha-card"><b>Planilha operacional</b><p class="sm op-planilha-intro">Confira e ajuste antes de copiar. O que você mudar aqui vale só para a planilha, não muda o voo.</p><div class="op-planilha-meta"><span class="op-planilha-pill">${records} voo${records===1?'':'s'} nesta cópia</span></div>${candidates.length?`<details style="margin-top:10px"><summary class="sm" style="cursor:pointer;font-weight:700">Incluir outros atendimentos salvos (${candidates.length} disponíveis)</summary><p class="sm" style="margin:8px 0">Selecione os atendimentos que deseja copiar junto com o atual. Cada atendimento selecionado será uma nova linha.</p><div class="op-planilha-source-list">${candidates.map(x=>{const m=x.data.m||{},label=[m.atend||'Sem atendimento',m.date||'Sem data',m.unit==='BAC'?'Bacalhau':(m.unit||''),m.prefix||'Sem aeronave',m.etd||''].filter(Boolean).join(' · ');return `<label class="op-planilha-source"><input type="checkbox" value="${E(x.id)}" ${selected.includes(x.id)?'checked':''} onchange="opPlanilhaToggle('${E(x.id)}',this.checked)"><span>${E(label)}</span></label>`}).join('')}</div></details>`:'<p class="sm" style="margin-top:8px">Não há outros atendimentos operacionais salvos neste aparelho para adicionar.</p>'}<div class="sm" style="margin-top:12px"><b>Conferência dos dados</b><br>Toque em um campo para corrigir.</div><div id="op-planilha-observation-editor">${opPlanilhaObservationEditorsHTML(items)}</div><div id="op-planilha-table-wrap" class="op-planilha-preview" tabindex="0" aria-label="Tabela editável com 14 colunas">${opPlanilhaPreviewHTML(items)}</div><div id="op-planilha-warnings">${opPlanilhaWarningsHTML(items)}</div><div class="op-planilha-actions"><button type="button" class="p" onclick="opPlanilhaCopy(false)">Copiar linha deste atendimento</button>${extra?`<button type="button" onclick="opPlanilhaCopy(true)">Copiar ${records} registros em sequência</button>`:''}</div><p class="op-planilha-copy-note">Cole no Excel ou no Google Planilhas: cada informação cai na coluna certa.</p><div id="op-planilha-feedback" class="sm" role="status" aria-live="polite"></div></section>`;}
 function opPlanilhaPersistRecord(id,mutator){id=String(id);let data;if(id===String(ID)){data=S}else{try{data=JSON.parse(localStorage.getItem('loc6_'+id)||'null')}catch(e){data=null}}if(!data||!data.m)return false;mutator(data);if(id===String(ID)){S=data;save()}else{try{localStorage.setItem('loc6_'+id,JSON.stringify(data))}catch(e){toast('Não foi possível salvar a edição neste aparelho.');return false}}return true;}
 function opPlanilhaEditCell(id,index,value){const api=window.VOPSPlanilhaOperacional;index=Number(index);if(!api||!Number.isInteger(index)||index<0||index>12)return;let v=String(value==null?'':value).trim();if(index===1&&v){const n=api.dateBR(v);if(!n){toast('Data inválida. Use DD/MM/AAAA.');opPlanilhaRefreshPreview();return}v=n}else if(index===6&&v){const n=api.trocaNNxNN(v);if(!n){toast('Troca inválida. Use NNxNN, por exemplo 09x11.');opPlanilhaRefreshPreview();return}v=n}else if((index===7||index===8||index===9)&&v){const n=api.time24(v);if(!n){toast('Horário inválido. Use HH:MM.');opPlanilhaRefreshPreview();return}v=n}else if(index===10||index===11){const n=v.toLocaleLowerCase('pt-BR');if(v&&n!=='sim'&&n!=='não'&&n!=='nao'){toast('Selecione Sim, Não ou Sem confirmação.');opPlanilhaRefreshPreview();return}v=!v?'':(n==='sim'?'Sim':'Não')}const ok=opPlanilhaPersistRecord(id,d=>{if(!d.opPlanilhaOverrides||typeof d.opPlanilhaOverrides!=='object')d.opPlanilhaOverrides={};d.opPlanilhaOverrides[String(index)]=v});if(ok)opPlanilhaRefreshPreview();}
 function opPlanilhaObservationToggle(id,on){const ok=opPlanilhaPersistRecord(id,d=>{d.opPlanilhaObsOn=!!on;if(typeof d.opPlanilhaObs!=='string')d.opPlanilhaObs=''});if(ok)opPlanilhaRefreshPreview();}
 function opPlanilhaObservationText(id,value){opPlanilhaPersistRecord(id,d=>{d.opPlanilhaObs=String(value==null?'':value)});}
-function opPlanilhaRefreshPreview(){const items=opPlanilhaRows(),table=document.getElementById('op-planilha-table-wrap'),warn=document.getElementById('op-planilha-warnings'),obs=document.getElementById('op-planilha-observation-editor'),meta=document.querySelector('#op-planilha-card .op-planilha-meta');if(table)table.innerHTML=opPlanilhaPreviewHTML(items);if(warn)warn.innerHTML=opPlanilhaWarningsHTML(items);if(obs)obs.innerHTML=opPlanilhaObservationEditorsHTML(items);if(meta)meta.innerHTML=`<span class="op-planilha-pill">14 colunas por registro</span><span class="op-planilha-pill">13 TABs por linha</span><span class="op-planilha-pill">${items.length} registro${items.length===1?'':'s'} na prévia</span>`;const act=document.querySelector('#op-planilha-card .op-planilha-actions');if(act){const count=items.length;act.innerHTML=`<button type="button" class="p" onclick="opPlanilhaCopy(false)">Copiar linha deste atendimento</button>${count>1?`<button type="button" onclick="opPlanilhaCopy(true)">Copiar ${count} registros em sequência</button>`:''}`}}
+function opPlanilhaRefreshPreview(){const items=opPlanilhaRows(),table=document.getElementById('op-planilha-table-wrap'),warn=document.getElementById('op-planilha-warnings'),obs=document.getElementById('op-planilha-observation-editor'),meta=document.querySelector('#op-planilha-card .op-planilha-meta');if(table)table.innerHTML=opPlanilhaPreviewHTML(items);if(warn)warn.innerHTML=opPlanilhaWarningsHTML(items);if(obs)obs.innerHTML=opPlanilhaObservationEditorsHTML(items);if(meta)meta.innerHTML=`<span class="op-planilha-pill">${items.length} voo${items.length===1?'':'s'} nesta cópia</span>`;const act=document.querySelector('#op-planilha-card .op-planilha-actions');if(act){const count=items.length;act.innerHTML=`<button type="button" class="p" onclick="opPlanilhaCopy(false)">Copiar linha deste atendimento</button>${count>1?`<button type="button" onclick="opPlanilhaCopy(true)">Copiar ${count} registros em sequência</button>`:''}`}}
 function opPlanilhaToggle(id,checked){S.opPlanilhaBatchIds=opPlanilhaSelectedIds();id=String(id);if(checked&&!S.opPlanilhaBatchIds.includes(id))S.opPlanilhaBatchIds.push(id);if(!checked)S.opPlanilhaBatchIds=S.opPlanilhaBatchIds.filter(x=>x!==id);save();opPlanilhaRefreshPreview()}
-function opPlanilhaCopy(includeSelected){const api=window.VOPSPlanilhaOperacional;if(!api){toast('Módulo de exportação indisponível.');return}const items=opPlanilhaRows(),chosen=includeSelected?items:items.slice(0,1),rows=chosen.map(x=>x.row),payload=api.toTSV(rows),check=api.validateTSV(payload,rows.length);if(!check.ok){toast('A validação das 14 colunas falhou. Nada foi copiado.');return}const feedback=document.getElementById('op-planilha-feedback');if(feedback)feedback.textContent=`Conteúdo validado: ${check.rowCount} linha(s), 14 campos por linha e 13 TABs por registro.`;cpy(payload);if(chosen.some(x=>x.row.warnings.length))setTimeout(()=>toast('Dados copiados. Confira os avisos antes de utilizar a planilha.'),250);}
+function opPlanilhaCopy(includeSelected){const api=window.VOPSPlanilhaOperacional;if(!api){toast('Módulo de exportação indisponível.');return}const items=opPlanilhaRows(),chosen=includeSelected?items:items.slice(0,1),rows=chosen.map(x=>x.row),payload=api.toTSV(rows),check=api.validateTSV(payload,rows.length);if(!check.ok){toast('A validação das 14 colunas falhou. Nada foi copiado.');return}const feedback=document.getElementById('op-planilha-feedback');if(feedback)feedback.textContent=`Copiado: ${check.rowCount===1?'1 linha pronta':check.rowCount+' linhas prontas'} para colar na planilha.`;cpy(payload);if(chosen.some(x=>x.row.warnings.length))setTimeout(()=>toast('Dados copiados. Confira os avisos antes de utilizar a planilha.'),250);}
 function opPlanilhaTodayKey(){return isoOf(new Date())}
 function opPlanilhaTodayRecords(){const today=opPlanilhaTodayKey(),entries=ixFull(),seen=new Set(),out=[];entries.forEach(x=>{if(!x||!x.id||seen.has(String(x.id))||x.f)return;const id=String(x.id),data=opPlanilhaRecord(id);if(!data)return;const day=dkey(data,id)||x.d;if(day===today){seen.add(id);out.push({id,data,index:x,_order:out.length})}});if(ID&&S&&S.m&&!S.free&&!S.fl&&!S.ex&&!seen.has(String(ID))&&dkey(S,ID)===today)out.push({id:String(ID),data:S,index:{id:String(ID),d:today},_order:out.length});return out.sort((a,b)=>{const at=window.VOPSPlanilhaOperacional.time24(a.data.m.etd),bt=window.VOPSPlanilhaOperacional.time24(b.data.m.etd);if(at&&bt)return at.localeCompare(bt)||a._order-b._order;if(at)return -1;if(bt)return 1;return a._order-b._order})}
 function opPlanilhaCopyToday(){const api=window.VOPSPlanilhaOperacional;if(!api){toast('Módulo de exportação indisponível.');return}const items=opPlanilhaTodayRecords();if(!items.length){toast('Não há voos operacionais de hoje registrados neste aparelho.');return}const rows=items.map(x=>api.buildRecord(x.data,opPlanilhaOptions(x.data))),payload=api.toTSV(rows),check=api.validateTSV(payload,rows.length);if(!check.ok){toast('A validação das 14 colunas falhou. Nada foi copiado.');return}cpy(payload);const warnings=rows.reduce((n,x)=>n+x.warnings.length,0);if(warnings)setTimeout(()=>toast(`${items.length} voos copiados. ${warnings} aviso(s) de conferência; nenhum campo foi inventado.`),250);}
@@ -1406,7 +1533,7 @@ return `<div class="cd oc"><b>Ocorrências do voo</b>`
  $('#v').innerHTML=`${tipSt()}${DIA.cardStatus()}<div class="cd"><b>Início do check-in</b><div class="row" style="margin-top:6px"><input id="ci" type="time" value="${E(tv(M.ci))}" placeholder="HH:MM" oninput="S.man.ci=this.value;save();pv();ckm()"><button onclick="ag()">Agora</button></div><label class="sm">Troca (00x00)</label><input value="${E(M.troca)}" oninput="S.man.troca=this.value;save();pv()"></div>
  <div class="cd"><b>Mensagens de check-in (Teams)</b><div id="ckm">${ckmUI()}</div></div>
  ${ocorr()}
- <div class="cd sm">Cia: <b>${E(m.cia||'—')}</b> (${E(m.ciaSrc||'')}) · Modelo: <b>${E(mo?mo[0]:'S92-A / AW189 / AW139 / H175')}</b> · Local: <b>${E(local(m)||'—')}</b>${prev(m)?'':'<div class="w">Sem previsão: unidade ou saída ausente</div>'}</div>
+ <div class="cd sm">Cia: <b>${E(m.cia||'—')}</b> ${m.ciaSrc?`(${E(m.ciaSrc)}) `:''}· Modelo: <b>${E(mo?mo[0]:'S92-A / AW189 / AW139 / H175')}</b> · Local: <b>${E(local(m)||'—')}</b>${prev(m)?'':'<div class="w">Sem previsão: unidade ou saída ausente</div>'}</div>
  ${m.prefix&&(!AC[m.prefix]||m.nmod)?`<div class="cd sm"><div class="w">${E(m.prefix)} não está no cadastro de aeronaves. Informe o modelo e a companhia:</div><div class="row"><input class="big" placeholder="Modelo (ex.: AW139)" value="${E(m.nmod||'')}" onchange="nAC('nmod',this.value)"><input class="big" placeholder="Companhia" value="${E(m.ncia||'')}" onchange="nAC('ncia',this.value)"></div>${m.nmod?`<button style="margin-top:6px" onclick="cpy(S.m.prefix+' | '+S.m.nmod+' | '+(S.m.ncia||''))">Copiar linha para o cadastro</button>`:''}</div>`:''}
  <div id="pwb">${warnPre()}</div><div id="out"></div><button class="p" style="width:100%" onclick="pv(1)">Gerar Status do Voo</button><button style="width:100%;margin-top:8px" onclick="tr1()">Gerar relatório do voo transferido</button><div id="trout">${S.tr?trUI():''}</div>${opPlanilhaCard()}`;if(S.gen)pv(1)}
 /* ══ SEÇÃO 17 · LISTA MODEC (manifesto ou rádio)
@@ -1540,7 +1667,7 @@ const oo=(a,v,ph)=>`<option value="">${ph}</option>`+a.map(x=>`<option ${x===v?'
 function sp(ci,pi,k,v){const p=S.cars[ci].p[pi];if(v==='__o')p[k+'o']=1;else{p[k+'o']=0;p[k]=v}save();md()}
 function cards(){const loc=S.lb||lc(S.m),PN=window.PN||[];return S.cars.map((c,ci)=>{const P=c.p.filter(p=>p.n),ok=P.length&&P.every(p=>p.s),ch=P.filter(p=>p.s===1).map(p=>p.n),di=P.filter(p=>p.s===2).map(p=>p.n),ls=a=>a.length>1?a.slice(0,-1).join(', ')+' e '+a.slice(-1):a[0]||'',num=c.n?'Carro '+c.n:'Carro sem número';
  window['M'+ci]=!ok?'':!ch.length?`🚘 ${num}: Todos os passageiros vinculados à viatura dispensaram o atendimento. Não há pax aguardando para embarque.`:`🚘 ${num}: Pax já aguardando. Pode entrar no ${loc}, por favor.`+(di.length?` ${ls(ch)} ${ch.length>1?'estão aguardando.':'está aguardando.'} ${ls(di)} ${di.length>1?'dispensaram o carro.':'dispensou o carro.'}`:'');
- return `<div class="cd"><div class="row"><b style="flex:none">🚘 Carro</b><input class="big" inputmode="numeric" placeholder="nº" value="${E(c.n)}" onchange="S.cars[${ci}].n=this.value.trim();save();md()"><span class="sm" style="flex:none">${ok?'concluído':P.some(p=>p.s)?'parcial':'aguardando'}</span><button style="flex:none" onclick="dupla(this,()=>delCar(${ci}))">✕</button></div>${c.p.map((p,pi)=>{const po=p.no||(p.n&&!PN.includes(p.n)),dof=p.do||(p.d&&!DESTS.includes(p.d));return `<div class="px" style="display:block"><div class="row" style="gap:6px"><span class="lb" style="flex:none;margin:0;width:72px;font-size:13px;line-height:1.15">Passageiro</span><input class="big" style="flex:1 1 0;min-width:0;margin:0;padding:12px 8px;font-size:16px" id="cn${ci}_${pi}" list="dl-p" autocomplete="off" placeholder="Digite ou escolha o passageiro" value="${E(p.n)}" onchange="S.cars[${ci}].p[${pi}].n=T(this.value.trim());save();md()"><button type="button" class="ib mic" title="Ditar" aria-label="Ditar" data-micc="cn${ci}_${pi}" onclick="dict('#cn${ci}_${pi}',this)">🎤<small>Ditar</small></button><button class="rm" title="Remover" aria-label="Remover passageiro" style="flex:none" onclick="dupla(this,()=>delPaxCar(${ci},${pi}))">✕</button></div><div class="row" style="margin-top:8px;gap:6px"><span class="lb" style="flex:none;margin:0;width:72px;font-size:13px;line-height:1.15">Destino</span><input class="big" style="flex:1 1 0;min-width:0;margin:0;padding:12px 8px;font-size:16px" id="cd${ci}_${pi}" list="dl-d" autocomplete="off" placeholder="Digite ou escolha o destino" value="${E(p.d)}" onchange="S.cars[${ci}].p[${pi}].d=fdest(this.value)||fd(this.value);learnDest(S.cars[${ci}].p[${pi}].d);save();md()"><button type="button" class="ib mic" title="Ditar" aria-label="Ditar" data-micc="cd${ci}_${pi}" onclick="dict('#cd${ci}_${pi}',this)">🎤<small>Ditar</small></button></div><div class="row" style="margin-top:8px"><button class="${p.s===1?'g':''}" onclick="s2(${ci},${pi},1)">Chegou</button><button class="${p.s===2?'r':''}" onclick="s2(${ci},${pi},2)">Dispensou</button></div></div>`}).join('')}${c.p.length<4?`<button style="width:100%;margin-top:6px" onclick="S.cars[${ci}].p.push({n:'',d:'',s:0});save();md()">+ Passageiro (${c.p.length}/4)</button>`:'<div class="sm">Máximo de 4 passageiros no carro</div>'}<button class="${ok?'p':''}" ${ok?'':'disabled'} style="width:100%;margin-top:6px" onclick="cpy(window.M${ci})">${ok?'Copiar mensagem para o motorista':'Aguardando confirmação dos pax'}</button></div>`}).join('')}
+ return `<div class="cd"><div class="row"><b style="flex:none">🚘 Carro</b><input class="big" inputmode="numeric" placeholder="nº" value="${E(c.n)}" onchange="S.cars[${ci}].n=this.value.trim();save();md()"><span class="sm" style="flex:none">${ok?'concluído':P.some(p=>p.s)?'parcial':'aguardando'}</span><button class="rm" title="Remover carro" aria-label="Remover carro" style="flex:none" onclick="dupla(this,()=>delCar(${ci}))">✕</button></div>${c.p.map((p,pi)=>{const po=p.no||(p.n&&!PN.includes(p.n)),dof=p.do||(p.d&&!DESTS.includes(p.d));return `<div class="px" style="display:block"><div class="row" style="gap:6px"><span class="lb" style="flex:none;margin:0;width:76px;font-size:14px;line-height:1.15">Passageiro</span><input class="big" style="flex:1 1 0;min-width:0;margin:0;padding:12px 8px;font-size:16px" id="cn${ci}_${pi}" list="dl-p" autocomplete="off" placeholder="Digite ou escolha o passageiro" value="${E(p.n)}" onchange="S.cars[${ci}].p[${pi}].n=T(this.value.trim());save();md()"><button type="button" class="ib mic" title="Ditar" aria-label="Ditar" data-micc="cn${ci}_${pi}" onclick="dict('#cn${ci}_${pi}',this)">🎤<small>Ditar</small></button><button class="rm" title="Remover" aria-label="Remover passageiro" style="flex:none" onclick="dupla(this,()=>delPaxCar(${ci},${pi}))">✕</button></div><div class="row" style="margin-top:8px;gap:6px"><span class="lb" style="flex:none;margin:0;width:76px;font-size:14px;line-height:1.15">Destino</span><input class="big" style="flex:1 1 0;min-width:0;margin:0;padding:12px 8px;font-size:16px" id="cd${ci}_${pi}" list="dl-d" autocomplete="off" placeholder="Digite ou escolha o destino" value="${E(p.d)}" onchange="S.cars[${ci}].p[${pi}].d=fdest(this.value)||fd(this.value);learnDest(S.cars[${ci}].p[${pi}].d);save();md()"><button type="button" class="ib mic" title="Ditar" aria-label="Ditar" data-micc="cd${ci}_${pi}" onclick="dict('#cd${ci}_${pi}',this)">🎤<small>Ditar</small></button></div><div class="row" style="margin-top:8px"><button class="${p.s===1?'g':''}" onclick="s2(${ci},${pi},1)">Chegou</button><button class="${p.s===2?'r':''}" onclick="s2(${ci},${pi},2)">Dispensou</button></div></div>`}).join('')}${c.p.length<4?`<button style="width:100%;margin-top:6px" onclick="S.cars[${ci}].p.push({n:'',d:'',s:0});save();md()">+ Passageiro (${c.p.length}/4)</button>`:'<div class="sm">Máximo de 4 passageiros no carro</div>'}<button class="${ok?'p':''}" ${ok?'':'disabled'} style="width:100%;margin-top:6px" onclick="cpy(window.M${ci})">${ok?'Copiar mensagem para o motorista':'Aguardando confirmação dos pax'}</button></div>`}).join('')}
 /* ══ ETAPA 3 · DESEMBARQUE MODEC (ou RETORNO HOTEL se transferido)
    cards() cartões por carro, Chegou/Dispensou, mensagem ao motorista · rp() monta o relatório oficial · md() desenha a aba. ══ */
 function rpManualTextPanel(){
@@ -1615,7 +1742,7 @@ function rpImageBox(){
  const signature=data?JSON.stringify(data):'',cache=window.VOPSDesembarquePreview;
  const ready=!!(built.ok&&cache&&cache.signature===signature&&cache.url);
  const issue=errors.length?`<div class="w" role="status">${errors.map(E).join('<br>')}</div>`:'';
- return `<div class="cd" id="vops-disemb-image-card"><b>Modelo mestre de desembarque</b><p class="sm" style="margin-top:6px">Modelo SVG fixo · formato quadrado · Design B. Tipografia, posições e cartões são controlados pelo modelo; os dados preenchem os espaços previstos sem redesenhar a página.</p>${issue}${vopsVisualEditorHTML(S.vopsVisualEdit&&S.vopsVisualEdit.data?S.vopsVisualEdit.data:(data||{}))}<div id="vops-disemb-stale" class="sm" style="margin-top:10px">${ready?'Prévia atualizada.':'Confira os dados e gere a prévia do modelo.'}</div>${ready?`<img id="vops-disemb-image-preview" class="vops-disemb-image-preview" src="${cache.url}" alt="Prévia do modelo mestre de desembarque MODEC">`:''}<div class="vops-disemb-image-actions">${built.ok?`<button class="p" onclick="gerarImagemDesembarque()">${ready?'Gerar novamente':'Gerar prévia do modelo'}</button>`:''}<span id="vops-disemb-download-actions" class="vops-disemb-image-actions" ${ready?'':'hidden'}>${ready?'<button onclick="baixarImagemDesembarque()">⬇ Salvar imagem (PNG)</button><button class="p" onclick="copiarImagemDesembarqueTeams()">▣ Copiar imagem para o Teams</button><button class="p" onclick="enviarImagemDesembarqueVDrops()">↗ Enviar imagem ao V-Drops</button><button class="p" onclick="colarImagemDesembarqueVDrops()">▣ Colar imagem da área de transferência</button>':''}</span></div><div class="vops-disemb-image-note">Use “Copiar imagem para o Teams” para publicar no tópico do voo. “Enviar imagem ao V-Drops” transfere diretamente para o anexo do formulário do Teams; “Colar imagem da área de transferência” é a alternativa sem salvar na galeria. Salvar PNG permanece como alternativa manual. Para conteúdo maior, o modelo aumenta de tamanho sem reduzir a tipografia.</div></div>`;
+ return `<div class="cd" id="vops-disemb-image-card"><b>Imagem do desembarque</b><p class="sm" style="margin-top:6px">Confira os dados, gere a imagem e mande no Teams.</p>${issue}${vopsVisualEditorHTML(S.vopsVisualEdit&&S.vopsVisualEdit.data?S.vopsVisualEdit.data:(data||{}))}<div id="vops-disemb-stale" class="sm" style="margin-top:10px">${ready?'Prévia atualizada.':'Confira os dados e gere a prévia do modelo.'}</div>${ready?`<img id="vops-disemb-image-preview" class="vops-disemb-image-preview" src="${cache.url}" alt="Prévia do modelo mestre de desembarque MODEC">`:''}<div class="vops-disemb-image-actions">${built.ok?`<button class="p" onclick="gerarImagemDesembarque()">${ready?'Gerar novamente':'Gerar prévia do modelo'}</button>`:''}<span id="vops-disemb-download-actions" class="vops-disemb-image-actions" ${ready?'':'hidden'}>${ready?'<button onclick="baixarImagemDesembarque()">⬇ Salvar imagem (PNG)</button><button class="p" onclick="copiarImagemDesembarqueTeams()">▣ Copiar imagem para o Teams</button><button class="p" onclick="enviarImagemDesembarqueVDrops()">↗ Enviar imagem ao V-Drops</button><button class="p" onclick="colarImagemDesembarqueVDrops()">▣ Colar imagem da área de transferência</button>':''}</span></div><div class="vops-disemb-image-note">“Copiar imagem para o Teams” serve para colar no tópico do voo. “Enviar imagem ao V-Drops” deixa a imagem pronta para anexar no formulário do Teams.</div></div>`;
 }
 async function gerarImagemDesembarque(){
  const API=window.VOPSDesembarqueImagem,built=dadosImagemDesembarque();
@@ -1647,7 +1774,7 @@ async function carregarApiVDrops(){
  if(window.__vopsVDropsLoading)return window.__vopsVDropsLoading;
  window.__vopsVDropsLoading=new Promise((resolve,reject)=>{
   const base=new URL('./',location.href);
-  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.51.0');src.searchParams.set('retry',String(Date.now()));
+  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.52.0');src.searchParams.set('retry',String(Date.now()));
   const script=document.createElement('script');script.src=src.href;script.async=true;
   window.VOPSDiagnostics?.log('INFO','V-DROPS','Tentando carregar o módulo de integração.',{file:src.pathname});
   script.onload=()=>{if(window.VDrops&&typeof window.VDrops.sendImage==='function'){window.VOPSDiagnostics?.log('SUCCESS','V-DROPS','Módulo carregado sob demanda.',{version:window.VDrops.version||'unknown'});resolve(window.VDrops)}else{const error='O arquivo v-drops.js foi carregado, mas não registrou a API. Verifique se o arquivo corresponde à versão do index.html.';window.VOPSDiagnostics?.log('ERROR','V-DROPS',error,{file:src.pathname});reject(new Error(error))}};
@@ -1687,7 +1814,7 @@ function md(){const C=S.cars=S.cars||[],a=C.flatMap(c=>c.p).filter(p=>p.n),ch=a.
  S.modec=modT();const pn=window.PN=[...new Set([...S.modec,...S.ret.map(p=>p.n),...S.ida.map(p=>p.n)])];
  $('#v').innerHTML=`${segDes()}${tipMd()}<datalist id="dl-p">${pn.map(n=>`<option value="${E(n)}">`).join('')}</datalist><datalist id="dl-d">${DESTS.map(n=>`<option value="${E(n)}">`).join('')}</datalist>`+fcard()+dcCard()+(S.tr?'':pc())+(S.free||S.tr||!prevRet()?'':fold('Previsão de retorno (para se guiar)',`<pre id="prevret-pre">${E(prevRet())}</pre><div class="sm">Para mudar o horário, ajuste o pouso acima ou a decolagem real.</div>`,1))
  +radioCard()
-+`<div class="cd"><label class="sm">Local de busca no Aerojac</label><select style="width:100%;padding:10px;border-radius:10px;background:var(--cd);color:var(--tx);border:1px solid var(--bd)" onchange="S.lb=this.value;save();md()">${['saguão principal Petrobras','hangar da Omni','hangar da Líder','hangar da CHC','hangar da Bristow'].map(o=>`<option ${(S.lb||lc(S.m))===o?'selected':''}>${o}</option>`).join('')}</select></div>`
++`<div class="cd"><label class="sm">Local de busca no Aerojac</label><select style="width:100%;padding:10px;border-radius:10px;background:var(--cd);color:var(--tx)" onchange="S.lb=this.value;save();md()">${['saguão principal Petrobras','hangar da Omni','hangar da Líder','hangar da CHC','hangar da Bristow'].map(o=>`<option ${(S.lb||lc(S.m))===o?'selected':''}>${o}</option>`).join('')}</select></div>`
  
  +`<div class="cd"><b>1. Cole aqui as OS do desembarque</b><div class="sm">Cole o texto das OS e toque em <b>Ler OS</b>. O V-OPS tentará separar os passageiros por carro e destino. Depois confira os cartões e corrija o que faltar. Se você já organizou o relatório em outra IA, use a opção de colar o desembarque completo logo abaixo.</div><textarea id="os" aria-label="Cole aqui as ordens de serviço do desembarque" placeholder="Cole aqui o texto das OS..." style="min-height:110px"></textarea><div class="row" style="margin-top:6px"><button onclick="dict('#os',this)">🎤 Ditar</button><button class="p" onclick="rOS()">Ler OS</button></div><div class="sm">Ditado: precisa de internet. Ex.: "carro 144 leva o Alex e o André para Niterói e depois a Juliana para Rio das Ostras".</div></div>`
  +ppUI()+((S.W||[]).length?`<div class="cd">${S.W.map(w=>`<div class="w">⚠️ ${E(w)}</div>`).join('')}</div>`:'')
@@ -1761,7 +1888,7 @@ if(SYNC_URL){setTimeout(syncNow,1200);setInterval(()=>{if(document.visibilitySta
 /* ══ COMPARTILHAR: abre a folha de compartilhamento do aparelho com o texto pronto ══ */
 async function wa(t){t=String(t||'');try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}cpy(t);toast('Compartilhar indisponível aqui. Texto copiado.')}
 /* ══ APP INSTALÁVEL / OFFLINE (PWA): só funciona quando a página está num endereço https (GitHub Pages). ══ */
-try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js?v=4.51.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js?v=4.52.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
 /* ══ SEÇÃO 22 · V-OPS 1.1 · CAMADA VISUAL (menu, cabeçalho, ícones e telas de apoio)
    SÓ apresentação e navegação. Chama funções que já existiam (lista, rst, tab, novo, freeMd, freeLo, rev, theme,
    syncCard, learnedCard). NÃO toca em leitura de manifesto, check-in, status, desembarque, regras, cálculos,
@@ -1769,14 +1896,14 @@ try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigato
    IC() desenha um ícone do conjunto (sprite no topo do <body>) · nav() troca de área ·
    decorate() põe ícone nos botões que o JS antigo cria (sem mudar o texto das mensagens). ══ */
 const IC=(n,c)=>`<svg class="i${c?' '+c:''}" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg>`;
-const NAV=[['dash','Dashboard','pulse'],['inicio','Início','home'],['voos','Meus Voos','heli'],['novo','Novo Voo','plus'],['prox','Próximos','clock'],['checkin','Check-in','user'],['status','Status do Voo','pulse'],['desemb','Desembarque','down'],['vdrops','V-Drops','share'],['comm','Comunicações','chat'],['manual','Manual','file'],['unid','Unidades','search'],['cfg','Configurações','sliders']];
+const NAV=[['dash','Dashboard','grid'],['inicio','Início','home'],['voos','Meus voos','heli'],['novo','Novo voo','plus'],['prox','Próximos voos','clock'],['checkin','Check-in','user'],['status','Status do voo','pulse'],['desemb','Desembarque','down'],['vdrops','V-Drops','send'],['comm','Comunicações','chat'],['manual','Manual','file'],['unid','Unidades','ship'],['cfg','Configurações','sliders']];
 const VIVO=()=>!!(ID&&S&&S.m&&S.ok);
 function clr(){ID='';S={};history.replaceState(null,'',location.pathname)}
 function scr(v,h,n){$('#app').innerHTML=`<div class="screen" data-view="${v}"${n?` data-n="${n}"`:''}>${h}</div>`;scrollTo(0,0)}
 const tile=(ic,t,d,oc,off)=>`<button class="tile"${off?' disabled':''} onclick="${oc}"><span class="ic">${IC(ic)}</span><span class="tx"><b>${t}</b><small>${d}</small></span>${IC('chev','go')}</button>`;
 function abrirVDrops(){
  if(!window.VDrops||typeof window.VDrops.open!=='function'){
-  const msg='O módulo V-Drops não carregou. Abra o Diagnóstico (🐞) para ver qual arquivo está faltando.';
+  const msg='O módulo V-Drops não carregou. Abra o Diagnóstico (botão do inseto, no topo) para ver qual arquivo está faltando.';
   if(window.VOPSDiagnostics)window.VOPSDiagnostics.log('ERROR','V-Drops',msg,{file:'v-drops.js',expectedPath:new URL('./v-drops.js',location.href).pathname});
   toast(msg);return;
  }
@@ -1789,16 +1916,18 @@ function abrirVDrops(){
  window.VDrops.open();
 }
 function inicio(){const n=IX().length;
- scr('inicio',`<section class="hero"><img class="logo-l" src="icon-192-v2.png" alt="" width="96" height="96"><div><h1>V-OPS</h1><p>Flight &amp; Ground Operations</p><p class="hero-ver">Versão ${window.VOPS_VERSAO||''}. Desenvolvido por <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></p></div></section><h2 class="q">O que você quer fazer?</h2><div class="acts">`
- +tile('pulse','Dashboard operacional','Meus Voos, programação e comunicação rápida','VOPSDashboard.open()')+tile('plus','Novo voo','Colar o manifesto e começar','clr();novo()')
- +tile('heli','Voos salvos',n?n+(n===1?' voo salvo':' voos salvos')+' neste aparelho':'Nenhum voo salvo ainda','rst()')
- +tile('clock','Próximos voos','Planejar os voos programados','prox()')
- 
- +(window.VOPSEmpresas&&!VOPSEmpresas.usaVDrops()?'':tile('file','V-Drops · Formulário do Teams','Preparar dados do voo e relatório para anexar','abrirVDrops()'))
- +tile('down','Desembarque Modec','Sem manifesto (uso livre)','clr();freeMd()')
- +tile('car','Desembarque Locatrans','Sem manifesto (uso livre)','clr();freeLo()')
- +tile('file','Manual de Atendimento','Procedimentos passo a passo','manualAtend()')
- +tile('sliders','Configurações','Perfil, aparência e preferências','cfg()')+`</div>`)}
+ const bloco=(t,h)=>`<h3 class="sec">${t}</h3><div class="acts">${h}</div>`;
+ scr('inicio',`<section class="hero"><img class="logo-l" src="icon-192-v2.png" alt="" width="60" height="60"><div><h1>V-OPS</h1><p>Flight &amp; Ground Operations</p><p class="hero-ver">Versão ${window.VOPS_VERSAO||''}. Desenvolvido por <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></p></div></section><h2 class="q">O que você quer fazer?</h2>`
+ +bloco('Seus voos',tile('plus','Novo voo','Colar o manifesto e começar','clr();novo()')
+  +tile('heli','Meus voos',n?n+(n===1?' voo salvo':' voos salvos')+' neste aparelho':'Nenhum voo salvo ainda','rst()')
+  +tile('grid','Dashboard','Programação do aeroporto e alertas','VOPSDashboard.open()')
+  +tile('clock','Próximos voos','Planejar os voos programados','prox()'))
+ +bloco('Desembarque sem manifesto',tile('down','Desembarque Modec','Uso livre','clr();freeMd()')
+  +tile('car','Desembarque Locatrans','Uso livre','clr();freeLo()'))
+ +bloco('Apoio',(window.VOPSEmpresas&&!VOPSEmpresas.usaVDrops()?'':tile('send','V-Drops','Preencher o formulário do Teams','abrirVDrops()'))
+  +tile('file','Manual de Atendimento','Procedimentos passo a passo','manualAtend()')
+  +tile('ship','Unidades','Quem atende cada unidade',"nav('unid')")
+  +tile('sliders','Configurações','Perfil, aparência e preferências','cfg()')))}
 function need(n){const L={checkin:'o Check-in',status:'o Status do voo',desemb:'o Desembarque'};
  scr('need',`<h2>Escolha um voo primeiro</h2><div class="cd"><p>Para usar ${L[n]||'esta área'}, abra um voo salvo ou comece um novo.</p><div class="row"><button class="p" onclick="rst()">Ver voos</button><button onclick="clr();novo()">Novo voo</button></div></div>`,n)}
 /* ===== V-OPS 4.0 · Manual de Atendimento =====
@@ -1895,8 +2024,12 @@ function comm(){const v=VIVO(),f=v&&S.free;
  +(v?'':`<div class="row" style="margin-top:14px"><button class="p" onclick="rst()">Ver voos</button></div>`));
 }
 function cfg(){
- scr('cfg',`<h2>Configurações</h2><div id="vops-cfg"></div>${window.VOPSPreposto?VOPSPreposto.settingsCard():''}<div class="cd so-vdrops"><b>V-OPS Assistant no Tampermonkey</b><p class="sm" style="margin-top:6px">É ele que preenche o formulário do Teams para você.</p><div id="ast-st" class="sm" style="margin-top:8px" role="status"></div></div><div id="vops-regras-cfg"></div><div id="vops-ofv">${window.VOPSDashboard?VOPSDashboard.cartaoAuto():''}</div>${aeroCard()}<div class="cd"><b>Aparência</b><p class="sm" style="margin-top:6px">Escolha o modo que fica mais confortável para os seus olhos.</p><button class="p" data-theme onclick="theme()"></button></div><div class="cd"><b>Tamanho da interface</b><p class="sm" style="margin-top:6px">Aumenta ou diminui tudo na tela: letras, botões e cartões. 100% é o tamanho que o seu aparelho já usa.</p><div class="zc"><button data-zm onclick="zoomBy(-1)" aria-label="Diminuir a interface">A−</button><output data-zv aria-live="polite"></output><button data-zp onclick="zoomBy(1)" aria-label="Aumentar a interface">A+</button><button onclick="zoomSet(1,1)">Voltar ao padrão</button></div></div>`
- +syncCard()+learnedCard()+ag21CfgCard()+`<div id="uso-cfg">${window.VOPSUso?VOPSUso.cartao():''}</div><div id="vops-contas-cfg">${window.VOPSContas?VOPSContas.cartao():''}</div><div id="vops-admin-lists">${adminCard()}</div>`
+ const sec=(k,t,h)=>`<section class="cfg-s" id="cfg-${k}"><h3 class="sec">${t}</h3>${h}</section>`,ir=(k,t)=>`<button data-k="${k}" onclick="document.getElementById('cfg-${k}').scrollIntoView({behavior:'smooth'})">${t}</button>`;
+ scr('cfg',`<h2>Configurações</h2><nav class="cfg-i" aria-label="Partes das configurações">${ir('voce','Você')}${ir('tela','Tela e avisos')}${ir('con','Conexões')}${ir('adm','Administração')}</nav>`
+ +sec('voce','Você',`<div id="vops-cfg"></div>${window.VOPSPreposto?VOPSPreposto.settingsCard():''}`)
+ +sec('tela','Tela e avisos',`<div class="cfg-2"><div class="cd"><b>Aparência</b><p class="sm" style="margin-top:6px">Escolha o modo que fica mais confortável para os seus olhos.</p><button class="p" data-theme onclick="theme()"></button></div><div class="cd"><b>Tamanho da interface</b><p class="sm" style="margin-top:6px">Aumenta ou diminui tudo na tela: letras, botões e cartões. 100% é o tamanho que o seu aparelho já usa.</p><div class="zc"><button data-zm onclick="zoomBy(-1)" aria-label="Diminuir a interface">A−</button><output data-zv aria-live="polite"></output><button data-zp onclick="zoomBy(1)" aria-label="Aumentar a interface">A+</button><button onclick="zoomSet(1,1)">Voltar ao padrão</button></div></div></div>${ag21CfgCard()}`)
+ +sec('con','Conexões',`<div class="cd so-vdrops"><b>V-OPS Assistant no Tampermonkey</b><p class="sm" style="margin-top:6px">É ele que preenche o formulário do Teams para você.</p><div id="ast-st" class="sm" style="margin-top:8px" role="status"></div></div><div id="vops-ofv">${window.VOPSDashboard?VOPSDashboard.cartaoAuto():''}</div>${syncCard()}${aeroCard()}${learnedCard()}`)
+ +sec('adm','Administração',`<div id="vops-contas-cfg">${window.VOPSContas?VOPSContas.cartao():''}</div><div id="uso-cfg">${window.VOPSUso?VOPSUso.cartao():''}</div><div id="vops-regras-cfg"></div><div id="vops-admin-lists">${adminCard()}</div>`)
  +`<div class="cd"><b>Sobre</b><p class="sm" style="margin-top:6px"><b>V-OPS · Flight &amp; Ground Operations</b><br>Versão ${window.VOPS_VERSAO||''}. Seus voos ficam salvos neste aparelho e, com a conta Google conectada, também na sua conta na nuvem.</p><p class="sm">Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></p></div>`);themeUI();zoomUI();astCheck();if(window.VOPSContas&&VOPSContas.confereRegras){VOPSContas.pinta();VOPSContas.confereRegras()}}
 /* Assistant: mostra se o script está ativo nesta página e compara com a versão publicada. */
 function astCheck(){const el=document.getElementById('ast-st');if(!el)return;if(window.VDrops&&VDrops.assistantCard)VDrops.assistantCard(el);else el.textContent='O V-Drops não carregou. Atualize a página.'}
@@ -1914,17 +2047,18 @@ function openSheet(){const s=$('#vsheet');s.hidden=false;document.body.classList
 function closeSheet(){const s=$('#vsheet');if(s&&!s.hidden){s.hidden=true;document.body.classList.remove('lock')}}
 function buildNav(){
  const it=([k,t,i],c)=>`<button class="${c}" data-n="${k}" onclick="nav('${k}')">${IC(i)}<span>${t}</span></button>`,by={};NAV.forEach(x=>by[x[0]]=x);
- $('#vsn').innerHTML=`<button class="brand" onclick="nav('inicio')" aria-label="V-OPS, Flight and Ground Operations. Ir para o Início"><img class="logo" src="icon-192-v2.png" alt="" width="44" height="44"><span><b>V-OPS</b><small>Flight &amp; Ground Operations</small></span></button><div class="ns">${NAV.map(x=>it(x,'ni')).join('')}</div><div id="vsn-contas"></div><div class="sfoot">V-OPS ${window.VOPS_VERSAO||''}<br>Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></div>`;
- $('#vbn').innerHTML=['inicio','voos','prox','checkin','status'].map(k=>it(by[k],'bi')).join('')+`<button class="bi" data-n="mais" onclick="openSheet()" aria-haspopup="dialog">${IC('more')}<span>Mais</span></button>`;
- $('#vsheet').innerHTML=`<div class="sh-bg" onclick="closeSheet()"></div><div class="sh-p"><div class="sh-h"><b>Mais opções</b><button onclick="closeSheet()">${IC('x')}<span>Fechar</span></button></div>${['dash','novo','cfg','inicio','prox','desemb','vdrops','comm','unid','manual'].map(k=>it(by[k],'ni')).join('')}<div id="vsh-contas"></div></div>`;if(window.VOPSContas)VOPSContas.pinta()}
+ $('#vsn').innerHTML=`<button class="brand" onclick="nav('inicio')" aria-label="V-OPS, Flight and Ground Operations. Ir para o Início"><img class="logo" src="icon-192-v2.png" alt="" width="44" height="44"><span><b>V-OPS</b><small>Flight &amp; Ground Operations</small></span></button><div class="ns">${NAV.map(x=>({checkin:'<div class="ng">Voo aberto</div>',manual:'<div class="ng">Apoio</div>'}[x[0]]||'')+it(x,'ni')).join('')}</div><div id="vsn-contas"></div><div class="sfoot">V-OPS ${window.VOPS_VERSAO||''}<br>Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></div>`;
+ $('#vbn').innerHTML=['inicio','voos','prox','checkin','status'].map(k=>it([k,{voos:'Voos',prox:'Próximos',status:'Status'}[k]||by[k][1],by[k][2]],'bi')).join('')+`<button class="bi" data-n="mais" onclick="abrirMais()" aria-haspopup="dialog">${IC('more')}<span>Mais</span></button>`;
+ montaMais()}
+/* O sininho usa a mesma folha: por isso "Mais" é montado de novo a cada abertura. */
+function abrirMais(){montaMais();navSync();openSheet()}
+function montaMais(){const by={};NAV.forEach(x=>by[x[0]]=x);
+ $('#vsheet').innerHTML=`<div class="sh-bg" onclick="closeSheet()"></div><div class="sh-p"><div class="sh-h"><b>Mais opções</b><button onclick="closeSheet()">${IC('x')}<span>Fechar</span></button></div><div class="sh-g">${['dash','novo','desemb','comm','vdrops','manual','unid','cfg'].map(k=>`<button class="ni" data-n="${k}" onclick="nav('${k}')">${IC(by[k][2])}<span>${by[k][1]}</span></button>`).join('')}</div><div id="vsh-contas"></div></div>`;if(window.VOPSContas)VOPSContas.pinta()}
 function navSync(){const a=$('#app');if(!a)return;const sc=a.querySelector(':scope>.screen'),live=VIVO();let c='voos';
  if(a.querySelector('#vod'))c='dash';else if(sc)c=sc.dataset.view==='need'?sc.dataset.n:sc.dataset.view;else if(live)c={ck:'checkin',st:'status',cm:'comm',md:'desemb',lo:'desemb'}[S.tab]||'checkin';
  const mais=['dash','desemb','comm','manual','unid','cfg','contas'].includes(c),fr=!!(live&&S.free);
  document.querySelectorAll('.ni,.bi').forEach(b=>{const k=b.dataset.n,on=k==='mais'?mais:k===c;b.classList.toggle('cur',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
-  b.classList.toggle('dim',(['checkin','status','desemb','comm'].includes(k)&&!live)||(fr&&['checkin','status'].includes(k)))});
- if(!sc&&live&&!S.free&&(S.tab==='md'||S.tab==='lo')&&a.querySelector('#v')&&!a.querySelector('.seg')){const t=document.getElementById('tabs'),d=document.createElement('div');d.className='seg';d.setAttribute('role','group');d.setAttribute('aria-label','Tipo de desembarque');
-  d.innerHTML=`<button class="${S.tab==='md'?'on':''}" onclick="tab('md')" aria-pressed="${S.tab==='md'}">${IC('down')}<span>${S.tr?'Retorno hotel':'Modec'}</span></button><button class="${S.tab==='lo'?'on':''}" onclick="tab('lo')" aria-pressed="${S.tab==='lo'}">${IC('car')}<span>Locatrans</span></button>`;
-  if(t)t.after(d);else a.prepend(d)}}
+  b.classList.toggle('dim',(['checkin','status','desemb','comm'].includes(k)&&!live)||(fr&&['checkin','status'].includes(k)))});}
 function themeUI(){const d=document.documentElement.dataset.t==='d',th=$('#th');
  if(th){th.innerHTML=IC(d?'sun':'moon')+`<span class="tl">${d?'Modo claro':'Modo escuro'}</span>`;th.setAttribute('aria-label',d?'Mudar para o modo claro':'Mudar para o modo escuro');th.title=d?'Mudar para o modo claro':'Mudar para o modo escuro'}
  document.querySelectorAll('[data-theme]').forEach(b=>{b.innerHTML=IC(d?'sun':'moon')+`<span>${d?'Usar o modo claro':'Usar o modo escuro'}</span>`});
@@ -1935,15 +2069,16 @@ function net(){const e=$('#vnet');if(e)e.hidden=navigator.onLine!==false}
 /* Ícone em todo botão: escolhe pelo que o botão faz (onclick) e pelo texto. Troca o emoji antigo do começo do texto pelo ícone. */
 const ICN=[[/\bdel\(|delP\(|rdDel\(|delCar\(|delPaxCar\(|delPpRow\(|descartar|apagar|remover|\.splice\(/,'trash'],[/tirar|cancelar|fechar|dispensou|\snao$|s2\([^)]*,\s*2\)/,'x'],[/finalizar\(/,'lock'],[/reabrir/,'unlock'],
  [/cpy\(|\bcp\(|\bcr\(|copiar/,'copy'],[/\bwa\(|whatsapp/,'chat'],[/dict\(|\bditar|\bparar\b/,'mic'],[/trOff|desfazer|limpar/,'undo'],[/transferid|\btr1\(/,'file'],
- [/\bed\(|editar/,'pencil'],[/s2\(|chegou|\ssim$|\bsv\(|okOS|rdOk|rrOk|salvar|confirmar|aplicar|montar/,'check'],[/\bag\(|adj\(|\sagora$/,'clock'],
+ [/\bed\(|editar/,'pencil'],[/s2\(|chegou|\ssim$|\bsv\(|okOS|rdOk|rrOk|salvar|confirmar|aplicar|montar/,'check'],[/\bag\(|nowHM|\badiar|proximos voos/,'clock'],[/exportar/,'down'],[/importar (backup|dados)/,'up'],
  [/pv\(|gerar status|gerar mensagens/,'bolt'],[/\brel\(|relat/,'file'],[/\bgo\(|rOS|rPv|rdX|rrX|pLo|ler |extrair|gerar pr/,'search'],
  [/ck2/,'user'],[/ver voos|voos salvos/,'heli'],[/novo\(|\s\+\s|adicionar|manAdd/,'plus'],[/freeMd|freeLo|\(livre\)|uso livre/,'down'],[/\bex\(|exemplo/,'file'],
  [/rst\(|voltar|\bhome\(/,'back'],[/location\.hash|abrir|continuar/,'arrow'],[/nova aba/,'ext'],[/compartilhar/,'share'],[/sync|sincronizar|trocar chave/,'refresh']];
 const LBL={trash:'Remover',x:'Remover'};
 function decBtn(b){if(b.querySelector('svg,img')||b.classList.contains('chip')||b.classList.contains('adt')||b.classList.contains('adb')||b.classList.contains('zb')||b.classList.contains('lk')||b.hasAttribute('data-zm')||b.hasAttribute('data-zp')||b.closest('summary,#vod,#vod-ov'))return;
- const oc=b.getAttribute('onclick')||'',tx=(b.textContent||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim(),s=oc+' '+tx;let ic='chev';
+ const oc=b.getAttribute('onclick')||'',tx=(b.textContent||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim(),s=oc+' '+tx;let ic='';
  for(const [r,n] of ICN)if(r.test(s)){ic=n;break}
  const tn=[...b.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());
+ if(!ic){if(tn){const t=tn.textContent.replace(/^[\s‍️\p{Extended_Pictographic}]+/u,'');if(t.trim()&&t!==tn.textContent)tn.textContent=t}return}
  if(tn){tn.textContent=tn.textContent.replace(/^[\s‍️\p{Extended_Pictographic}✕✔⧉⏹←→]+/u,'').replace(/^\+\s+/,'');if(!tn.textContent.trim()&&!b.querySelector('small'))tn.textContent=LBL[ic]||'Remover'}
  const t=document.createElement('template');t.innerHTML=IC(ic);b.prepend(t.content.firstChild)}
 function decorate(){document.querySelectorAll('button').forEach(decBtn);
@@ -2013,18 +2148,19 @@ const AG21=(()=>{const K_SNO='loc6_r21_snooze',K_SEEN='loc6_r21_seen',K_DIS='loc
  if(!document.getElementById('vbelln'))b.insertAdjacentHTML('beforeend',"<span class='nb' id='vbelln' hidden>0</span>")};
  const cfgState=()=>{if(typeof Notification==='undefined')return 'na';return Notification.permission||'default'};
  const cfgTxt=()=>{const s=cfgState();return s==='granted'?'Notificações ativas':s==='denied'?'Notificações negadas neste navegador':'Ativar notificações do dispositivo'};
+ /* Botão só quando dá para ativar; nos outros casos, uma frase. */
+ const cfgBtn=()=>{const s=cfgState();return s==='default'?`<button class='p' style='margin-top:4px' onclick='AG21.askNotif()'>${IC('bell')}<span>${cfgTxt()}</span></button>`:`<p class='sm' style='margin:0'><b>${s==='granted'?'Avisos ligados neste aparelho.':s==='denied'?'Os avisos estão bloqueados neste navegador. Para ligar, toque no cadeado ao lado do endereço e permita as notificações.':'Este navegador não mostra notificações.'}</b></p>`};
  const askNotif=async()=>{if(typeof Notification==='undefined'){toast('Este navegador não suporta notificações.');tick();return}try{const p=await Notification.requestPermission();if(p==='granted')toast('Notificações ativadas.');else if(p==='denied')toast('Permissão negada para notificações.');else toast('Permissão ainda não concedida.');}catch(e){toast('Não consegui pedir a permissão.')}tick();if(typeof cfg==='function'&&document.querySelector('.screen[data-view="cfg"]'))cfg()};
- const ag21CfgCard=()=>`<div class='cd'><b>Notificações operacionais</b><p class='sm' style='margin-top:6px'>Receba lembretes importantes no dispositivo quando o app estiver aberto ou em segundo plano.</p><button style='width:100%;margin-top:8px' onclick='AG21.askNotif()'>${cfgTxt()}</button></div>`;
+ const ag21CfgCard=()=>`<div class='cd'><b>Notificações operacionais</b><p class='sm' style='margin-top:6px'>Receba lembretes importantes no dispositivo quando o app estiver aberto ou em segundo plano.</p>${cfgBtn()}</div>`;
  const openTask=t=>{if(!t)return;closeSheet();if(t.vooId)abrirVoo(t.vooId);setTimeout(()=>{try{if(t.acao&&t.acao.tab)tab(t.acao.tab)}catch(e){}},90)};
  const adiar=id=>{const n=VOPS21.snooze5(sno(),id,Date.now());jset(K_SNO,n);const v=seen();delete v[id];jset(K_SEEN,v);tick(1);toast('Lembrete adiado por 5 min.');};
  const card=t=>`<div class='cd'><div class='row'><b>${E(t.voo)}</b><span class='ag-tipo ${sev(t)}'>${t.atraso?'<span class="ag-atraso">Atrasado</span>':''}${E(t.severidade==='atencao'?'atenção':t.severidade)}</span></div><div class='sm'>${E(t.texto)}</div><div class='sm'>Previsto: <b>${E(t.horarioPrevisto||'—')}</b>${t.horarioConfirmado?` · Confirmado: <b>${E(t.horarioConfirmado)}</b>`:''}</div><div class='sm'>${E(t.motivo)}</div><div class='ag-row'><button class='p ag-go' title='Abrir o voo' onclick='AG21.openById(${JSON.stringify(t.id)})'>Abrir voo</button><button class='ag-sn' title='Adiar 5 minutos' onclick='AG21.adiar(${JSON.stringify(t.id)})'>Adiar</button><button class='ag-x' aria-label='Limpar este aviso' title='Limpar este aviso' onclick='AG21.dispensar(${JSON.stringify(t.id)})'>${IC('x')}</button></div></div>`;
  const openBell=()=>{const T=cache.slice(0,20);const body=T.length?T.map(t=>`<div class='cd' style='margin:8px 0'><b>${E(t.voo)}</b><div class='sm'>${E(t.texto)}</div><div class='ag-row'><button class='p ag-go' title='Abrir o voo' onclick='AG21.openById(${JSON.stringify(t.id)})'>Abrir voo</button><button class='ag-sn' title='Adiar 5 minutos' onclick='AG21.adiar(${JSON.stringify(t.id)})'>Adiar</button><button class='ag-x' aria-label='Limpar este aviso' title='Limpar este aviso' onclick='AG21.dispensar(${JSON.stringify(t.id)})'>${IC('x')}</button></div></div>`).join(''):`<div class='cd'><b>Sem pendências agora</b><div class='sm' style='margin-top:6px'>Quando um marco operacional chegar, ele aparecerá aqui, no painel e nas notificações.</div></div>`;
- const st=cfgState();const nb=st==='na'?'Notificações não suportadas neste navegador.':st==='denied'?'Notificações negadas neste navegador.':st==='granted'?'Notificações ativas.':'Ative notificações para receber avisos no dispositivo.';
- document.getElementById('vsheet').innerHTML=`<div class='sh-bg' onclick='closeSheet()'></div><div class='sh-p'><div class='sh-h'><b>Prioridade operacional</b><button onclick='closeSheet()'>${IC('x')}<span>Fechar</span></button></div><div class='sm'>${E(nb)}</div><div class='row'><button onclick='AG21.askNotif()'>${cfgTxt()}</button><button class='p' onclick='closeSheet();agora21()'>O que fazer agora?</button>${T.length?`<button onclick='dupla(this,AG21.dispensarTodas)'>Limpar todas</button>`:''}</div><div style='max-height:52vh;overflow:auto'>${body}</div></div>`;openSheet()};
+ 
+ document.getElementById('vsheet').innerHTML=`<div class='sh-bg' onclick='closeSheet()'></div><div class='sh-p'><div class='sh-h'><b>Avisos dos voos</b><button onclick='closeSheet()'>${IC('x')}<span>Fechar</span></button></div><div class='row'>${cfgState()==='default'?`<button onclick='AG21.askNotif()'>${IC('bell')}<span>Ativar avisos</span></button>`:''}<button onclick='closeSheet();agora21()'>O que fazer agora?</button>${T.length?`<button onclick='dupla(this,AG21.dispensarTodas)'>Limpar todas</button>`:''}</div><div style='max-height:52vh;overflow:auto'>${body}</div></div>`;openSheet()};
  const openScreen=()=>{const T=cache,top=T[0],rest=T.slice(1);const empty=`<div class='cd'><b>Sem pendências neste momento</b><div class='sm' style='margin-top:6px'>Os lembretes aparecem quando os horários operacionais chegam. Eles saem quando você registra a etapa correspondente ou toca no X para limpar.</div></div>`;
  const main=top?`<div class='cd ag-main'><div class='ag-tipo ${sev(top)}'>${top.atraso?'<span class="ag-atraso">Atrasado</span>':''}${E(top.severidade==='atencao'?'atenção':top.severidade)}</div><h2 style='margin-top:8px'>${E(top.voo)}</h2><p class='sm'>${E(top.texto)}</p><p class='sm'>Previsto: <b>${E(top.horarioPrevisto||'—')}</b>${top.horarioConfirmado?` · Confirmado: <b>${E(top.horarioConfirmado)}</b>`:''}</p><p class='sm'>${E(top.motivo)}</p><div class='ag-row'><button class='p ag-go' title='Abrir o voo' onclick='AG21.openById(${JSON.stringify(top.id)})'>Abrir voo</button><button class='ag-sn' title='Adiar 5 minutos' onclick='AG21.adiar(${JSON.stringify(top.id)})'>Adiar</button><button class='ag-x' aria-label='Limpar este aviso' title='Limpar este aviso' onclick='AG21.dispensar(${JSON.stringify(top.id)})'>${IC('x')}</button></div></div>`:'';
- const groups={};rest.forEach(t=>{(groups[t.vooId]=groups[t.vooId]||{voo:t.voo,l:[]}).l.push(t)});
- const list=Object.keys(groups).map(k=>`<div class='cd'><b>${E(groups[k].voo)}</b>${groups[k].l.map(card).join('')}</div>`).join('');
+ const list=rest.map(card).join('');
  scr('agora',`<h2>O que fazer agora?</h2><div class='row'><button onclick='rst()'>Ver voos</button><button onclick='openBell()'>Abrir sininho</button></div>${main}${list?`<div class='ag-list'>${list}</div>`:(!top?empty:'')}${!top&&list?'':`<div class='sm'>As pendências não desaparecem ao serem vistas. Elas saem quando você registra a etapa seguinte, finaliza ou transfere o voo, ou toca no X para limpar.</div>`}`,'agora')};
  const notify=async t=>{if(typeof Notification==='undefined'||Notification.permission!=='granted')return;const ttl='V-OPS · Prioridade operacional',opt={body:t.texto,tag:t.id,renotify:false,icon:'icon-192-v2.png',badge:'favicon-64-v2.png'};try{if(navigator.serviceWorker&&navigator.serviceWorker.ready){const r=await navigator.serviceWorker.ready;await r.showNotification(ttl,opt);return}}catch(e){}try{new Notification(ttl,opt)}catch(e){}};
  const syncBell=()=>{ensureBell();const n=cache.length,b=bellBtn(),nb=document.getElementById('vbelln');if(nb){nb.hidden=!n;nb.textContent=n>99?'99+':String(n)}if(b)b.title=n?`${n} pendência(s) operacional(is)`:'Sem pendências operacionais';};
@@ -2038,8 +2174,8 @@ const AG21=(()=>{const K_SNO='loc6_r21_snooze',K_SEEN='loc6_r21_seen',K_DIS='loc
  const dispensar=id=>{const d=dis();d[id]=Date.now();jset(K_DIS,d);closeSys([id]);tick(0);refreshOpen()};
  const dispensarTodas=()=>{const d=dis(),ids=cache.map(t=>t.id);ids.forEach(i=>d[i]=Date.now());jset(K_DIS,d);closeSys(ids);tick(0);refreshOpen();toast('Avisos limpos.')};
  const init=()=>{ensureBell();tick(0);if(tm)clearInterval(tm);tm=setInterval(()=>tick(1),30000);const osave=save;save=function(){const r=osave.apply(this,arguments);tick(1);return r};const orst=rst;rst=function(){const r=orst.apply(this,arguments);tick(0);return r}};
- return {init,tick,openById,adiar,dispensar,dispensarTodas,openBell,openScreen,askNotif,cfgTxt,proximos,lista:()=>cache.slice()};})();
-function ag21CfgCard(){return AG21.cfgTxt?`<div class='cd'><b>Notificações operacionais</b><p class='sm' style='margin-top:6px'>Receba lembretes importantes no dispositivo quando o app estiver aberto ou em segundo plano.</p><button style='width:100%;margin-top:8px' onclick='AG21.askNotif()'>${AG21.cfgTxt()}</button></div>`:''}
+ return {init,tick,openById,adiar,dispensar,dispensarTodas,openBell,openScreen,askNotif,cfgTxt,cfgBtn,proximos,lista:()=>cache.slice()};})();
+function ag21CfgCard(){return AG21.cfgTxt?`<div class='cd'><b>Notificações operacionais</b><p class='sm' style='margin-top:6px'>Receba lembretes importantes no dispositivo quando o app estiver aberto ou em segundo plano.</p>${AG21.cfgBtn()}</div>`:''}
 function agora21(){AG21.openScreen()}
 
 /* ══ SEÇÃO 25 · CENTRAL DE COMUNICAÇÕES (V-OPS 2.2) — SOMENTE ADITIVA ══ */

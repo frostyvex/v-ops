@@ -23,7 +23,7 @@ try:
         pg.evaluate("document.getElementById('vops-splash')?.remove()"); pg.evaluate(NUVEM,mail); pg.wait_for_timeout(400); pg.evaluate("nav('cfg')"); pg.wait_for_timeout(600); return pg
     pg=abre('frostyvex@gmail.com'); T=pg.locator('#vops-regras-cfg')
     ok('regras antigas: avisa qual falta','falta publicar a '+V in T.inner_text(),T.inner_text()[:200]); ok('pergunta pela versão do repositório',urls and urls[0].endswith('/regras/'+V),urls)
-    ok('logo depois do cartão do Assistant','Tampermonkey' in pg.evaluate("document.getElementById('vops-regras-cfg').previousElementSibling.innerText"))
+    ok('fica no bloco Administração',pg.evaluate("!!document.getElementById('vops-regras-cfg').closest('#cfg-adm')"))
     if FOTOS: pg.screenshot(path=FOTOS+'/1-falta-publicar.png')
     T.get_by_text('Copiar regras').click(); pg.wait_for_timeout(200); ok('copia o arquivo inteiro',pg.evaluate('navigator.clipboard.readText()').replace('\r','')==TXT)
     st[0]=404; T.get_by_text('Conferir de novo').click(); pg.wait_for_timeout(400); ok('regras novas: mostra a versão em dia',V+' ✓' in T.inner_text())

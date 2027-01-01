@@ -51,17 +51,17 @@ try:
     pg.fill('#vops-emp-senha','titan'); enviar(pg); ok('senha certa salva',LS(pg,'loc6_key')=='titan' and LS(pg,'vops_chave_emp')=='locatrans')
     ok('duas equipes gravadas na nuvem',pg.evaluate("B.vinculos.jinx.equipes.join()")=='modec,sbm'); ok('senha não vai para nada que o administrador lê','titan' not in pg.evaluate('JSON.stringify(B)'))
     ok('quem atende MODEC vê o passo do V-Drops','Tampermonkey' in pg.inner_text('#vops-emp-passo2')); foto(pg,'2-passo-do-v-drops')
-    pg.get_by_text('Entrar no V-OPS').click(); ok('entra',not pg.locator(G).is_visible() and pg.locator('#v-drops-launch').is_visible())
+    pg.get_by_text('Entrar no V-OPS').click(); ok('entra',not pg.locator(G).is_visible() and pg.locator('#vsn [data-n=vdrops]').is_visible())
     pg.evaluate("nav('cfg')"); ok('Configurações mostra empresa e equipes','Locatrans · MODEC, SBM' in pg.inner_text('#vops-emp-perfil'))
 
     pg.evaluate("localStorage.setItem('loc6_q',JSON.stringify([{k:'x',n:'Viktor do Hexcore',u:1}]))"); chamadas.clear(); pg.get_by_text('Mudar empresa ou equipe').click(); pg.select_option('#vops-emp-sel','hextech'); pg.get_by_text('Piltover',exact=True).click(); pg.fill('#vops-emp-senha','poro'); enviar(pg)
     ok('troca de empresa: o que faltava foi para a planilha antiga',('loc','titan',1) in chamadas and all(c[2]==0 for c in chamadas if c[0]=='hex'),chamadas); ok('senha nova no lugar da antiga',LS(pg,'loc6_key')=='poro')
-    ok('sem V-Drops nessa equipe',not pg.locator('#v-drops-launch').is_visible() and pg.locator('#vsn [data-n=vdrops]').is_hidden() and not pg.locator(G).is_visible())
+    ok('sem V-Drops nessa equipe',pg.locator('#vsn [data-n=vdrops]').is_hidden() and not pg.locator(G).is_visible())
     pg.context.close()
 
     pg=abre(390,844,'vi','vi@piltover.test',banco(equipe={'vi@piltover.test':{'emp':'hextech'}}),{'loc6_pm':json.dumps({'ekko':{'n':'Ekko','e':'Zaun','u':5}})})
     pg.fill('#vops-preposto-gate-name','Vi de Zaun'); pg.select_option('#vops-emp-sel','locatrans'); pg.get_by_text('SBM',exact=True).click(); pg.fill('#vops-emp-senha','titan'); foto(pg,'3-celular'); enviar(pg)
-    ok('só SBM: sem passo do V-Drops, no celular',not pg.locator(G).is_visible() and not pg.locator('#v-drops-launch').is_visible()); pg.wait_for_timeout(3000)
+    ok('só SBM: sem passo do V-Drops, no celular',not pg.locator(G).is_visible() and pg.locator('#vsheet [data-n=vdrops]').evaluate("e=>getComputedStyle(e).display")=='none'); pg.wait_for_timeout(3000)
     ok('equipe de outra empresa lê só o cadastro dela e não recebe o que já estava no aparelho',pg.evaluate('PAX.join()')=='le:hextech',pg.evaluate('PAX.join()')); pg.context.close()
 
     velho={'vops_preposto_nome':'Mikasa Ackerman','loc6_key':'titan','loc6_since':'99'}

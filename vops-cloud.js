@@ -1931,7 +1931,7 @@
         : (st.localOnly ? 'Somente neste aparelho (sem conta conectada).' : 'Sem conta conectada.')) +
       '</div>' +
       (st.msg ? '<div class="sm">' + esc(st.msg) + '</div>' : '') +
-      '<div class="sm" style="margin-top:6px">' + d.total + ' voo(s) neste aparelho · ' + d.passageiros + ' passageiro(s)</div>' +
+      '<div class="sm" style="margin-top:6px">' + d.total + (d.total === 1 ? ' voo' : ' voos') + ' neste aparelho · ' + d.passageiros + (d.passageiros === 1 ? ' passageiro' : ' passageiros') + '</div>' +
       '<div class="row" style="margin-top:10px;flex-wrap:wrap">' +
       (st.user
         ? '<button class="p" onclick="VOPSCloud.flushNow()">Sincronizar agora</button><button onclick="VOPSCloud.askSignOut()">Sair da conta</button>'

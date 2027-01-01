@@ -18,7 +18,7 @@ assert(sw.includes("'./vops-dashboard.js'"));
 assert(html.includes("register('sw.js?v=" + V + "'"));
 assert(sw.includes("importScripts('versao.js?v=" + V + "')"));
 assert(sw.includes("const CACHE = 'vops-prod-' + VERSAO"));
-assert(html.includes("tile('file','V-Drops · Formulário do Teams'"));
+assert(html.includes("tile('send','V-Drops','Preencher o formulário do Teams'"));
 assert(html.includes('id="vops-diag-open"'));
 assert(drops.includes("root.VDrops={version:'0.1.10'"));
 assert(drops.includes('Atualize o userscript para 0.3.6 ou superior'));

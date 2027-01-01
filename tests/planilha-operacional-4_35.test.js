@@ -165,8 +165,8 @@ test('função do botão quadrado copia um único registro válido diretamente c
 test('botão quadrado permanece 44px fixo na linha de ações do cartão do voo', () => {
   assert(html.includes('.vrow button.op-planilha-quick{flex:0 0 44px;width:44px;min-width:44px;max-width:44px;min-height:44px;height:44px'));
 });
-test('interface informa 14 colunas, 13 TABs, preview, observação e seleção de vários atendimentos', () => {
-  for (const text of ['14 colunas por registro','13 TABs por linha','Conferência dos dados','op-planilha-observations','Incluir outros atendimentos salvos','Copiar linha deste atendimento','registros em sequência','opPlanilhaEditCell','opPlanilhaObservationToggle']) assert(html.includes(text));
+test('interface sem jargão: preview, observação e seleção de vários atendimentos', () => {
+  for (const text of ['nesta cópia','Conferência dos dados','op-planilha-observations','Incluir outros atendimentos salvos','Copiar linha deste atendimento','registros em sequência','opPlanilhaEditCell','opPlanilhaObservationToggle']) assert(html.includes(text));
   assert(!html.includes('— vazio —'));
   assert(html.includes('aria-label=\"Prévia editável das 14 colunas'));
   assert(html.includes('data-label=\"${E(api.columns[i])}\"'));

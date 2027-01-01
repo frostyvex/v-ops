@@ -35,7 +35,7 @@ try:
         ok(f'{tag} 3 botões por lembrete, na ordem Abrir voo · Adiar · X',all(x['n']==3 and x['ordem'] for x in m))
         ok(f'{tag} os 3 botões de cada lembrete ficam na MESMA linha (mesmo centro vertical, ±1 px)',all(max(x['cys'])-min(x['cys'])<=1 for x in m),f"centros={[x['cys'] for x in m]} tops={[x['tops'] for x in m]}")
         ok(f'{tag} textos "Abrir voo" e "Adiar"',all(x['gtxt']=='Abrir voo' and x['stxt']=='Adiar' for x in m),str({(x['gtxt'],x['stxt']) for x in m}))
-        ok(f'{tag} X com largura ≤ 40 px e de outra cor (vermelho)',all(x['xw']<=40 and x['xcor']=='rgb(220, 38, 38)' for x in m),f"xw={m[0]['xw']:.0f} cor={m[0]['xcor']}")
+        ok(f'{tag} X com largura ≤ 40 px e de outra cor (vermelho)',all(x['xw']<=40 and x['xcor'] in ('rgb(179, 38, 62)','rgb(255, 141, 153)') for x in m),f"xw={m[0]['xw']:.0f} cor={m[0]['xcor']}")
         ok(f'{tag} nada estoura a largura e o botão principal é o maior',all(x['cabe'] and x['gw']>x['sw']>x['xw'] for x in m),f"abrir={m[0]['gw']:.0f} adiar={m[0]['sw']:.0f} x={m[0]['xw']:.0f}")
         ok(f'{tag} os botões não quebram em 2 linhas (altura ≤ 48 px)',all(max(x['hs'])<=48 for x in m),str([x['hs'] for x in m]))
         tit=[x['titulo'] for x in m]

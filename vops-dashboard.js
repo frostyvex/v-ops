@@ -8,8 +8,7 @@
   var st = { dia: '', aba: 'prog', filtro: 'all', busca: '', sel: '', fechado: {}, dlg: '' };
   var css = `
 main:has(#vod){max-width:1560px;padding-top:20px}
-body:has(#vod) #v-drops-launch{display:none!important}
-#vod{--va:#5426A8;--v1:var(--cd);--v2:var(--sf);--vb:var(--bd);--vg:#0E7A5F;--vgb:rgba(16,150,115,.12);--vy:#8A5A00;--vyb:rgba(217,155,38,.16);--vr:var(--rd);color:var(--tx);font-size:15px;line-height:1.35}
+#vod{--va:#5426A8;--v1:var(--cd);--v2:var(--sf);--vb:var(--bd);--vg:#0A6650;--vgb:rgba(16,150,115,.12);--vy:#8A5A00;--vyb:rgba(217,155,38,.16);--vr:var(--rd);color:var(--tx);font-size:15px;line-height:1.35}
 [data-t=d] #vod{--va:#C9B6FF;--v1:#1B1430;--v2:#2A1C4C;--vb:#46367A;--vg:#65E6B4;--vgb:rgba(52,211,153,.14);--vy:#FFD479;--vyb:rgba(217,155,38,.16)}
 [data-t=d] body:has(#vod){--bg:#120C22;--bgfx:radial-gradient(900px 420px at 90% -8%,rgba(112,65,198,.32),transparent 62%)}
 #vod button,.vod-ov button{font-size:14px;min-height:42px}
@@ -63,10 +62,13 @@ body:has(#vod) #v-drops-launch{display:none!important}
 #vod .foot{padding:12px 16px;border-top:1px solid var(--vb)}
 .vod-ov{position:fixed;inset:0;z-index:120;background:rgba(10,6,20,.66);display:grid;place-items:center;padding:14px}
 .vod-ov .bxx{background:var(--cd);color:var(--tx);border:1px solid var(--bd);border-radius:18px;padding:20px;width:min(560px,100%);max-height:92vh;overflow:auto}.vod-ov h3{margin:0 0 8px}.vod-ov textarea{min-height:130px}
+#vod .tabs>button{font-size:16px;padding:10px 16px}#vod .fil{display:flex;flex-wrap:wrap;align-items:center;gap:4px;flex:1 0 100%;margin:0 -8px;padding:8px 8px 0;border-top:1px solid var(--vb)}
+#vod .tabs{gap:4px 4px;padding-top:6px}#vod .vbox small,#vod .mut,#vod .hd,#vod .stat small,#vod .ch,#vod .fl small,#vod .tl li{font-size:14px}
+#vod .vbox>button:last-of-type{margin-left:auto}#vod .pill small{font-size:14px;color:var(--mu)}
 @media(min-width:901px) and (max-width:1500px){#vod .ln{gap:8px;grid-template-columns:24px 50px minmax(90px,1.4fr) minmax(80px,1fr) minmax(50px,.6fr) minmax(126px,1.1fr) minmax(70px,.8fr)}#vod .fl{padding:9px 12px}#vod .ch{padding:4px 8px}}
 @media(max-width:1340px){#vod .lay{grid-template-columns:1fr}#vod aside{order:-1}#vod aside:not(.has){order:0}}
 @media(max-width:900px){#vod .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#vod .hd{display:none}#vod .ln{grid-template-columns:24px 54px minmax(0,1fr) auto;gap:4px 10px}#vod .ln>:nth-child(4){grid-column:3;grid-row:2}#vod .ln>:nth-child(5){display:none}#vod .ln>:nth-child(6){grid-column:4;grid-row:1}#vod .ln>:nth-child(7){grid-column:4;grid-row:2;text-align:right}}
-@media(max-width:600px){#vod .stats{grid-template-columns:repeat(2,minmax(0,1fr))}#vod .stat{padding:9px;gap:9px}#vod .stat i{width:36px;height:36px}#vod .vbox{flex:1 1 100%}#vod .vsrc,#vod .pill{width:100%}#vod .vsrc{flex-wrap:wrap}#vod .tabs label{max-width:none;margin-left:0;flex-basis:100%}#vod .tabs button{padding:9px 10px}#vod .fl{padding:9px 10px}#vod .ch{padding:3px 8px;font-size:12px}}
+@media(max-width:600px){#vod .stats{grid-template-columns:repeat(6,minmax(0,1fr))}#vod .stat{grid-column:span 2;justify-content:center;text-align:center;padding:9px 6px}#vod .stat:nth-child(n+4){grid-column:span 3}#vod .stat i{display:none}#vod .stat small{line-height:1.2}#vod .vbox{min-height:52px}#vod .vbox>button:first-of-type~span{text-align:center;flex:1}#vod .vt{gap:8px;margin-bottom:14px}#vod .tabs>button{flex:1 1 0}#vod .tabs .f{flex:1 1 0}#vod .vsrc .pill{flex:1;width:auto}#vod .vbox{flex:1 1 100%}#vod .vsrc{width:100%;flex-wrap:wrap}#vod .tabs label{max-width:none;margin-left:0;flex-basis:100%}#vod .tabs button{padding:9px 10px}#vod .fl{padding:9px 10px}#vod .ch{padding:3px 8px}}
 `;
   var style = doc.createElement('style'); style.id = 'vops-dashboard-style'; style.textContent = css; doc.head.appendChild(style);
 
@@ -213,7 +215,7 @@ body:has(#vod) #v-drops-launch{display:none!important}
       else h = '<div class="no"><b>A programação deste dia ainda não foi carregada</b><p>' + (d.base.off ? (d.todos ? 'Abra a página de todos os voos' : 'Abra a página de ' + esc(d.base.nome)) + ' no Offvoos, copie tudo e cole aqui. O V-OPS monta a lista.' : 'O Offvoos não tem página para este aeroporto. Você ainda pode começar pelo manifesto.') + '</p><div class="row">' + (d.base.off ? btn('colar', 'Colar programação', 'copy', 'p') : '') + btn('novo', 'Novo voo pelo manifesto', 'plus') + '</div></div>';
     }
     var f = [['all', 'Todos'], ['MODEC', 'MODEC'], ['SBM', 'SBM'], ['Outros', 'Outros']].map(function (x) { return btn('filtro', x[1], '', 'f' + (st.filtro === x[0] ? ' on' : ''), false, x[0]); }).join('');
-    return '<section class="card"><div class="tabs">' + btn('aba', 'Programação — ' + (d.todos ? 'todos' : esc(d.base.nome) + ' (' + d.base.icao + ')'), '', st.aba === 'prog' ? 'on' : '', false, 'prog') + btn('aba', 'Meus voos (' + d.mine.length + ')', '', st.aba === 'meus' ? 'on' : '', false, 'meus') + f + '<label>' + ic('search') + '<input id="vod-search" type="search" placeholder="Buscar voo, aeronave, unidade..." aria-label="Buscar voo" value="' + esc(st.busca) + '"></label></div>'
+    return '<section class="card"><div class="tabs">' + btn('aba', 'Programação', '', st.aba === 'prog' ? 'on' : '', false, 'prog') + btn('aba', 'Meus voos (' + d.mine.length + ')', '', st.aba === 'meus' ? 'on' : '', false, 'meus') + '<div class="fil">' + f + '<label>' + ic('search') + '<input id="vod-search" type="search" placeholder="Buscar voo, aeronave, unidade..." aria-label="Buscar voo" value="' + esc(st.busca) + '"></label></div></div>'
       + (l.length ? '<div class="ln hd"><span></span><span>Hora</span><span>Unidade / Destino</span><span>Aeronave</span><span>Empresa</span><span>Status</span><span>Tempo</span></div>' : '') + h
       + (d.g && st.aba === 'prog' ? '<div class="foot mut">' + (d.faltam && d.faltam.length ? '<b>Sem programação carregada neste dia: ' + esc(d.faltam.join(', ')) + '.</b> ' : '') + (d.g.ignorados ? '<b>' + d.g.ignorados + ' voo(s) não puderam ser lidos.</b> ' : '') + (d.pt ? 'O painel da Petrobras, colado por você, só confere e completa. ' : '') + 'Fonte: Offvoos' + (d.g.src === 'offvoos-servidor' ? ', leitura automática da sua conta' : d.g.src === 'offvoos-equipe' ? ', recebido da equipe' : d.g.src === 'varios' ? ', por leituras diferentes' : ', colado por você') + '. É informativo: confirme com a companhia antes de agir.</div>' : '') + '</section>';
   }
