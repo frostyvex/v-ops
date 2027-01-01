@@ -43,7 +43,7 @@ try:
     ok('ninguém viu aviso de conflito',conf(A)==0 and conf(I)==0)
     A.evaluate("S.ida[0].k=1;save();app()"); passa(A,2); passa(I,2); ok('check-in chega ao iPhone na hora',voo(I)['ida'][0]['k']==1)
     # digitando no iPhone e saindo do app sem tirar o foco
-    I.evaluate("tab('st')"); passa(I,1)
+    I.evaluate("blkPoe('pl',1);tab('st')"); passa(I,1)
     alvo=I.evaluate("()=>{const e=[...document.querySelectorAll('#app input[onchange^=opPlanilhaEditCell]')].filter(x=>x.offsetParent).pop();if(!e)return '';e.id='alvo-t';return e.id}")
     ok('há campo que só salva ao perder o foco',bool(alvo))
     if alvo:

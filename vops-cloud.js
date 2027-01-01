@@ -247,9 +247,9 @@
     if (v && typeof v === 'object') { var o = {}; Object.keys(v).sort().forEach(function (k) { var y = semVazio(v[k]); if (y !== undefined && !((k === 'k' || k === 'fin') && !y) && !(Array.isArray(y) && !y.length)) o[k] = y; }); return Object.keys(o).length ? o : undefined; }
     return v === '' || v == null ? undefined : v;
   }
-  /* Para a pergunta de conflito: campo vazio e campo que não existe são a mesma coisa, e a hora de finalizar e as marcas da imagem do desembarque (dImg) sozinhas não contam. */
+  /* Para a pergunta de conflito: campo vazio e campo que não existe são a mesma coisa, e a hora de finalizar e as marcas da imagem do desembarque (dImg) e do que já foi copiado (cop) sozinhas não contam. */
   function parecidos(a, b) {
-    var t = function (d) { var o = semTela(d); if (o && typeof o === 'object') { o = Object.assign({}, o); delete o.finAt; delete o.dImg; } return JSON.stringify(semVazio(o)) || ''; };
+    var t = function (d) { var o = semTela(d); if (o && typeof o === 'object') { o = Object.assign({}, o); delete o.finAt; delete o.dImg; delete o.cop; } return JSON.stringify(semVazio(o)) || ''; };
     return t(a) === t(b);
   }
   /* Guarda a hora e a assinatura do conteúdo que este aparelho e a nuvem tinham em comum. Grava na hora: envio e recebimento correm juntos. */
@@ -1807,7 +1807,7 @@
   /* O que é diferente entre a versão deste aparelho (a) e a da nuvem (b): [{ t, a, b }]. */
   var ROT_M = { unit: 'Unidade', prefix: 'Aeronave', etd: 'Decolagem prevista', date: 'Data', atend: 'Atendimento', cia: 'Companhia' };
   var ROT_P = { k: 'check-in', e: 'empresa', c: 'cargo', t: 'telefone', d: 'documento' };
-  var ROT_S = { fin: 'Voo finalizado', pouso: 'Pouso', man: 'Textos do status', op21: 'Planilha operacional', radio: 'Lista do rádio', rdTx: 'Lista do rádio', lo: 'Desembarque Locatrans', modec: 'Mensagem Modec', vopsVisualEdit: 'Arte de desembarque', lb: 'Local do desembarque', cars: 'Carros', fd: 'Data', fu: 'Unidade' };
+  var ROT_S = { fin: 'Voo finalizado', pouso: 'Pouso', man: 'Textos do status', op21: 'Planilha operacional', radio: 'Lista do rádio', rdTx: 'Lista do rádio', lo: 'Desembarque Locatrans', modec: 'Mensagem Modec', vopsVisualEdit: 'Arte de desembarque', lb: 'Local do desembarque', cars: 'Carros', desModec: 'Precisa de desembarque MODEC', fd: 'Data', fu: 'Unidade' };
   function difs(a, b) {
     a = a || {}; b = b || {};
     var out = [], S = function (v) { return JSON.stringify(semVazio(v)) || ''; }, chaves = function (x, y) { return Object.keys(Object.assign({}, x, y)).filter(function (k) { return S(k === 'k' || k === 'fin' ? !!(x || {})[k] : (x || {})[k]) !== S(k === 'k' || k === 'fin' ? !!(y || {})[k] : (y || {})[k]); }); };
@@ -1822,7 +1822,7 @@
       });
       if (out.length === antes && S(a[l[0]]) !== S(b[l[0]])) { var ord = function (L) { return (L || []).map(function (p) { return p && p.n; }).join(); }; if (ord(a[l[0]]) !== ord(b[l[0]])) poe('Ordem da lista de ' + l[1], 'diferente', 'diferente'); }
     });
-    chaves(semTela(a), semTela(b)).forEach(function (k) { if (/^(m|ida|ret|finAt|dImg)$/.test(k)) return; var t = ROT_S[k] || 'Outros ajustes do voo'; poe(t, k === 'fin' ? (a.fin ? 'sim' : 'não') : val(a[k]), k === 'fin' ? (b.fin ? 'sim' : 'não') : val(b[k])); });
+    chaves(semTela(a), semTela(b)).forEach(function (k) { if (/^(m|ida|ret|finAt|dImg|cop)$/.test(k)) return; var t = ROT_S[k] || 'Outros ajustes do voo'; poe(t, k === 'fin' ? (a.fin ? 'sim' : 'não') : val(a[k]), k === 'fin' ? (b.fin ? 'sim' : 'não') : val(b[k])); });
     return out;
   }
   function difsHTML(c) {

@@ -1,5 +1,5 @@
-"""Imagem do desembarque guardada (4.59.0): reabre pronta neste e em outro aparelho, mostra gerada/copiada/salva/enviada, avisa quando os dados mudam e recolhe a edição.
-Uso: python3 tests/desembarque-guardada-4_59_0.test.py <pasta-do-app> [porta]   Capturas em /tmp/guardada_*.png"""
+"""Imagem do desembarque guardada (4.60.0): reabre pronta neste e em outro aparelho, mostra gerada/copiada/salva/enviada, avisa quando os dados mudam e recolhe a edição.
+Uso: python3 tests/desembarque-guardada-4_60_0.test.py <pasta-do-app> [porta]   Capturas em /tmp/guardada_*.png"""
 import sys,subprocess,time
 from playwright.sync_api import sync_playwright
 import _apoio  # bloqueia a rede externa e salva um preposto fictício

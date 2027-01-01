@@ -42,7 +42,7 @@ try:
     ok('Mensagem de check-in pendente sai com a empresa',t.startswith('Ezreal Loiro - Modec\nAna Souza - Petrobras\nFaltando para finalizar o check-in.'),repr(t))
     # MODEC
     pg.evaluate("tab('md')");pg.wait_for_timeout(300)
-    order=pg.evaluate("[...document.querySelectorAll('#v .cd>b')].map(b=>b.textContent)")
+    order=pg.evaluate("[...document.querySelectorAll('#v .cd>b,#v .cd>summary b')].map(b=>b.textContent)")
     ok('Decolagem real aparece antes do pouso',order.index('Horário real de decolagem')<order.index('Horário de pouso (aprox.)'),str(order[:3]))
     pg.fill('#dreal','07:37');pg.press('#dreal','Tab');pg.wait_for_timeout(450)
     msg=pg.evaluate("document.getElementById('dmsg').textContent")
@@ -50,6 +50,7 @@ try:
     ok('Pouso calculado = decolagem + tempo de voo da unidade (MV27: 2:30)',pg.evaluate("document.getElementById('pouso-in').value")=='10:07' and pg.evaluate("S.pouso")=='10:07')
     pg.click('text=Copiar mensagem');pg.wait_for_timeout(300)
     ok('Botão copia a mensagem',pg.evaluate("navigator.clipboard.readText()")==msg)
+    pg.click('[data-b=dec]>summary')  # 4.57: copiar recolhe o bloco
     pg.fill('#dreal','07:45');pg.press('#dreal','Tab');pg.wait_for_timeout(450)
     ok('Mudar a decolagem recalcula o pouso (07:45 + 2:30 = 10:15)',pg.evaluate("S.pouso")=='10:15')
     pg.evaluate("S.m.unit='';S.fu='';decApply('08:00',true)");pg.wait_for_timeout(300)

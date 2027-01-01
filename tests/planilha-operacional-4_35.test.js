@@ -129,7 +129,7 @@ test('index adiciona a exportação no final da aba Status, após a área de sta
   const st=html.slice(html.indexOf('function st(){'),html.indexOf('/* ══ SEÇÃO 17'));
   assert(st.includes('${opPlanilhaCard()}'));
   assert(st.indexOf("<div id=\"trout\">") < st.indexOf('${opPlanilhaCard()}'));
-  assert(html.includes('id="op-planilha-card"'));
+  assert(html.includes("id:'op-planilha-card'"));
 });
 test('lista de voos oferece botão quadrado para copiar TSV antes de abrir o atendimento', () => {
   assert(html.includes('class=\"op-planilha-quick\"'));

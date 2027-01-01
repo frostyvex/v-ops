@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.59.0)
+# V-OPS · Estado da implementação (4.60.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -183,12 +183,12 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Quem está sem OS aparece na faixa amarela e entra no total, com a contagem ao lado.
 - Teste: `tests/desembarque-arte-v3.test.js`.
 
-## Imagem do desembarque guardada (4.59.0)
+## Imagem do desembarque guardada (4.60.0)
 - `S.dImg` no voo: assinatura dos dados (`s`), hora em que gerou (`g`), copiou (`c`), salvou (`v`) e enviou ao V-Drops (`e`). Vai para a conta junto com o voo.
 - A imagem em si não é guardada: ao reabrir o voo, neste ou em outro aparelho, `vopsImgVolta` a refaz dos mesmos dados.
 - Dados mudaram depois: a imagem some e um aviso diz que ela está desatualizada, inclusive a cópia já mandada.
 - Gerar recolhe a edição. O cartão inteiro também recolhe.
-- Teste: `tests/desembarque-guardada-4_59_0.test.py`.
+- Teste: `tests/desembarque-guardada-4_60_0.test.py`.
 
 ## Sincronização dos voos e monitor (4.58.0)
 
@@ -200,3 +200,19 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Ao sair do app, o campo que está sendo digitado é salvo (`guardaDigitando`).
 - Monitor: contagens por aparelho e dia dentro de `telas` em `/uso` (chaves `s…`), sem regra nova do Firestore. Em Contas, Uso: soma e média por iPhone, Android e computador; período de 30 dias, que é o tempo que os resumos ficam guardados. Não guarda texto, nome nem voo.
 - Testes: `tests/sync-4_58_0.test.js` e `tests/sync-4_58_0.test.py`. Só Chromium; iPhone e Android reais dependem de teste manual.
+
+## Blocos que recolhem (4.59.0)
+
+- `bloco(chave, título, resumo, conteúdo, aberto)` no `index.html` desenha qualquer bloco que recolhe. O resumo aparece no bloco fechado. Se falta algo (vermelho), aparece também aberto.
+- Onde: Status (todos os blocos, planilha já começa fechada), Desembarque (decolagem, pouso, OS, previsão colada e cada carro), Locatrans, retorno do Check-in, listas de voos do dia e as partes das Configurações.
+- `cpyB(chave, texto)` copia, recolhe e anota a hora no voo (`S.cop`). Só anota quando a cópia deu certo. Se o texto mudar depois, o resumo diz "Mudou depois de copiar".
+- Aberto ou fechado fica em `vops_blk`, só no aparelho, por voo. Abrir e fechar não altera o voo nem sincroniza.
+- A colagem da OS e os dados da Locatrans recolhem sozinhos depois de lidos. Com erro ou dado faltando, continuam abertos.
+- O bloco "Imagem do desembarque" é tratado à parte e não usa `bloco`.
+- Teste: `tests/recolher-4_59_0.test.py`.
+
+## Voo sem desembarque MODEC (4.60.0)
+- `S.desModec` = `sim` ou `nao`; ausente se ninguém respondeu. Ler por `window.vopsDesembarque(voo)`: `transferido`, `nao`, `sim` ou vazio. Voo antigo com carro, OS lida ou relatório colado conta como `sim`.
+- No Não, a aba mostra só a pergunta, o pouso, a arte própria (`noDisembark`) e o texto. Carros e edição continuam guardados. A situação da imagem do Não fica em `S.dImg.n`.
+- A imagem do Não não é oferecida ao V-Drops: no formulário vai só a observação.
+- Teste: `tests/desembarque-sem-4_60_0.test.py`.

@@ -12,5 +12,5 @@ t('com lista aplicada: mostra quantos Modec e "Ver / trocar"',()=>{env.set({radi
 t('não aparece em voo transferido nem no modo livre',()=>{env.set({tr:1});assert.strictEqual(env.radioCard(),'');env.set({free:1});assert.strictEqual(env.radioCard(),'')});
 t('abrirRadio abre Check-in > Retorno, desdobra a caixa e rola até o campo',()=>{env.set({ck2:'ida'});env.abrirRadio();calls.timers.pop()();assert.strictEqual(env.S.ck2,'ret');assert.strictEqual(calls.tab,'ck');assert.strictEqual(store['vops_tip_Lista de desembarque do rádio (opcional)'],'1');assert.strictEqual(calls.found,2)});
 t('no Retorno a lista do rádio vem ANTES da lista de passageiros',()=>assert(h.includes("rdUI()+ret+manForm('ret')+rdBox()")&&!h.includes("ret+manForm('ret')+rdBox()+rdUI()")));
-t('o cartão está no Desembarque Modec, antes de "Local de busca no Aerojac"',()=>assert(/\+radioCard\(\)\n\+`<div class="cd"><label class="sm">Local de busca no Aerojac<\/label>/.test(h)));
+t('o cartão está no Desembarque Modec, antes de "Local de busca no Aerojac"',()=>assert(/\+radioCard\(\)\n\+.*`<div class="cd"><label class="sm">Local de busca no Aerojac<\/label>/.test(h)));
 console.log('\n'+ok+' testes passaram');
