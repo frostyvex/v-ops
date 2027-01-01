@@ -42,13 +42,13 @@
   const disemb=returnHotel?'Retorno ao hotel. Informações completas no anexo.':'Desembarque. Informações completas no anexo.';
   /* Cada ocorrência: a resposta dada no V-Drops vale mais que a do voo. Sem resposta fica vazio, nunca vira Não sozinho. */
   const rs=opts.respostas||{},naoSe='Não se aplica.',sn=(k,v)=>rs[k]||yesNo(v),lista=v=>String(v==null?'':v).split('\n').map(norm).filter(Boolean).join('; ');
-  const oc=(k,d,on,tx)=>{const r=sn(k,on);return {[k]:r,[d]:r==='Não'?naoSe:norm(rs[d]!=null?rs[d]:lista(tx))||(r?'':naoSe)}};
+  const oc=(k,d,on,tx)=>{const r=sn(k,on);return {[k]:r,[d]:r==='Não'?naoSe:norm(rs[d]!=null?rs[d]:lista(tx))}};
   const ns=man.ns||{},faltou=(Array.isArray(ns.sel)?ns.sel:[]).map(i=>s.ida&&s.ida[i]&&s.ida[i].n).filter(Boolean).concat(ns.tx||'').join('\n');
   return {atendimento:norm(m.atend),dataVoo:dt&&etd?`${dt}T${etd}`:dt,tipoVoo:type,unidade:unit,aeronave:prefix,companhia:company,modelo:model,troca:troca||'0 x 0',...oc('malote','descMalote',man.ml&&man.ml.on,man.ml&&man.ml.tx),...oc('noShow','descNoShow',ns.on,faltou),...oc('material','descMaterial',man.rt&&man.rt.on,man.rt&&man.rt.tx),decolagem:dt&&dep?`${dt}T${dep}`:dep,pouso:dt&&norm(s.pouso)?`${dt}T${norm(s.pouso)}`:norm(s.pouso),preposto:pre,observacoes:norm(rs.observacoes!=null?rs.observacoes:s.opPlanilhaObs||'')||naoSe,transferido:sn('transferido',s.tr),desembarque:disemb};
  }
  /* Nome de cada campo como a pessoa lê na tela (os nomes técnicos seguem iguais no envio). */
  const ROTULO={atendimento:'Atendimento',dataVoo:'Data e hora do voo',tipoVoo:'Tipo do voo',unidade:'Unidade',aeronave:'Aeronave',companhia:'Companhia',modelo:'Modelo',troca:'Troca',malote:'Malote',descMalote:'Descrição do malote',noShow:'No-show',descNoShow:'Descrição do no-show',material:'Material',descMaterial:'Descrição do material',decolagem:'Decolagem',pouso:'Pouso',preposto:'Preposto',observacoes:'Observações',transferido:'Voo transferido',desembarque:'Texto do desembarque'};
- function validate(f){const required=['atendimento','dataVoo','tipoVoo','aeronave','companhia','modelo','preposto','decolagem','pouso','malote','descMalote','noShow','descNoShow','material','descMaterial','transferido'];return required.filter(k=>!norm(f[k])).map(k=>k)}
+ function validate(f){const required=['atendimento','dataVoo','tipoVoo','aeronave','companhia','modelo','preposto','decolagem','pouso','malote','descMalote','noShow','descNoShow','material','descMaterial','transferido'];return required.filter(k=>!norm(f[k])&&!(DESCRICAO[k]&&!f[DESCRICAO[k]]))}
  /* Campos que dá para responder ali mesmo, dentro do atendimento. */
  const SIMNAO=['malote','noShow','material','transferido'],DESCRICAO={descMalote:'malote',descNoShow:'noShow',descMaterial:'material'},RESPOSTAS={};
  const CAMPO='max-width:100%;min-height:40px;margin:2px 0 0;padding:4px 8px;border:1px solid var(--bi);border-radius:10px;background:var(--cd);color:var(--tx);font:600 15px system-ui';
