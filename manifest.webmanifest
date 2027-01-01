@@ -9,6 +9,17 @@
   "background_color": "#2A1880",
   "theme_color": "#5426A8",
   "lang": "pt-BR",
+  "file_handlers": [
+    {
+      "action": "./?compartilhado=abrir",
+      "accept": {
+        "application/pdf": [".pdf"]
+      }
+    }
+  ],
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  },
   "share_target": {
     "action": "./compartilhar",
     "method": "POST",
