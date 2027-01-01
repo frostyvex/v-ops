@@ -1,5 +1,5 @@
-/* V-OPS 4.70.0: os três manifests instalam o mesmo app; o do celular não leva extensão de arquivo nem "Abrir com".
-   Uso: node tests/instalar-4_70_0.test.js */
+/* V-OPS 4.71.0: os três manifests instalam o mesmo app; o do celular não leva extensão de arquivo nem "Abrir com".
+   Uso: node tests/instalar-4_71_0.test.js */
 const fs=require('fs'),path=require('path'),assert=require('assert'),r=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 const [cel,pc,simples]=['manifest','manifest-pc','manifest-simples'].map(n=>JSON.parse(r(n+'.webmanifest')));
 const base=m=>{const {share_target,file_handlers,launch_handler,...o}=m;return o};
