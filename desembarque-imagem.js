@@ -159,7 +159,10 @@
   function fitBlock(value, width, max) {
     var size = max;
     text(value).split(' ').forEach(function (word) { size = Math.min(size, fitSize(word, width, max)); });
-    return { size: size, lines: wrapToWidth(value, size, width) };
+    /* Mesma quantidade de linhas na menor largura: "Rodoviária / Novo Rio", sem palavra sobrando sozinha no fim. */
+    var lines = wrapToWidth(value, size, width), test = lines;
+    for (var w = width; test.length === lines.length && w > 0; w -= 4) { lines = test; test = wrapToWidth(value, size, w); if (test.some(function (l) { return textWidth(l, size) > w; })) break; }
+    return { size: size, lines: lines };
   }
   function svgText(x, y, value, size, fill, anchor) {
     return '<text x="' + x + '" y="' + y + '" font-family="' + FONTE + '" font-size="' + size + '" font-weight="bold" fill="' + fill + '" text-anchor="' + (anchor || 'start') + '">' + esc(value) + '</text>';
