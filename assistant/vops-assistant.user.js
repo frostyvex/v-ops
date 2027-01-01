@@ -3,7 +3,7 @@
 // @namespace    https://frostyvex.github.io/vops-assistant
 // @updateURL    https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js
 // @downloadURL  https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js
-// @version      0.3.11
+// @version      0.3.12
 // @description  V-OPS Assistant MODEC: preenchimento assistido e anexo; nunca salva o formulário.
 // @match        https://frostyvex.github.io/v-ops/*
 // @match        https://modec.sharepoint.com/*
@@ -21,7 +21,7 @@
 (async function () {
   'use strict';
 
-  const VERSION = '0.3.11';
+  const VERSION = '0.3.12';
   const STORE_KEY = 'vops-assistant-demo-payload-v1';
   const LIVE_STORE_KEY = 'vops-assistant-live-payload-v1';
   const IMAGE_STORE_KEY = 'vops-assistant-live-image-v1';
@@ -511,7 +511,7 @@
       .diag{margin-top:10px;border:1px solid #514064;border-radius:9px;background:#191322;padding:8px}.diag-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:11px}.diag-count{color:#c0afd9;font-weight:500}.diag-log{margin:7px 0 0;max-height:135px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:10px/1.45 ui-monospace,Consolas,monospace;color:#ddd2eb}.diag-actions{display:flex;gap:6px;margin-top:7px}.diag-actions .btn{flex:1;font-size:10px;padding:7px 5px}
     </style>
     <div class="panel" role="status" aria-live="polite">
-      <div class="head"><span class="brand">V-OPS Assistant</span><span class="beta">V-OPS 0.3.11 · PRODUÇÃO</span></div>
+      <div class="head"><span class="brand">V-OPS Assistant</span><span class="beta">V-OPS 0.3.12 · PRODUÇÃO</span></div>
       <div class="body" id="content"><div class="empty">Verificando se há um pacote aguardando…</div></div>
     </div>
     <div class="reopen-wrap hidden" id="reopen-wrap"><button class="reopen" id="reopen" type="button" aria-label="Reexibir V-OPS Assistant">Reexibir</button></div>`;
@@ -674,6 +674,85 @@
   }
 
   function wait(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+
+  const TEXT_FIELD_LABELS = ['Aeronave', 'Nº Atendimento do Voo', 'Cia Aérea', 'Tipo de Aeronave e Modelo', 'Troca de Passageiros',
+    'Descrição do Malote', 'Descrição do No Show', 'Descrição do Material', 'Desembarque', 'Observações'];
+
+  // O formulário só guarda o texto quando a pessoa entra no campo e sai dele. Sem isso o texto aparece,
+  // mas ao salvar o campo conta como vazio. Aqui fazemos o mesmo gesto; com value, escreve com o campo aberto.
+  // Um campo por vez: dois gestos juntos tirariam o foco um do outro.
+  let textFieldQueue = Promise.resolve();
+  function commitTextField(labelText, control, value) {
+    const run = textFieldQueue.then(() => commitTextFieldNow(labelText, control, value));
+    textFieldQueue = run.catch(() => {});
+    return run;
+  }
+
+  async function commitTextFieldNow(labelText, control, value) {
+    const previousMode = control.getAttribute('inputmode');
+    control.setAttribute('inputmode', 'none'); // não abre o teclado do tablet a cada campo
+    let current = control, entered = false, left = false;
+    const onIn = () => { entered = true; }, onOut = () => { left = true; };
+    try {
+      control.addEventListener('focusin', onIn);
+      if (document.activeElement === control) control.blur();
+      try { control.focus({ preventScroll: true }); } catch (_) { control.focus(); }
+      if (!entered) control.dispatchEvent(new FocusEvent('focusin', { bubbles: true, composed: true }));
+      await wait(60);
+      // Ao ganhar foco, o formulário pode trocar o controle por outro.
+      const replaced = getLabelledControl(labelText);
+      if (replaced && replaced !== control && isWritableTextControl(replaced)) {
+        current = replaced;
+        try { current.focus({ preventScroll: true }); } catch (_) {}
+      }
+      if (value != null) setTextControlValue(current, String(value));
+      await wait(60);
+      current.addEventListener('focusout', onOut);
+      current.blur();
+      if (!left) current.dispatchEvent(new FocusEvent('focusout', { bubbles: true, composed: true }));
+      await wait(60);
+    } finally {
+      control.removeEventListener('focusin', onIn);
+      current.removeEventListener('focusout', onOut);
+      if (previousMode == null) control.removeAttribute('inputmode');
+      else control.setAttribute('inputmode', previousMode);
+    }
+  }
+
+  // Refaz o gesto só nos campos de texto que têm conteúdo e mesmo assim mostram erro.
+  async function recommitTextFields() {
+    let count = 0;
+    for (const label of TEXT_FIELD_LABELS) {
+      const control = getLabelledControl(label);
+      if (!control || !isWritableTextControl(control) || !readFieldValue(control)) continue;
+      if (!genericFieldValidationState(control, label).errorVisible) continue;
+      await commitTextField(label, control);
+      count++;
+    }
+    if (count) diagnostic('INFO', 'CAMPO', 'Campos de texto preenchidos que mostravam erro foram confirmados de novo.', { count });
+    return count;
+  }
+
+  // Rede de segurança: se a pessoa tocar em Salvar e o aviso aparecer em campo preenchido, confirma o campo.
+  // Só reage ao toque dela; o Assistant nunca salva.
+  let saveWatchReady = false;
+  function watchSaveClick() {
+    if (saveWatchReady) return;
+    saveWatchReady = true;
+    document.addEventListener('click', event => {
+      const button = event.target && event.target.closest ? event.target.closest('button, [role="button"], [role="menuitem"]') : null;
+      if (!button || !/^(salvar|save)$/.test(normalizeLabel(button.innerText || button.getAttribute('aria-label')))) return;
+      setTimeout(async () => {
+        try {
+          const count = await recommitTextFields();
+          const output = root.getElementById('fill-result');
+          if (count && output) output.textContent = 'O formulário mostrou aviso em campos que já estavam preenchidos. Eles foram confirmados de novo: confira e toque em Salvar outra vez.';
+        } catch (error) {
+          diagnostic('WARN', 'CAMPO', 'Não foi possível confirmar os campos depois do Salvar.', { error: errorText(error) });
+        }
+      }, 900);
+    }, true);
+  }
 
   function visibleOptions() {
     return Array.from(document.querySelectorAll('[role="option"], [role="menuitem"], option'))
@@ -951,7 +1030,7 @@
         continue;
       }
       if (keepExisting(mapping.label, control, textForControl(control, String(value)))) continue;
-      setTextControlValue(control, String(value));
+      await commitTextField(mapping.label, control, value);
       filled.push(mapping.label);
       diagnostic('SUCCESS', 'CAMPO', `Campo preenchido: ${mapping.label}.`);
     }
@@ -985,6 +1064,7 @@
     diagnostic(filled.length === 19 ? 'SUCCESS' : 'WARN', 'PREENCHIMENTO', `Preenchimento concluído: ${filled.length}/19 campos reconhecidos.`, {
       filled: filled.length, missing: missing.length, manual: manual.length, preserved: preserved.length
     });
+    await recommitTextFields();
     // Preencher os outros campos pode fazer o aviso de "em branco" voltar no preposto: confirma de novo no fim.
     if (person.ok && !personToken) {
       const last = getLabelledControl('Preposto Responsável 1');
@@ -1062,7 +1142,8 @@
     const visibleOnForm = (document.body.innerText || '').includes(file.name);
     const desembarqueControl = getLabelledControl('Desembarque');
     if (desembarqueControl && isWritableTextControl(desembarqueControl)) {
-      setTextControlValue(desembarqueControl, 'Anexado, demais informações no print');
+      await commitTextField('Desembarque', desembarqueControl, 'Anexado, demais informações no print');
+      await recommitTextFields();
     }
     return { name: file.name, size: file.size, visibleOnForm };
   }
@@ -1389,6 +1470,7 @@
   async function validateFormBeforeSave() {
     diagnostic('INFO', 'CONFERÊNCIA FINAL', 'Usuário iniciou a conferência dos campos antes de salvar.');
     await wait(180);
+    await recommitTextFields();
 
     const checks = [];
     const blockers = [];
@@ -1624,6 +1706,7 @@
       button.disabled = true;
       replaceButton.disabled = true;
       button.textContent = 'Preenchendo…';
+      watchSaveClick();
       diagnostic('INFO', 'PREENCHIMENTO', 'Usuário iniciou o preenchimento manual.');
       try {
         const result = await fillAllRequiredFields(payload.fields || {}, replaceExisting);

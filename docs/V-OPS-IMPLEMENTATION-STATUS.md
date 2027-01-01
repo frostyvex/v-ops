@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.55.1)
+# V-OPS · Estado da implementação (4.55.2)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -173,4 +173,5 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Observações vazias vão como "Não se aplica." e podem ser editadas no V-Drops.
 - BAC, MV20, MV22, MV23, MV24, MV26, MV27 e MV30 abrem pela página da lista. As outras sete abrem pelo código da lista, porque o caminho da página não está confirmado; o Assistant reconhece os dois jeitos em todas.
 - Preposto: o Assistant entra e sai do campo mesmo sem sugestão na lista de pessoas, e avisa para conferir o nome nesse caso.
-- Testado só em página simulada no Chromium; falta o formulário real e o Firefox do tablet.
+- 4.55.2 · Assistant 0.3.12: o formulário só guarda o texto quando se entra no campo e sai dele. O Assistant faz esse gesto em todos os campos de texto, de novo depois da imagem e na conferência final. Se a pessoa tocar em Salvar e o aviso ainda aparecer em campo preenchido, ele confirma o campo e pede para tocar em Salvar outra vez. Ele nunca salva.
+- Teste real do Caio na MV23 (Assistant 0.3.11, tablet): preencheu, anexou a imagem e salvou, com aviso de campo em branco nos textos. A correção da 0.3.12 só foi testada em página simulada no Chromium.
