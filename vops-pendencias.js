@@ -20,12 +20,12 @@
     var depois = e.iphone ? ' Na página que abrir, toque no ícone de extensões do Safari, em Userscripts, e confirme.' : '';
     if (e.app && e.appPub && novo(e.appPub, e.app)) add('app-' + e.appPub, 'Tem versão nova do V-OPS', 'Você está na ' + e.app + '. A ' + e.appPub + ' já saiu.', 'Atualizar', 'recarregar');
     if (e.vdrops) {
-      if (e.ast && e.astPub && novo(e.astPub, e.ast)) add('ast-' + e.astPub, 'V-OPS Assistant desatualizado', 'O seu é o ' + e.ast + ', já saiu o ' + e.astPub + '. Sem ele em dia, o V-Drops não preenche o formulário do Teams.' + depois, 'Atualizar', AST);
-      else if (!e.ast && e.pronto && e.astVisto) add('ast-parou', 'V-OPS Assistant parou de responder', 'Ele já funcionou neste navegador, mas agora não está ativo.', 'Ver como arrumar', '#ast-st');
-      else if (!e.ast && e.pronto && e.aceita) add('ast-falta', 'V-OPS Assistant não instalado', 'É ele que preenche o formulário do Teams para você neste navegador.', 'Instalar', '#ast-st');
+      if (e.ast && e.astPub && novo(e.astPub, e.ast)) add('ast-' + e.astPub, 'Script do V-Drops desatualizado', 'O seu é o ' + e.ast + ', já saiu o ' + e.astPub + '. Sem ele em dia, o V-Drops não preenche o formulário do Teams.' + depois, 'Atualizar', AST);
+      else if (!e.ast && e.pronto && e.astVisto) add('ast-parou', 'Script do V-Drops parou de responder', 'Ele já funcionou neste navegador, mas agora não está ativo.', 'Ver como arrumar', '#ast-st');
+      else if (!e.ast && e.pronto && e.aceita) add('ast-falta', 'Script do V-Drops não instalado', 'É ele que preenche o formulário do Teams para você neste navegador.', 'Instalar', '#ast-st');
     }
-    if (e.ptb && e.ptbPub && novo(e.ptbPub, e.ptb)) add('ptb-' + e.ptbPub, 'Botão da Petrobras desatualizado', 'O seu é o ' + e.ptb + ', já saiu o ' + e.ptbPub + '.' + depois, 'Atualizar', PTB);
-    else if (!e.ptb && e.pronto && e.ptbVisto) add('ptb-parou', 'Botão da Petrobras parou de responder', 'O script do painel já funcionou neste navegador, mas agora não está ativo.', 'Ver como arrumar', 'petro');
+    if (e.ptb && e.ptbPub && novo(e.ptbPub, e.ptb)) add('ptb-' + e.ptbPub, 'Script da Petrobras desatualizado', 'O seu é o ' + e.ptb + ', já saiu o ' + e.ptbPub + '.' + depois, 'Atualizar', PTB);
+    else if (!e.ptb && e.pronto && e.ptbVisto) add('ptb-parou', 'Script da Petrobras parou de responder', 'O script do painel já funcionou neste navegador, mas agora não está ativo.', 'Ver como arrumar', 'petro');
     if (e.nuvem) add('nuvem', 'Seus dados não estão subindo para a nuvem', 'Continuam salvos neste aparelho. ' + e.nuvem, 'Abrir a conta', '#vops-cfg');
     if (e.chave) add('chave', 'Senha da planilha da equipe incorreta', 'O cadastro da equipe não está atualizando neste aparelho.', 'Trocar a senha', '#sy');
     if (e.adm && e.regras) add('regras-' + e.regras, 'Falta publicar as regras do Firebase', 'A ' + e.regras + ' ainda não está no ar.', 'Ver como publicar', '#vops-regras-cfg');

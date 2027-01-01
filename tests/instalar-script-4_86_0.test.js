@@ -1,4 +1,4 @@
-/* V-OPS 4.85.0 · atualizar ou instalar um script vai à tela do Tampermonkey e nunca à página do código. */
+/* V-OPS 4.86.0 · atualizar ou instalar um script vai à tela do Tampermonkey e nunca à página do código. */
 const assert = require('assert'), fs = require('fs'), path = require('path');
 const raiz = path.join(__dirname, '..'), le = f => fs.readFileSync(path.join(raiz, f), 'utf8'), I = require('../vops-instalar.js');
 const O = 'https://frostyvex.github.io', U = O + '/v-ops/assistant/vops-assistant.user.js';

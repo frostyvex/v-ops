@@ -8,25 +8,25 @@
 ["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(x){x.preventDefault()},{passive:false})});
 document.addEventListener("touchmove",function(x){if(x.touches&&x.touches.length>1)x.preventDefault()},{passive:false});
 document.addEventListener("dblclick",function(x){x.preventDefault()},{passive:false});</script>
-<script src="versao.js?v=4.85.0"></script>
+<script src="versao.js?v=4.86.0"></script>
 <script src="firebase-config.js"></script>
 <script src="preposto.js"></script>
-<script src="vops-empresas.js?v=4.85.0"></script>
-<script src="./vops-diagnostics.js?v=4.85.0" defer></script>
-<script src="./v-drops.js?v=4.85.0" defer></script>
-<script src="desembarque-imagem.js?v=4.85.0"></script>
+<script src="vops-empresas.js?v=4.86.0"></script>
+<script src="./vops-diagnostics.js?v=4.86.0" defer></script>
+<script src="./v-drops.js?v=4.86.0" defer></script>
+<script src="desembarque-imagem.js?v=4.86.0"></script>
 <script src="planilha-operacional.js"></script>
-<script src="vops-programacao.js?v=4.85.0"></script>
-<script src="vops-aero.js?v=4.85.0"></script>
-<script src="vops-tempo.js?v=4.85.0"></script>
-<script src="vops-texto.js?v=4.85.0"></script>
-<script src="vops-cadastro.js?v=4.85.0"></script>
-<script src="vops-dashboard.js?v=4.85.0"></script>
-<script src="vops-uso.js?v=4.85.0"></script>
-<script src="vops-perfil.js?v=4.85.0"></script>
-<script src="vops-contas.js?v=4.85.0"></script>
-<script src="vops-instalar.js?v=4.85.0"></script>
-<script src="vops-pendencias.js?v=4.85.0"></script>
+<script src="vops-programacao.js?v=4.86.0"></script>
+<script src="vops-aero.js?v=4.86.0"></script>
+<script src="vops-tempo.js?v=4.86.0"></script>
+<script src="vops-texto.js?v=4.86.0"></script>
+<script src="vops-cadastro.js?v=4.86.0"></script>
+<script src="vops-dashboard.js?v=4.86.0"></script>
+<script src="vops-uso.js?v=4.86.0"></script>
+<script src="vops-perfil.js?v=4.86.0"></script>
+<script src="vops-contas.js?v=4.86.0"></script>
+<script src="vops-instalar.js?v=4.86.0"></script>
+<script src="vops-pendencias.js?v=4.86.0"></script>
 <script>try{if(window.VOPS_FIREBASE&&VOPS_FIREBASE.apiKey)document.documentElement.dataset.vopsGate='1'}catch(e){}</script>
 <style>
 /* ═══ V-OPS 1.1 · IDENTIDADE VISUAL (glassmorphism com moderação) ═══
@@ -527,7 +527,7 @@ animation:vopsSplashOut .01s linear 9s forwards}
 .cm22-act button{flex:1 1 0;min-width:0;min-height:42px;padding:6px 6px;font-size:clamp(12px,3.4vw,14px);gap:5px;white-space:nowrap}
 .cm22-act svg{width:16px;height:16px;flex:none}
 
-/* V-OPS 4.85.0 · editor do modelo mestre de desembarque */
+/* V-OPS 4.86.0 · editor do modelo mestre de desembarque */
 .vops-disemb-image-preview{display:block;width:100%;max-width:620px;height:auto;margin:14px auto 8px;border:1px solid var(--bd);border-radius:14px;background:#F2F4F7;box-shadow:var(--sh2)}
 .vops-disemb-image-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .vops-disemb-image-actions button{flex:1 1 180px}
@@ -1020,9 +1020,8 @@ function abrirVoo(id){LSC=scrollY;LREST=1;location.hash=id}
 /* Copiar para a planilha os voos de um dia: fica logo abaixo do título de cada dia em Meus voos. */
 function planDia(d,L){const n=L.filter(x=>!x.f&&opPlanilhaRecord(x.id)).length;return n?`<section class="cd op-planilha-day-card"><p>Copie e cole na planilha: vai uma linha por voo.</p><button type="button"${d===opPlanilhaTodayKey()?' class="p"':''} onclick="opPlanilhaCopyToday('${E(d)}')">Copiar todos os voos do dia (${n})</button></section>`:''}
 function lista(){$('#app').innerHTML=`<h2>Meus voos</h2><div class="row"><button class="p" onclick="novo()">+ Novo voo</button><button onclick="prox()">Próximos voos</button></div><div class="row rl" style="margin-top:8px"><button onclick="freeLo()">Locatrans (livre)</button><button onclick="freeMd()">Modec (livre)</button></div><input style="margin-top:12px" aria-label="Buscar voo" placeholder="Buscar voo, atendimento, unidade…" value="${E(S0.q)}" oninput="busca(this.value)"><div id="lv">${lv()}</div>`;if(LREST){LREST=0;requestAnimationFrame(()=>scrollTo(0,LSC))}else scrollTo(0,0)}
-/* Cartão no fim da tela de voos: empresas que VOCÊ ensinou ao editar passageiros (salvas só neste navegador).
-   O botão copia a lista para você me mandar e eu colocar na LISTA DE EMPRESAS oficial. */
-function learnedCard(){const L=LS('loc6_ce');return L.length?`<div class="cd" style="margin-top:14px"><b>Empresas que você ensinou (${L.length})</b><div class="sm">Ficam salvas só neste navegador. Copie e me envie para entrarem na lista oficial.</div><div class="sm" style="margin-top:4px">${L.map(E).join(' · ')}</div><button style="margin-top:6px" onclick="cpy(LS('loc6_ce').join(String.fromCharCode(10)))">Copiar lista</button></div>`:''}
+/* Empresas ensinadas ao editar passageiros (loc6_ce). Só o administrador vê, dentro das listas da Administração; para quem ensina, nada muda. */
+function learnedCard(){const L=LS('loc6_ce');return L.length?admSecao('ensinadas','Empresas que você ensinou',L.length,`<div class="sm">Entraram pela edição de passageiros. Para valer para toda a equipe, adicione em Empresas, acima.</div><div class="sm" style="margin-top:4px">${L.map(E).join(' · ')}</div><button type="button" style="margin-top:6px" onclick="cpy(LS('loc6_ce').join(String.fromCharCode(10)))">Copiar lista</button>`):''}
 const ADM_BLOCOS=[['empresas','Empresas','Nova empresa'],['destinos','Destinos do desembarque','Novo destino']];
 const ADM_ABERTO={},ADM_X='<i aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></i>';
 const admSecao=(k,t,n,h)=>`<details class="ad" ${ADM_ABERTO[k]?'open':''} ontoggle="ADM_ABERTO['${k}']=this.open;admJusta(this)"><summary>${t} <span>(${n})</span></summary>${h}</details>`;
@@ -1036,7 +1035,7 @@ const admOrdem=(a,f)=>a.map((x,i)=>[x,i]).sort((x,y)=>f(x[0]).localeCompare(f(y[
 function adminAeronavesHTML(lista){const a=Array.isArray(lista)?lista:[];return admSecao('aeronaves','Aeronaves',a.length,`<div class="adn"><button class="p" type="button" onclick="admAeronaveAbrir(-1)">+ Cadastrar aeronave</button></div>${a.length?`<div class="ada">${admOrdem(a,x=>String(x.prefix)).map(([x,i])=>`<div><span><b>${E(x.prefix)}</b> · ${E(x.modelo)} · ${E(x.cia)}</span><button class="adb" type="button" aria-label="Editar ${E(x.prefix)}" onclick="admAeronaveAbrir(${i})">Editar</button><button class="adb x" type="button" aria-label="Excluir ${E(x.prefix)}" onclick="admAeronaveExcluir(${i})">Excluir</button></div>`).join('')}</div>`:'<div class="sm">Nenhuma aeronave cadastrada.</div>'}`)}
 function adminCard(){const C=window.VOPSCloud;if(!(C&&C.isAdmin&&C.isAdmin()))return '';const o=C.listas();
  const bloco=b=>{const a=o[b[0]]||[];return admSecao(b[0],b[1],a.length,`<div class="adn"><input id="adm-${b[0]}" placeholder="${b[2]}" aria-label="${b[2]}" autocomplete="off"><button class="p" type="button" onclick="admAdd('${b[0]}')">Adicionar</button></div><div class="adl">${admOrdem(a,String).map(([x,i])=>`<button type="button" class="adt" aria-label="Remover ${E(x)}" title="Clique para remover" onclick="admDel('${b[0]}',${i})">${E(x)}${ADM_X}</button>`).join('')}</div>`)};
- return `<div class="cd"><b>Administração · listas compartilhadas</b><p class="sm" style="margin-top:6px">O que você muda aqui vale para toda a equipe. Precisa de internet para salvar.</p>${ADM_BLOCOS.map(bloco).join('')}${adminAeronavesHTML(o.aeronaves)}</div>`}
+ return `<div class="cd"><b>Administração · listas compartilhadas</b><p class="sm" style="margin-top:6px">O que você muda aqui vale para toda a equipe. Precisa de internet para salvar.</p>${ADM_BLOCOS.map(bloco).join('')}${adminAeronavesHTML(o.aeronaves)}${learnedCard()}</div>`}
 function refreshAdminCard(){const host=document.getElementById('vops-admin-lists');if(host){host.innerHTML=adminCard();admJusta(host)}const o=document.getElementById('vops-ofv');if(o&&!o.innerHTML&&window.VOPSDashboard){o.innerHTML=VOPSDashboard.cartaoAuto();if(o.innerHTML)VOPSDashboard.confereLink()}}
 let ADM_AERONAVE_IDX=-1;
 function admAeronaveFechar(){const el=document.getElementById('vops-aeronave-modal');if(el)el.remove();ADM_AERONAVE_IDX=-1}
@@ -1206,8 +1205,8 @@ const nz=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
      podem cortar o nome da pessoa no meio. Prefira o nome completo.
    • Salve o arquivo e recarregue a página para valer.
    O app também aprende sozinho: toda empresa que você digita ao editar um
-   passageiro fica salva no navegador (veja "Empresas que você ensinou" na
-   tela de voos). Mande esses nomes para entrarem aqui de vez.
+   passageiro fica salva no navegador (o administrador vê em Configurações,
+   Administração, "Empresas que você ensinou"). Mande esses nomes para entrarem aqui de vez.
    ═══════════════════════════════════════════════════════════════════ */
 const EMPRESAS_TXT=`
 # --- ordem alfabética · formato: Nome completo | forma curta | outra forma ---
@@ -2043,7 +2042,7 @@ async function carregarApiVDrops(){
  if(window.__vopsVDropsLoading)return window.__vopsVDropsLoading;
  window.__vopsVDropsLoading=new Promise((resolve,reject)=>{
   const base=new URL('./',location.href);
-  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.85.0');src.searchParams.set('retry',String(Date.now()));
+  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.86.0');src.searchParams.set('retry',String(Date.now()));
   const script=document.createElement('script');script.src=src.href;script.async=true;
   window.VOPSDiagnostics?.log('INFO','V-DROPS','Tentando carregar o módulo de integração.',{file:src.pathname});
   script.onload=()=>{if(window.VDrops&&typeof window.VDrops.sendImage==='function'){window.VOPSDiagnostics?.log('SUCCESS','V-DROPS','Módulo carregado sob demanda.',{version:window.VDrops.version||'unknown'});resolve(window.VDrops)}else{const error='O arquivo v-drops.js foi carregado, mas não registrou a API. Verifique se o arquivo corresponde à versão do index.html.';window.VOPSDiagnostics?.log('ERROR','V-DROPS',error,{file:src.pathname});reject(new Error(error))}};
@@ -2055,7 +2054,7 @@ async function carregarApiVDrops(){
 
 async function enviarImagemDesembarqueVDrops(){
  const p=window.VOPSDesembarquePreview;if(!p||!p.blob){toast('Gere a prévia antes de enviar.');return}
- try{const api=await carregarApiVDrops();toast('Transferindo imagem para o V-Drops…');const result=await api.sendImage(p.blob,p.fileName||'relatorio-desembarque.png');window.VOPSDiagnostics?.log('SUCCESS','V-DROPS','Imagem enviada ao Assistant.',{sizeKB:Math.round((p.blob.size||0)/1024)});if(result&&result.ok)vopsImgMarca('e');toast(result&&result.ok?'Imagem recebida pelo V-Drops. Abra o formulário do Teams da unidade do atendimento e anexe pelo Assistant.':'Não foi possível confirmar a transferência.');}
+ try{const api=await carregarApiVDrops();toast('Transferindo imagem para o V-Drops…');const result=await api.sendImage(p.blob,p.fileName||'relatorio-desembarque.png');window.VOPSDiagnostics?.log('SUCCESS','V-DROPS','Imagem enviada ao script do V-Drops.',{sizeKB:Math.round((p.blob.size||0)/1024)});if(result&&result.ok)vopsImgMarca('e');toast(result&&result.ok?'Imagem recebida pelo V-Drops. Abra o formulário do Teams da unidade do atendimento e anexe pelo painel do V-Drops.':'Não foi possível confirmar a transferência.');}
  catch(e){window.VOPSDiagnostics?.log('ERROR','V-DROPS','Falha ao enviar imagem ao V-Drops.',{error:e&&e.message?e.message:String(e)});console.error('V-OPS · V-Drops imagem:',e);toast(e&&e.message?e.message:'Falha ao transferir a imagem. Salve o PNG como alternativa.')}
 }
 async function colarImagemDesembarqueVDrops(){
@@ -2182,10 +2181,10 @@ if(SYNC_URL){setTimeout(syncNow,1200);setInterval(()=>{if(document.visibilitySta
 /* ══ COMPARTILHAR: abre a folha de compartilhamento do aparelho com o texto pronto ══ */
 async function wa(t){t=String(t||'');try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}cpy(t);toast('Compartilhar indisponível aqui. Texto copiado.')}
 /* ══ APP INSTALÁVEL / OFFLINE (PWA): só funciona quando a página está num endereço https (GitHub Pages). ══ */
-try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js?v=4.85.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js?v=4.86.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
 /* ══ SEÇÃO 22 · V-OPS 1.1 · CAMADA VISUAL (menu, cabeçalho, ícones e telas de apoio)
    SÓ apresentação e navegação. Chama funções que já existiam (lista, rst, tab, novo, freeMd, freeLo, rev, theme,
-   syncCard, learnedCard). NÃO toca em leitura de manifesto, check-in, status, desembarque, regras, cálculos,
+   syncCard). NÃO toca em leitura de manifesto, check-in, status, desembarque, regras, cálculos,
    mensagens nem armazenamento. Se esta seção for removida, o painel antigo continua funcionando.
    IC() desenha um ícone do conjunto (sprite no topo do <body>) · nav() troca de área ·
    decorate() põe ícone nos botões que o JS antigo cria (sem mudar o texto das mensagens). ══ */
@@ -2322,11 +2321,11 @@ function cfg(){
  scr('cfg',`<h2>Configurações</h2><nav class="cfg-i" aria-label="Partes das configurações">${ir('voce','Você')}${ir('tela','Tela e avisos')}${ir('con','Conexões')}${ir('adm','Administração')}</nav>`
  +sec('voce','Você',`<div id="vops-cfg"></div>${window.VOPSPreposto?VOPSPreposto.settingsCard():''}${bloco('@texto','Emojis do texto de desembarque',()=>[VOPSTexto.resumo(),''],'<p class="sm">Escolha os seus. Ficam na sua conta e valem em todos os aparelhos.</p>'+VOPSTexto.cartao())}`)
  +sec('tela','Tela e avisos',`<div class="cfg-2"><div class="cd"><b>Aparência</b><p class="sm" style="margin-top:6px">Escolha o modo que fica mais confortável para os seus olhos.</p><button class="p" data-theme onclick="theme()"></button></div><div class="cd"><b>Tamanho da interface</b><p class="sm" style="margin-top:6px">Aumenta ou diminui tudo na tela: letras, botões e cartões. 100% é o tamanho que o seu aparelho já usa.</p><div class="zc"><button data-zm onclick="zoomBy(-1)" aria-label="Diminuir a interface">A−</button><output data-zv aria-live="polite"></output><button data-zp onclick="zoomBy(1)" aria-label="Aumentar a interface">A+</button><button onclick="zoomSet(1,1)">Voltar ao padrão</button></div></div></div>${ag21CfgCard()}`)
- +sec('con','Conexões',`<div class="cd so-vdrops"><b>V-OPS Assistant no Tampermonkey</b><p class="sm" style="margin-top:6px">É ele que preenche o formulário do Teams para você.</p><div id="ast-st" class="sm" style="margin-top:8px" role="status"></div></div><div id="vops-ofv">${window.VOPSDashboard?VOPSDashboard.cartaoAuto():''}</div>${syncCard()}${aeroCard()}${learnedCard()}`)
+ +sec('con','Conexões',`<div class="cd"><b>V-OPS Scripts no Tampermonkey</b><p class="sm" style="margin-top:6px">Ajudas que rodam no navegador. Instale uma vez em cada aparelho.</p><div class="so-vdrops" style="margin-top:14px"><b>V-Drops</b><p class="sm" style="margin-top:4px">Preenche o formulário do Teams para você.</p><div id="ast-st" class="sm" style="margin-top:8px" role="status"></div></div><div style="margin-top:14px"><b>Painel da Petrobras</b><p class="sm" style="margin-top:4px">Busca os voos no painel da Petrobras e manda para o Dashboard.</p><div id="ptb-st" class="sm" style="margin-top:8px" role="status"></div></div></div><div id="vops-ofv">${window.VOPSDashboard?VOPSDashboard.cartaoAuto():''}</div>${syncCard()}${aeroCard()}`)
  +sec('adm','Administração',`<div id="vops-contas-cfg">${window.VOPSContas?VOPSContas.cartao():''}</div><div id="vops-regras-cfg"></div><div id="vops-admin-lists">${adminCard()}</div>`)
  +`<div class="cd"><b>Sobre</b><p class="sm" style="margin-top:6px"><b>V-OPS · Flight &amp; Ground Operations</b><br>Versão ${window.VOPS_VERSAO||''}. Seus voos ficam salvos neste aparelho e, com a conta Google conectada, também na sua conta na nuvem.</p><p class="sm">Feito com carinho pela <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></p></div>`);themeUI();zoomUI();astCheck();if(document.getElementById('ofv-sit')&&VOPSDashboard.confereLink)VOPSDashboard.confereLink();if(window.VOPSContas&&VOPSContas.confereRegras){VOPSContas.pinta();VOPSContas.confereRegras()}}
-/* Assistant: mostra se o script está ativo nesta página e compara com a versão publicada. */
-function astCheck(){const el=document.getElementById('ast-st');if(!el)return;if(window.VDrops&&VDrops.assistantCard)VDrops.assistantCard(el);else el.textContent='O V-Drops não carregou. Atualize a página.'}
+/* Scripts do Tampermonkey: mostra se cada um está ativo nesta página e compara com a versão publicada. */
+function astCheck(){[['ast-st','assistantCard'],['ptb-st','petroCard']].forEach(([id,f])=>{const el=document.getElementById(id);if(!el)return;if(window.VDrops&&VDrops[f])VDrops[f](el);else el.textContent='Esta parte não carregou. Atualize a página.'})}
 /* Chaves da REDEMET e do AISWEB: ficam na conta da pessoa (vops-cloud.js, meta/senhas). */
 const aeroCard=()=>{if(!window.VOPSAero)return '';const k=VOPSAero.chaves();return `<div class="cd"><b>METAR, TAF e NOTAM</b><p class="sm" style="margin-top:6px">Cole aqui as chaves que o DECEA enviar. Elas ficam na sua conta e valem em todos os seus aparelhos. <a href="https://api-redemet.decea.mil.br/cadastro-api/" target="_blank" rel="noopener noreferrer">Pedir a chave da REDEMET</a></p><label class="sm" for="ak-red">Chave da REDEMET (METAR e TAF)</label><input id="ak-red" type="password" autocomplete="off" value="${E(k.redemet)}"><label class="sm" for="ak-k">Chave do AISWEB (NOTAM)</label><input id="ak-k" type="password" autocomplete="off" value="${E(k.aisKey)}"><label class="sm" for="ak-p">Senha do AISWEB</label><input id="ak-p" type="password" autocomplete="off" value="${E(k.aisPass)}"><div class="row" style="margin-top:8px"><button class="p" onclick="aeroSalvar(this)">Salvar e testar</button></div><div id="ak-st" class="sm" role="status"></div></div>`};
 function aeroSalvar(){const v=i=>document.getElementById(i).value,st=t=>{const e=document.getElementById('ak-st');if(e)e.textContent=t},A=VOPSAero;if(!A.salvarChaves({redemet:v('ak-red'),aisKey:v('ak-k'),aisPass:v('ak-p')})){st('Não foi possível salvar neste aparelho.');return}const b=A.atual().icao;st('Testando com '+b+'…');A.atualizar(b,true).then(ok=>{if(!ok){st('Salvo. Nenhuma chave completa para testar.');return}const d=A.dados(b),k=A.chaves();st([k.redemet?'REDEMET: '+(d.metErr||'funcionando.'):'',k.aisKey&&k.aisPass?'AISWEB: '+(d.notErr||'funcionando.'):''].filter(Boolean).join(' '))})}
