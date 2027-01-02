@@ -1,4 +1,4 @@
-// V-OPS · REGRAS 4.74.0 (se a primeira linha publicada for diferente desta, troque tudo)
+// V-OPS · REGRAS 4.136.0 (se a primeira linha publicada for diferente desta, troque tudo)
 rules_version = '2';
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -78,7 +78,7 @@ service cloud.firestore {
     /* Versão destas regras, para o V-OPS mostrar se as publicadas estão em dia. Só responde à própria versão; não guarda dado nenhum.
        Ao mudar qualquer regra, troque o número aqui e na primeira linha (os dois têm de ser iguais). */
     match /regras/{versao} {
-      allow get: if versao == '4.74.0';
+      allow get: if versao == '4.136.0';
     }
 
     /* Lista da equipe: cada pessoa vê o próprio documento; administradores veem a lista, incluem e tiram pela tela Contas. */
@@ -240,6 +240,46 @@ service cloud.firestore {
           && request.resource.data.dia is string && request.resource.data.dia.size() == 10
           && request.resource.data.txt is string && request.resource.data.txt.size() <= 200000);
       allow list, delete: if false;
+    }
+
+    /* Lista para colegas: os passageiros da ida dos voos de hoje, só com o primeiro e o último nome. /listas/ajuste liga e desliga (só administrador).
+       Lê quem foi aprovado em /equipe, de qualquer empresa, só no dia do voo. Grava a equipe da Locatrans, um voo por vez.
+       A regra recusa nome com mais de duas palavras ou com número: documento, cargo e nome completo não entram nem por engano. */
+    function listasLigado() {
+      return exists(/databases/$(database)/documents/listas/ajuste)
+        && get(/databases/$(database)/documents/listas/ajuste).data.ligado == true;
+    }
+    function diaLista(d) { return timestamp.date(int(d[0:4]), int(d[5:7]), int(d[8:10])) + duration.value(3, 'h'); }   /* meia-noite de Brasília */
+    function listaCurta(v) {
+      return v.keys().hasOnly(['un', 'etd', 'base', 'ida'])
+        && v.un is string && v.un.size() <= 20
+        && v.etd is string && v.etd.matches('^([0-9]{2}:[0-9]{2})?$')
+        && v.base is string && v.base.matches('^(S[A-Z]{3})?$')
+        && v.ida is list && v.ida.size() <= 60
+        && v.ida.join('|').matches('^([A-Z]{1,20}( [A-Z]{1,20})?([|][A-Z]{1,20}( [A-Z]{1,20})?)*)?$');
+    }
+    match /listas/{dia} {
+      allow get: if (admin() || equipe())
+        && (dia == 'ajuste'
+          || (dia.matches('^20[0-9]{2}-[0-9]{2}-[0-9]{2}$') && listasLigado()
+            && request.time >= diaLista(dia) && request.time < diaLista(dia) + duration.value(27, 'h')));
+      allow create, update: if
+        (dia == 'ajuste' && admin()
+          && request.resource.data.keys().hasOnly(['schema', 'ligado', 'upd'])
+          && request.resource.data.ligado is bool)
+        || (dia.matches('^20[0-9]{2}-[0-9]{2}-[0-9]{2}$') && equipeDe('locatrans') && listasLigado()
+          && request.time < diaLista(dia) + duration.value(27, 'h') && request.time > diaLista(dia) - duration.value(3, 'd')
+          && request.resource.data.keys().hasOnly(['schema', 'ult', 'upd', 'voos'])
+          && request.resource.data.schema == 1
+          && request.resource.data.upd == request.time
+          && request.resource.data.ult is string && request.resource.data.ult.matches('^[0-9]{6,12}$')
+          && request.resource.data.voos is map && request.resource.data.voos.size() <= 300
+          && (resource == null ? request.resource.data.voos.keys().hasOnly([request.resource.data.ult])
+            : request.resource.data.voos.diff(resource.data.voos).affectedKeys().hasOnly([request.resource.data.ult]))
+          && listaCurta(request.resource.data.voos[request.resource.data.ult]));
+      allow delete: if dia.matches('^20[0-9]{2}-[0-9]{2}-[0-9]{2}$')
+        && (admin() || (equipeDe('locatrans') && request.time >= diaLista(dia) + duration.value(1, 'd')));
+      allow list: if false;
     }
 
     /* Listas compartilhadas: a equipe lê; só o administrador grava. Um único documento: /config/listas */

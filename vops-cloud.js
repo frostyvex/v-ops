@@ -344,10 +344,10 @@
   }
 
   /* Quantas gravações este aparelho pediu hoje, por tipo: sai no relatório de diagnóstico. */
-  var K_GASTO = 'loc6u_gasto', GASTO = { setVoo: 'voos', marcaConta: 'presença', updatePrefs: 'memórias', pushPax: 'passageiros da equipe', setOffvoos: 'Offvoos' };
+  var K_GASTO = 'loc6u_gasto', GASTO = { setVoo: 'voos', marcaConta: 'presença', updatePrefs: 'memórias', pushPax: 'passageiros da equipe', setOffvoos: 'Offvoos', setNomes: 'lista para colegas' };
   function gastou(k) { var dia = new Date(clock()).toDateString(), g = jget(K_GASTO, {}), n = GASTO[k] || 'outras'; if (g.dia !== dia) g = { dia: dia, n: {} }; g.n[n] = (g.n[n] || 0) + 1; jset(K_GASTO, g); }
   /* Documentos que o servidor mandou hoje para este aparelho, por tipo. Aproximado: o que veio do próprio aparelho não conta. */
-  var K_LEU = 'loc6u_leu', LEU = { voos: 'voos', pax: 'passageiros da equipe', offvoos: 'Offvoos', uso: 'uso e erros', contas: 'contas' }, leuN = {}, leuT = null;
+  var K_LEU = 'loc6u_leu', LEU = { voos: 'voos', pax: 'passageiros da equipe', offvoos: 'Offvoos', uso: 'uso e erros', contas: 'contas', listas: 'lista para colegas' }, leuN = {}, leuT = null;
   function leu(nome, n) {
     if (!n) return; var k = LEU[nome] || 'outras'; leuN[k] = (leuN[k] || 0) + n;
     if (!leuT) { leuT = setTimeout(leuGuarda, 1000); if (leuT && leuT.unref) leuT.unref(); }
@@ -495,6 +495,12 @@
       watchOffvoos: function (id, cb, onErr) { return onSnapshot(doc(db, 'offvoos', id), function (s) { if (!(s.metadata && s.metadata.hasPendingWrites)) cb(s.exists() ? s.data() : null); }, onErr); },
       getOffvoos: function (id) { return getDoc(doc(db, 'offvoos', id)).then(function (s) { return s.exists() ? s.data() : null; }); },
       setOffvoos: function (id, data) { return setDoc(doc(db, 'offvoos', id), data); },
+      /* Lista para colegas (vops-nomes.js): /listas/ajuste liga e desliga; /listas/{dia} guarda os voos do dia. Grava só o voo que mudou, sem ler. */
+      watchNomes: function (cb, onErr) { return onSnapshot(doc(db, 'listas', 'ajuste'), function (s) { cb(s.exists() ? s.data() : null); }, onErr); },
+      getNomes: function (dia) { return getDoc(doc(db, 'listas', dia)).then(function (s) { return s.exists() ? s.data() : null; }); },
+      setNomes: function (dia, num, v) { var o = {}; o[num] = v; return runTransaction(db, function (tx) { tx.set(doc(db, 'listas', dia), { schema: SCHEMA, ult: num, upd: agora(), voos: o }, { merge: true }); return Promise.resolve(); }); },
+      setNomesAjuste: function (sim) { return direto(doc(db, 'listas', 'ajuste'), { schema: SCHEMA, ligado: sim, upd: agora() }); },
+      apagaNomes: function (dias) { return Promise.all(dias.map(function (d) { var ref = doc(db, 'listas', d); return runTransaction(db, function (tx) { tx.delete(ref); return Promise.resolve(); }); })); },
       /* Contas: presença, bloqueio e etiqueta de mensalidade. A hora é sempre a do servidor. */
       marcaConta: function (uid, d, reserva) {   /* sem o nome de preposto, fica o que já estava; conta nova usa o do e-mail */
         var ref = doc(db, 'contas', uid), ja = jaConta[uid];
@@ -1359,7 +1365,7 @@
       st.unsub.push(st.adapter.watchMeta(st.uid, 'preposto', function (r, pending) { if (!pending && r && r.profile) { try { root.VOPSPreposto.recebe(r.profile); } catch (e) {} } }, handleError));
     }
     startShared();
-    startOffvoos();
+    startOffvoos(); startNomes();
   }
 
   function stopWatch() {
@@ -1440,6 +1446,24 @@
     if (!isAdmin() || !st.adapter || !st.adapter.setOffvoos) return Promise.reject(new Error('sem permissão'));
     return st.adapter.setOffvoos('ajuste', { schema: SCHEMA, ligado: !!sim, upd: clock() });
   }
+
+  /* ── lista para colegas: só dois nomes, só voos de hoje (vops-nomes.js) ── */
+  var nms = { ligado: false, semRegra: false };
+  function nmsPinta() { try { root.VOPSNomes.pinta(); } catch (e) { /* tela fechada */ } }
+  function startNomes() {
+    nms.ligado = false; nms.semRegra = false; if (!st.adapter || !st.adapter.watchNomes) return;
+    st.unsub.push(function () { nms.ligado = false; });
+    st.unsub.push(st.adapter.watchNomes(function (d) { nms.semRegra = false; nms.ligado = !!(d && d.ligado === true); nmsPinta(); }, function () { nms.ligado = false; nms.semRegra = true; nmsPinta(); }));
+  }
+  var nomes = {
+    /* le: administrador ou pessoa aprovada, de qualquer empresa. envia: só a equipe da Locatrans (paxEmp vazio); a conta de teste do administrador não manda voo de teste. */
+    estado: function () { var a = isAdmin(); return { uid: st.uid || '', adm: a, ligado: !!st.uid && nms.ligado, semRegra: nms.semRegra, le: a || st.paxEmp != null, envia: st.paxEmp === '' }; },
+    enviar: function (dia, num, v) { return st.uid && nms.ligado ? st.adapter.setNomes(dia, num, v) : Promise.reject(new Error('desligado')); },
+    ler: function (dia) { return st.uid && nms.ligado ? st.adapter.getNomes(dia) : Promise.reject(new Error('desligado')); },
+    limpar: function (dias) { return st.uid ? st.adapter.apagaNomes(dias) : Promise.reject(new Error('conta')); },
+    /* Desliga primeiro, para ninguém gravar no meio, e só então apaga. */
+    ligar: function (sim, dias) { return !isAdmin() || !st.adapter ? Promise.reject(new Error('sem permissão')) : st.adapter.setNomesAjuste(!!sim).then(function () { return sim ? null : st.adapter.apagaNomes(dias); }); }
+  };
 
   /* Administradores extras: documento /admins/{e-mail}, criado só pelo console do Firebase. O e-mail não vai para o código. */
   function loadAdmin() {
@@ -2595,6 +2619,7 @@
     /* Resumo de uso e erros da própria conta (vops-uso.js). Conta bloqueada não tem st.uid e não envia. */
     uso: { eu: function () { return st.uid || ''; }, dev: deviceId, enviar: function (r) { return st.uid && r.uid === st.uid && st.adapter && st.adapter.setDocHora ? st.adapter.setDocHora('uso', r.uid + '_' + r.dev + '_' + r.dia, r) : Promise.reject(new Error('sem conta')); } },
     offvoos: { estado: function () { return { ligado: ofv.ligado, semRegra: ofv.semRegra }; }, ligar: ofvLigar, enviar: ofvEnviar, observar: ofvObservar },
+    nomes: nomes,
     /* Parte pessoal (vops-ponto.js): só a conta principal, na área /users/{uid}/meta dela. Quem barra os outros é a regra do Firestore. */
     pessoal: {
       pode: function () { return !!st.uid && !!st.user && String(st.user.email || '').toLowerCase() === ADMIN_EMAILS[0]; },
@@ -2641,7 +2666,7 @@
     /* núcleo (usado pelos testes) */
     core: {
       onSignedOut: onSignedOut,
-      calcBloqueio: calcBloqueio, adaptador: firestoreAdapter, comCota: comCota, cotaZera: cotaZera, cotaTenta: cotaTenta, syncAj: syncAj, applyAjRemote: applyAjRemote, onSignedIn: onSignedIn, avaliaAcesso: avaliaAcesso, bate: bate, startOffvoos: startOffvoos, trocaConta: trocaConta, guardaConta: guardaConta, apagaAparelho: apagaAparelho, pendentes: pendentes, loadAdmin: loadAdmin,
+      calcBloqueio: calcBloqueio, adaptador: firestoreAdapter, comCota: comCota, cotaZera: cotaZera, cotaTenta: cotaTenta, syncAj: syncAj, applyAjRemote: applyAjRemote, onSignedIn: onSignedIn, avaliaAcesso: avaliaAcesso, bate: bate, startOffvoos: startOffvoos, startNomes: startNomes, trocaConta: trocaConta, guardaConta: guardaConta, apagaAparelho: apagaAparelho, pendentes: pendentes, loadAdmin: loadAdmin,
       snapshotLocal: snapshotLocal, wipeLocal: wipeLocal, hydrateFromMirror: hydrateFromMirror,
       saveMirror: saveMirror, detectLocal: detectLocal, indexEntry: indexEntry, hash: hash,
       buildBackup: buildBackup, validateBackup: validateBackup, importBackup: importBackup,

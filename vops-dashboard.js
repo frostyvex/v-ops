@@ -49,7 +49,7 @@ main:has(#vod){max-width:1560px;padding-top:20px}
 #vod .fl.off{opacity:.62}
 #vod .flw{display:flex;align-items:stretch;border-top:1px solid var(--vb)}#vod .flw .fl{flex:1;min-width:0;width:auto;border-top-color:transparent}#vod .flw .fl.on{border-top-color:#7DD3FC}#vod .flw .vab{align-self:center;flex:none;width:72px;margin:0 12px 0 4px;padding:6px 4px;justify-content:center;background:var(--v2);border:1px solid var(--vb);color:var(--tx)}#vod .ln.hd{padding-right:104px}
 #vod .ach{flex:1;min-width:0;padding:10px 4px 10px 16px}#vod .ach b{display:block;font-size:15px;overflow-wrap:anywhere}#vod .ach small{display:block;color:var(--mu);font-size:14px;overflow-wrap:anywhere}#vod .ach small.ap{color:var(--va);font-weight:700}#vod :is(.fl,.ach) small.bpx{display:flex;align-items:flex-start;gap:6px;color:var(--vg);font-weight:700;margin-top:3px;white-space:normal}#vod .no.cur{padding:12px 16px;text-align:left}#vod .grp.out{min-height:44px}#vod .ach .ch{padding:2px 9px}
-#vod-ver{display:grid;gap:12px}#vod-ver .act{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));position:sticky;bottom:-20px;margin:0 -20px -20px;padding:12px 20px 20px;background:var(--cd)}#vod-ver .act>button[data-vod]{justify-content:center;min-height:48px;padding-left:8px;padding-right:8px}
+#vod-ver{display:grid;gap:12px}#vod-ver .nm{list-style:none;margin:0;padding:0;columns:2 150px;column-gap:16px}#vod-ver .nm li{padding:5px 0;break-inside:avoid}#vod-ver .act{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));position:sticky;bottom:-20px;margin:0 -20px -20px;padding:12px 20px 20px;background:var(--cd)}#vod-ver .act>button[data-vod]{justify-content:center;min-height:48px;padding-left:8px;padding-right:8px}
 #vod .bx{width:21px;height:21px;border:2px solid var(--mu);border-radius:6px;display:grid;place-items:center;color:#fff}#vod .on .bx{background:var(--p2);border-color:var(--li)}#vod .bx svg{width:15px;height:15px}
 #vod .ch{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--vb);border-radius:99px;padding:4px 11px;background:var(--v2);font-size:13px;white-space:nowrap}
 #vod .ch.g{color:var(--vg);border-color:var(--vg);background:var(--vgb)}#vod .ch.y{color:var(--vy);border-color:var(--vy);background:var(--vyb)}#vod .ch.r{color:var(--vr);border-color:var(--vr)}
@@ -657,6 +657,7 @@ main:has(#vod){max-width:1560px;padding-top:20px}
     visto = r;
     janela('ver', '<div id="vod-ver">' + detalhe(r, d, 'Detalhes do voo') + '<div class="mut">' + (r.off ? 'Este voo foi ' + r.txt.toLowerCase() + ' na programação.' : 'Você está só vendo. O voo só entra nos seus se você assumir.') + '</div><div class="act">' + (r.off ? '' : btn('assumirver', 'Assumir este voo', 'plus', 'p')) + btn('fechar', 'Fechar', 'x') + '</div></div>');
     var x = doc.querySelector('#vod-ver [data-vod=fechar]'); if (x) x.focus({ preventScroll: true });
+    if (root.VOPSNomes) root.VOPSNomes.poe(doc.querySelector('#vod-ver .card.sel'), r.v.num, st.dia);
   }
   function clima(f) { climaGeral(); Promise.all([].concat(icaos()).map(function (i) { return A.atualizar(i, f); })).then(function (v) { if (v.some(Boolean) && doc.getElementById('vod')) render(); }); }
   function trocar(i) { porTodos(i === '*'); if (i !== '*') A.escolher(i); st.sel = ''; auto.erro = ''; render(); clima(); puxar(true); }

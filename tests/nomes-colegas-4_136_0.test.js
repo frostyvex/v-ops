@@ -1,0 +1,30 @@
+/* V-OPS 4.136.0 · lista para colegas: corte do nome, quais voos entram, envio só quando muda e leitura. Pessoas fictícias. */
+const path = require('path'), assert = require('assert'), C = require(path.join(__dirname, '..', 'vops-cloud.js'));
+const mem = new Map(), w = { navigator: { onLine: true }, localStorage: { getItem: k => mem.has(k) ? mem.get(k) : null, setItem: (k, v) => mem.set(k, String(v)) }, VOPSCloud: C };
+const f = path.join(__dirname, '..', 'vops-nomes.js'), m = { exports: {} };
+new Function('window', 'module', require('fs').readFileSync(f, 'utf8'))(w, m); const N = m.exports;
+assert.deepStrictEqual(['Geralt Roger Eric du Haute-Bellegarde', 'Yennefer de Vengerberg', 'João da Silva Júnior', 'MAOMAO', "Jaskier D'Ávila", 'Levi Ackerman 123.456.789-00', 'Vi Neto', '', null, '12345'].map(N.curto), ['GERALT BELLEGARDE', 'YENNEFER VENGERBERG', 'JOAO SILVA', 'MAOMAO', 'JASKIER DAVILA', 'LEVI ACKERMAN', 'VI NETO', '', '', '']);
+const d = k => { const x = new Date(); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() + k); return x; }, p = n => String(n).padStart(2, '0'), iso = x => `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())}`, br = x => iso(x).split('-').reverse().join('/');
+const voo = (x, mm) => Object.assign({ ok: true, m: Object.assign({ unit: 'MV27', etd: '10:30', date: br(d(0)), atend: '900000001', sai: 'SBJR' }, mm), ida: [{ n: 'Geralt de Rívia', d: '***00-01', e: 'Kaer Morhen', c: 'Fiscal', t: '2199' }, { n: 'Judy Alvarez', d: '77777' }], ret: [{ n: 'Ciri de Cintra' }] }, x);
+const e = N.entrada(voo()); assert.deepStrictEqual(e, { dia: iso(d(0)), num: '900000001', v: { un: 'MV27', etd: '10:30', base: 'SBJR', ida: ['GERALT RIVIA', 'JUDY ALVAREZ'] } });
+[voo({ ok: false }), voo({ ex: 1 }), voo({ fin: 1 }), voo({ free: 1 }), voo({ fl: 1 }), voo({ tr: {} }), voo({}, { atend: 'LIDER' }), voo({}, { date: br(d(-1)) }), voo({}, { date: br(d(4)) }), null, {}].forEach((x, i) => assert.strictEqual(N.entrada(x), null, 'não entra: ' + i));
+(async () => {
+  let aj, paxEmp = '', grava = [], lim = [], lidas = 0, doc = null, falha = false; C._store({ get: k => w.localStorage.getItem(k), set: (k, v) => { mem.set(k, v); return true; }, del: k => mem.delete(k), keys: () => [...mem.keys()] });
+  C._reset(); C._setUser({ uid: 'jinx', email: 'jinx@zaun.test' });
+  C._adapter({ watchNomes: cb => { aj = cb; return () => {}; }, setNomes: async (...a) => { if (falha) throw new Error('rede'); grava.push(a); }, getNomes: async () => { lidas++; return doc; }, apagaNomes: async x => { lim.push(x); }, setNomesAjuste: async () => {} });
+  C.core.startNomes(); C.state().paxEmp = '';
+  const poe = (id, s) => { mem.set('loc6_' + id, JSON.stringify(s)); mem.set('loc6i', JSON.stringify([{ id, d: iso(d(0)) }])); };
+  poe('a1', voo()); assert.strictEqual(await N.envia(), 0, 'desligado não envia'); assert.deepStrictEqual(N.lidos(), []);
+  aj({ ligado: true }); falha = true; assert.strictEqual(await N.envia(), 0); falha = false;
+  assert.strictEqual(await N.envia(), 1, 'falhou antes: tenta de novo'); assert.strictEqual(await N.envia(), 0, 'igual não gasta gravação'); assert(!/Kaer|Fiscal|77777|2199|CIRI/i.test(JSON.stringify(grava)));
+  assert.strictEqual(lim.length, 1); assert(!lim[0].includes(iso(d(0))) && lim[0].includes(iso(d(-1))));
+  const s = voo(); s.ida.pop(); poe('a1', s); assert.strictEqual(await N.envia(), 1); s.ida = []; poe('a1', s); assert.strictEqual(await N.envia(), 1); assert.deepStrictEqual(grava[2][2].ida, [], 'esvaziou: apaga os nomes'); assert.strictEqual(lim.length, 1);
+  poe('b2', voo({ ida: [] }, { atend: '900000002' })); assert.strictEqual(await N.envia(), 0, 'voo ainda sem lista não vai');
+  C.state().paxEmp = 'mms'; poe('c3', voo({}, { atend: '900000003' })); assert.strictEqual(await N.envia(), 0, 'outra empresa não envia');
+  doc = { voos: { 900000001: { un: 'MV27', etd: '10:30', base: 'SBJR', ida: ['GERALT RIVIA'] }, 900000002: { ida: [] }, x: { ida: ['A'] } } };
+  const L = await N.puxar(); assert.strictEqual(L.length, 1); assert.deepStrictEqual(L[0].ida, ['GERALT RIVIA']); assert.strictEqual(await N.puxar(), L); assert.strictEqual(N.lidos(), L); assert.strictEqual(lidas, 1);
+  C.state().paxEmp = null; assert.deepStrictEqual(N.lidos(), [], 'saiu da equipe: some'); C.state().paxEmp = 'mms'; aj({ ligado: false }); assert.deepStrictEqual(await N.puxar(), []);
+  await assert.rejects(C.nomes.ligar(true, []));
+  assert(/2 pessoas com estes nomes/.test(N.lista(['JINX ZAUN', 'JINX ZAUN']))); assert(!/<img/.test(N.lista(['<img>']))); assert(/não quer dizer/.test(N.lista([])));
+  console.log('OK · lista para colegas');
+})().catch(x => { console.error(x); process.exit(1); });

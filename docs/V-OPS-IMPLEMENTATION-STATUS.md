@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.135.0)
+# V-OPS · Estado da implementação (4.136.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -670,3 +670,12 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Corrigido: com um voo finalizado aberto, ir para o Dashboard deixava a busca e os botões dele desligados (`lockFin` agora pula `#vod`).
 - Busca em voos de outras pessoas: não feita; depende da decisão do dono sobre a lista só com dois nomes.
 - Teste: `tests/busca-4_135_0.test.py`.
+
+## 4.136.0 · Lista para colegas, só com dois nomes
+- Pedido do dono: colegas de outras empresas confirmam se o passageiro que chegou está na lista. Na janela "Abrir" do Dashboard aparecem os passageiros da ida, só com o primeiro e o último nome (`vops-nomes.js`). Nunca cargo, empresa, telefone, documento ou nome do meio.
+- **Sai desligada.** Só administrador liga, em Configurações, Administração, e só depois do ok da empresa. Desligar apaga as listas. Exige as regras 4.136.0 no Firebase.
+- Quem lê: administrador e quem está em `/equipe`, de qualquer empresa, só no dia do voo. Quem grava: só a equipe da Locatrans, com os voos que ela assumiu. O administrador fora de `/equipe` não grava, para voo de teste não aparecer.
+- O corte é feito antes de gravar, e a regra de `/listas` recusa nome com mais de duas palavras, número, minúscula ou campo a mais.
+- Gasto: um documento por dia. Uma gravação por voo quando a lista muda; uma leitura a cada 2 min, só quando alguém abre um voo. Listas de dias passados são apagadas no primeiro envio do dia seguinte.
+- Falta ligar a busca do Dashboard em `VOPSNomes.puxar()` e `lidos()`.
+- Testes: `tests/nomes-colegas-4_136_0.test.js` e `.test.py`, `tests/regras-4_136_0.emulador.js`. Falta ver com duas contas de verdade.
