@@ -9,33 +9,34 @@
 ["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(x){x.preventDefault()},{passive:false})});
 document.addEventListener("touchmove",function(x){if(x.touches&&x.touches.length>1)x.preventDefault()},{passive:false});
 document.addEventListener("dblclick",function(x){x.preventDefault()},{passive:false});</script>
-<script src="versao.js?v=4.132.0"></script>
-<script src="vops-visita.js?v=4.132.0"></script>
+<script src="versao.js?v=4.133.0"></script>
+<script src="vops-visita.js?v=4.133.0"></script>
 <script src="firebase-config.js"></script>
 <script src="preposto.js"></script>
-<script src="vops-empresas.js?v=4.132.0"></script>
-<script src="./vops-diagnostics.js?v=4.132.0" defer></script>
-<script src="./v-drops.js?v=4.132.0" defer></script>
-<script src="desembarque-imagem.js?v=4.132.0"></script>
+<script src="vops-empresas.js?v=4.133.0"></script>
+<script src="./vops-diagnostics.js?v=4.133.0" defer></script>
+<script src="./v-drops.js?v=4.133.0" defer></script>
+<script src="desembarque-imagem.js?v=4.133.0"></script>
 <script src="planilha-operacional.js"></script>
-<script src="vops-programacao.js?v=4.132.0"></script>
-<script src="vops-manifesto-xml.js?v=4.132.0"></script>
-<script src="vops-listas.js?v=4.132.0"></script>
-<script src="vops-correio.js?v=4.132.0"></script>
-<script src="vops-aero.js?v=4.132.0"></script>
-<script src="vops-tempo.js?v=4.132.0"></script>
-<script src="vops-texto.js?v=4.132.0"></script>
-<script src="vops-cadastro.js?v=4.132.0"></script>
-<script src="vops-dashboard.js?v=4.132.0"></script>
-<script src="vops-uso.js?v=4.132.0"></script>
-<script src="vops-perfil.js?v=4.132.0"></script>
-<script src="vops-contas.js?v=4.132.0"></script>
-<script src="vops-instalar.js?v=4.132.0"></script>
-<script src="vops-pendencias.js?v=4.132.0"></script>
-<script src="vops-avisos.js?v=4.132.0"></script>
-<script src="vops-folha.js?v=4.132.0"></script>
-<script src="vops-testes.js?v=4.132.0"></script>
-<script src="vops-ponto.js?v=4.132.0"></script>
+<script src="vops-programacao.js?v=4.133.0"></script>
+<script src="vops-manifesto-xml.js?v=4.133.0"></script>
+<script src="vops-listas.js?v=4.133.0"></script>
+<script src="vops-correio.js?v=4.133.0"></script>
+<script src="vops-aero.js?v=4.133.0"></script>
+<script src="vops-tempo.js?v=4.133.0"></script>
+<script src="vops-texto.js?v=4.133.0"></script>
+<script src="vops-cadastro.js?v=4.133.0"></script>
+<script src="vops-busca.js?v=4.133.0"></script>
+<script src="vops-dashboard.js?v=4.133.0"></script>
+<script src="vops-uso.js?v=4.133.0"></script>
+<script src="vops-perfil.js?v=4.133.0"></script>
+<script src="vops-contas.js?v=4.133.0"></script>
+<script src="vops-instalar.js?v=4.133.0"></script>
+<script src="vops-pendencias.js?v=4.133.0"></script>
+<script src="vops-avisos.js?v=4.133.0"></script>
+<script src="vops-folha.js?v=4.133.0"></script>
+<script src="vops-testes.js?v=4.133.0"></script>
+<script src="vops-ponto.js?v=4.133.0"></script>
 <script>try{if(window.VOPS_FIREBASE&&VOPS_FIREBASE.apiKey&&!window.VOPS_VISITA)document.documentElement.dataset.vopsGate='1'}catch(e){}</script>
 <style>
 /* ═══ V-OPS 1.1 · IDENTIDADE VISUAL (glassmorphism com moderação) ═══
@@ -535,7 +536,7 @@ animation:vopsSplashOut .01s linear 9s forwards}
 .cm22-act button{flex:1 1 0;min-width:0;min-height:42px;padding:6px 6px;font-size:clamp(12px,3.4vw,14px);gap:5px;white-space:nowrap}
 .cm22-act svg{width:16px;height:16px;flex:none}
 
-/* V-OPS 4.132.0 · editor do modelo mestre de desembarque */
+/* V-OPS 4.133.0 · editor do modelo mestre de desembarque */
 .vops-disemb-image-preview{display:block;width:100%;max-width:620px;height:auto;margin:14px auto 8px;border:1px solid var(--bd);border-radius:14px;background:#F2F4F7;box-shadow:var(--sh2)}
 .vops-disemb-image-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .vops-disemb-image-actions button{flex:1 1 180px}
@@ -1620,7 +1621,7 @@ function delPpRow(i){const r=S.pp.rows[i];if(!r)return;S.pp.rows.splice(i,1);sav
 /* Finaliza/reabre um voo que não é o que está aberto (usado no relatório aberto pela lista). */
 function toggleFinById(id){if(id===ID)return S.fin?reabrir():finalizar();const oS=S,oID=ID;let now=false;try{S=JSON.parse(localStorage.getItem('loc6_'+id))||{};ID=id;if(!S.m)return;S.fin=S.fin?0:1;if(S.fin)S.finAt=Date.now();else S.reab=1;now=!!S.fin;save()}catch(e){}finally{S=oS;ID=oID}LSC=scrollY;LREST=1;lista();toast(now?'Voo finalizado':'Voo reaberto para edição')}
 function finById(id){toggleFinById(id)}
-function lockFin(){const a=document.querySelector('#app');if(!a||!a.classList)return;const on=!!(S&&S.fin&&S.m);a.classList.toggle('fin',on);if(!on)return;
+function lockFin(){const a=document.querySelector('#app');if(!a||!a.classList)return;const on=!!(S&&S.fin&&S.m)&&!a.querySelector('#vod');/* #vod: o Dashboard não é o voo aberto */a.classList.toggle('fin',on);if(!on)return;
  a.querySelectorAll('button,input,textarea,select').forEach(e=>{if(e.closest('#fin,.screen,.lk,.vinf'))return;const oc=e.getAttribute('onclick')||'';if(e.tagName==='BUTTON'&&OK_RX.test(oc))return;e.disabled=true})}
 function rst(){ID='';S={};history.replaceState(null,'',location.pathname);lista()}
 /* ══ SEÇÃO 15 · MEMÓRIA DE EDIÇÕES, CARGOS E EDIÇÃO DE PASSAGEIRO
@@ -2126,7 +2127,7 @@ async function carregarApiVDrops(){
  if(window.__vopsVDropsLoading)return window.__vopsVDropsLoading;
  window.__vopsVDropsLoading=new Promise((resolve,reject)=>{
   const base=new URL('./',location.href);
-  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.132.0');src.searchParams.set('retry',String(Date.now()));
+  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.133.0');src.searchParams.set('retry',String(Date.now()));
   const script=document.createElement('script');script.src=src.href;script.async=true;
   window.VOPSDiagnostics?.log('INFO','V-DROPS','Tentando carregar o módulo de integração.',{file:src.pathname});
   script.onload=()=>{if(window.VDrops&&typeof window.VDrops.sendImage==='function'){window.VOPSDiagnostics?.log('SUCCESS','V-DROPS','Módulo carregado sob demanda.',{version:window.VDrops.version||'unknown'});resolve(window.VDrops)}else{const error='O arquivo v-drops.js foi carregado, mas não registrou a API. Verifique se o arquivo corresponde à versão do index.html.';window.VOPSDiagnostics?.log('ERROR','V-DROPS',error,{file:src.pathname});reject(new Error(error))}};
@@ -2276,7 +2277,7 @@ if(SYNC_URL){setTimeout(syncNow,1200);setInterval(()=>{if(document.visibilitySta
 /* ══ COMPARTILHAR: abre a folha de compartilhamento do aparelho com o texto pronto ══ */
 async function wa(t){t=String(t||'');try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}cpy(t);toast('Compartilhar indisponível aqui. Texto copiado.')}
 /* ══ APP INSTALÁVEL / OFFLINE (PWA): só funciona quando a página está num endereço https (GitHub Pages). ══ */
-try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.vopsVersao&&e.ports[0])e.ports[0].postMessage(window.VOPS_VERSAO||'1')}),navigator.serviceWorker.startMessages&&navigator.serviceWorker.startMessages(),navigator.serviceWorker.register('sw.js?v=4.132.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.vopsVersao&&e.ports[0])e.ports[0].postMessage(window.VOPS_VERSAO||'1')}),navigator.serviceWorker.startMessages&&navigator.serviceWorker.startMessages(),navigator.serviceWorker.register('sw.js?v=4.133.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
 /* ══ SEÇÃO 22 · V-OPS 1.1 · CAMADA VISUAL (menu, cabeçalho, ícones e telas de apoio)
    SÓ apresentação e navegação. Chama funções que já existiam (lista, rst, tab, novo, freeMd, freeLo, rev, theme,
    syncCard). NÃO toca em leitura de manifesto, check-in, status, desembarque, regras, cálculos,

@@ -199,6 +199,18 @@
     Object.keys(r.bases).forEach(function (b) { Object.keys(r.bases[b]).forEach(function (d) { o[b + '|' + d] = { ts: r.ts || Date.now(), flights: r.bases[b][d] }; }); });
     try { store().setItem(KEY_PT, JSON.stringify(o)); return true; } catch (e) { return false; }
   }
+  /* Tudo que está guardado neste aparelho, em lista corrida, para a busca. O da Petrobras só entra quando o Offvoos não tem o voo. */
+  var GV = null;
+  function guardados() {
+    var a = '', b = ''; try { a = store().getItem(KEY) || ''; b = store().getItem(KEY_PT) || ''; } catch (e) {} if (GV && GV.a === a && GV.b === b) return GV.l;
+    var o = tudo(), p = tudoPt(), l = [], poe = function (k, v) { k = k.split('|'); if (v && Array.isArray(v.dests)) l.push({ base: k[0], dia: k[1], v: v }); };
+    Object.keys(o).forEach(function (k) { (o[k] && Array.isArray(o[k].flights) ? o[k].flights : []).forEach(function (v) { poe(k, v); }); });
+    Object.keys(p).forEach(function (k) {
+      var pts = p[k] && Array.isArray(p[k].flights) ? p[k].flights : [], usado = (o[k] && Array.isArray(o[k].flights) ? o[k].flights : []).map(function (v) { return parPt(v, pts); });
+      pts.forEach(function (v) { if (usado.indexOf(v) < 0) poe(k, v); });
+    });
+    GV = { a: a, b: b, l: l }; return l;
+  }
   function zeros(n) { return String(n || '').replace(/^0+/, ''); }
   /* Voo do painel que corresponde a um voo do Offvoos: pelo número; sem número em um dos lados, por horário e destino iguais. */
   function parPt(v, pts) {
@@ -403,5 +415,5 @@
     return { s: 'ok', t: noite ? 'O script descansa das 20h às 5h e volta a ler sozinho.' : 'Última leitura às ' + hh(ult) + '.', itens: [] };
   }
 
-  return { vistos: vistos, saidaDe: saidaDe, baseDoVoo: baseDoVoo, basePt: basePt, situacaoOffvoos: situacaoOffvoos, porBase: porBase, parsePetrobras: parsePetrobras, lerPt: lerPt, gravarPt: gravarPt, parPt: parPt, difPt: difPt, pareceChegadas: pareceChegadas, KEY_PT: KEY_PT, FORA: FORA, doServidor: doServidor, daEquipe: daEquipe, mudancas: mudancas, SOLO: SOLO, radar: radar, radarCaixa: radarCaixa, aeronave: aeronave, juntar: juntar, hm: hm, ATIVO: ATIVO, MODEC: MODEC, SBM: SBM, SITTXT: SITTXT, unidade: unidade, unidadeDoVoo: unidadeDoVoo, grupo: grupo, parseOffvoos: parseOffvoos, ler: ler, gravar: gravar, apagar: apagar, mesmo: mesmo, anterior: anterior, min: min, iso: iso, br: br, brIso: brIso, KEY: KEY };
+  return { vistos: vistos, guardados: guardados, saidaDe: saidaDe, baseDoVoo: baseDoVoo, basePt: basePt, situacaoOffvoos: situacaoOffvoos, porBase: porBase, parsePetrobras: parsePetrobras, lerPt: lerPt, gravarPt: gravarPt, parPt: parPt, difPt: difPt, pareceChegadas: pareceChegadas, KEY_PT: KEY_PT, FORA: FORA, doServidor: doServidor, daEquipe: daEquipe, mudancas: mudancas, SOLO: SOLO, radar: radar, radarCaixa: radarCaixa, aeronave: aeronave, juntar: juntar, hm: hm, ATIVO: ATIVO, MODEC: MODEC, SBM: SBM, SITTXT: SITTXT, unidade: unidade, unidadeDoVoo: unidadeDoVoo, grupo: grupo, parseOffvoos: parseOffvoos, ler: ler, gravar: gravar, apagar: apagar, mesmo: mesmo, anterior: anterior, min: min, iso: iso, br: br, brIso: brIso, KEY: KEY };
 });

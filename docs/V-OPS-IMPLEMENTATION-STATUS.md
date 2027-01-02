@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.132.0)
+# V-OPS · Estado da implementação (4.133.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -651,3 +651,13 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Sem a chave, nada aparece. Crédito "Flight data: adsb.lol, ODbL 1.0" obrigatório onde os dados aparecem.
 - Limites: medido só em Jacarepaguá (Maricá falha, Cabo Frio quase nada); sem sinal em alto-mar; hora do pouso pode mudar se a aeronave esperar no ar.
 - Testes: `tests/radar-avisos-4_132_0.test.js` e `tests/radar-caixa-4_132_0.test.py`.
+
+## 4.133.0 · Buscar voo de qualquer dia e passageiro no Dashboard
+- `vops-busca.js` (só lê). Até 2 letras a busca filtra só a lista do dia, como antes. Com 3 ou mais, mostra embaixo os voos de outros dias: os da pessoa (todos os anos, inclusive desembarque livre) e a programação dos últimos 7 dias guardada no aparelho, de qualquer aeroporto.
+- Passageiro: só nos voos da própria pessoa (LGPD). Cada palavra vale do começo do nome ("ana" não acha Mariana), sem acento. Dá para misturar: "mv27 geralt". Telefone e documento não entram na busca nem aparecem.
+- Os nomes dos voos finalizados estão em `vops-listas.js`. `completa()` lê na conta só os meses que têm voo ainda sem lista neste aparelho, no máximo uma vez por dia cada um (1 leitura por mês, nenhuma gravação).
+- Abrir voo da programação de outro dia muda o Dashboard para aquele dia e aeroporto e mostra a janela só de leitura.
+- Enquanto a pessoa escreve só `#vod-res` é refeito: trocar o campo no meio da palavra atrapalhava o teclado do celular.
+- Corrigido: com um voo finalizado aberto, ir para o Dashboard deixava a busca e os botões dele desligados (`lockFin` agora pula `#vod`).
+- Busca em voos de outras pessoas: não feita; depende da decisão do dono sobre a lista só com dois nomes.
+- Teste: `tests/busca-4_133_0.test.py`.

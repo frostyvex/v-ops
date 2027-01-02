@@ -51,8 +51,8 @@
   semeia();
 
   /* ───────── o que dá para tocar ───────── */
-  var LIVRE = ['sel', 'ver', 'grupo', 'filtro', 'aba', 'dia', 'soeste', 'fechar'];
-  var CONVITE = { assumir: 'Para assumir este voo', assumirver: 'Para assumir este voo', largar: 'Para assumir voos', novo: 'Para criar um voo', colar: 'Para carregar a programação de verdade', ofvja: 'Para ver a programação de verdade', ptabre: 'Para conferir com a Petrobras', ir: 'Para abrir o voo', ver: 'Para abrir o voo' };
+  var LIVRE = ['sel', 'ver', 'grupo', 'filtro', 'aba', 'dia', 'maisbusca', 'soeste', 'fechar'];
+  var CONVITE = { assumir: 'Para assumir este voo', assumirver: 'Para assumir este voo', largar: 'Para assumir voos', novo: 'Para criar um voo', colar: 'Para carregar a programação de verdade', ofvja: 'Para ver a programação de verdade', ptabre: 'Para conferir com a Petrobras', ir: 'Para abrir o voo', ver: 'Para abrir o voo', achado: 'Para abrir o voo' };
   var TELA = { inicio: 'Para abrir o Início', voos: 'Para guardar seus voos', prox: 'Para planejar seus próximos voos', checkin: 'Para fazer o check-in', status: 'Para gerar o Status do Voo', desemb: 'Para montar o desembarque', comm: 'Para gerar as mensagens', novo: 'Para criar um voo', vdrops: 'Para usar o V-Drops', manual: 'Para abrir o manual', unid: 'Para ver as unidades', cfg: 'Para mudar as configurações', mais: 'Para ver as outras telas' };
   function para(e) { e.preventDefault(); e.stopImmediatePropagation(); }
   function foraDoAlcance(passo) { var S = root.VOPSDashboard && root.VOPSDashboard.estado, d = S && new Date(S.dia + 'T12:00:00'); if (!d || passo === '0') return false; d.setDate(d.getDate() + +passo); d = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); return d < dia(-1) || d > dia(1); }

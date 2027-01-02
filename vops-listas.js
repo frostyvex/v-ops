@@ -70,6 +70,14 @@
     var M = {}; try { JSON.parse(localStorage.getItem('loc6i') || '[]').forEach(function (x) { if (x.f) return; var s = JSON.parse(localStorage.getItem('loc6_' + x.id) || 'null'), m = falta(s) && mesDe(s); if (m && !(mem[m] && mem[m].lido)) M[m] = 1; }); } catch (e) {}
     return Promise.all(Object.keys(M).map(busca));
   }
+  /* Lista guardada de um voo, só para consulta (busca). O mesmo objeto enquanto nada mudar. */
+  function doVoo(id, s) { var g = falta(s) && mem[mesDe(s)]; return g && g.v[id] || null; }
+  /* Para a busca: lê na conta os meses dos voos ainda sem lista aqui, cada um no máximo uma vez por dia. Devolve { leu, falhou }. */
+  function completa() {
+    var M = {}; try { JSON.parse(localStorage.getItem('loc6i') || '[]').forEach(function (x) { if (x.f) return; var s = vooLido(x.id), m = falta(s) && mesDe(s), g = m && mem[m]; if (m && !(g && g.v[x.id]) && !(g && Date.now() - g.lido < DIA)) M[m] = 1; }); } catch (e) {} /* eslint-disable-line no-undef */
+    var L = Object.keys(M); if (!uid || !nuvem()) return Promise.resolve({ leu: 0, falhou: 0 });
+    return Promise.all(L.map(busca)).then(function (r) { var ok = r.filter(Boolean).length; return { leu: ok, falhou: L.length - ok }; });
+  }
   /* L = [{ id, s, x }]: s = voo, x = manifesto lido. Devolve { n, falta }: falta = meses que ainda não subiram para a conta. */
   function guarda(L) {
     var u = uid, P = {}; L.forEach(function (q) { var r = { i: q.x.ida.map(curto), r: q.x.ret.map(curto), x: q.x.mx || '' }, m = mesDe(q.s); CAMPOS.forEach(function (k) { if (!q.s.m[k] && q.x.m[k]) r[k] = q.x.m[k]; }); (P[m] = P[m] || {})[q.id] = r; });
@@ -87,5 +95,5 @@
   root.addEventListener('online', sobe);
   setInterval(function () { if (sujos()) sobe(); }, 6e5);   /* tela parada aberta: sobe quando a pausa da nuvem acaba */
   document.addEventListener('visibilitychange', function () { if (!document.hidden) sobe(); });
-  root.VOPSListas = { entrou: entrou, poe: poe, enxuga: enxuga, pode: function (s) { return !!uid && !!s.fin && !!mesDe(s) && !!root.indexedDB; }, guarda: guarda, tudo: tudo, exporta: exporta, importa: importa, sobe: sobe, sujos: sujos, apaga: apaga };
+  root.VOPSListas = { entrou: entrou, poe: poe, enxuga: enxuga, pode: function (s) { return !!uid && !!s.fin && !!mesDe(s) && !!root.indexedDB; }, guarda: guarda, tudo: tudo, doVoo: doVoo, completa: completa, exporta: exporta, importa: importa, sobe: sobe, sujos: sujos, apaga: apaga };
 })(window);
