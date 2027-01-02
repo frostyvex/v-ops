@@ -634,3 +634,12 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Só funciona o que está em `LIVRE`; qualquer outro toque convida a entrar. Botão novo no Dashboard fica bloqueado até entrar nessa lista.
 - Prefixos `PX-` e companhias inventadas de propósito. Não pôr dado real. A programação do Offvoos também não pode ser mostrada a visitante: os termos só toleram uso pessoal.
 - Teste: `tests/visita.test.py`.
+
+## 4.131.0 · Abrir o voo direto no Dashboard
+- Cada linha da lista tem o botão "Abrir" (`verVoo`). Voo da pessoa: vai direto para ele. Voo que ninguém assumiu neste aparelho: janela só de leitura por cima da lista (`detalhe`, o mesmo conteúdo do painel do lado), com "Assumir este voo". Abrir não salva nem assume nada.
+- Mostra só o que já está na programação do aeroporto. Passageiros e manifestos de outras pessoas não aparecem.
+- A chave da linha é a posição na lista. O botão confere também o número do atendimento, para não abrir outro voo se a programação mudar com a lista na tela.
+- Tocar na linha em telas de 1181 a 1340px não levava ao painel, que já tinha ido para cima da lista. Corrigido (`mostraPainel`).
+- A etiqueta da situação quebra em duas linhas em tela larga: "Check-in aberto" cobria o tempo ao lado.
+- Restringir unidades por equipe: ideia do dono para depois, não feita.
+- Teste: `tests/abrir-voo-4_131_0.test.py`.

@@ -47,6 +47,8 @@ main:has(#vod){max-width:1560px;padding-top:20px}
 #vod .fl b{display:block;font-size:15px}#vod .fl small{display:block;color:var(--mu);font-size:12.5px;overflow:hidden;text-overflow:ellipsis}#vod .fl .hr{font-size:17px;font-variant-numeric:tabular-nums}
 #vod .fl small.ap{color:var(--va);font-weight:700}
 #vod .fl.off{opacity:.62}
+#vod .flw{display:flex;align-items:stretch;border-top:1px solid var(--vb)}#vod .flw .fl{flex:1;min-width:0;width:auto;border-top-color:transparent}#vod .flw .fl.on{border-top-color:#7DD3FC}#vod .flw .vab{align-self:center;flex:none;width:72px;margin:0 12px 0 4px;padding:6px 4px;justify-content:center;background:var(--v2);border:1px solid var(--vb);color:var(--tx)}#vod .ln.hd{padding-right:104px}
+#vod-ver{display:grid;gap:12px}#vod-ver .act{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));position:sticky;bottom:-20px;margin:0 -20px -20px;padding:12px 20px 20px;background:var(--cd)}#vod-ver .act>button[data-vod]{justify-content:center;min-height:48px;padding-left:8px;padding-right:8px}
 #vod .bx{width:21px;height:21px;border:2px solid var(--mu);border-radius:6px;display:grid;place-items:center;color:#fff}#vod .on .bx{background:var(--p2);border-color:var(--li)}#vod .bx svg{width:15px;height:15px}
 #vod .ch{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--vb);border-radius:99px;padding:4px 11px;background:var(--v2);font-size:13px;white-space:nowrap}
 #vod .ch.g{color:var(--vg);border-color:var(--vg);background:var(--vgb)}#vod .ch.y{color:var(--vy);border-color:var(--vy);background:var(--vyb)}#vod .ch.r{color:var(--vr);border-color:var(--vr)}
@@ -67,12 +69,14 @@ main:has(#vod){max-width:1560px;padding-top:20px}
 #vod .tabs>button{font-size:16px;padding:10px 16px}#vod .fil{display:flex;flex-wrap:wrap;align-items:center;gap:4px;flex:1 0 100%;margin:0 -8px;padding:8px 8px 0;border-top:1px solid var(--vb)}
 #vod .tabs{gap:4px 4px;padding-top:6px}#vod .vbox small,#vod .mut,#vod .hd,#vod .stat small,#vod .ch,#vod .fl small,#vod .tl li{font-size:14px}
 #vod .vbox>button:last-of-type{margin-left:auto}#vod .pill small{font-size:14px;color:var(--mu)}
+@media(min-width:901px){#vod .ln .ch{white-space:normal;line-height:1.2;max-width:100%}}
 @media(min-width:901px) and (max-width:1500px){#vod .ln{gap:8px;grid-template-columns:24px 50px minmax(90px,1.4fr) minmax(80px,1fr) minmax(50px,.6fr) minmax(126px,1.1fr) minmax(70px,.8fr)}#vod .fl{padding:9px 12px}#vod .ch{padding:4px 8px}}
+@media(min-width:1341px) and (max-width:1500px){#vod .lay{grid-template-columns:minmax(0,1fr) 300px;gap:14px}#vod .flw .vab{width:60px;margin:0 8px 0 0}#vod .ln.hd{padding-right:84px}}
 @media(max-width:1340px){#vod .lay{grid-template-columns:1fr}#vod aside{order:-1}#vod aside:not(.has){order:0}}
-@media(max-width:900px){#vod .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#vod .hd{display:none}#vod .ln{grid-template-columns:24px 54px minmax(0,1fr) auto;gap:4px 10px}#vod .ln>:nth-child(4){grid-column:3;grid-row:2}#vod .ln>:nth-child(5){display:none}#vod .ln>:nth-child(6){grid-column:4;grid-row:1}#vod .ln>:nth-child(7){grid-column:4;grid-row:2;text-align:right}}
-@media(max-width:600px){#vod .stats{grid-template-columns:repeat(6,minmax(0,1fr))}#vod .stat{grid-column:span 2;justify-content:center;text-align:center;padding:9px 6px}#vod .stat:nth-child(n+4){grid-column:span 3}#vod .stat i{display:none}#vod .stat small{line-height:1.2}#vod .vbox{min-height:52px}#vod .vbox>button:first-of-type~span{text-align:center;flex:1}#vod .vt{gap:8px;margin-bottom:14px}#vod .tabs>button{flex:1 1 0}#vod .tabs .f{flex:1 1 0}#vod .vsrc .pill{flex:1;width:auto}#vod .vbox{flex:1 1 100%}#vod .vsrc{width:100%;flex-wrap:wrap}#vod .tabs label{max-width:none;margin-left:0;flex-basis:100%}#vod .tabs button{padding:9px 10px}#vod .fl{padding:9px 10px}#vod .ch{padding:3px 8px}}
+@media(max-width:900px){#vod .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#vod .hd{display:none}#vod .ln{grid-template-columns:54px minmax(0,1fr) auto;gap:4px 10px}#vod .ln>.bx{display:none}#vod .ln>:nth-child(4){grid-column:2;grid-row:2}#vod .ln>:nth-child(5){display:none}#vod .ln>:nth-child(6){grid-column:3;grid-row:1}#vod .ln>:nth-child(7){grid-column:3;grid-row:2;text-align:right}}
+@media(max-width:600px){#vod .stats{grid-template-columns:repeat(6,minmax(0,1fr))}#vod .stat{grid-column:span 2;justify-content:center;text-align:center;padding:9px 6px}#vod .stat:nth-child(n+4){grid-column:span 3}#vod .stat i{display:none}#vod .stat small{line-height:1.2}#vod .vbox{min-height:52px}#vod .vbox>button:first-of-type~span{text-align:center;flex:1}#vod .vt{gap:8px;margin-bottom:14px}#vod .tabs>button{flex:1 1 0}#vod .tabs .f{flex:1 1 0}#vod .vsrc .pill{flex:1;width:auto}#vod .vbox{flex:1 1 100%}#vod .vsrc{width:100%;flex-wrap:wrap}#vod .tabs label{max-width:none;margin-left:0;flex-basis:100%}#vod .tabs button{padding:9px 10px}#vod .fl{padding:9px 10px}#vod .ch{padding:3px 8px}#vod .flw .fl{padding-right:4px}#vod .ln>:nth-child(3){grid-column:2/4}#vod .ln>:nth-child(4){grid-row:2/4}#vod .ln>:nth-child(6){grid-row:2;text-align:right}#vod .ln>:nth-child(7){grid-row:3}#vod .flw .vab{width:60px;margin-right:8px}}
 `;
-  var style = doc.createElement('style'); style.id = 'vops-dashboard-style'; style.textContent = css; doc.head.appendChild(style);
+  var style = doc.createElement('style'); style.id = 'vops-dashboard-style'; style.textContent = css.replace(/#vod(?![\w-])/g, ':is(#vod,#vod-ver)'); /* a janela "Abrir" usa o mesmo visual */ doc.head.appendChild(style);
 
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
   function ic(n) { return '<svg class="i" aria-hidden="true" focusable="false"><use href="#i-' + n + '"/></svg>'; }
@@ -219,7 +223,7 @@ main:has(#vod){max-width:1560px;padding-top:20px}
   }
   function item(r) {
     var v = r.v, on = r.key === st.sel;
-    return '<button type="button" class="ln fl' + (on ? ' on' : '') + (r.off ? ' off' : '') + '" data-vod="sel" data-arg="' + esc(r.key) + '" aria-pressed="' + on + '"><span class="bx">' + (on ? ic('check') : '') + '</span><b class="hr">' + esc(r.etd || '—') + '</b><span><b>' + esc(titDest(v)) + (r.own ? ' <span class="tag me">Seu</span>' : '') + (v.soPt ? ' <span class="tag pt">Petrobras</span>' : '') + '</b><small>' + esc(infDest(v)) + '</small>' + (r.base && emTodos() ? '<small class="ap">' + esc(r.base.nome) + '</small>' : '') + '</span><span><b>' + esc(v.prefix || '—') + '</b><small>' + esc(v.model) + '</small></span><span>' + esc(v.cia || '—') + '</span><span><span class="ch ' + r.cor + '">' + ic(r.ico) + esc(r.txt) + '</span></span><span' + (r.tc ? ' style="color:var(--v' + r.tc + ')"' : '') + '>' + esc(r.tempo) + (r.risco ? '<small style="color:var(--vy)">aeronave: risco</small>' : '') + (r.dif && r.dif.length ? '<small style="color:var(--vy)">Petrobras difere</small>' : '') + '</span></button>';
+    return '<div class="flw"><button type="button" class="ln fl' + (on ? ' on' : '') + (r.off ? ' off' : '') + '" data-vod="sel" data-arg="' + esc(r.key) + '" aria-pressed="' + on + '"><span class="bx">' + (on ? ic('check') : '') + '</span><b class="hr">' + esc(r.etd || '—') + '</b><span><b>' + esc(titDest(v)) + (r.own ? ' <span class="tag me">Seu</span>' : '') + (v.soPt ? ' <span class="tag pt">Petrobras</span>' : '') + '</b><small>' + esc(infDest(v)) + '</small>' + (r.base && emTodos() ? '<small class="ap">' + esc(r.base.nome) + '</small>' : '') + '</span><span><b>' + esc(v.prefix || '—') + '</b><small>' + esc(v.model) + '</small></span><span>' + esc(v.cia || '—') + '</span><span><span class="ch ' + r.cor + '">' + ic(r.ico) + esc(r.txt) + '</span></span><span' + (r.tc ? ' style="color:var(--v' + r.tc + ')"' : '') + '>' + esc(r.tempo) + (r.risco ? '<small style="color:var(--vy)">aeronave: risco</small>' : '') + (r.dif && r.dif.length ? '<small style="color:var(--vy)">Petrobras difere</small>' : '') + '</span></button><button type="button" class="vab" data-vod="ver" data-arg="' + esc(r.key + '|' + (v.num || '')) + '" aria-label="Abrir o voo ' + esc([titDest(v), r.etd].filter(Boolean).join(', ')) + '">Abrir</button></div>';
   }
   function visiveis(d) {
     var q = P ? st.busca.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim() : '';
@@ -253,10 +257,20 @@ main:has(#vod){max-width:1560px;padding-top:20px}
     return '<div class="rw" style="color:var(--vy);align-items:flex-start">' + ic('alert') + '<span>Sai de ' + esc(C.nomeAero(b)) + ', mas esta unidade normalmente sai de ' + esc(c) + '. Confira o tempo de voo.</span></div>';
   }
   function painel(r, d) {
-    if (!r) return '<section class="card pad"><h3>Voo selecionado</h3><div class="mut">Toque em um voo da lista para ver os detalhes e assumir.</div></section>';
+    if (!r) return '<section class="card pad"><h3>Voo selecionado</h3><div class="mut">Toque em Abrir para ver um voo, ou no próprio voo para deixar os detalhes aqui.</div></section>';
+    var v = r.v, o = r.own, h = detalhe(r, d, 'Voo selecionado');
+    var no = !o, lim = o && !o.f.fin && o.f.orig && o.f.orig.src === 'programacao' && !(o.f.ida || []).length && !(o.f.ret || []).length && !(o.f.man && o.f.man.ci) && !(o.f.cars || []).length;
+    h += '<section class="card pad"><h3>Ações do voo</h3><div class="act">' + (no ? btn('assumir', 'Assumir este voo', 'plus', 'p', r.off) : btn('ir', 'Abrir este voo', 'arrow', 'p', false, 'checkin') + btn('ir', 'Status do Voo', 'pulse', '', false, 'status'))
+      + btn('ir', 'Importar manifesto (PDF/Texto)', 'file', '', no, 'manifesto') + btn('ir', 'Adicionar passageiros manualmente', 'user', '', no, 'manual') + btn('ir', 'Gerar desembarque', 'down', '', no, 'desemb')
+      + (r.grupo === 'MODEC' ? btn('ir', 'Abrir V-Drops (formulário do Teams)', 'share', '', no, 'vdrops') : '') + (lim ? btn('largar', 'Deixar este voo', 'undo') : '') + '</div>'
+      + (no ? '<div class="mut" style="margin-top:10px">' + (r.off ? 'Este voo foi ' + r.txt.toLowerCase() + ' na programação.' : 'Assuma o voo para liberar as outras ações.') + '</div>' : '') + '</section>';
+    return h;
+  }
+  /* Só leitura: o que se sabe do voo. Serve ao painel do lado e à janela do botão "Abrir". */
+  function detalhe(r, d, tit) {
     var v = r.v, o = r.own, m = o ? o.m : { unit: v.unit, cia: v.cia, atend: v.num, tipo: v.num ? 'PE' : '' }, etd = P.min(r.etd), ld = lead(m), ci = o && o.f.man && o.f.man.ci || '';
     var k = o && o.fase ? o.fase.k : '', dec = !!r.dep || r.s === 'voando' || r.s === 'pousou', pou = r.s === 'pousou', fim = dec || ['ckfim', 'embarque', 'acionamento'].indexOf(r.s) >= 0 || (o && o.f.gen), abre = fim || r.s === 'checkin' || !!ci || k === 'ci-and';
-    var h = '<section class="card pad sel"><div class="tt"><h3 style="margin:0">Voo selecionado</h3><span><span class="tag ' + (r.grupo === 'SBM' ? 'sbm' : '') + '">' + r.grupo + '</span>' + (o ? ' <span class="tag me">Seu</span>' : '') + '</span></div><div class="un">' + esc([titDest(v), infDest(v)].filter(Boolean).join(' · ')) + '</div>'
+    var h = '<section class="card pad sel"><div class="tt"><h3 style="margin:0">' + tit + '</h3><span><span class="tag ' + (r.grupo === 'SBM' ? 'sbm' : '') + '">' + r.grupo + '</span>' + (o ? ' <span class="tag me">Seu</span>' : '') + '</span></div><div class="un">' + esc([titDest(v), infDest(v)].filter(Boolean).join(' · ')) + '</div>'
       + (d.todos && r.base ? '<div class="rw mut">' + ic('home') + '<span>Sai de <b>' + esc(r.base.nome) + '</b> · ' + esc(r.base.icao) + '</span></div>' : '') + '<div class="rw mut">' + ic('clock') + '<span>' + P.br(st.dia) + ' · Saída <b>' + esc(r.etd || '—') + '</b>' + (ci ? ' · Check-in <b>' + esc(ci) + '</b>' : etd != null && ld ? ' · Check-in previsto <b>' + P.hm(etd - ld) + ' às ' + P.hm(etd - 40) + '</b>' : '') + '</span></div>' + (v.num ? '<div class="rw mut">' + ic('file') + '<span>Atendimento ' + esc(v.num) + '</span></div>' : '')
       + avSai(r, o)
       + (v.soPt ? '<div class="rw mut">' + ic('alert') + '<span>Este voo está só no painel da Petrobras' + (r.fg ? ', não no Offvoos' : '') + '. ' + (v.sitPt ? 'Situação lá: ' + esc(v.sitPt) + '. ' : '') + 'O painel copiado não informa o prefixo da aeronave.</span></div>' : '')
@@ -271,13 +285,7 @@ main:has(#vod){max-width:1560px;padding-top:20px}
         + '<div class="rw"><span style="color:var(--v' + (a.k === 'voltou' || a.k === 'apertado' || a.voo && a.voo.sit === 'pousou' ? 'g' : 'y') + ')">' + ic(a.voo && a.voo.sit === 'pousou' ? 'check' : a.k === 'livre' ? 'heli' : 'clock') + '</span><span>' + esc(a.txt) + (a.pronta ? '<br><span class="mut">Com 30 a 40 min em solo, fica pronta entre ' + a.pronta.replace(' a ', ' e ') + '.</span>' : '') + '</span></div>'
         + (r.risco ? '<div class="rw" style="color:var(--vy)">' + ic('alert') + '<b>' + (a.k === 'apertado' ? 'Tempo apertado para a saída das ' + esc(r.etd) + '.' : 'Risco de atraso' + (a.atraso ? ': cerca de ' + dur(a.atraso) + ' ou mais.' : '.')) + '</b></div>' : '') + '</section>';
     }
-    h += cadastro(v);
-    var no = !o, lim = o && !o.f.fin && o.f.orig && o.f.orig.src === 'programacao' && !(o.f.ida || []).length && !(o.f.ret || []).length && !(o.f.man && o.f.man.ci) && !(o.f.cars || []).length;
-    h += '<section class="card pad"><h3>Ações do voo</h3><div class="act">' + (no ? btn('assumir', 'Assumir este voo', 'plus', 'p', r.off) : btn('ir', 'Abrir este voo', 'arrow', 'p', false, 'checkin') + btn('ir', 'Status do Voo', 'pulse', '', false, 'status'))
-      + btn('ir', 'Importar manifesto (PDF/Texto)', 'file', '', no, 'manifesto') + btn('ir', 'Adicionar passageiros manualmente', 'user', '', no, 'manual') + btn('ir', 'Gerar desembarque', 'down', '', no, 'desemb')
-      + (r.grupo === 'MODEC' ? btn('ir', 'Abrir V-Drops (formulário do Teams)', 'share', '', no, 'vdrops') : '') + (lim ? btn('largar', 'Deixar este voo', 'undo') : '') + '</div>'
-      + (no ? '<div class="mut" style="margin-top:10px">' + (r.off ? 'Este voo foi ' + r.txt.toLowerCase() + ' na programação.' : 'Assuma o voo para liberar as outras ações.') + '</div>' : '') + '</section>';
-    return h;
+    return h + cadastro(v);
   }
   function cadastro(v) { try { return root.VOPSCadastro ? root.VOPSCadastro.painel(v.unit, st.dia, v.dests.map(function (d) { return d.n; }).concat(v.dests.map(function (d) { return d.c; }))) : ''; } catch (e) { return ''; } }
   function msgText(k, f) {
@@ -596,22 +604,38 @@ main:has(#vod){max-width:1560px;padding-top:20px}
     return c && c.writeText ? c.writeText(t).then(function () { return done(true); }, function () { return done(legacyCopy(t)); }) : Promise.resolve(done(legacyCopy(t)));
   }
   function legacyCopy(t) { try { var a = doc.createElement('textarea'); a.value = t; a.setAttribute('readonly', ''); a.style.cssText = 'position:fixed;left:-9999px;top:0'; doc.body.appendChild(a); a.select(); var ok = doc.execCommand('copy'); a.remove(); return ok; } catch (e) { return false; } }
-  function assumir() {
-    var r = achar(dados()); if (!r || r.own || r.off) return;
+  function assumir(x) {
+    var r = x && x.v ? x : achar(dados()); if (!r || r.own || r.off) return;
     if (r.v.pv) { root.pvOpenOp(r.v.pv); return; }
     var id = ''; try { id = root.progAssumir(r.v, st.dia, r.base && r.base.icao); } catch (e) {}
     if (!id) { say('Não foi possível salvar o voo neste aparelho.'); return; }
-    render(); say('Voo assumido. Agora é só colocar os passageiros.');
+    var n = dados(), y = n.prog.concat(n.mine).filter(function (q) { return q.own && q.own.id === String(id); })[0]; if (y) st.sel = y.key;
+    render(); mostraPainel(); say('Voo assumido. Agora é só colocar os passageiros.');
+  }
+  function mostraPainel() { if (st.sel && root.innerWidth <= 1340) { var x = doc.querySelector('#vod aside'); if (x) x.scrollIntoView({ block: 'start', behavior: 'smooth' }); } }   /* 1340: largura em que o painel deixa de ficar do lado */
+  /* Botão "Abrir" da lista. Voo da pessoa: vai direto para ele. Dos outros: mostra os detalhes por cima da lista, sem assumir nem salvar nada.
+     A programação pode mudar com a lista na tela, e a chave é a posição: o número do atendimento garante que é o mesmo voo. */
+  var visto = null;
+  function verVoo(a) {
+    var i = a.lastIndexOf('|'), k = a.slice(0, i), num = a.slice(i + 1), d = dados(), l = d.prog.concat(d.mine);
+    if (num) l = l.filter(function (x) { return String(x.v.num) === num; });
+    var r = l.filter(function (x) { return x.key === k; })[0] || (num ? l[0] : null);
+    if (!r) { render(); say('A programação mudou e este voo saiu da lista.'); return; }
+    if (r.own) { openFlight(r.own.id, 'checkin'); return; }
+    visto = r;
+    janela('ver', '<div id="vod-ver">' + detalhe(r, d, 'Detalhes do voo') + '<div class="mut">' + (r.off ? 'Este voo foi ' + r.txt.toLowerCase() + ' na programação.' : 'Você está só vendo. O voo só entra nos seus se você assumir.') + '</div><div class="act">' + (r.off ? '' : btn('assumirver', 'Assumir este voo', 'plus', 'p')) + btn('fechar', 'Fechar', 'x') + '</div></div>');
+    var x = doc.querySelector('#vod-ver [data-vod=fechar]'); if (x) x.focus({ preventScroll: true });
   }
   function clima(f) { climaGeral(); Promise.all([].concat(icaos()).map(function (i) { return A.atualizar(i, f); })).then(function (v) { if (v.some(Boolean) && doc.getElementById('vod')) render(); }); }
   function trocar(i) { porTodos(i === '*'); if (i !== '*') A.escolher(i); st.sel = ''; auto.erro = ''; render(); clima(); puxar(true); }
   var acoes = {
-    sel: function (a) { st.sel = st.sel === a ? '' : a; render(); if (st.sel && root.innerWidth <= 1180) { var x = doc.querySelector('#vod aside'); if (x) x.scrollIntoView({ block: 'start', behavior: 'smooth' }); } },
+    sel: function (a) { st.sel = st.sel === a ? '' : a; render(); mostraPainel(); },
+    ver: verVoo, assumirver: function () { var r = visto; fechar(); assumir(r); },
     aba: function (a) { st.aba = a; render(); }, filtro: function (a) { st.filtro = a; render(); },
     grupo: function (a) { st.fechado[a] = !st.fechado[a]; render(); },
     dia: function (a) { if (a === '0') st.dia = hoje(); else { var x = new Date(st.dia + 'T12:00:00'); x.setDate(x.getDate() + +a); st.dia = P.iso(x); } st.sel = ''; render(); },
     soeste: function (a) { trocar(a); },
-    ofvja: atualizarJa, ptabre: abrePainel, recarrega: function () { root.location.reload(); }, colar: dlgColar, fechar: fechar, novo: newFlight, assumir: assumir, copiar: copy,
+    ofvja: atualizarJa, ptabre: abrePainel, recarrega: function () { root.location.reload(); }, colar: dlgColar, fechar: fechar, novo: newFlight, assumir: function () { assumir(); }, copiar: copy,
     progde: function (a) { var t = doc.getElementById('vod-tx'); if (t && A.base(a)) lerProg(t.value, a); },
     lerprog: function () { lerProg(doc.getElementById('vod-tx').value); },
     metar: function () { var b = A.atual(); janela('metar', '<h3>Colar METAR ou TAF de ' + esc(b.icao) + '</h3><p class="sm">Cole a mensagem como ela vem na REDEMET. Só aceito a do próprio aeroporto.</p><textarea id="vod-tx" placeholder="METAR ' + esc(b.icao) + ' ..."></textarea><div id="vod-er" role="alert"></div><div class="row" style="margin-top:12px">' + btn('lermetar', 'Usar', 'check', 'p') + btn('fechar', 'Cancelar', 'x') + '</div>'); },
