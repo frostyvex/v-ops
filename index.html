@@ -2798,7 +2798,22 @@ function pdfPicker(){const st=$('#pdfst');if(!st)return;st.innerHTML='';const d=
   const sp=document.createElement('span');sp.textContent='Voo '+(i+1)+(fn?' · '+fn:'')+(pf?' · '+pf:'')+(et?' · '+et:'');b.appendChild(sp);st.appendChild(b)})}
 function pdfUse(i){const x=PDFX.parts&&PDFX.parts[i];if(x&&PDFX.cola){$('#mt').value=x;go();return}if(x)pdfFill(x,PDFX.pages,PDFX.n)}
 function pdfPick(){if(PDFX.busy)return;const i=$('#pdfin');if(i)i.click()}
-function pdfSel(inp){const f=inp.files&&inp.files[0];const n=inp.files?inp.files.length:0;inp.value='';if(f)pdfImport(f,n)}
+function pdfSel(inp){const L=[...(inp.files||[])];inp.value='';arqRecebe(L)}
+/* Um arquivo: leitura de sempre. Vários XML (ou um XML com muitos manifestos dentro): completa de uma vez os voos que já existem. */
+function arqRecebe(L){if(PDFX.busy||!L.length)return;const x=L.filter(f=>ehXml(f)&&!/^ManifestoCarga/i.test(f.name));if(x.length>1||x.length&&x[0].size>3e5)return xmlLote(x);pdfImport(x[0]||L[0],x.length?1:L.length)}
+let XLOTE=null;
+async function xmlLote(fs){const X=window.VOPSManifestoXml;if(!X)return;pdfBusy(true);pdfMsg('info','Lendo os manifestos…');
+ try{const T0=[];for(const f of fs){if(f.size>6e7)continue;try{T0.push(...X.separa(X.semDoc(X.texto(new Uint8Array(await f.arrayBuffer())))))}catch(e){}}
+  const voos=[];IX().forEach(x=>{if(x.f)return;try{const s=JSON.parse(localStorage.getItem('loc6_'+x.id));if(s&&s.m&&!s.free&&!s.fl)voos.push({id:x.id,s})}catch(e){}});
+  const r=XLOTE=X.junta(T0,voos),st=$('#pdfst');if(!st)return;if(!r.total){pdfMsg('err','Não achei manifesto de passageiros nesses arquivos. Use os que começam com "Voo".');return}
+  const li=(n,a,b)=>n?`<div>${n} ${n===1?a:b}</div>`:'';
+  st.innerHTML=`<div id="xlote" style="margin-top:10px"><b>${r.total} ${r.total===1?'manifesto lido':'manifestos lidos'}</b><div class="sm">${li(r.pares.length,'voo seu vai receber os passageiros','voos seus vão receber os passageiros')}${li(r.tem.length,'voo já estava completo: não muda','voos já estavam completos: não mudam')}${li(r.velhos,'versão antiga ignorada','versões antigas ignoradas')}${li(r.semVoo.length,'voo que não está no seu V-OPS: fica de fora','voos que não estão no seu V-OPS: ficam de fora')}${li(r.ruins,'manifesto sem número ou data','manifestos sem número ou data')}</div>${r.pares.length?`<button class="p" style="width:100%;margin-top:8px" onclick="xmlLoteOk()">Completar ${r.pares.length} ${r.pares.length===1?'voo':'voos'}</button>`:''}</div>`;
+ }finally{pdfBusy(false)}}
+async function xmlLoteOk(){const X=window.VOPSManifestoXml,r=XLOTE;XLOTE=null;if(!r)return;let n=0,cheio=false,falha=0;pdfBusy(true);
+ for(let i=0;i<r.pares.length;i++){const p=r.pares[i],k='loc6_'+p.id;try{const s=JSON.parse(localStorage.getItem(k)),x=X.ler(p.t,FP,CIAS,T,s.m.unit);if(x.erro||!x.ida.length&&!x.ret.length){falha++;continue}
+   [...x.ida,...x.ret].forEach(q=>{q.e=cleanE(q.e);applyPM(q)});const v=X.completa(s,x,VOPSProgramacao.juntar);delete v.jt;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){cheio=true;break}if(p.id===ID)S=v;n++}catch(e){falha++}
+  if(i%25===24){pdfMsg('info','Completando os voos… '+(i+1)+' de '+r.pares.length);await new Promise(z=>setTimeout(z,0))}}
+ pdfBusy(false);if(cheio)pdfMsg('err','O espaço deste navegador acabou depois de '+n+' voos. Os outros ficaram como estavam.');else pdfMsg('ok',n+(n===1?' voo completado':' voos completados')+' com os passageiros.'+(falha?' '+falha+' não deram certo: confira no PDF.':''))}
 const ehXml=f=>/\.xml$/i.test(f.name||'')||/^(text|application)\/xml$/.test(f.type||'');
 /* Manifesto em XML: vai direto para a tela Conferir. O documento completo sai do texto antes de ele entrar na tela. */
 async function xmlImport(file){const X=window.VOPSManifestoXml,mt=$('#mt');if(!X||!mt)return;
@@ -2843,12 +2858,12 @@ async function pdfLeCopiado(){let t;try{t=await navigator.clipboard.readText()}c
  if(!pdfColado(t))pdfMsg('err','O que está copiado não é um PDF. Compartilhe o PDF de novo pelo atalho.')}
 document.addEventListener('paste',e=>{if(e.target&&e.target.id==='mt'&&$('#pdfbox')&&pdfColado(e.clipboardData&&e.clipboardData.getData('text')))e.preventDefault()});
 function pdfBox(){const mt=$('#mt');if(!mt||$('#pdfbox'))return;const c=mt.closest('.cd');if(!c)return;
- c.insertAdjacentHTML('afterend',`<div class="cd" id="pdfbox"><b>Ou envie o arquivo do manifesto (PDF ou XML)</b><div class="sm">Se o e-mail da Petrobras trouxer o arquivo <b>Voo ….xml</b>, prefira ele: a leitura é exata. Escolha o arquivo ou arraste para cá. A leitura é feita neste aparelho e o arquivo não sai dele. O PDF precisa ter texto selecionável (não lê imagem escaneada), e o texto lido vai para o campo 1 para você conferir.</div><button id="pdfbtn" style="width:100%;margin-top:10px" onclick="pdfPick()">${IC('file')}<span>Escolher PDF ou XML</span></button><input type="file" id="pdfin" accept="application/pdf,.pdf,text/xml,application/xml,.xml" hidden onchange="pdfSel(this)"><div id="pdfst" role="status" aria-live="polite"></div></div>`)}
+ c.insertAdjacentHTML('afterend',`<div class="cd" id="pdfbox"><b>Ou envie o arquivo do manifesto (PDF ou XML)</b><div class="sm">Se o e-mail da Petrobras trouxer o arquivo <b>Voo ….xml</b>, prefira ele: a leitura é exata. Pode escolher vários XML de uma vez para completar os voos que você já tem. Escolha o arquivo ou arraste para cá. A leitura é feita neste aparelho e o arquivo não sai dele. O PDF precisa ter texto selecionável (não lê imagem escaneada), e o texto lido vai para o campo 1 para você conferir.</div><button id="pdfbtn" style="width:100%;margin-top:10px" onclick="pdfPick()">${IC('file')}<span>Escolher PDF ou XML</span></button><input type="file" id="pdfin" accept="application/pdf,.pdf,text/xml,application/xml,.xml" multiple hidden onchange="pdfSel(this)"><div id="pdfst" role="status" aria-live="polite"></div></div>`)}
 (function(){const has=e=>e.dataTransfer&&[...(e.dataTransfer.types||[])].includes('Files');
  const on=(e,v)=>{const b=$('#pdfbox');if(b)b.classList.toggle('drag',v)};
  document.addEventListener('dragover',e=>{if(!$('#pdfbox')||!has(e))return;e.preventDefault();on(e,true)});
  document.addEventListener('dragleave',e=>{if(!e.relatedTarget)on(e,false)});
- document.addEventListener('drop',e=>{if(!$('#pdfbox')||!has(e))return;e.preventDefault();on(e,false);const fs=e.dataTransfer.files;const f=fs&&([...fs].find(x=>ehXml(x)&&!/carga/i.test(x.name))||fs[0]);if(f)pdfImport(f,fs.length)});
+ document.addEventListener('drop',e=>{if(!$('#pdfbox')||!has(e))return;e.preventDefault();on(e,false);const fs=e.dataTransfer.files;if(fs)arqRecebe([...fs])});
  try{new MutationObserver(pdfBox).observe(document.body,{childList:true,subtree:true})}catch(e){}pdfBox()})();
 
 if(ID&&S.m){S.ok?app():rev()}else if(ID)home();else inicio();

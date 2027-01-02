@@ -48,6 +48,19 @@ try:
     r=pg.evaluate("t=>{const r=parse(t,'');return [r.m.unit,r.ida.map(p=>p.n),r.ret.map(p=>p.n),r.al]}",xml([JINX,px('CAITLYN KIRAMMAN','SBJR','P-68','1'*11),GOJO,px('VI DE ZAUN','SBJR','FPSP','2'*11,canc='true')],rot='SBJR -> P-68 -> FPSP -> SBJR'))
     ok('só quem é da nossa unidade; cancelado fora',r[0]=='MV23' and r[1]==['Jinx Zaun De Piltover'] and r[2]==['Satoru Gojo'] and any('outra parada' in a for a in r[3]) and any('Vi De Zaun' in a for a in r[3]),r)
     r=pg.evaluate("t=>{const r=parse(t,'saída 16:20');return [r.m.etd,r.m.ed]}",V1); ok('campo Mudanças também vale como edição',r==['16:20',{'etd':1}],r)
+    # lote: completa só o que existe, usa a versão mais nova, separa transferido pela data
+    pg.evaluate('''()=>{ID='';S={};localStorage.clear();const v=(id,at,date,x)=>{localStorage.setItem('loc6_'+id,JSON.stringify(Object.assign({m:{atend:at,date,unit:'MV23',prefix:'PR-AAA',etd:'09:00',cia:'CHC'},ida:[],ret:[],al:[],man:{ci:'',troca:'11x14',ns:{on:true,sel:[],tx:'Baby Sauro'},rt:{},ml:{},fr:{}},ok:true,fin:1},x||{})));const L=JSON.parse(localStorage.getItem('loc6i')||'[]');L.push({id,t:at,d:date,a:at,f:0,z:1});localStorage.setItem('loc6i',JSON.stringify(L))};
+      v('ta','599999999','02/01/2027');v('tb','599999998','01/01/2027');v('tc','599999998','03/01/2027');v('td','599999997','02/01/2027',{ida:[{n:'Ahri Fox',e:'Modec'}]})}''')
+    def arq(t,n): return {'name':n,'mimeType':'text/xml','buffer':t.encode()}
+    def no(t,num,dia): return t.replace('000599999999','000'+num).replace('02/01/2027</Data>',dia+'/01/2027</Data>')
+    pg.evaluate("home()"); pg.wait_for_selector('#pdfin',state='attached')
+    jun='<T>'+no(V1,'599999998','03').split('?>')[1]+no(V1,'599999997','02').split('?>')[1]+no(V1,'599999000','02').split('?>')[1]+'</T>'
+    pg.set_input_files('#pdfin',[arq(xml([JINX,YEN],'02/01/2027 06:00:00'),'Voo 1.xml'),arq(V1,'Voo 1b.xml'),arq(jun,'juntos.xml'),arq('<a/>','ManifestoCargaVoo1.xml')]); pg.wait_for_selector('#xlote'); tx=pg.inner_text('#xlote')
+    ok('resumo do lote',all(q in tx for q in['5 manifestos lidos','2 voos seus vão','1 voo já estava completo','1 versão antiga','1 voo que não está']),tx)
+    pg.click('#xlote button'); pg.wait_for_function("/completados/.test(document.querySelector('#pdfst').innerText)")
+    g=pg.evaluate("()=>['ta','tb','tc','td'].map(i=>{const s=JSON.parse(localStorage.getItem('loc6_'+i));return [s.ida.length,s.ret.length,s.m.etd,s.m.prefix,s.man.troca,s.man.ns.tx,s.fin]})"); k=['09:00','PR-AAA','11x14','Baby Sauro',1]
+    ok('voo finalizado recebe só os passageiros, da versão mais nova e da data certa',g==[[2,0]+k,[0,0]+k,[3,2]+k,[1,0]+k],g)
+    ok('lote não cria voo nem guarda documento completo',pg.evaluate("IX().length")==4 and pg.evaluate("!/00000011111/.test(JSON.stringify(localStorage))"))
     ok('sem erro de JavaScript',not errs,errs[:3]); b.close()
 finally: srv.terminate()
 print('RESULTADO',sum(res),'/',len(res)); sys.exit(0 if all(res) else 1)
