@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.116.0)
+# V-OPS · Estado da implementação (4.117.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -531,3 +531,11 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Tudo que está fechado é montado ao abrir (`lvAbre`). A busca continua em lista corrida, em todos os anos.
 - Só exibição: nenhum voo salvo muda e nada é gravado na nuvem.
 - Teste: `tests/meses-4_116_0.test.py`.
+
+## 4.117.0 · Avisos de preenchimento em Minha folha
+- `VOPSPonto.avisos` confere as regras do termo da folha de ponto: 11h de descanso entre a saída e a próxima entrada; acima de 4h e até 6h de trabalho, 15 min de intervalo; acima de 6h, 1h seguida; nenhum intervalo acima de 2h. Em dia que já passou, avisa se falta a saída.
+- "Trabalho" é o tempo sem os intervalos. Com mais de um intervalo, basta um deles atingir o mínimo.
+- Só avisa: não trava, não muda a conta e não grava nada. Folga não recebe aviso. `erros` continua separado, para horário impossível.
+- O dia mostra "Confira a folha"; a lista do mês marca "conferir" e conta os dias. No dia 15, lembra de mandar a foto da folha.
+- No primeiro e no último dia do mês, lê também o mês vizinho (no máximo um documento a mais, com os 5 minutos de `le`).
+- Testes: `tests/ponto-avisos-4_117_0.test.js` e `.test.py`.

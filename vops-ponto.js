@@ -45,6 +45,21 @@
     var p = cheias(d).reduce(function (t, x) { return t + min(x[1]) - min(x[0]); }, 0), t = min(d.s) - min(d.e);
     return { total: t, pausa: p, liquido: t - p };
   }
+  /* Regras do termo da folha de ponto. Só avisa: não trava, não muda a conta nem o que está salvo.
+     v = { ant: dia anterior, seg: dia seguinte, passou: 1 se o dia já acabou } */
+  function avisos(d, v) {
+    d = limpa(d); v = v || {}; var L = [], a = limpa(v.ant), n = limpa(v.seg), t = conta(d), m; if (d.f) return L;
+    if (v.passou && d.e && !d.s) L.push('Falta a saída.');
+    if (d.e && a.s && !a.f) { m = 1440 - min(a.s) + min(d.e); if (m < 660) L.push('Só ' + dur(m) + ' de descanso desde a saída do dia anterior (' + a.s + '). O mínimo é 11h.'); }
+    if (d.s && n.e && !n.f) { m = 1440 - min(d.s) + min(n.e); if (m < 660) L.push('Só ' + dur(m) + ' de descanso até a entrada do dia seguinte (' + n.e + '). O mínimo é 11h.'); }
+    cheias(d).forEach(function (x, i) { if (x[0] && x[1] && min(x[1]) - min(x[0]) > 120) L.push('O ' + (i + 1) + 'º intervalo tem ' + dur(min(x[1]) - min(x[0])) + '. O máximo é 2h.'); });
+    if (t) {
+      var M = cheias(d).reduce(function (y, x) { return Math.max(y, min(x[1]) - min(x[0])); }, 0), q = M ? 'O maior intervalo tem ' + (M < 60 ? M + ' min' : dur(M)) : 'Não há intervalo';
+      if (t.liquido > 360 && M < 60) L.push(q + '. Acima de 6h de trabalho, o mínimo é 1h seguida.');
+      else if (t.liquido > 240 && t.liquido <= 360 && M < 15) L.push(q + '. Acima de 4h e até 6h de trabalho, o mínimo é 15 min.');
+    }
+    return L;
+  }
   /* Junta campo a campo: vale o que mudou aqui desde a última leitura; o resto vem da nuvem. Assim dois aparelhos não apagam o horário um do outro. */
   function junta(base, aqui, la) {
     var b = limpa(base), a = limpa(aqui), n = limpa(la), o = {}, vi = {};
@@ -83,7 +98,7 @@
     var R = [], a = titulo; L.forEach(function (t) { if ((a + '\n\n' + t).length > 3900 && a !== titulo) { R.push(a); a = titulo; } a += '\n\n' + t; }); if (L.length) R.push(a); return R;
   }
   function resumo(s) { var a = 5381, b = 52711, i, c; for (i = 0; i < s.length; i++) { c = s.charCodeAt(i); a = (a * 33 ^ c) >>> 0; b = (b * 31 + c) >>> 0; } return a.toString(36) + b.toString(36) + s.length.toString(36); }
-  var puro = { limpa: limpa, estado: estado, erros: erros, conta: conta, junta: junta, corrigiu: corrigiu, escala: escala, diaMes: diaMes, tituloMes: tituloMes, partes: partes, resumo: resumo, dur: dur };
+  var puro = { limpa: limpa, estado: estado, erros: erros, avisos: avisos, conta: conta, junta: junta, corrigiu: corrigiu, escala: escala, diaMes: diaMes, tituloMes: tituloMes, partes: partes, resumo: resumo, dur: dur };
   if (!root || !root.document) return puro;
 
   var DOC = root.document, sel = '', cal = '', calT = 0, ed = {}, pdfs = [], docs = [], sobra = [], lidoPdf = null, lido = {}, ocupado = {}, timer = 0, env = null, tst = '';
@@ -100,6 +115,8 @@
   function diaDe(d) { var m = tudo().m[d.slice(0, 7)]; return limpa(m && m.d[d.slice(8)]); }
   /* A base é no Brasil: o relógio da folha é sempre o de São Paulo, mesmo com o aparelho em outro fuso. */
   function agora() { var p = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; }); return { dia: p.year + '-' + p.month + '-' + p.day, h: p.hour + ':' + p.minute }; }
+  /* O descanso de 11h olha o dia vizinho: na virada do mês, lê também o outro mês (le já evita repetir leitura). */
+  function leDia(d) { var M = [d, outro(d, -1), outro(d, 1)].map(function (x) { return x.slice(0, 7); }); return Promise.all(M.filter(function (m, i) { return M.indexOf(m) === i; }).map(function (m) { return le(m); })).then(function (r) { return r.some(Boolean); }); }
   function outro(d, n) { var p = d.split('-'), x = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + n)); return x.toISOString().slice(0, 10); }
   function semana(d) { var p = d.split('-'); return ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'][new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay()]; }
 
@@ -204,7 +221,7 @@
     if ($('pt-css')) return; var s = DOC.createElement('style'); s.id = 'pt-css';
     s.textContent = '.pt-mn{width:100%;max-width:380px}.pt-mn button{width:100%;margin-top:10px}.pt-d{display:flex;align-items:center;gap:8px}.pt-d>button{flex:none;min-width:48px;padding:10px}.pt-d>div{flex:1;min-width:0;text-align:center}.pt-d b{font-size:20px}'
       + '.pt-l{display:flex;align-items:center;gap:8px;margin-top:10px}.pt-l>span:first-child{flex:0 0 96px;font-size:16px;font-weight:600}.pt-l input{flex:1 1 0;min-width:0;width:auto;margin:0;padding:8px;min-height:46px}.pt-l>button,.pt-l>i{flex:none;width:44px;min-height:44px;padding:0}'
-      + '.pt-t{width:100%;min-height:200px;margin-top:10px}.pt-c{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:16px}.pt-m{display:grid;gap:6px;margin-top:10px}.pt-m button{width:100%;justify-content:space-between;min-height:44px;padding:8px 12px;box-shadow:none;font-size:15px;text-align:left}.pt-m span:last-child{font-weight:400;color:var(--mu);text-align:right}#vsn-ponto:empty,#vsh-ponto:empty{display:none}#ini-ponto{display:contents}.pt-dt{width:100%;gap:10px;flex-wrap:wrap;padding:8px}.pt-dt .sm{flex-basis:100%}.pt-cal{margin-top:12px}.pt-ct{display:flex;gap:8px;align-items:center}.pt-ct>button{flex:none;width:48px;min-height:46px;padding:0}.pt-ct select{flex:1 1 0;min-width:0;width:auto;margin:0;padding:8px;min-height:46px}.pt-ct select:last-of-type{flex:0 0 92px}.pt-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px 2px;margin-top:10px;text-align:center}.pt-g button,.pt-k i{border:1.5px solid transparent;background:none;box-shadow:none}.pt-g button{position:relative;min-height:46px;padding:0 0 8px;font-size:16px;border-radius:10px}.pt-g .h,.pt-k .h{background:var(--sf);border-color:var(--bd)}.pt-g .f,.pt-k .f{border:1.5px dashed var(--fc)}.pt-g .v::after,.pt-k .v::after{content:"";position:absolute;left:50%;bottom:6px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--lk)}.pt-g .n{text-decoration:underline;text-underline-offset:3px;font-weight:800}.pt-g .s{background:var(--ac);border-color:var(--ac);color:#fff}.pt-g .s::after{background:#fff}.pt-k{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:10px}.pt-k span{display:inline-flex;align-items:center;gap:6px}.pt-k i{position:relative;width:20px;height:20px;border-radius:6px}.pt-k button{margin-left:auto;min-height:44px;padding:6px 14px}.pt-r{margin:6px 0 0}'
+      + '.pt-t{width:100%;min-height:200px;margin-top:10px}.pt-c{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:16px}.pt-av{margin-top:12px;padding:10px 12px;border:1px solid var(--ac,currentColor);border-radius:12px}.pt-av .pt-r{margin:4px 0 0}.pt-m{display:grid;gap:6px;margin-top:10px}.pt-m button{width:100%;justify-content:space-between;min-height:44px;padding:8px 12px;box-shadow:none;font-size:15px;text-align:left}.pt-m span:last-child{font-weight:400;color:var(--mu);text-align:right}#vsn-ponto:empty,#vsh-ponto:empty{display:none}#ini-ponto{display:contents}.pt-dt{width:100%;gap:10px;flex-wrap:wrap;padding:8px}.pt-dt .sm{flex-basis:100%}.pt-cal{margin-top:12px}.pt-ct{display:flex;gap:8px;align-items:center}.pt-ct>button{flex:none;width:48px;min-height:46px;padding:0}.pt-ct select{flex:1 1 0;min-width:0;width:auto;margin:0;padding:8px;min-height:46px}.pt-ct select:last-of-type{flex:0 0 92px}.pt-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px 2px;margin-top:10px;text-align:center}.pt-g button,.pt-k i{border:1.5px solid transparent;background:none;box-shadow:none}.pt-g button{position:relative;min-height:46px;padding:0 0 8px;font-size:16px;border-radius:10px}.pt-g .h,.pt-k .h{background:var(--sf);border-color:var(--bd)}.pt-g .f,.pt-k .f{border:1.5px dashed var(--fc)}.pt-g .v::after,.pt-k .v::after{content:"";position:absolute;left:50%;bottom:6px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--lk)}.pt-g .n{text-decoration:underline;text-underline-offset:3px;font-weight:800}.pt-g .s{background:var(--ac);border-color:var(--ac);color:#fff}.pt-g .s::after{background:#fff}.pt-k{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:10px}.pt-k span{display:inline-flex;align-items:center;gap:6px}.pt-k i{position:relative;width:20px;height:20px;border-radius:6px}.pt-k button{margin-left:auto;min-height:44px;padding:6px 14px}.pt-r{margin:6px 0 0}'
       + '@media (max-width:480px){.pt-l>span:first-child{flex-basis:74px;font-size:15px}.pt-l{gap:6px}.pt-l input{position:relative;padding:8px 6px;text-align:center}.pt-l input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;margin:0;opacity:0}}';
     DOC.head.appendChild(s);
   }
@@ -217,7 +234,7 @@
   function abre(d) {
     if (!pode()) return toast('Esta tela é só da conta principal.'); estilo(); sel = DIA.test(d || '') ? d : agora().dia; cal = ''; pdfs = sobra.slice(); docs = []; env = null;
     root.scr('ponto', '<h2>Minha folha</h2><div id="pt-tela"></div>'); monta();
-    Promise.all([le(sel.slice(0, 7)), leCfg()]).then(function (r) { if (r.some(Boolean)) pintaTela(); });
+    Promise.all([leDia(sel), leCfg()]).then(function (r) { if (r.some(Boolean)) pintaTela(); });
   }
   function monta() {
     var t = $('pt-tela'); if (!t) return;
@@ -255,8 +272,10 @@
     if (id && $(id)) $(id).focus();
   }
   function pintaRes() {
-    var e = $('pt-res'); if (!e) return; var d = diaDe(sel), t = conta(d), L = erros(d), x = (tudo().m[sel.slice(0, 7)] || {}).x, A = d.ant || [];
+    var e = $('pt-res'); if (!e) return; var d = diaDe(sel), t = conta(d), L = erros(d), V = avisos(d, { ant: diaDe(outro(sel, -1)), seg: diaDe(outro(sel, 1)), passou: sel < agora().dia }), x = (tudo().m[sel.slice(0, 7)] || {}).x, A = d.ant || [];
     e.innerHTML = (t ? '<p class="sm pt-r"><b>' + dur(t.liquido) + ' trabalhadas</b>, ' + (t.pausa ? dur(t.pausa) + ' de intervalo' : 'sem intervalo') + '</p>' : '') + L.map(function (m) { return '<p class="sm pt-r"><b>' + esc(m) + '</b></p>'; }).join('')
+      + (V.length ? '<div class="pt-av"><b>Confira a folha</b>' + V.map(function (m) { return '<p class="sm pt-r">' + esc(m) + '</p>'; }).join('') + '</div>' : '')
+      + (sel.slice(8) === '15' ? '<p class="sm pt-r">Dia 15: mande a foto da folha completa, assinada, legível e sem rasura.</p>' : '')
       + (x ? '<p class="sm pt-r">Salvo neste aparelho. Subindo para a sua conta.</p>' : vazio(d) ? '' : '<p class="sm pt-r">Salvo na sua conta.</p>')
       + (A.length ? '<details class="pt-r"><summary class="sm">Correções (' + A.length + ')</summary>' + A.slice().reverse().map(function (a) { return '<p class="sm pt-r">Antes: ' + (a.f ? 'folga' : 'entrada ' + (a.e || '-') + cheias(a).map(function (p) { return ', intervalo ' + (p[0] || '-') + ' a ' + (p[1] || '-'); }).join('') + ', saída ' + (a.s || '-')) + '</p>'; }).join('') + '</details>' : '');
   }
@@ -271,10 +290,10 @@
       + '<div role="status">' + (env ? env.L.map(function (x) { return '<p class="sm pt-r"><b>' + esc(x.n) + '</b>: ' + esc(x.r) + '</p>'; }).join('') : '') + '</div>';
   }
   function pintaMes() {
-    var e = $('pt-mes'); if (!e) return; var m = sel.slice(0, 7), M = (tudo().m[m] || { d: {} }).d, L = Object.keys(M).filter(function (k) { return !vazio(M[k]); }).sort(), t = 0, n = 0, f = 0;
-    L.forEach(function (k) { var c = conta(M[k]); if (M[k].f) f++; else n++; if (c) t += c.liquido; });
-    var tot = L.length ? n + (n === 1 ? ' dia trabalhado' : ' dias trabalhados') + ', ' + f + (f === 1 ? ' folga' : ' folgas') + ', ' + dur(t) : 'Nenhum dia preenchido', ab = e.querySelector('details'), h = '<details class="cd"' + (ab && ab.open ? ' open' : '') + '><summary><b>Mês ' + m.slice(5) + '/' + m.slice(0, 4) + '</b><div class="sm">' + tot + '</div></summary>' + (L.length ? '<div class="row" style="margin-top:12px"><button class="p" onclick="VOPSPonto.copiaMes()">Copiar o mês</button></div>' : '') + '<div class="pt-m">'
-      + L.map(function (k) { var d = limpa(M[k]), c = conta(d); return '<button onclick="VOPSPonto.abreDia(\'' + m + '-' + k + '\')"><span>' + k + '/' + m.slice(5) + ' ' + semana(m + '-' + k).slice(0, 3) + '</span><span>' + (d.f ? esc(folga(d)) : (d.e || '?') + ' às ' + (d.s || '?') + (c ? ' · ' + dur(c.liquido) : '')) + '</span></button>'; }).join('') + '</div></details>';
+    var e = $('pt-mes'); if (!e) return; var m = sel.slice(0, 7), T = tudo().m, M = (T[m] || { d: {} }).d, hj = agora().dia, av = {}, na = 0, L = Object.keys(M).filter(function (k) { return !vazio(M[k]); }).sort(), t = 0, n = 0, f = 0;
+    L.forEach(function (k) { var c = conta(M[k]), o = outro(m + '-' + k, -1), y = T[o.slice(0, 7)]; if (erros(M[k]).length || avisos(M[k], { ant: y && y.d[o.slice(8)], passou: m + '-' + k < hj }).length) { av[k] = 1; na++; } if (M[k].f) f++; else n++; if (c) t += c.liquido; });
+    var tot = L.length ? n + (n === 1 ? ' dia trabalhado' : ' dias trabalhados') + ', ' + f + (f === 1 ? ' folga' : ' folgas') + ', ' + dur(t) + (na ? ', ' + na + (na === 1 ? ' dia' : ' dias') + ' para conferir' : '') : 'Nenhum dia preenchido', ab = e.querySelector('details'), h = '<details class="cd"' + (ab && ab.open ? ' open' : '') + '><summary><b>Mês ' + m.slice(5) + '/' + m.slice(0, 4) + '</b><div class="sm">' + tot + '</div></summary>' + (L.length ? '<div class="row" style="margin-top:12px"><button class="p" onclick="VOPSPonto.copiaMes()">Copiar o mês</button></div>' : '') + '<div class="pt-m">'
+      + L.map(function (k) { var d = limpa(M[k]), c = conta(d); return '<button onclick="VOPSPonto.abreDia(\'' + m + '-' + k + '\')"><span>' + k + '/' + m.slice(5) + ' ' + semana(m + '-' + k).slice(0, 3) + '</span><span>' + (d.f ? esc(folga(d)) : (d.e || '?') + ' às ' + (d.s || '?') + (c ? ' · ' + dur(c.liquido) : '')) + (av[k] ? ' · <b>conferir</b>' : '') + '</span></button>'; }).join('') + '</div></details>';
     if (e._h !== h) { e._h = h; e.innerHTML = h; }
   }
   function pintaCfg() {
@@ -283,7 +302,7 @@
   }
   /* ── ações ── */
   function vai(n) { abreDia(outro(sel, n)); }
-  function abreDia(d) { if (!DIA.test(d)) return; sel = d; cal = ''; pdfs = sobra.slice(); docs = []; env = null; monta(); root.scrollTo(0, 0); le(d.slice(0, 7)).then(function (m) { if (m) pintaTela(); }); }
+  function abreDia(d) { if (!DIA.test(d)) return; sel = d; cal = ''; pdfs = sobra.slice(); docs = []; env = null; monta(); root.scrollTo(0, 0); leDia(d).then(function (m) { if (m) pintaTela(); }); }
   function muda(k, v) { var d = diaDe(sel), q = /^(\d)-([01])$/.exec(k); if (q) d.p[+q[1]][+q[2]] = v; else d[k] = v; if (poe(sel, d)) pintaPartes(); }
   function mais() { var d = diaDe(sel); d.p.push(['', '']); poe(sel, d); pintaDia(); }
   function tira(i) { var s = sel, d = diaDe(s), a = copia(d); d.p.splice(i, 1); poe(s, d); pintaTela(); if (!root.undoBar || !a.p[i][0] && !a.p[i][1]) return; root.undoBar('Intervalo apagado', function () { poe(s, a); pintaTela(); }); }
