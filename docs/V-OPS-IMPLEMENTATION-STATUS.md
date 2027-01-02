@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.129.0)
+# V-OPS · Estado da implementação (4.131.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -628,10 +628,17 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - PDF e foto redesenhados com as medidas do Word (alturas, recuos, quadro do logo, links azuis embaixo).
 - Se o RH trocar o modelo, refazer `folha-modelo.json`. Testes: `tests/folha-rh-4_124_0.*`.
 
-## @@V@@ · Radar das aeronaves
+## 4.130.0 · Visita: ver antes de entrar
+- `vops-visita.js`: com `?visita`, abre o Dashboard de verdade com voos inventados. Troca o `localStorage` por uma cópia na memória antes dos outros módulos, não inicia o Firebase e só deixa pedir arquivos do próprio site e a previsão do MET Norway. Nada do aparelho é lido nem mudado.
+- Aparelho sem nenhum dado do V-OPS e sem conta vai sozinho para a visita (`visitaPrimeiro`, em `vops-cloud.js`). Quem já entrou, link com `?` ou com voo no `#` vão para a entrada, que tem o botão "Dar uma olhada antes". `?entrar` abre sempre a entrada.
+- Só funciona o que está em `LIVRE`; qualquer outro toque convida a entrar. Botão novo no Dashboard fica bloqueado até entrar nessa lista.
+- Prefixos `PX-` e companhias inventadas de propósito. Não pôr dado real. A programação do Offvoos também não pode ser mostrada a visitante: os termos só toleram uso pessoal.
+- Teste: `tests/visita.test.py`.
+
+## 4.131.0 · Radar das aeronaves
 - `apps-script-offvoos.gs` lê o adsb.lol (rede aberta de ADS-B, dados ODbL 1.0) com a chave na propriedade `ADSB` do script. Uma consulta de área a cada 4 ou 5 minutos; o trajeto do dia só quando uma aeronave acompanhada aparece ou some. Teto de 450 consultas por dia; com 429 ou chave recusada, para 1 hora.
 - Avisos no celular, só para voo assumido: aeronave do voo anterior voltando, o próprio voo voltando e "voltou antes do previsto" (decolagem + tempo da unidade, com folga de 20 min ou 1/4 do tempo). Nunca diz o motivo.
 - `vops-avisos.js` preenche as caixas `[data-radar]` (Dashboard, Status e decolagem), perguntando pelo POST com o login da equipe: vão só prefixo, saída e tempo de voo. A decolagem nunca é anotada sozinha: a pessoa toca em "Usar".
 - Sem a chave, nada aparece. Crédito "Flight data: adsb.lol, ODbL 1.0" obrigatório onde os dados aparecem.
 - Limites: medido só em Jacarepaguá (Maricá falha, Cabo Frio quase nada); sem sinal em alto-mar; hora do pouso pode mudar se a aeronave esperar no ar.
-- Testes: `tests/radar-avisos.test.js` e `tests/radar-caixa.test.py`.
+- Testes: `tests/radar-avisos-4_131_0.test.js` e `tests/radar-caixa-4_131_0.test.py`.
