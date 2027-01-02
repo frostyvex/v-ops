@@ -74,5 +74,5 @@ assert.deepStrictEqual(S.mudancas([v({ st: 'Cancelado' })], [v({ st: 'Cancelado'
 assert.strictEqual(post({ t: L, dev: 'cel', teste: 1 }).ok, true); assert.strictEqual(abre(enviados[0], A).i, 'teste'); resposta = () => 403; assert.strictEqual(post({ t: L, dev: 'cel', teste: 1 }).cod, 403);
 post({ t: L, dev: 'cel', g: Array.from({ length: 60 }, (_, i) => ({ i: 'v' + i + 'ç'.repeat(200), v: 'ç'.repeat(99), t: agora + i, h: 'ç'.repeat(99), x: 'ç'.repeat(199) })) });
 assert.deepStrictEqual(post({ t: L, dev: 'cel', tira: 'x' }), { ok: true, n: 0 }); assert(!Object.keys(props).some(k => /_levi/.test(k)), 'desligar apaga tudo da pessoa');
-assert.deepStrictEqual(S.doGet({ parameter: { avisos: '1' } }), { ok: true, avisos: { pub: K.pub, gat: true } }); assert(!JSON.stringify(S.doGet({ parameter: {} })).includes(K.d));
+assert.deepStrictEqual(S.doGet({ parameter: { avisos: '1' } }), { ok: true, avisos: { pub: K.pub, radar: false, gat: true } }); assert(!JSON.stringify(S.doGet({ parameter: {} })).includes(K.d));
 const t0 = process.hrtime.bigint(); for (let i = 0; i < 10; i++) S.cifra([1, 2], d8(A.p), d8(A.as)); console.log('ok - avisos no celular · ' + Number(process.hrtime.bigint() - t0) / 1e7 + ' ms por aviso');

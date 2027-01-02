@@ -263,7 +263,7 @@ main:has(#vod){max-width:1560px;padding-top:20px}
       + (r.dif ? r.dif.length ? '<div class="rw" style="color:var(--vy);align-items:flex-start">' + ic('alert') + '<span>O painel da Petrobras das ' + hm(r.fp.ts) + ' mostra ' + esc(r.dif.join('; ')) + '. Confirme com a companhia.</span></div>' : '<div class="rw" style="color:var(--vg)">' + ic('check') + '<span>Confere com o painel da Petrobras das ' + hm(r.fp.ts) + '.</span></div>' : '')
       + (o && v.etd && !v.soMeu && o.m.etd !== v.etd ? '<div class="rw" style="color:var(--vy)">' + ic('alert') + '<span>' + (v.soPt ? 'Na Petrobras' : 'No Offvoos') + ' a saída está às ' + esc(v.etd) + '; no seu voo, ' + esc(o.m.etd || 'sem horário') + '.</span></div>' : '')
       + (o && v.prefix && !v.soMeu && o.m.prefix && o.m.prefix !== v.prefix ? '<div class="rw" style="color:var(--vy)">' + ic('alert') + '<span>No Offvoos a aeronave é ' + esc(v.prefix) + '; no seu voo, ' + esc(o.m.prefix) + '.</span></div>' : '')
-      + '<div class="rw sp"><span><b>' + esc(v.prefix || 'Aeronave —') + '</b><br><span class="mut">' + esc(v.model) + '</span></span><b>' + esc(v.cia || '—') + '</b></div>' + P.radar(v.prefix)
+      + '<div class="rw sp"><span><b>' + esc(v.prefix || 'Aeronave —') + '</b><br><span class="mut">' + esc(v.model) + '</span></span><b>' + esc(v.cia || '—') + '</b></div>' + P.radar(v.prefix, r.etd, st.dia, minutos(o ? o.m : m, o ? o.f.orig : { base: r.base && r.base.icao || '' }), o && !r.off ? o.id : '')
       + (r.off ? '<div class="rw" style="color:var(--vr)">' + ic('x') + '<b>' + esc(r.txt) + '</b></div>' : '<ol class="tl">' + [['Check-in aberto', abre], ['Check-in concluído', fim], ['Decolagem', dec, r.dep], ['Pouso', pou, v.pouso || (v.pousoPrev ? '~' + v.pousoPrev : '')]].map(function (x) { return '<li class="' + (x[1] ? 'd' : '') + '">' + x[0] + (x[2] ? '<br>' + esc(x[2]) : '') + '</li>'; }).join('') + '</ol>') + '</section>';
     var a = r.aer;
     if (v.prefix && !v.soMeu && !v.pv) {
@@ -279,6 +279,7 @@ main:has(#vod){max-width:1560px;padding-top:20px}
       + (no ? '<div class="mut" style="margin-top:10px">' + (r.off ? 'Este voo foi ' + r.txt.toLowerCase() + ' na programação.' : 'Assuma o voo para liberar as outras ações.') + '</div>' : '') + '</section>';
     return h;
   }
+  function minutos(m, orig) { try { return P.min(String(tvoo(m, UN[m.unit], orig)).replace(/^(\d):/, '0$1:')) || 0; } catch (e) { return 0; } } /* eslint-disable-line no-undef */
   function cadastro(v) { try { return root.VOPSCadastro ? root.VOPSCadastro.painel(v.unit, st.dia, v.dests.map(function (d) { return d.n; }).concat(v.dests.map(function (d) { return d.c; }))) : ''; } catch (e) { return ''; } }
   function msgText(k, f) {
     var m = f && f.m || {}, p = m.prefix || 'aeronave a confirmar', e = m.etd || 'horário a confirmar', u = m.unit || 'unidade', h = new Date().getHours(), s = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
