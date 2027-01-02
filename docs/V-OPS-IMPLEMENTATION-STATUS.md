@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.121.0)
+# V-OPS · Estado da implementação (4.122.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -576,3 +576,9 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - `S.cx` = aviso do que mudou, mostrado no voo até "Entendi".
 - Situação em Configurações, Conexões; sessão do webmail caída vira pendência no sininho.
 - Testes: `tests/correio-4_121_0.test.py` e `tests/script-sozinho-4_90_0.test.js`.
+
+## 4.122.0 · Status pronto nos voos finalizados
+- Voo finalizado mostra os três textos do Status (voo, motoristas, rádio) como se "Gerar Status do Voo" tivesse sido tocado, inclusive os 1.400 voos importados de 2024 a 2026.
+- Os textos sempre foram montados na hora, com os dados do voo; o botão só grava a marca `gen`. Por isso basta `pv()` olhar também `S.fin`: nenhuma leitura nem gravação no Firebase. Não gravar `gen` em lote: custaria uma gravação por voo e uma leitura por voo em cada aparelho.
+- Voo aberto continua esperando o toque, porque `gen` também serve de sinal de check-in concluído nos avisos.
+- Teste: `tests/status-finalizado-4_122_0.test.py`.
