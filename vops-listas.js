@@ -85,6 +85,7 @@
   root.addEventListener('hashchange', function () { H = null; });
   root.addEventListener('hashchange', function () { setTimeout(confere, 0); });
   root.addEventListener('online', sobe);
+  setInterval(function () { if (sujos()) sobe(); }, 6e5);   /* tela parada aberta: sobe quando a pausa da nuvem acaba */
   document.addEventListener('visibilitychange', function () { if (!document.hidden) sobe(); });
   root.VOPSListas = { entrou: entrou, poe: poe, enxuga: enxuga, pode: function (s) { return !!uid && !!s.fin && !!mesDe(s) && !!root.indexedDB; }, guarda: guarda, tudo: tudo, exporta: exporta, importa: importa, sobe: sobe, sujos: sujos, apaga: apaga };
 })(window);
