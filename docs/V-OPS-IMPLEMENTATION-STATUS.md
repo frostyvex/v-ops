@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.127.0)
+# V-OPS · Estado da implementação (4.128.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -613,3 +613,11 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - No voo selecionado do Dashboard e no Status do Voo, a aeronave ganha links para o Flightradar24 e o FlightAware (`VOPSProgramacao.radar`). Sem prefixo válido, não aparecem.
 - Só abre a página deles em outra aba. O V-OPS não lê nem copia dados desses sites: os termos proíbem.
 - Teste: `tests/radar-4_127_0.test.py`.
+
+## 4.128.0 · Testes manuais dentro do diagnóstico
+- Pedido do Caio: os testes que o Claude pedia no chat agora ficam na aba Teste do aparelho. Tudo em `vops-testes.js`, um lugar só.
+- **Teste novo:** automático vai em `AUTO`, o que depende da pessoa vai em `GUIADOS` (passos, "está certo se", botão opcional, o que pode dar errado). `falta` põe o teste no alto, em "Falta confirmar", até a pessoa responder naquele aparelho. Ao precisar de um teste manual, acrescente ali em vez de mandar passos no chat.
+- Regras: sem Firestore, só dado inventado, nunca voo real, nunca salvar o formulário do Teams pela pessoa, nada do que foi digitado ou ditado fica guardado. O teste do aviso com o app fechado usa o script do Google, e só quando a pessoa toca.
+- Automáticos novos: scripts (ativo, versão, V-Drops repetido), avisos com o app fechado, arquivos para usar sem internet, leitores de manifesto (texto, XML e PDF, com manifesto inventado), imagem do desembarque, compartilhar, ditado, velocidade, tela, Offvoos, Telegram e chaves do DECEA.
+- Resposta guardada em `vops_testes_guiados`, só no aparelho: resultado, motivo, resposta do navegador, data, versão e aparelho. "Não funcionou" vira problema com código (área TESTE COM VOCÊ) e vai ao administrador; refazer e marcar que funcionou fecha o problema. Relatório: parte TESTES COM VOCÊ, com o que era esperado.
+- Testes: `tests/testes-guiados-4_128_0.test.py`.

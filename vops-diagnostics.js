@@ -128,7 +128,7 @@
       v: String(root.VOPS_VERSAO || '').slice(0, 20)
     };
     if (form) item.ctx = { pilha: [], passos: form.passos, estado: form.estado };   /* veio do formulário do Teams: passos e estado de lá */
-    else if (item.level === 'ERROR' || item.area === 'TELA' || item.area === 'DESEMPENHO') { try { item.ctx = contexto(erro || new Error()); } catch (_) {} }
+    else if (item.level === 'ERROR' || item.area === 'TELA' || item.area === 'DESEMPENHO' || item.level === 'WARN' && item.area === 'TESTE COM VOCÊ') { try { item.ctx = contexto(erro || new Error()); } catch (_) {} }
     const antes = repetida(item);
     if (antes) { antes.n = (antes.n || 1) + 1; antes.fim = item.time; if (item.ctx) antes.ctx = item.ctx; } else entries.push(item);
     save();
@@ -166,7 +166,7 @@
       g.n += item.n || 1; g.ate = Math.max(g.ate || 0, fim); g.v0 = g.v0 || item.v || ''; g.v = item.v || g.v || ''; g.item = item; if (item.ctx) g.ctx = item.ctx;
     });
     const U = root.VOPSUso, agora = root.VOPS_VERSAO || '';
-    return Object.keys(G).map(k => { const g = G[k]; g.parou = !!(g.v && U && U.versaoMenor(g.v, agora)); return g; })
+    return Object.keys(G).map(k => { const g = G[k]; g.parou = !!(g.v && U && U.versaoMenor(g.v, agora)) || !!(root.VOPSTestes && root.VOPSTestes.resolvido(g.item)); return g; })
       .sort((p, q) => p.parou - q.parou || ordem.indexOf(p.x.k) - ordem.indexOf(q.x.k) || q.ate - p.ate);
   }
   /* {"file":"/x.js","status":404} vira "arquivo: /x.js · resposta: 404". */
@@ -181,7 +181,7 @@
   }
 
   /* ── Teste do aparelho ── Nada aqui usa o Firestore: não gasta leitura nem gravação. Só números e nomes técnicos, nunca dado de voo. */
-  let testes = null, testando = null;
+  let testes = null, testando = null, resumoAntes = '';
   const LIMITE = 5242880;   /* letras que o navegador guarda por site; o teste de gravação é o que vale */
   function ocupado() { let n = 0; try { for (let i = 0; i < root.localStorage.length; i++) { const k = root.localStorage.key(i); n += k.length + (root.localStorage.getItem(k) || '').length; } } catch (_) {} return n; }
   const mb = n => (n / 1048576).toFixed(1).replace('.', ',') + ' MB';
@@ -231,10 +231,18 @@
       T('Permissões', async () => { const N = root.Notification, x = !N ? 'não existem neste navegador' : { granted: 'permitidas', denied: 'bloqueadas', default: 'ainda não pedidas' }[N.permission]; return [N && N.permission === 'denied' ? 'atencao' : 'ok', 'Notificações: ' + x + '. Copiar: ' + (navigator.clipboard ? root.ClipboardItem ? 'texto e imagem' : 'só texto' : 'não permitido') + '.']; }),
       T('Pendências do sininho', async () => { const P = root.VOPSPendencias ? root.VOPSPendencias.lista() : []; return P.length ? ['atencao', P.map(p => redact(p.t)).join('; ') + '.'] : ['ok', 'Nenhuma.']; })
     ];
-    testando = Promise.all(L).then(() => { testes = { em: Date.now(), R }; testando = null; if (panel && !panel.hidden) render(); return testes; });
+    /* os do vops-testes.js vão um depois do outro, para não travar celular fraco */
+    const V = root.VOPSTestes, a = V && V.aparelho(); let fila = Promise.resolve(); (V ? V.auto : []).forEach(x => { fila = fila.then(() => T(x[0], () => x[1](a))); }); L.push(fila);
+    testando = Promise.all(L).then(() => {
+      testes = { em: Date.now(), R }; testando = null;
+      const q = k => R.filter(x => x.k === k), N = k => q(k).length + (q(k).length ? ' (' + q(k).map(x => x.t).join(', ') + ')' : ''), m = 'Teste do aparelho: ' + q('ok').length + ' OK, problema em ' + N('problema') + ', atenção em ' + N('atencao') + '.';
+      if (m !== resumoAntes) { resumoAntes = m; log('INFO', 'TESTE', m); }
+      if (panel && !panel.hidden) render(); return testes;
+    });
     return testando;
   }
-  const SIT = { ok: 'OK', atencao: 'ATENÇÃO', problema: 'PROBLEMA' };
+  const SIT = { ok: 'OK', atencao: 'ATENÇÃO', problema: 'PROBLEMA', info: 'NÃO SE APLICA' };
+  const ORDEM = ['problema', 'atencao', 'ok', 'info'], emOrdem = () => testes.R.slice().sort((p, q) => ORDEM.indexOf(p.k) - ORDEM.indexOf(q.k));
 
   function reportText() {
     const ua = navigator.userAgent || 'não informado', U = root.VOPSUso, nuvem = root.VOPSCloud || {};
@@ -259,7 +267,8 @@
       'Observação: este relatório não armazena conteúdo de manifestos nem valores dos campos operacionais.',
       risco, 'TESTE DO APARELHO' + (testes ? ' (' + formatTime(testes.em) + ')' : '')
     ];
-    if (testes) testes.R.forEach(x => r.push('[' + SIT[x.k] + '] ' + x.t + ': ' + x.d)); else r.push('Não foi feito.');
+    if (testes) emOrdem().forEach(x => r.push('[' + SIT[x.k] + '] ' + x.t + ': ' + x.d)); else r.push('Não foi feito.');
+    try { r.push(risco, ...root.VOPSTestes.relatorio()); } catch (_) {}
     r.push(risco, 'PROBLEMAS (' + P.length + ')');
     P.forEach((g, i) => { r.push((i + 1) + '. ' + g.cod + ' · ' + g.x.t + (g.parou ? ' · não voltou depois da ' + g.v : ''), '   [' + g.item.area + '] ' + g.item.message); textoProblema(g).forEach(x => r.push('   ' + x)); });
     const T = linhas(entries); r.push(risco, 'LINHA DO TEMPO (' + T.length + ')');
@@ -330,6 +339,8 @@
       #vops-diag-panel summary .vdg-line{display:inline}#vops-diag-panel summary .vdg-line>*{white-space:nowrap}#vops-diag-panel summary .vdg-line>*+*{margin-left:8px}
       #vops-diag-panel .vdg-message{white-space:pre-wrap}
       #vops-diag-panel .vdg-detail{font-size:14px;color:var(--mu);margin-top:6px;white-space:pre-wrap}
+      #vops-diag-panel .vdg-dentro{margin-top:10px;font-size:15px}#vops-diag-panel .vdg-dentro>.vdg-entry:last-child{margin-bottom:0}#vops-diag-panel .vdg-dentro ol{margin:0 0 8px;padding-left:22px}#vops-diag-panel summary{padding:6px 0}#vops-diag-panel .vdg-dobra>summary .vdg-line>b{white-space:normal}
+      #vops-diag-panel .vdg-bts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}#vops-diag-panel .vdg-bts button{flex:1 1 auto}#vops-diag-panel .vdg-list>p.vdg-meta{margin:0 0 8px}
       #vops-diag-panel .vdg-busca{width:100%;margin:0 0 8px;min-height:42px;font-size:16px}
       #vops-diag-panel .vdg-list h3{font-size:15px;margin:12px 0 8px;color:var(--mu)}
       #vops-diag-panel .vdg-foot{padding:8px 16px;border-top:1px solid var(--bd);color:var(--mu);font-size:14px}
@@ -348,6 +359,7 @@
     panel.addEventListener('click', e => {
       if (e.target === panel) return close();
       const b = e.target.closest('[data-vdg-aba]'); if (b) { aba = b.dataset.vdgAba; if (aba === 'teste') testar(); render(); list.scrollTop = 0; }
+      const g = e.target.closest('button[data-id]'); if (g) tocaGuiado(g);
       if (e.target.closest('[data-vdg-testar]')) { testes = null; testar(); render(); }
     });
     panel.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
@@ -383,11 +395,48 @@
     ab.forEach((g, i) => um(g, i < 2));
     if (ja.length) { list.appendChild(el('h3', '', 'De versões anteriores, não voltaram (' + ja.length + ')')); ja.forEach(g => um(g, false)); }
   }
+  /* Aba do teste: o que o V-OPS confere sozinho e, embaixo, o que depende da pessoa (vops-testes.js). Blocos abertos continuam abertos ao redesenhar. */
+  const abertos = {}; let diz = {}, negando = '';
+  function dobra(cod, abre, titulo, sub, nivel) {
+    const d = el('details', 'vdg-entry vdg-dobra'), s = el('summary'), top = el('div', 'vdg-line'); d.dataset.cod = cod; d.dataset.level = nivel || 'INFO'; d.open = cod in abertos ? abertos[cod] : abre;
+    d.addEventListener('toggle', () => { abertos[cod] = d.open; }); top.append(el('b', '', titulo)); if (sub) top.append(el('span', '', sub)); s.append(top); d.append(s); return d;
+  }
   function pintaTestes() {
-    list.replaceChildren();
-    if (!testes) { list.appendChild(el('p', '', 'Testando…')); return; }
-    testes.R.slice().sort((p, q) => ['problema', 'atencao', 'ok'].indexOf(p.k) - ['problema', 'atencao', 'ok'].indexOf(q.k)).forEach(x => list.appendChild(cartao({ ok: 'SUCCESS', atencao: 'WARN', problema: 'ERROR' }[x.k], [{ ok: 'OK', atencao: 'Atenção', problema: 'Problema' }[x.k], x.t], x.d)));
-    const b = el('button', '', 'Testar de novo'); b.type = 'button'; b.setAttribute('data-vdg-testar', ''); list.appendChild(b);
+    const y = list.scrollTop; list.replaceChildren();
+    if (!testes) list.appendChild(el('p', '', 'Testando…'));
+    else {
+      const L = emOrdem(), C = x => cartao({ ok: 'SUCCESS', atencao: 'WARN', problema: 'ERROR', info: 'INFO' }[x.k], [{ ok: 'OK', atencao: 'Atenção', problema: 'Problema', info: 'Não se aplica' }[x.k], x.t], x.d), ruins = L.filter(x => /problema|atencao/.test(x.k)), bons = L.filter(x => x.k === 'ok'), fora = L.filter(x => x.k === 'info');
+      list.appendChild(el('h3', '', 'O V-OPS conferiu sozinho')); ruins.forEach(x => list.appendChild(C(x)));
+      [['auto-ok', bons, ' sem problema', 'SUCCESS'], ['auto-info', fora, ' não se aplicam ou estão desligados', 'INFO']].forEach(x => { if (!x[1].length) return; const d = dobra(x[0], false, x[1].length + x[2], '', x[3]), c = el('div', 'vdg-dentro'); x[1].forEach(q => c.appendChild(C(q))); d.append(c); list.appendChild(d); });
+      const b = el('button', '', 'Testar de novo'); b.type = 'button'; b.setAttribute('data-vdg-testar', ''); list.appendChild(b);
+    }
+    pintaGuiados(); list.scrollTop = y;
+  }
+  function pintaGuiados() {
+    const V = root.VOPSTestes; if (!V) return;
+    const L = V.lista(), feitos = L.filter(x => x.r).length, G = {}; L.forEach(x => { const g = x.falta ? 'Falta confirmar' : x.t.g; (G[g] = G[g] || []).push(x); });
+    list.append(el('h3', '', 'Testes com você (' + feitos + ' de ' + L.length + ' feitos)'), el('p', 'vdg-meta', 'Faça quando quiser e marque se funcionou. O resultado entra no relatório. São só os que servem para este aparelho.'));
+    Object.keys(G).sort((p, q) => (q === 'Falta confirmar') - (p === 'Falta confirmar')).forEach(g => {
+      const X = G[g], n = X.filter(x => x.r).length, mal = X.some(x => x.r && x.r.r === 'nao'), d = dobra('g-' + g, g === 'Falta confirmar', g, n + ' de ' + X.length, mal ? 'ERROR' : n === X.length ? 'SUCCESS' : 'INFO'), c = el('div', 'vdg-dentro');
+      X.forEach(x => c.appendChild(guiado(x, V))); d.append(c); list.appendChild(d);
+    });
+  }
+  function guiado(x, V) {
+    const t = x.t, r = x.r, d = dobra('t-' + t.id, false, t.t, r ? (r.r === 'sim' ? 'Funcionou' : 'Não funcionou') : 'Por fazer', r ? r.r === 'sim' ? 'SUCCESS' : 'ERROR' : 'INFO'), c = el('div', 'vdg-dentro'), ol = el('ol');
+    const bt = (txt, dado, v, cls) => { const b = el('button', cls || '', txt); b.type = 'button'; b.setAttribute(dado, v); b.dataset.id = t.id; return b; }, linha = B => { const l = el('div', 'vdg-bts'); l.append(...B); return l; };
+    t.p.forEach(p => ol.appendChild(el('li', '', p))); c.append(ol, el('div', '', 'Está certo se ' + t.certo));
+    if (t.faz) c.append(linha(t.faz.map((f, i) => bt(f[0], 'data-vdg-faz', i))));
+    const st = el('div', 'vdg-meta', diz[t.id] || ''); st.setAttribute('role', 'status'); st.dataset.diz = t.id; c.append(st);
+    if (negando === t.id) c.append(el('b', '', 'O que aconteceu?'), linha(t.nao.concat('Outra coisa').map(m => bt(m, 'data-vdg-nao', m))));
+    else c.append(linha([bt('Funcionou', 'data-vdg-sim', '1', 'vdg-primary'), bt('Não funcionou', 'data-vdg-nega', '1')].concat(r ? [bt('Limpar resposta', 'data-vdg-apaga', '1')] : [])));
+    if (r) c.append(el('div', 'vdg-detail', (r.m ? r.m + '. ' : '') + 'Marcado em ' + V.conta(x) + '.' + (r.d ? ' O aparelho respondeu: ' + r.d : '')));
+    d.append(c); return d;
+  }
+  function tocaGuiado(b) {
+    const V = root.VOPSTestes, D = b.dataset, id = D.id, diga = t => { diz[id] = t; const e = list.querySelector('[data-diz="' + id + '"]'); if (e) e.textContent = t; };
+    if ('vdgFaz' in D) { b.disabled = true; diga('Aguarde…'); V.roda(id, +D.vdgFaz, diga).then(t => { b.disabled = false; diga(t); }); return; }
+    if ('vdgNega' in D) negando = id; else { negando = ''; if (!V.marca(id, 'vdgSim' in D ? 'sim' : 'vdgNao' in D ? 'nao' : '', D.vdgNao)) diz[id] = 'Não coube no aparelho: a resposta não foi guardada.'; else if (!('vdgApaga' in D)) diz[id] = 'vdgSim' in D ? 'Anotado.' : 'Anotado. Copie o relatório e mande na conversa com o Claude.'; else diz[id] = ''; }
+    render(); const f = list.querySelector('[data-cod="t-' + id + '"]'); if (f) { const q = f.querySelector(negando ? '[data-vdg-nao]' : 'summary'); if (q) q.focus({ preventScroll: true }); }
   }
   const NIVEL = { ERROR: 'Erro', WARN: 'Aviso', INFO: 'Informação', SUCCESS: 'Certo', DEBUG: 'Detalhe' };
   function lista() {
