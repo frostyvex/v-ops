@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.123.0)
+# V-OPS · Estado da implementação (4.124.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -590,3 +590,11 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Passou a registrar: nome da tela aberta, tela em branco, fechamento de repente (marca `vops_diag_sessao`, só com o app visível), pedido com mais de 10 s, espaço acima de 80%, arquivos de versões diferentes, entrada e saída de pausa ou falha da nuvem. Texto solto em `details` não se perde mais.
 - No limite de 400 linhas saem primeiro as comuns; erro e aviso ficam.
 - Teste: `tests/diagnostico-4_123_0.test.py`.
+
+## 4.124.0 · Folha de ponto para o RH
+- `vops-folha.js`, cartão "Folha para o RH" em Minha folha. Desenha a folha individual (canvas A4 deitado) do dia 16 ao dia 15 com o que está preenchido, mostra antes de enviar e avisa dia em branco, saída que falta e horário impossível.
+- Envio pelo Compartilhar do aparelho (`navigator.share` com arquivo), em PDF ou foto. Word não serve: os navegadores não aceitam compartilhar .docx. Não dá para abrir direto na conversa do RH: link `wa.me` não leva anexo. Sem compartilhar (computador, Firefox), baixa.
+- 2º intervalo vai em "Horários extraord.", como a pessoa já escreve; do 3º em diante, na observação. Assinatura fica em branco.
+- Cabeçalho e logo (reduzido, até 60 mil letras) ficam só na conta, em `ponto-cfg.folha`. Nunca pôr empresa, CNPJ ou nome reais no código.
+- Gasto: abrir a folha lê no máximo os dois meses do período, com os 5 minutos de `le`. Salvar o cabeçalho é uma gravação.
+- Testes: `tests/folha-rh-4_124_0.test.js` e `.test.py`. Falta testar o envio num celular de verdade.

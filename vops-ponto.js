@@ -160,7 +160,7 @@
     var v = tudo(), eu = C().uso.eu(), L = [], fila = Promise.resolve();
     /* Um mês de cada vez: com a folha de 2 anos importada, 25 pedidos juntos eram recusados juntos quando o limite acabava. */
     Object.keys(v.m).filter(function (m) { return MES.test(m) && v.m[m].x; }).forEach(function (m) { L.push(fila = fila.then(function () { return C().uso.eu() === eu && (tudo().m[m] || {}).x ? sobeMes(m) : true; })); });
-    if (v.cfg.x) L.push(C().pessoal.junta('ponto-cfg', function (r) { r = r || {}; var c = v.cfg, de = [c.desde, r.desde].filter(function (x) { return MES.test(x || ''); }).sort()[0] || ''; return { schema: 1, upd: Date.now(), nome: c.nome != null ? c.nome : r.nome || '', url: c.url != null ? c.url : r.url || '', auto: (c.auto != null ? c.auto : r.auto) ? 1 : 0, desde: de }; }).then(function (r) { if (C().uso.eu() !== eu) return true; var w = tudo(); if (w.cfg.nome === v.cfg.nome && w.cfg.url === v.cfg.url && w.cfg.auto === v.cfg.auto) w.cfg = { nome: r.nome, url: r.url, auto: r.auto, desde: r.desde }; guarda(w); return true; }, function () { return false; }));
+    if (v.cfg.x) L.push(C().pessoal.junta('ponto-cfg', function (r) { r = r || {}; var c = v.cfg, de = [c.desde, r.desde].filter(function (x) { return MES.test(x || ''); }).sort()[0] || ''; return { schema: 1, upd: Date.now(), nome: c.nome != null ? c.nome : r.nome || '', url: c.url != null ? c.url : r.url || '', auto: (c.auto != null ? c.auto : r.auto) ? 1 : 0, desde: de, folha: fl(c.folha != null ? c.folha : r.folha) }; }).then(function (r) { if (C().uso.eu() !== eu) return true; var w = tudo(); if (w.cfg.nome === v.cfg.nome && w.cfg.url === v.cfg.url && w.cfg.auto === v.cfg.auto && J(w.cfg.folha) === J(v.cfg.folha)) w.cfg = { nome: r.nome, url: r.url, auto: r.auto, desde: r.desde, folha: r.folha }; guarda(w); return true; }, function () { return false; }));
     return Promise.all(L).then(function (r) { var ok = r.every(Boolean); if (!ok) agenda(60000); if (L.length) pintaPartes(); return ok; });
   }
   /* Lê o mês na nuvem no máximo a cada 5 minutos. */
@@ -172,9 +172,20 @@
       return antes !== J(tudo().m[m].d);
     }, function () { delete lido[k]; return false; });
   }
+  function fl(c) { return root.VOPSFolha ? root.VOPSFolha.limpa(c) : c || null; }
+  /* Folha do RH (vops-folha.js): cabeçalho guardado na conta, meses do período e o que falta nele. */
+  function folhaCfg(c) { var v = tudo(); if (c === undefined) return v.cfg.folha || null; v.cfg.folha = fl(c); v.cfg.x = 1; if (!guarda(v)) return false; agenda(500); var e = $('pt-rh'); if (e) e.innerHTML = root.VOPSFolha.cartao(sel); return true; }
+  function garante(D) { return Promise.all(D.map(function (d) { return le(d.slice(0, 7)); })); }
+  function falta(D, d) {
+    var L = [], h = agora().dia, v = D.filter(function (x) { return x < h && vazio(diaDe(x)); }), q = diaDe(d);
+    if (v.length) L.push((v.length === 1 ? 'Dia em branco: ' : 'Dias em branco: ') + v.slice(0, 8).map(function (x) { return br(x).slice(0, 5); }).join(', ') + (v.length > 8 ? ' e mais ' + (v.length - 8) : '') + '.');
+    if (d >= h && vazio(q)) L.push('O dia ' + br(d).slice(0, 5) + ' ainda está em branco.'); else if (d === h && q.e && !q.s) L.push('A saída de hoje ainda não foi marcada.');
+    D.forEach(function (x) { var y = diaDe(x); erros(y).concat(x === d ? avisos(y, { ant: diaDe(outro(x, -1)) }) : []).concat(x < h && y.e && !y.s && x !== h ? ['Falta a saída.'] : []).forEach(function (m) { L.push(br(x).slice(0, 5) + ': ' + m); }); });
+    return L;
+  }
   function leCfg() {
     var k = C().uso.eu() + 'cfg'; if (!pode() || root.navigator.onLine === false || lido[k]) return Promise.resolve(false); lido[k] = 1;
-    return C().pessoal.ler('ponto-cfg').then(function (r) { if (!r) return false; var v = tudo(); var n = { nome: String(r.nome || ''), url: URLOK.test(r.url || '') ? r.url : '', auto: r.auto ? 1 : 0, desde: MES.test(r.desde || '') ? r.desde : '' };
+    return C().pessoal.ler('ponto-cfg').then(function (r) { if (!r) return false; var v = tudo(); var n = { nome: String(r.nome || ''), url: URLOK.test(r.url || '') ? r.url : '', auto: r.auto ? 1 : 0, desde: MES.test(r.desde || '') ? r.desde : '', folha: fl(r.folha) };
       if (v.cfg.x) Object.keys(n).forEach(function (q) { if (v.cfg[q] == null) v.cfg[q] = n[q]; }); else v.cfg = n;   /* mudança daqui ainda não subiu: só completa o que falta */
       guarda(v); return true; }, function () { delete lido[k]; return false; });
   }
@@ -247,11 +258,12 @@
   }
   function monta() {
     var t = $('pt-tela'); if (!t) return;
-    t.innerHTML = '<div class="cd" id="pt-dia"></div><div class="cd" id="pt-esc"></div><div class="cd" id="pt-env"></div><div id="pt-mes"></div><div id="pt-cfg"></div>';
-    pintaDia(); pintaEsc(); pintaEnv(); pintaMes(); pintaCfg();
+    t.innerHTML = '<div class="cd" id="pt-dia"></div><div class="cd" id="pt-rh"></div><div class="cd" id="pt-esc"></div><div class="cd" id="pt-env"></div><div id="pt-mes"></div><div id="pt-cfg"></div>';
+    pintaDia(); pintaRh(); pintaEsc(); pintaEnv(); pintaMes(); pintaCfg();
   }
+  function pintaRh() { var e = $('pt-rh'); if (e && root.VOPSFolha && !e.contains(DOC.activeElement)) e.innerHTML = root.VOPSFolha.cartao(sel); }
   /* Mudança vinda de fora: não mexe no campo em que a pessoa está digitando. */
-  function pintaTela() { if (!$('pt-tela')) return; var a = DOC.activeElement, dentro = a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && $('pt-tela').contains(a); if (dentro) return pintaPartes(); pintaDia(); pintaEsc(); pintaEnv(); pintaMes(); pintaCfg(); }
+  function pintaTela() { if (!$('pt-tela')) return; var a = DOC.activeElement, dentro = a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && $('pt-tela').contains(a); if (dentro) return pintaPartes(); pintaDia(); pintaRh(); pintaEsc(); pintaEnv(); pintaMes(); pintaCfg(); }
   function pintaPartes() { if (!$('pt-tela')) return; pintaRes(); var e = $('pt-txt'); if (e && DOC.activeElement !== e) e.value = texto(sel); pintaMes(); }
   function pintaDia() {
     var d = diaDe(sel), h = sel === agora().dia, P = d.p, c = function (k, v, r) { return '<input type="time" value="' + v + '" data-k="' + k + '" aria-label="' + r + '">'; };
@@ -401,5 +413,5 @@
   DOC.addEventListener('input', function (e) { if (e.target.id === 'pt-txt') { var n = ed[sel] == null; ed[sel] = e.target.value; if (n) { var r = e.target.parentNode.querySelector('.row'); r.insertAdjacentHTML('beforeend', '<button onclick="VOPSPonto.refaz()">Refazer o texto</button>'); } } });
   root.addEventListener('online', function () { if (pode()) sobe(); });
   DOC.addEventListener('visibilitychange', function () { if (!pode()) return; if (DOC.hidden) sobe(); else if ($('pt-tela')) le(sel.slice(0, 7)).then(function (m) { if (m) pintaTela(); }); });
-  return Object.assign(puro, { pode: pode, pinta: pinta, abre: abre, abreDia: abreDia, calend: calend, calMes: calMes, vai: vai, menu: menu, fechaMenu: fechaMenu, bate: bate, mais: mais, tira: tira, copia: copiaTxt, copiaMes: copiaMes, pdfLido: pdfLido, confirmado: confirmado, refaz: refaz, salvaCfg: salvaCfg, teste: teste, pede: pede, sobe: sobe, exporta: exporta, importa: importa, dia: diaDe });
+  return Object.assign(puro, { pode: pode, pinta: pinta, abre: abre, abreDia: abreDia, calend: calend, calMes: calMes, vai: vai, menu: menu, fechaMenu: fechaMenu, bate: bate, mais: mais, tira: tira, copia: copiaTxt, copiaMes: copiaMes, pdfLido: pdfLido, confirmado: confirmado, refaz: refaz, salvaCfg: salvaCfg, teste: teste, pede: pede, sobe: sobe, exporta: exporta, importa: importa, dia: diaDe, folhaCfg: folhaCfg, garante: garante, falta: falta, aberto: function () { return sel; } });
 });
