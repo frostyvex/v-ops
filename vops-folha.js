@@ -1,5 +1,5 @@
 /* V-OPS · Folha de ponto do RH: a folha individual preenchida com o que está em Minha folha, para mandar pelo Compartilhar (WhatsApp).
-   Período do RH: do dia 16 ao dia 15 do mês seguinte. Tudo é desenhado aqui no aparelho (canvas); o PDF leva essa imagem.
+   Período do RH: do dia 16 ao dia 15 do mês seguinte. Sai em Word (o próprio modelo do RH, folha-modelo.json, só com o texto trocado) e em PDF ou foto, desenhados aqui no aparelho com as medidas do Word.
    Os dados do cabeçalho (empresa, nome, logo) ficam na conta da pessoa (ponto-cfg, campo folha), nunca no código. */
 (function (root, f) {
   var api = f(root); if (typeof module === 'object' && module.exports) module.exports = api; if (root) root.VOPSFolha = api;
@@ -41,7 +41,36 @@
     var x = n; t('xref\n0 6\n0000000000 65535 f \n' + [1, 2, 3, 4, 5].map(function (i) { return ('000000000' + pos[i]).slice(-10) + ' 00000 n \n'; }).join('') + 'trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n' + x + '\n%%EOF\n');
     var o = new Uint8Array(n), q = 0; P.forEach(function (b) { o.set(b, q); q += b.length; }); return o;
   }
-  var puro = { limpa: limpa, periodo: periodo, linha: linha, dataCurta: dataCurta, pdf: pdf, CAB: CAB };
+
+  /* Word: troca os {{campos}} do modelo e fecha o zip (sem compressão, que o Word aceita). logo = { b: bytes, ext: 'jpeg' ou 'png' } */
+  function xml(t) { return String(t == null ? '' : t).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function troca(t, v) { return t.replace(/\{\{(\w+)\}\}/g, function (q, k) { return v[k] == null ? '' : v[k]; }); }
+  var ELO = /([\w.+-]+@[\w-]+(?:\.[\w-]+)+|www\.[\w-]+(?:\.[\w-]+)+)/;
+  function crc(b) { var c = -1; for (var i = 0; i < b.length; i++) { c ^= b[i]; for (var k = 0; k < 8; k++) c = (c >>> 1) ^ (c & 1 ? 0xEDB88320 : 0); } return (c ^ -1) >>> 0; }
+  function zip(A) {
+    var enc = new TextEncoder(), P = [], D = [], n = 0, nd = 0;
+    function num(L) { var o = []; L.forEach(function (x) { for (var i = 0; i < x[1]; i++) o.push((x[0] >>> (8 * i)) & 255); }); return new Uint8Array(o); }
+    A.forEach(function (a) {
+      var nm = enc.encode(a[0]), b = typeof a[1] === 'string' ? enc.encode(a[1]) : a[1], m = [[20, 2], [0x800, 2], [0, 2], [0, 2], [0x21, 2], [crc(b), 4], [b.length, 4], [b.length, 4], [nm.length, 2], [0, 2]];
+      var h = num([[0x04034b50, 4]].concat(m)), d = num([[0x02014b50, 4], [20, 2]].concat(m, [[0, 2], [0, 2], [0, 2], [0, 4], [n, 4]])); P.push(h, nm, b); D.push(d, nm); n += h.length + nm.length + b.length; nd += d.length + nm.length;
+    });
+    var T = P.concat(D, [num([[0x06054b50, 4], [0, 2], [0, 2], [A.length, 2], [A.length, 2], [nd, 4], [n, 4], [0, 2]])]), o = new Uint8Array(T.reduce(function (t, b) { return t + b.length; }, 0)), q = 0; T.forEach(function (b) { o.set(b, q); q += b.length; }); return o;
+  }
+  function docx(mod, cab, per, dia, logo, agora) {
+    var v = { cx: 1445260, cy: 324465, ext: logo ? logo.ext : 'jpeg', agora: agora || new Date().toISOString().slice(0, 19) + 'Z' }, elos = '';
+    CAB.forEach(function (c) { v[c[0]] = xml(cab[c[0]]); });
+    v.rod = String(cab.rod || '').split(ELO).map(function (t, i) {
+      if (!t) return ''; var a = '<w:r><w:rPr>' + (i % 2 ? '<w:color w:val="045FC1"/>' : '') + '<w:spacing w:val="-4"/>' + (i % 2 ? '<w:u w:val="single" w:color="045FC1"/>' : '') + '</w:rPr><w:t xml:space="preserve">' + xml(t) + '</w:t></w:r>'; if (!(i % 2)) return a;
+      elos += '<Relationship Id="elo' + i + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="' + xml((t.indexOf('@') > 0 ? 'mailto:' : 'https://') + t) + '" TargetMode="External"/>'; return '<w:hyperlink r:id="elo' + i + '">' + a + '</w:hyperlink>';
+    }).join('');
+    v.linhas = per.dias.map(function (d, i) { var c = { h: mod.alturas[i], 0: dataCurta(d), 8: '' }; linha(dia(d)).forEach(function (t, k) { c[k + 1] = xml(t); }); return troca(mod.linha, c); }).join('');
+    var A = Object.keys(mod.partes).map(function (k) {
+      var t = mod.partes[k]; if (!logo && k === 'word/document.xml') t = t.replace(/<w:r><w:rPr>(?:(?!<\/w:rPr>).)*<\/w:rPr><w:drawing>.*?<\/w:drawing><\/w:r>/, ''); if (!logo && k === 'word/_rels/document.xml.rels') t = t.replace(/<Relationship Id="rId7"[^>]*\/>/, '');
+      t = troca(t, v); return [k, k === 'word/_rels/document.xml.rels' ? t.replace('</Relationships>', elos + '</Relationships>') : t];
+    });
+    if (logo) A.push(['word/media/image1.' + logo.ext, logo.b]); return zip(A);
+  }
+  var puro = { docx: docx, limpa: limpa, periodo: periodo, linha: linha, dataCurta: dataCurta, pdf: pdf, CAB: CAB };
   if (!root || !root.document) return puro;
 
   /* ── desenho ── */
@@ -54,26 +83,34 @@
     function fonte(t, n) { g.font = (n ? 'bold ' : '') + t + 'px Arial, Helvetica, "Liberation Sans", sans-serif'; }
     function cel(x, y, w, h, s, o) {
       o = o || {}; x = X0 + x * K; w = w * K; if (o.cinza) { g.fillStyle = '#d9d9d9'; g.fillRect(x, y, w, h); } g.strokeRect(x, y, w, h); s = String(s || ''); if (!s) return;
-      g.fillStyle = '#000'; var t = o.t || 23, m = w - 14, L = [s]; fonte(t, o.n); g.textAlign = o.esq ? 'left' : 'center';
+      g.fillStyle = '#000'; var t = o.t || 23, m = w - 7 - (o.esq ? (+o.esq || 8) : 7), L = [s]; fonte(t, o.n); var E = o.esq ? (+o.esq || 8) : 0; g.textAlign = E ? 'left' : 'center';
       while (t > 17 && g.measureText(s).width > m) fonte(--t, o.n);
       if (g.measureText(s).width > m && o.esq) { var p = s.split(' '), a = ''; while (p.length && g.measureText(a + ' ' + p[0]).width <= m) a = (a + ' ' + p.shift()).trim(); if (a && p.length) L = [a, p.join(' ')]; }
-      L.forEach(function (q, i) { g.fillText(q, o.esq ? x + 8 : x + w / 2, y + h / 2 + 1 + (i - (L.length - 1) / 2) * (t - 1), m); });
+      L.forEach(function (q, i) { g.fillText(q, E ? x + E : x + w / 2, y + h / 2 + 1 + (i - (L.length - 1) / 2) * (t - 1), m); });
     }
-    var y = 36, h = 80, C = { n: 1, cinza: 1 }; cel(0, y, 2313, h); cel(2313, y, 14130, h, 'FOLHA DE PONTO INDIVIDUAL DE TRABALHO', { n: 1, t: 40 });
-    if (logo) { var e = Math.min((2313 * K - 16) / logo.width, (h - 10) / logo.height); g.drawImage(logo, X0 + (2313 * K - logo.width * e) / 2, y + (h - logo.height * e) / 2, logo.width * e, logo.height * e); }
+    var y = 35, h = 77, C = { n: 1, cinza: 1 }, R = { esq: 40 };   /* R: recuo de 227/1440 pol. */ cel(0, y, 2313, h); cel(2313, y, 14130, h, 'FOLHA DE PONTO INDIVIDUAL DE TRABALHO', { n: 1, t: 39 });
+    if (logo) g.drawImage(logo, X0 + 4, y + 5, 2276 * K, 70);   /* mesmo quadro do Word */
     function fila(hh, L) { var x = 0; L.forEach(function (q) { cel(x, y, q[0], hh, q[1], q[2]); x += q[0]; }); y += hh; }
-    y += h; fila(42, [[3715, 'EMPREGADOR/NOME DA EMPRESA', C], [7931, cab.emp], [1522, 'CEI/CNPJ', C], [3275, cab.cnpj]]);
-    fila(42, [[3715, 'ENDEREÇO/LOGRADOURO', C], [3432, cab.rua], [858, 'N.', C], [763, cab.num], [1526, 'BAIRRO', C], [2288, cab.bairro], [1430, 'CIDADE/UF', C], [2431, cab.cid]]);
-    fila(42, [[2571, 'EMPREGADO(A)', C], [7723, cab.nome, { esq: 1 }], [1287, 'CARGO', C], [4862, cab.cargo, { esq: 1 }]]);
+    y += h; fila(43, [[3715, 'EMPREGADOR/NOME DA EMPRESA', C], [7931, cab.emp], [1522, 'CEI/CNPJ', C], [3275, cab.cnpj]]);
+    fila(42, [[3715, 'ENDEREÇO/LOGRADOURO', C], [3432, cab.rua, { esq: 11 }], [858, 'N.', C], [763, cab.num], [1526, 'BAIRRO', C], [2288, cab.bairro, { esq: 17 }], [1430, 'CIDADE/UF', C], [2431, cab.cid]]);
+    fila(45, [[2571, 'EMPREGADO(A)', C], [7723, cab.nome, R], [1287, 'CARGO', C], [4862, cab.cargo, R]]);
     var c = [1427, 1144, 1144, 1144, 1144, 1144, 1145, 6445, 1706], x = c.map(function (_, i) { return c.slice(0, i).reduce(function (a, b) { return a + b; }, 0); }), m = 33;
     [[0, 'DATA'], [1, 'ENTRADA'], [4, 'SAÍDA'], [7, 'JUSTIFICATIVA/OBSERVAÇÃO'], [8, 'ASSINATURA']].forEach(function (q) { cel(x[q[0]], y, c[q[0]], m * 2, q[1], C); });
     [[2, 'INTERVALO'], [5, 'HORÁRIOS EXTRAORD.']].forEach(function (q) { cel(x[q[0]], y, c[q[0]] + c[q[0] + 1], m, q[1], C); cel(x[q[0]], y + m, c[q[0]], m, 'INÍCIO', C); cel(x[q[0] + 1], y + m, c[q[0] + 1], m, 'FIM', C); }); y += m * 2;
-    var r = Math.floor((H - y - 62) / 31); per.dias.forEach(function (d) { var v = linha(dia(d)); fila(r, [[c[0], dataCurta(d)]].concat(v.map(function (s, i) { return [c[i + 1], s, i === 6 ? { esq: 1 } : null]; }), [[c[8], '']])); });
-    if (cab.rod) { var tt = 19; g.fillStyle = '#000'; g.textAlign = 'left'; fonte(tt); while (tt > 11 && g.measureText(cab.rod).width > T) fonte(--tt); g.fillText(cab.rod, X0, y + 20, T); }
+    var r = 38; per.dias.forEach(function (d) { var v = linha(dia(d)); fila(r, [[c[0], dataCurta(d)]].concat(v.map(function (s, i) { return [c[i + 1], s, i === 6 ? R : null]; }), [[c[8], '']])); });
+    if (cab.rod) {
+      var tt = 17, fx = X0 + 2; g.textAlign = 'left'; fonte(tt); while (tt > 11 && g.measureText(cab.rod).width > T) fonte(--tt);
+      cab.rod.split(ELO).forEach(function (q, i) { var w = g.measureText(q).width; g.fillStyle = i % 2 ? '#045fc1' : '#000'; g.fillText(q, fx, y + 16); if (i % 2) g.fillRect(fx, y + 16 + tt / 2, w, 1.5); fx += w; });
+    }
     return cv;
   }
   function img(s) { return new Promise(function (ok) { if (!s) return ok(null); var i = new root.Image(); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = s; }); }
   function blob(cv) { return new Promise(function (ok, no) { cv.toBlob(function (b) { b ? ok(b) : no(new Error('imagem')); }, 'image/jpeg', .92); }); }
+
+  /* O modelo do Word só é lido quando alguém abre a folha. */
+  var modP = null;
+  function modelo() { return modP = modP || root.fetch('./folha-modelo.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('modelo'); return r.json(); }).catch(function () { modP = null; return null; }); }
+  function bytes(u) { var q = /^data:image\/(png|jpeg);base64,(.+)$/.exec(u || ''); if (!q) return null; var s = root.atob(q[2]), b = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return { b: b, ext: q[1] }; }
 
   /* ── tela ── */
   function cfg() { return limpa(root.VOPSPonto.folhaCfg()); }
@@ -99,14 +136,14 @@
     var c = cfg(), d = root.VOPSPonto.aberto(), p = periodo(d), eu; if (!c) return root.toast('Preencha o cabeçalho da folha.'); fecha(); eu = vez;
     var o = DOC.createElement('div'); o.id = 'fl-ov'; o.className = 'vops-ov'; o.innerHTML = '<div class="cd vops-modal" role="dialog" aria-modal="true" aria-label="Folha para o RH" style="width:100%;max-width:900px"><b>Folha de ' + p.nome + '</b><p class="sm" role="status">Montando a folha…</p></div>'; DOC.body.appendChild(o);
     /* O período pega dois meses: garante os dois antes de desenhar. Sem internet, usa o que está no aparelho. */
-    return root.VOPSPonto.garante([p.de, p.ate]).then(function () { return img(c.logo); }).then(function (l) { return blob(desenha(c, p, root.VOPSPonto.dia, l)); }).then(function (b) {
-      return b.arrayBuffer().then(function (a) {
-        if (eu !== vez) return; var n = p.ate.slice(0, 7) + ' - Folha de Ponto - ' + p.nome;
-        arq = { pdf: new File([pdf(new Uint8Array(a), W, H)], n + '.pdf', { type: 'application/pdf' }), foto: new File([b], n + '.jpg', { type: 'image/jpeg' }) }; var q = pode(arq.pdf), V = root.VOPSPonto.falta(p.dias, d);
+    return root.VOPSPonto.garante([p.de, p.ate]).then(function () { return Promise.all([img(c.logo), modelo()]); }).then(function (l) { return blob(desenha(c, p, root.VOPSPonto.dia, l[0])).then(function (b) { return [b, l[1] && docx(l[1], c, p, root.VOPSPonto.dia, bytes(c.logo))]; }); }).then(function (q) {
+      var b = q[0], W0 = q[1]; return b.arrayBuffer().then(function (a) {
+        if (eu !== vez) return; var n = 'Folha de Ponto - ' + p.nome;
+        arq = { pdf: new File([pdf(new Uint8Array(a), W, H)], n + '.pdf', { type: 'application/pdf' }), foto: new File([b], n + '.jpg', { type: 'image/jpeg' }) }; if (W0) arq.word = new File([W0], n + '.docx', { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }); var q = pode(arq.pdf), V = root.VOPSPonto.falta(p.dias, d);
         o.firstChild.innerHTML = '<b>Folha de ' + p.nome + '</b><img alt="Folha de ponto preenchida" style="width:100%;height:auto;margin-top:10px;border:1px solid var(--ln,#ccc);border-radius:6px;background:#fff">'
           + (V.length ? '<div class="pt-av"><b>Confira antes de enviar</b>' + V.map(function (x) { return '<p class="sm pt-r">' + esc(x) + '</p>'; }).join('') + '</div>' : '')
           + '<p class="sm">' + (q ? 'Toque em enviar, escolha o WhatsApp e a conversa do RH.' : 'Este navegador não manda arquivo direto. Baixe e anexe no WhatsApp.') + '</p>'
-          + '<button class="p" style="width:100%;margin-top:10px" onclick="VOPSFolha.manda(\'pdf\')">' + (q ? 'Enviar em PDF' : 'Baixar em PDF') + '</button><button style="width:100%;margin-top:10px" onclick="VOPSFolha.manda(\'foto\')">' + (q ? 'Enviar como foto' : 'Baixar como foto') + '</button><button style="width:100%;margin-top:10px" onclick="VOPSFolha.fecha()">Fechar</button>';
+          + (W0 ? '<button class="p" style="width:100%;margin-top:10px" onclick="VOPSFolha.manda(\'word\')">' + (pode(arq.word) ? 'Enviar em Word' : 'Baixar em Word') + '</button>' : '<p class="sm">O Word não carregou. Conecte à internet e abra de novo, ou use o PDF.</p>') + '<button style="width:100%;margin-top:10px" onclick="VOPSFolha.manda(\'pdf\')">' + (q ? 'Enviar em PDF' : 'Baixar em PDF') + '</button><button style="width:100%;margin-top:10px" onclick="VOPSFolha.manda(\'foto\')">' + (q ? 'Enviar como foto' : 'Baixar como foto') + '</button><button style="width:100%;margin-top:10px" onclick="VOPSFolha.fecha()">Fechar</button>';
         var im = o.querySelector('img'), u = URL.createObjectURL(b); im.onload = function () { URL.revokeObjectURL(u); }; im.src = u;
       });
     }).catch(function () { if (eu === vez) o.querySelector('[role=status]').textContent = 'Não consegui montar a folha. Feche e tente de novo.'; });
@@ -114,7 +151,7 @@
   function manda(k) {
     var f = arq && arq[k]; if (!f) return;
     if (!pode(f)) { root.vopsDownload(f, f.name); return root.toast('Folha baixada. Anexe no WhatsApp do RH.'); }
-    return root.navigator.share({ files: [f] }).then(function () { fecha(); }, function (e) { if (e && e.name === 'AbortError') return; root.vopsDownload(f, f.name); root.toast('Não abriu o compartilhar. A folha foi baixada.'); });
+    return root.navigator.share({ files: [f] }).then(function () { fecha(); }, function (e) { if (e && e.name === 'AbortError') return; root.vopsDownload(f, f.name); root.toast(k === 'word' ? 'Este navegador não manda Word direto. Ele foi baixado: no WhatsApp, anexe como documento.' : 'Não abriu o compartilhar. A folha foi baixada.'); });
   }
   DOC.addEventListener('change', function (e) { if (e.target.id === 'fl-logo' && e.target.files[0]) logoNovo(e.target.files[0]); });
   return Object.assign(puro, { cartao: cartao, abre: abre, fecha: fecha, salva: salva, manda: manda, desenha: desenha });

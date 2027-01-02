@@ -31,13 +31,20 @@ try:
     p.get_by_role('button',name='Ver e enviar ao RH').click(); p.wait_for_selector('#fl-ov img'); p.wait_for_timeout(400); t=p.inner_text('#fl-ov')
     ok('avisa o dia em branco e a saída que falta','Dia em branco: 20/12.' in t and 'A saída de hoje ainda não foi marcada.' in t,t); ok('não passa da largura',p.evaluate("document.documentElement.scrollWidth<=innerWidth+1"))
     if FOTOS: p.screenshot(path=FOTOS+'/rh-celular.png')
-    p.get_by_role('button',name='Enviar em PDF').click(); p.wait_for_timeout(500); q=p.evaluate('FOI')[0]; ok('compartilha só o PDF, com nome certo',q[0]=='2027-01 - Folha de Ponto - Janeiro 2027.pdf' and q[1]=='application/pdf' and q[3]=='files',q[:2]); ok('fecha depois de enviar',p.locator('#fl-ov').count()==0)
+    p.get_by_role('button',name='Enviar em PDF').click(); p.wait_for_timeout(500); q=p.evaluate('FOI')[0]; ok('compartilha só o PDF, com nome certo',q[0]=='Folha de Ponto - Janeiro 2027.pdf' and q[1]=='application/pdf' and q[3]=='files',q[:2]); ok('fecha depois de enviar',p.locator('#fl-ov').count()==0)
     if FOTOS: open(FOTOS+'/rh.pdf','wb').write(base64.b64decode(q[2]))
     ok('tamanho bom para o WhatsApp',20000<len(q[2])*3/4<1500000,len(q[2]))
     p.get_by_role('button',name='Ver e enviar ao RH').click(); p.get_by_role('button',name='Enviar como foto').click(); p.wait_for_timeout(400); ok('também como foto',p.evaluate('FOI')[1][1]=='image/jpeg')
+    # 4.129.0: o Word do RH, e a baixa quando o navegador recusa Word
+    import zipfile,io,xml.dom.minidom as X
+    p.get_by_role('button',name='Ver e enviar ao RH').click(); p.get_by_role('button',name='Enviar em Word').click(); p.wait_for_timeout(400); q=p.evaluate('FOI')[2]; z=zipfile.ZipFile(io.BytesIO(base64.b64decode(q[2]))); x=z.read('word/document.xml').decode()
+    ok('Word com o nome que o RH conhece',q[0]=='Folha de Ponto - Janeiro 2027.docx',q[0]); ok('Word inteiro e válido',z.testzip() is None and all(X.parseString(z.read(n)) for n in z.namelist() if n.endswith(('.xml','.rels')))); ok('Word preenchido, com logo',all(t in x for t in ['Geralt de Rívia','Sáb – 02/01/2027','12:10','15:20','Feriado de Nilfgaard']) and '{{' not in x and len(z.read('word/media/image1.jpeg'))>500)
+    p.evaluate("()=>{navigator.share=async()=>{throw new DOMException('x','NotAllowedError')}}"); p.get_by_role('button',name='Ver e enviar ao RH').click()
+    with p.expect_download() as w: p.get_by_role('button',name='Enviar em Word').click()
+    ok('navegador que recusa Word: baixa',w.value.suggested_filename=='Folha de Ponto - Janeiro 2027.docx'); p.evaluate('VOPSFolha.fecha()')
     d=abre(1280,900,'light',False); ok('outro aparelho recebe o cabeçalho',d.input_value('#fl-nome')=='Geralt de Rívia'); d.get_by_role('button',name='Ver e enviar ao RH').click()
     with d.expect_download() as w: d.get_by_role('button',name='Baixar em PDF').click()
-    ok('sem compartilhar: baixa',w.value.suggested_filename=='2027-01 - Folha de Ponto - Janeiro 2027.pdf')
+    ok('sem compartilhar: baixa',w.value.suggested_filename=='Folha de Ponto - Janeiro 2027.pdf')
     if FOTOS: d.screenshot(path=FOTOS+'/rh-pc.png')
     d.evaluate("VOPSFolha.fecha();VOPSPonto.abre('2027-01-16')"); d.wait_for_timeout(500); ok('dia 16 já é a folha seguinte','Folha de Fevereiro 2027' in d.inner_text('#pt-rh'))
     # 4.125.0: aparelho que nunca viu o link do Telegram não apaga o da conta
