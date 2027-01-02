@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.124.0)
+# V-OPS · Estado da implementação (4.126.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -598,3 +598,8 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Cabeçalho e logo (reduzido, até 60 mil letras) ficam só na conta, em `ponto-cfg.folha`. Nunca pôr empresa, CNPJ ou nome reais no código.
 - Gasto: abrir a folha lê no máximo os dois meses do período, com os 5 minutos de `le`. Salvar o cabeçalho é uma gravação.
 - Testes: `tests/folha-rh-4_124_0.test.js` e `.test.py`. Falta testar o envio num celular de verdade.
+
+## 4.126.0 · Manifesto pelo Gmail do V-OPS
+- `apps-script-manifestos.gs`: roda numa conta Gmail só do V-OPS, a cada 5 min. Lê os manifestos encaminhados, guarda o XML enxuto com os 5 últimos do documento, comprimido nas propriedades do script (só voo de ontem em diante). Na caixa fica só o e-mail da última versão de cada voo, a pedido do Caio; se o PDF dela vier quebrado, fica também a última com PDF bom; XML quebrado não troca a lista e conta no aviso. As antigas são apagadas de vez com a Gmail API ligada; sem ela, vão para a lixeira. Exige ok da empresa: o e-mail traz CPF completo.
+- O V-OPS (`vops-correio.js`) pede só os números dos voos abertos da pessoa, com a tela visível, a cada 3 min. Entra pela mesma regra da 4.121.0. Link e chave em Configurações, Conexões, E-mail do V-OPS; ficam em `vops_correio_link` e na conta (`meta/senhas`, campo `correio`).
+- Testes: `tests/correio-gmail-4_126_0.test.js` e `.test.py`.
