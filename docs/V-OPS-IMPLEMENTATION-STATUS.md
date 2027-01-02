@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.118.0)
+# V-OPS · Estado da implementação (4.119.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -548,3 +548,10 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - A conferência das regras não roda com a nuvem em pausa, e "em dia" vale por 6 h mesmo reabrindo o app (`vops_regras_ok`).
 - O relatório de diagnóstico mostra também as leituras do dia por tipo (aproximado).
 - Testes: `tests/limite-leitura-4_118_0.test.js` e `tests/regras-versao-4_46_0.test.py`.
+
+## 4.119.0 · Manifesto em XML e campos do voo soberanos
+- O SITAER manda no mesmo e-mail o PDF e o `Voo 000000000.xml` (raiz `Relatorios_VooDTO`). `vops-manifesto-xml.js` lê o XML; `parse()` usa quando o texto é XML. Entra por "Escolher PDF ou XML", arrastando o arquivo ou colando. O "ManifestoCarga" é recusado com explicação.
+- Campos usados: `IdVooSap` (número do atendimento, sem zeros), `Data`, `Hora`, `Equipamento`, `Empresa`, `Roteiro`, `DataImpressao` e, por passageiro (`RotasDTO`), `Origem`, `Destino`, `Passageiro`, `Documento`, `Empresa`, `Cancelado`. Destino na nossa unidade = Ida; origem nela = Retorno. Do documento fica só o final, já antes de o texto entrar na tela.
+- `S.mx` = hora da impressão. XML mais antigo que o do voo não muda nada. XML mais novo: a tela Conferir mostra quem entrou e quem saiu. Quem saiu sai da lista, menos quem tem check-in, edição, telefone, no-show, foi adicionado à mão ou já há carros montados: esses ficam com aviso. Manifesto colado ou PDF continua sem tirar ninguém.
+- `m.ed` = campos do voo escritos na tela Conferir ou em "Mudanças". Nenhum manifesto troca; só avisa. `p.nO` = nome que veio no manifesto quando a pessoa corrigiu o nome: a correção fica e o passageiro continua sendo reconhecido.
+- Teste: `tests/manifesto-xml-4_119_0.test.py`, com nomes fictícios.

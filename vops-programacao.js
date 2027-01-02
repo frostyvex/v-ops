@@ -318,33 +318,45 @@
   function juntar(o, n) {
     var r = JSON.parse(JSON.stringify(o)), av = [], add = 0, igual = 0;
     r.ida = r.ida || []; r.ret = r.ret || []; r.man = r.man || JSON.parse(JSON.stringify(n.man));
+    /* Manifesto impresso antes do que já está no voo: não muda nada. */
+    if (o.mx && n.mx && n.mx < o.mx) { var q = window.VOPSManifestoXml ? window.VOPSManifestoXml.quando : String; r.al = ['Este manifesto é mais antigo (' + q(n.mx) + ') que o que já está no voo (' + q(o.mx) + '). Não mudei nada.']; r.jt = { add: 0, igual: r.ida.length + r.ret.length }; return r; }
+    if (n.mx) r.mx = n.mx;
+    /* ed = campos que a pessoa escreveu. Valem mais que o manifesto; o que ela escreveu junto com este manifesto (n) vale mais que o antigo. */
+    var edO = o.m.ed || {}, edN = n.m.ed || {}, sai = [], novos = [];
     var auto = !r.man.troca || r.man.troca === troca(r);
     CAMPOS.forEach(function (c) {
       var k = c[0], a = String(r.m[k] || ''), b = String(n.m[k] || '');
       if (!b || a === b) return;
       if (k === 'cia' && a && /sugerida/.test(n.m.ciaSrc || '')) return;
       if (k === 'atend' && a.replace(/^0+/, '') === b.replace(/^0+/, '')) return;
+      if (a && k === 'tipo' && edO.atend && !edN.atend) return;
+      if (a && edO[k] && !edN[k]) { av.push(c[1] + ': você escreveu ' + a + ' e o manifesto diz ' + b + '. Mantive o seu.'); return; }
       r.m[k] = b; if (k === 'cia') r.m.ciaSrc = n.m.ciaSrc;
       if (a && c[1]) av.push(c[1] + ' mudou: ' + a + ' → ' + b + ' (valor do manifesto).' + (k === 'atend' || k === 'date' || k === 'unit' ? ' Confira se é o mesmo voo.' : ''));
     });
+    Object.keys(edN).forEach(function (k) { (r.m.ed = r.m.ed || {})[k] = 1; });
     if (n.m.sai && !r.m.saiM) r.m.sai = n.m.sai;   /* aeroporto: o que a pessoa escolheu vale mais que o manifesto */
     ['ida', 'ret'].forEach(function (k) {
       var A = r[k], B = n[k] || [], usado = {}, mapa = {}, L = [];
       if (!B.length) return;
       function acha(f) { for (var i = 0; i < A.length; i++) if (!usado[i] && f(A[i])) return i; return -1; }
       B.forEach(function (p) {
-        var i = p.d ? acha(function (x) { return x.d === p.d && nzz(x.n).split(' ')[0] === nzz(p.n).split(' ')[0]; }) : -1;
-        if (i < 0) i = acha(function (x) { return nzz(x.n) === nzz(p.n) && !(x.d && p.d && x.d !== p.d); });
-        if (i < 0) { L.push(p); add++; return; }
+        var i = p.d ? acha(function (x) { return x.d === p.d && nzz(x.nO || x.n).split(' ')[0] === nzz(p.n).split(' ')[0]; }) : -1;
+        if (i < 0) i = acha(function (x) { return (nzz(x.nO || x.n) === nzz(p.n) || nzz(x.n) === nzz(p.n)) && !(x.d && p.d && x.d !== p.d); });
+        if (i < 0) { L.push(p); add++; novos.push(p.n); return; }
         usado[i] = 1; mapa[i] = L.length; igual++;
-        var x = Object.assign({}, p, A[i]); x.n = p.n; if (p.d) x.d = p.d;
+        var x = Object.assign({}, p, A[i]); if (!A[i].nO) x.n = p.n; if (p.d) x.d = p.d;
         if (!A[i].e || /não informada/i.test(A[i].e)) x.e = p.e; if (!A[i].c) x.c = p.c;
         /* p.mem: a pessoa editou este passageiro (talvez em outro voo). A edição vale mais que o que este voo trouxe de um manifesto. */
         if (p.mem) ['e', 'c', 't', 'o', 'mem'].forEach(function (f) { if (p[f] !== undefined) x[f] = p[f]; });
         delete x.man; L.push(x);
       });
       A.forEach(function (x, i) {
-        if (usado[i]) return; mapa[i] = L.length; L.push(x);
+        if (usado[i]) return;
+        /* O XML traz a lista inteira: quem saiu dela e em quem ninguém mexeu sai também. Com check-in, edição ou no-show, fica com aviso. */
+        var ns = k === 'ida' && r.man.ns && Array.isArray(r.man.ns.sel) && r.man.ns.sel.indexOf(i) >= 0;
+        if (n.mx && !x.man && !x.mem && !x.nO && !x.k && !x.t && !ns && !(r.cars && r.cars.length)) { sai.push(x.n + (k === 'ret' ? ' (retorno)' : '')); return; }
+        mapa[i] = L.length; L.push(x);
         av.push((x.man ? 'Adicionado à mão e fora do manifesto: ' : 'Estava no voo e não veio no manifesto: ') + x.n + (k === 'ret' ? ' (retorno)' : '') + '. Mantido na lista.');
       });
       if (k === 'ida' && r.man.ns && Array.isArray(r.man.ns.sel)) r.man.ns.sel = r.man.ns.sel.map(function (i) { return mapa[i]; }).filter(function (i) { return i != null; });
@@ -353,6 +365,7 @@
     if (n.man && n.man.trocaTx) r.man.troca = n.man.trocaTx; else if (auto) r.man.troca = troca(r);
     r.al = (n.al || []).filter(function (a) { return !(/^Prefixo não/.test(a) && r.m.prefix) && !(/^Companhia/.test(a) && r.m.cia) && !(/^Unidade não/.test(a) && r.m.unit); }).concat(av);
     r.jt = { add: add, igual: igual };
+    if (n.mx && o.mx) { r.jt.novos = novos; } if (sai.length) r.jt.sai = sai;
     return r;
   }
 
