@@ -249,20 +249,31 @@
   /* ── versão das regras do Firebase ──
      As regras publicadas só deixam ler /regras/{a própria versão}: 404 = é esta que está no ar; 403 = é outra. Não precisa de conta. */
   var rg = { s: '', nova: '', texto: '', at: 0 };
+  var K_RG = 'vops_regras_ok';   /* { v: versão que estava em dia, em: quando }: abrir o app de novo não gasta outra leitura */
+  function pausa() { try { return root.VOPSCloud.cota(); } catch (e) { return null; } }
   function confereRegras(forca) {
+    if (!forca && admin() && pausa()) { if (!rg.s || rg.s === 'erro') { rg.s = 'pausa'; rg.at = 0; pinta(); } return Promise.resolve(); }   /* limite do Firebase acabou: a resposta seria só mais uma recusa */
     if (!admin() || rg.s === 'vendo' || (!forca && Date.now() - rg.at < (rg.s === 'ok' ? 21600000 : rg.s === 'erro' ? 1800000 : 600000))) return Promise.resolve();
     rg.at = Date.now(); rg.s = 'vendo'; pinta();
     var fb = root.VOPS_FIREBASE || {};
     return root.fetch('firestore.rules', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
       rg.texto = t; rg.nova = (t.split('\n')[0].match(/REGRAS (\d+\.\d+\.\d+)/) || [])[1] || '';
       if (!rg.nova || !fb.projectId) return 'erro';
-      return root.fetch('https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(fb.projectId) + '/databases/(default)/documents/regras/' + rg.nova, { cache: 'no-store' }).then(function (r) { return r.status === 404 || r.ok ? 'ok' : r.status === 403 ? 'velha' : 'erro'; });
+      var ja = null; try { ja = JSON.parse(root.localStorage.getItem(K_RG)); } catch (e) { /* confere */ }
+      if (!forca && ja && ja.v === rg.nova && Date.now() - ja.em >= 0 && Date.now() - ja.em < 21600000) { rg.at = ja.em; return 'ok'; }
+      return root.fetch('https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(fb.projectId) + '/databases/(default)/documents/regras/' + rg.nova, { cache: 'no-store' }).then(function (r) {
+        var s = r.status === 404 || r.ok ? 'ok' : r.status === 403 ? 'velha' : 'erro';
+        if (r.status === 429 && root.VOPSCloud.limiteBateu) { root.VOPSCloud.limiteBateu(); return 'pausa'; }
+        try { if (s === 'ok') root.localStorage.setItem(K_RG, JSON.stringify({ v: rg.nova, em: rg.at })); else if (s === 'velha') root.localStorage.removeItem(K_RG); } catch (e) { /* sem espaço: confere na próxima */ }
+        return s;
+      });
     }).catch(function () { return 'erro'; }).then(function (s) { rg.s = s; pinta(); });   /* sem resposta ou limite do Firebase: espera 30 min; antes insistia a cada 30 s */
   }
   function cartaoRegras() {
     var b = '<button onclick="VOPSContas.confereRegras(true)">Conferir de novo</button>';
     if (rg.s === 'ok') return '<div class="cd"><b>Regras do Firebase: ' + esc(rg.nova) + ' ✓</b><div class="sm">A versão publicada está em dia.</div></div>';
     if (rg.s === 'velha') return '<div class="cd w"><div style="width:100%"><b>Regras do Firebase: falta publicar a ' + esc(rg.nova) + '</b><p class="sm" style="margin-top:6px">A publicada é mais antiga. Copie, abra o Firebase, apague tudo lá, cole e clique em Publicar. Depois espere 1 minuto e confira de novo.</p><div class="row" style="flex-wrap:wrap"><button class="p" onclick="VOPSContas.copiarRegras()">Copiar regras ' + esc(rg.nova) + '</button><button onclick="VOPSContas.abrirFirebase()">Abrir o Firebase</button>' + b + '</div></div></div>';
+    if (rg.s === 'pausa') return '<div class="cd"><b>Regras do Firebase</b><p class="sm" style="margin-top:6px">Confiro quando o limite grátis do Firebase voltar.</p>' + b + '</div>';
     if (rg.s === 'erro') return '<div class="cd"><b>Regras do Firebase</b><p class="sm" style="margin-top:6px">Não consegui conferir a versão publicada agora.</p>' + b + '</div>';
     return '<div class="cd"><b>Regras do Firebase</b><div class="sm">Conferindo a versão publicada…</div></div>';
   }

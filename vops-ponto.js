@@ -150,7 +150,9 @@
   }
   function sobe() {
     clearTimeout(timer); if (!pode() || root.navigator.onLine === false) return Promise.resolve(false);
-    var v = tudo(), eu = C().uso.eu(), L = Object.keys(v.m).filter(function (m) { return MES.test(m) && v.m[m].x; }).map(sobeMes);
+    var v = tudo(), eu = C().uso.eu(), L = [], fila = Promise.resolve();
+    /* Um mês de cada vez: com a folha de 2 anos importada, 25 pedidos juntos eram recusados juntos quando o limite acabava. */
+    Object.keys(v.m).filter(function (m) { return MES.test(m) && v.m[m].x; }).forEach(function (m) { L.push(fila = fila.then(function () { return C().uso.eu() === eu && (tudo().m[m] || {}).x ? sobeMes(m) : true; })); });
     if (v.cfg.x) L.push(C().pessoal.junta('ponto-cfg', function (r) { r = r || {}; var c = v.cfg, de = [c.desde, r.desde].filter(function (x) { return MES.test(x || ''); }).sort()[0] || ''; return { schema: 1, upd: Date.now(), nome: c.nome != null ? c.nome : r.nome || '', url: c.url != null ? c.url : r.url || '', auto: (c.auto != null ? c.auto : r.auto) ? 1 : 0, desde: de }; }).then(function (r) { if (C().uso.eu() !== eu) return true; var w = tudo(); if (w.cfg.nome === v.cfg.nome && w.cfg.url === v.cfg.url && w.cfg.auto === v.cfg.auto) w.cfg = { nome: r.nome, url: r.url, auto: r.auto, desde: r.desde }; guarda(w); return true; }, function () { return false; }));
     return Promise.all(L).then(function (r) { var ok = r.every(Boolean); if (!ok) agenda(60000); if (L.length) pintaPartes(); return ok; });
   }

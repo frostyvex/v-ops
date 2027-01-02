@@ -286,8 +286,9 @@
   };
 
   /* ── limite grátis do Firestore ──
-     São 20 mil gravações por dia no projeto inteiro, e a conta zera à meia-noite da Califórnia. Quando o Firestore recusa por limite, o V-OPS para de gravar e avisa.
-     Nada se perde: os voos ficam na fila do aparelho. Uma gravação pequena confere se voltou: em 10 minutos (pode ser só excesso de velocidade), depois de hora em hora e logo após zerar.
+     São 20 mil gravações e 50 mil leituras por dia no projeto inteiro, e a conta zera à meia-noite da Califórnia. Quando o Firestore recusa por limite, o V-OPS para de gravar e avisa.
+     Os dois limites são separados: a conferência lê e grava. Até a 4.117.0 ela só gravava; com as leituras esgotadas, passava, o app dizia que a nuvem voltou e tudo era recusado de novo a cada 10 minutos.
+     Nada se perde: os voos ficam na fila do aparelho. Uma leitura e uma gravação pequenas conferem se voltou: em 10 minutos (pode ser só excesso de velocidade), depois de hora em hora e logo após zerar.
      A leitura continua. K_COTA = { ate: próxima conferência, volta: quando zera, n: recusas seguidas }, valendo para todas as abas do aparelho. */
   var K_COTA = 'loc6u_cota', cotaVendo = null;
   function ehCota(e) { return /resource-exhausted|quota|429/i.test(String((e && (e.code || e.message)) || e)); }
@@ -345,8 +346,19 @@
   /* Quantas gravações este aparelho pediu hoje, por tipo: sai no relatório de diagnóstico. */
   var K_GASTO = 'loc6u_gasto', GASTO = { setVoo: 'voos', marcaConta: 'presença', updatePrefs: 'memórias', pushPax: 'passageiros da equipe', setOffvoos: 'Offvoos' };
   function gastou(k) { var dia = new Date(clock()).toDateString(), g = jget(K_GASTO, {}), n = GASTO[k] || 'outras'; if (g.dia !== dia) g = { dia: dia, n: {} }; g.n[n] = (g.n[n] || 0) + 1; jset(K_GASTO, g); }
-  function gastoHoje() {
-    var g = jget(K_GASTO, {}), n = g.dia === new Date(clock()).toDateString() ? g.n : {}, L = Object.keys(n).sort(function (a, b) { return n[b] - n[a]; });
+  /* Documentos que o servidor mandou hoje para este aparelho, por tipo. Aproximado: o que veio do próprio aparelho não conta. */
+  var K_LEU = 'loc6u_leu', LEU = { voos: 'voos', pax: 'passageiros da equipe', offvoos: 'Offvoos', uso: 'uso e erros', contas: 'contas' }, leuN = {}, leuT = null;
+  function leu(nome, n) {
+    if (!n) return; var k = LEU[nome] || 'outras'; leuN[k] = (leuN[k] || 0) + n;
+    if (!leuT) { leuT = setTimeout(leuGuarda, 1000); if (leuT && leuT.unref) leuT.unref(); }
+  }
+  function leuGuarda() {
+    clearTimeout(leuT); leuT = null; var dia = new Date(clock()).toDateString(), g = jget(K_LEU, {}), L = Object.keys(leuN); if (!L.length) return;
+    if (g.dia !== dia) g = { dia: dia, n: {} }; L.forEach(function (k) { g.n[k] = (g.n[k] || 0) + leuN[k]; }); leuN = {}; jset(K_LEU, g);
+  }
+  function leituraHoje() { leuGuarda(); return gastoHoje(K_LEU); }
+  function gastoHoje(chave) {
+    var g = jget(chave || K_GASTO, {}), n = g.dia === new Date(clock()).toDateString() ? g.n : {}, L = Object.keys(n).sort(function (a, b) { return n[b] - n[a]; });
     return L.reduce(function (t, k) { return t + n[k]; }, 0) + (L.length ? ' (' + L.map(function (k) { return k + ' ' + n[k]; }).join(', ') + ')' : '');
   }
 
@@ -384,6 +396,18 @@
     var doc = fns.doc, getDoc = fns.getDoc, setDoc = fns.setDoc, collection = fns.collection,
         onSnapshot = fns.onSnapshot, query = fns.query, getDocs = fns.getDocs, runTransaction = fns.runTransaction,
         where = fns.where, agora = fns.serverTimestamp;
+    /* Conta as leituras para o diagnóstico; nunca atrapalha a leitura. */
+    function tipo(ref) { var p = String(ref && ref.path || '').split('/'); return p.length % 2 ? p[p.length - 1] : p[p.length - 2]; }
+    function contaUm(s) { try { if (!(s.metadata && s.metadata.fromCache)) leu(tipo(s.ref), 1); } catch (e) { /* só contagem */ } return s; }
+    function contaLista(qs) { try { if (!(qs.metadata && qs.metadata.fromCache)) { var L = qs.docChanges().map(function (c) { return c.doc; }); if (L.length) leu(tipo(L[0].ref), L.length); } } catch (e) { /* só contagem */ } return qs; }
+    getDoc = function (r) { return fns.getDoc(r).then(contaUm); };
+    onSnapshot = function () {
+      var a = [].slice.call(arguments), i = typeof a[1] === 'function' ? 1 : 2, cb = a[i];
+      a[i] = function (s) { if (s && s.docChanges) contaLista(s); else contaUm(s); cb(s); };
+      return fns.onSnapshot.apply(null, a);
+    };
+    /* Leitura dentro da transação. Recusada por limite, sai com erro simples: o do Firestore faria a transação insistir mais 4 vezes à toa. */
+    function pega(tx, ref) { return tx.get(ref).then(contaUm, function (e) { throw ehCota(e) ? { code: 'resource-exhausted', message: 'limite' } : e; }); }
     function ms(t) { return t && t.toMillis ? t.toMillis() : 0; }
     function lista(nome, cb, onErr, desde) {   /* desde = { campo, v }: só documentos a partir desse valor */
       return onSnapshot(desde ? query(collection(db, nome), where(desde.campo, '>=', desde.v)) : query(collection(db, nome)), function (qs) {
@@ -394,7 +418,10 @@
     }
     /* Uma gravação direta, sem a fila interna do Firestore: com o limite estourado, o setDoc nunca responde e insiste sozinho. Assim a recusa aparece. A fila é a do app. */
     function direto(ref, data) { return runTransaction(db, function (tx) { tx.set(ref, data); return Promise.resolve(); }); }
-    function prova(uid) { return direto(doc(db, 'users', uid, 'meta', 'teste'), { schema: SCHEMA, upd: clock() }); }
+    function prova(uid) {
+      var ref = doc(db, 'users', uid, 'meta', 'teste');
+      return runTransaction(db, function (tx) { return pega(tx, ref).then(function () { tx.set(ref, { schema: SCHEMA, upd: clock() }); }); }, { maxAttempts: 1 });
+    }
     /* Gravações que versões antigas deixaram na fila interna vão primeiro, para não passar por cima de uma mais nova. */
     var vazia = !fns.waitForPendingWrites, demoras = 0, jaConta = {};
     function esvazia(uid) {
@@ -439,7 +466,7 @@
       updatePrefs: function (uid, fn) {
         return runTransaction(db, function (tx) {
           var ref = prefsRef(uid);
-          return tx.get(ref).then(function (s) {
+          return pega(tx, ref).then(function (s) {
             var antes = s.exists() ? s.data() : null, next = fn(antes);
             if (!antes || ['pm', 'pmd', 'ce', 'cg'].some(function (k) { return chash(next[k]) !== chash(antes[k]); })) tx.set(ref, next);   /* igual ao que está lá: não gasta gravação */
             return next;
@@ -493,7 +520,7 @@
       updateMeta: function (uid, name, fn) {
         return runTransaction(db, function (tx) {
           var ref = doc(db, 'users', uid, 'meta', name);
-          return tx.get(ref).then(function (s) {
+          return pega(tx, ref).then(function (s) {
             var next = fn(s.exists() ? s.data() : null);
             if (next) tx.set(ref, next);
             return next;
@@ -509,7 +536,7 @@
       pushPax: function (id, e, emp) {
         return runTransaction(db, function (tx) {
           var ref = emp ? doc(db, 'empresas', emp, 'pax', id) : doc(db, 'pax', id);
-          return tx.get(ref).then(function (s) {
+          return pega(tx, ref).then(function (s) {
             if (s.exists() && ((s.data().u || 0) >= e.u)) return false;
             tx.set(ref, e);
             return true;
@@ -1284,11 +1311,15 @@
   function desdeQuando(uid) {
     var v = jget(vistoKey(uid), {}), t = clock(), falta = faltaVoo(uid);
     falta.forEach(desmarca);   /* sem a marca, ele volta da nuvem na leitura completa */
-    return v.em && v.tudo && v.em <= t && t - v.tudo < TUDO_MS && !falta.length ? v.em - VOLTA_MS : 0;
+    if (!(v.em && v.tudo && v.em <= t && t - v.tudo < TUDO_MS && !falta.length)) return 0;
+    /* Reabriu em menos de 25 min: repete a mesma consulta. O Firestore a retoma e cobra só o que mudou; uma consulta nova cobraria de novo tudo das últimas 2 h
+       (depois de importar 800 voos, 800 leituras a cada abertura). */
+    var d = v.em - VOLTA_MS; return v.desde && v.desde <= d && d - v.desde < 86400000 && t - v.em < 1500000 ? v.desde : d;
   }
   function escutaVoos(desde) {
     if (soltaVoos) { try { soltaVoos(); } catch (e) {} }
     st.desde = desde;
+    if (desde) { var v = jget(vistoKey(st.uid), {}); if (v.desde !== desde) { v.desde = desde; jset(vistoKey(st.uid), v); } }
     soltaVoos = st.adapter.watchVoos(st.uid, function (c) {
       /* na consulta parcial, "saiu da lista" não quer dizer apagado: voo apagado chega marcado com del */
       onRemoteChanges(desde ? (c || []).filter(function (x) { return x && x.type !== 'removed'; }) : c);
@@ -2532,7 +2563,7 @@
     getPrepostoProfile: getPrepostoProfile, savePrepostoProfile: savePrepostoProfile,
     isConfigured: isConfigured,
     isAdmin: isAdmin, listas: listasLocal, saveListas: saveListas, loadListas: loadListas, limpaAeronaves: limpaAeronaves,
-    boot: boot, gastoHoje: gastoHoje,
+    boot: boot, gastoHoje: function () { return gastoHoje(); }, leituraHoje: leituraHoje,
     signIn: signIn,
     contas: contas, empresas: empresas, vinculo: vinculo, perfil: perfil, perfilMudou: perfilMudou, pintaChip: paintChip,
     /* Resumo de uso e erros da própria conta (vops-uso.js). Conta bloqueada não tem st.uid e não envia. */
@@ -2574,7 +2605,7 @@
     refreshApp: refreshApp,
     state: function () { return st; },
     statusLabel: statusLabel,
-    cota: cota, cotaMsg: function () { var c = cota(); return c ? cotaMsg(c) : ''; },
+    cota: cota, limiteBateu: function () { if (st.uid) cotaBateu(); }, cotaMsg: function () { var c = cota(); return c ? cotaMsg(c) : ''; },
     /* núcleo (usado pelos testes) */
     core: {
       calcBloqueio: calcBloqueio, adaptador: firestoreAdapter, comCota: comCota, cotaZera: cotaZera, cotaTenta: cotaTenta, syncAj: syncAj, applyAjRemote: applyAjRemote, onSignedIn: onSignedIn, avaliaAcesso: avaliaAcesso, bate: bate, startOffvoos: startOffvoos, trocaConta: trocaConta, guardaConta: guardaConta, apagaAparelho: apagaAparelho, pendentes: pendentes, loadAdmin: loadAdmin,

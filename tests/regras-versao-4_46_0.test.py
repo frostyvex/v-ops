@@ -30,6 +30,10 @@ try:
     if FOTOS: T.scroll_into_view_if_needed(); pg.evaluate('scrollBy(0,200)'); pg.wait_for_timeout(200); pg.screenshot(path=FOTOS+'/2-em-dia.png')
     pg.evaluate("nav('contas')"); pg.wait_for_timeout(200); ok('saiu da tela Contas','Regras do Firebase' not in pg.locator('#ct-tela').inner_text()); pg.evaluate("nav('cfg')")
     st[0]=500; pg.evaluate('VOPSContas.confereRegras(true)'); pg.wait_for_timeout(400); ok('falha de rede não vira "falta publicar"','Não consegui conferir' in T.inner_text())
+    # 4.118.0: em dia fica guardado; com o limite do Firebase estourado, não pergunta à toa
+    st[0]=404; pg.evaluate('VOPSContas.confereRegras(true)'); pg.wait_for_timeout(300); ok('em dia fica guardado no aparelho',V in (pg.evaluate("localStorage.getItem('vops_regras_ok')") or ''))
+    st[0]=429; pg.evaluate('VOPSContas.confereRegras(true)'); pg.wait_for_timeout(300); ok('429: nuvem em pausa e o cartão explica',pg.evaluate('!!VOPSCloud.cota()') and 'Confiro quando o limite' in T.inner_text(),T.inner_text())
+    n=len(urls); pg.evaluate('VOPSContas.confereRegras()'); pg.wait_for_timeout(300); ok('em pausa não pergunta de novo',len(urls)==n)
     n=len(urls); pg=abre('jinx@zaun.test'); ok('quem não é administrador não vê nem consulta','Regras do Firebase' not in pg.locator('body').inner_text() and len(urls)==n)
     ok('sem erro de JavaScript',not errs,errs); b.close()
 finally: srv.terminate()

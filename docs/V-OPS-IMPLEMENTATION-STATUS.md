@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.117.0)
+# V-OPS · Estado da implementação (4.118.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -539,3 +539,12 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - O dia mostra "Confira a folha"; a lista do mês marca "conferir" e conta os dias. No dia 15, lembra de mandar a foto da folha.
 - No primeiro e no último dia do mês, lê também o mês vizinho (no máximo um documento a mais, com os 5 minutos de `le`).
 - Testes: `tests/ponto-avisos-4_117_0.test.js` e `.test.py`.
+
+## 4.118.0 · Limite de leituras do Firebase
+- O Firestore tem dois limites por dia: 20 mil gravações e 50 mil leituras. A conferência da pausa só gravava; com as leituras esgotadas ela passava, o app dizia "A nuvem voltou" e tudo era recusado de novo a cada 10 minutos. Agora `prova` lê e grava, numa tentativa só.
+- Leitura recusada por limite dentro de transação (`pega`) não é mais repetida 5 vezes pelo Firestore.
+- Minha folha envia um mês de cada vez (`sobe`), não todos juntos.
+- Reabrir em até 25 minutos repete a mesma consulta de voos (`desde` guardado em `loc6u_{uid}_v`): o Firestore retoma e manda só o que mudou, em vez de reler tudo das últimas 2 h.
+- A conferência das regras não roda com a nuvem em pausa, e "em dia" vale por 6 h mesmo reabrindo o app (`vops_regras_ok`).
+- O relatório de diagnóstico mostra também as leituras do dia por tipo (aproximado).
+- Testes: `tests/limite-leitura-4_118_0.test.js` e `tests/regras-versao-4_46_0.test.py`.
