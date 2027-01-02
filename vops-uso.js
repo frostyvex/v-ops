@@ -82,7 +82,7 @@
     else { if (lista.length >= MAX_ERR) { lista.sort(function (x, y) { return y.ate - x.ate; }); lista.length = MAX_ERR - 1; } var n = { a: e.a, m: e.m, d: e.d, n: 1, de: e.t, ate: e.t, tela: e.tela, v: e.v, v0: e.v }; if (e.est) { n.pil = e.pil; n.pas = e.pas; n.est = e.est; } lista.push(n); }
     return lista;
   }
-  function serve(item) { var l = item.level, a = item.area; return l === 'ERROR' || l === 'WARN' && /^(REDE|ASSISTANT|TELA|DESEMPENHO|SESSÃO|ESPAÇO)/.test(a); }
+  function serve(item) { var l = item.level, a = item.area; return l === 'ERROR' || l === 'WARN' && /^(REDE|ASSISTANT|TELA|DESEMPENHO|SESSÃO|ESPAÇO|TESTE COM VOCÊ)/.test(a); }
 
   /* Do que se trata, por que acontece e o que fazer. k: defeito (consertar), script, limite, internet, aviso, normal (funcionou como devia). */
   function explica(g) {
@@ -93,6 +93,7 @@
     if (/gen_204|splash\.mp4/.test(d)) return R('normal', 'Arquivo sem importância para o uso (vídeo de abertura ou medição do Google).', 'Nada.');
     if (http === 429 || /resource-exhausted|quota exceeded|limite gr[áa]tis/i.test(t) && !/storage/i.test(t)) return R('limite', 'O limite grátis do Firebase acabou no dia.', 'Esperar o limite voltar (até 5h). Se repetir em vários dias, ver o que está gastando.');
     if (/QuotaExceeded|sem espaço|exceeded the quota/i.test(t)) return R('defeito', 'O espaço do navegador para o V-OPS encheu: o que foi digitado pode não ter sido salvo.', 'Apagar voos antigos do aparelho depois de conferir que subiram para a nuvem.');
+    if (/^TESTE COM VOC/.test(a)) return R('defeito', 'A pessoa fez este teste no aparelho dela e marcou que não funcionou.', 'Ver o aparelho e a resposta do navegador, consertar e pedir para refazer o mesmo teste.');
     if (/FORMULÁRIO · /.test(a)) {
       if (/não localizado/i.test(t)) return R('defeito', 'O script não achou este campo no formulário do Teams: o formulário mudou, ou ainda estava carregando.', 'Abrir o formulário da unidade e conferir se o campo existe com esse nome. Se mudou, ajustar o script.');
       if (/PÁGINA DO TEAMS/.test(a)) return R('defeito', 'O script não reconheceu ou não leu a página do formulário.', 'Conferir se o endereço da unidade mudou.');

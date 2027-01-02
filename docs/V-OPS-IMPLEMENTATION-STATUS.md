@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.127.0)
+# V-OPS · Estado da implementação (4.129.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -614,7 +614,21 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Só abre a página deles em outra aba. O V-OPS não lê nem copia dados desses sites: os termos proíbem.
 - Teste: `tests/radar-4_127_0.test.py`.
 
-## Visita · ver antes de entrar
+## 4.128.0 · Testes manuais dentro do diagnóstico
+- Pedido do Caio: os testes que o Claude pedia no chat agora ficam na aba Teste do aparelho. Tudo em `vops-testes.js`, um lugar só.
+- **Teste novo:** automático vai em `AUTO`, o que depende da pessoa vai em `GUIADOS` (passos, "está certo se", botão opcional, o que pode dar errado). `falta` põe o teste no alto, em "Falta confirmar", até a pessoa responder naquele aparelho. Ao precisar de um teste manual, acrescente ali em vez de mandar passos no chat.
+- Regras: sem Firestore, só dado inventado, nunca voo real, nunca salvar o formulário do Teams pela pessoa, nada do que foi digitado ou ditado fica guardado. O teste do aviso com o app fechado usa o script do Google, e só quando a pessoa toca.
+- Automáticos novos: scripts (ativo, versão, V-Drops repetido), avisos com o app fechado, arquivos para usar sem internet, leitores de manifesto (texto, XML e PDF, com manifesto inventado), imagem do desembarque, compartilhar, ditado, velocidade, tela, Offvoos, Telegram e chaves do DECEA.
+- Resposta guardada em `vops_testes_guiados`, só no aparelho: resultado, motivo, resposta do navegador, data, versão e aparelho. "Não funcionou" vira problema com código (área TESTE COM VOCÊ) e vai ao administrador; refazer e marcar que funcionou fecha o problema. Relatório: parte TESTES COM VOCÊ, com o que era esperado.
+- Testes: `tests/testes-guiados-4_128_0.test.py`.
+
+## 4.129.0 · Folha para o RH em Word, igual ao modelo
+- `folha-modelo.json` é o Word do RH aberto em partes, sem nenhum dado: `{{campos}}` no lugar dos textos, uma linha de dia e as 31 alturas originais. `VOPSFolha.docx` preenche e fecha o arquivo no aparelho. Dados e logo continuam só na conta.
+- Botões na ordem Word, PDF, foto. Nome do arquivo igual ao que já se usava: `Folha de Ponto - Janeiro 2027`. Navegador que recusa Word no compartilhar: o arquivo é baixado e o aviso diz para anexar.
+- PDF e foto redesenhados com as medidas do Word (alturas, recuos, quadro do logo, links azuis embaixo).
+- Se o RH trocar o modelo, refazer `folha-modelo.json`. Testes: `tests/folha-rh-4_124_0.*`.
+
+## 4.130.0 · Visita: ver antes de entrar
 - `vops-visita.js`: com `?visita`, abre o Dashboard de verdade com voos inventados. Troca o `localStorage` por uma cópia na memória antes dos outros módulos, não inicia o Firebase e só deixa pedir arquivos do próprio site e a previsão do MET Norway. Nada do aparelho é lido nem mudado.
 - Aparelho sem nenhum dado do V-OPS e sem conta vai sozinho para a visita (`visitaPrimeiro`, em `vops-cloud.js`). Quem já entrou, link com `?` ou com voo no `#` vão para a entrada, que tem o botão "Dar uma olhada antes". `?entrar` abre sempre a entrada.
 - Só funciona o que está em `LIVRE`; qualquer outro toque convida a entrar. Botão novo no Dashboard fica bloqueado até entrar nessa lista.
