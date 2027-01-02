@@ -43,6 +43,10 @@ try:
     with p.expect_download() as w: p.get_by_role('button',name='Enviar em Word').click()
     ok('navegador que recusa Word: baixa',w.value.suggested_filename=='Folha de Ponto - Janeiro 2027.docx'); p.evaluate('VOPSFolha.fecha()')
     d=abre(1280,900,'light',False); ok('outro aparelho recebe o cabeçalho',d.input_value('#fl-nome')=='Geralt de Rívia'); d.get_by_role('button',name='Ver e enviar ao RH').click()
+    # 4.134.0: copiar como imagem; recusa do navegador vira aviso
+    d.context.grant_permissions(['clipboard-read','clipboard-write']); d.get_by_role('button',name='Copiar como imagem').click(); d.wait_for_timeout(500); c=d.evaluate("async()=>{const i=(await navigator.clipboard.read())[0],b=await createImageBitmap(await i.getType('image/png'));return [i.types.join(),b.width,b.height]}")
+    ok('copia a folha como imagem',c==['image/png',2339,1654] and 'Folha copiada' in d.inner_text('body'),c)
+    d.evaluate("()=>{navigator.clipboard.write=async()=>{throw new Error('x')}}"); d.get_by_role('button',name='Copiar como imagem').click(); d.wait_for_timeout(300); ok('se recusar, avisa','Não consegui copiar' in d.inner_text('body'))
     with d.expect_download() as w: d.get_by_role('button',name='Baixar em PDF').click()
     ok('sem compartilhar: baixa',w.value.suggested_filename=='Folha de Ponto - Janeiro 2027.pdf')
     if FOTOS: d.screenshot(path=FOTOS+'/rh-pc.png')

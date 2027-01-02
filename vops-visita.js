@@ -1,7 +1,7 @@
-/* V-OPS · Visita: o Dashboard de verdade com voos inventados, para ver antes de entrar com a conta Google.
+/* V-OPS · Visita: o V-OPS de verdade com voos inventados, para ver antes de entrar com a conta Google.
    Abre com ?visita, ou sozinho no aparelho que nunca usou o V-OPS (vops-cloud.js, onSignedOut). ?entrar leva à tela de entrada.
    Carrega antes de todos os módulos e troca o localStorage por uma cópia só na memória: nada do aparelho é lido nem mudado, e nada vai à nuvem.
-   Só o que está em LIVRE funciona; qualquer outro toque convida a entrar. Nunca colocar aqui voo, pessoa ou aeronave de verdade. */
+   A pessoa passeia por todas as telas; copiar, criar, importar e salvar convidam a entrar (ver pode()). Nunca colocar aqui voo, pessoa ou aeronave de verdade. */
 (function (root, doc) {
   'use strict';
   if (!root || !doc || !/^\?visita(?:[=&]|$)/.test(root.location.search)) return;
@@ -45,37 +45,79 @@
     var o = {};
     [-1, 0, 1].forEach(function (k) { ['SBJR', 'SBMI', 'SBCB', 'SBME', 'SBFS', 'SBVT'].forEach(function (b, i) { o[b + '|' + dia(k)] = { ts: Date.now() - 2 * 60000, src: 'visita', ignorados: 0, flights: voos(k, i) }; }); });
     mem.setItem('vops_prog_v1', JSON.stringify(o));
+    mem.setItem('loc6_cl', JSON.stringify({ upd: 0, aeronaves: Object.keys(AC).map(function (p) { return { prefix: p, modelo: AC[p][0].replace('S-92A', 'S92-A'), cia: AC[p][1] }; }) }));
     mem.setItem('vops_preposto_nome', 'Visitante do Painel');
     mem.setItem('vops_vinculo_v1', JSON.stringify({ emp: '-', nome: '', equipes: [], em: 0 }));
   }
   semeia();
+  /* Trocar de tela tira o ?visita do endereço, e recarregar sairia da visita. */
+  var _troca = root.history.replaceState;
+  root.history.replaceState = function (s, t, u) { u = String(u == null ? root.location.href : u); return _troca.call(root.history, s, t, /\?/.test(u) ? u : u.replace(/(#.*)?$/, '?visita$1')); };
 
-  /* ───────── o que dá para tocar ───────── */
-  var LIVRE = ['sel', 'ver', 'grupo', 'filtro', 'aba', 'dia', 'maisbusca', 'soeste', 'fechar'];
-  var CONVITE = { assumir: 'Para assumir este voo', assumirver: 'Para assumir este voo', largar: 'Para assumir voos', novo: 'Para criar um voo', colar: 'Para carregar a programação de verdade', ofvja: 'Para ver a programação de verdade', ptabre: 'Para conferir com a Petrobras', ir: 'Para abrir o voo', ver: 'Para abrir o voo', achado: 'Para abrir o voo' };
-  var TELA = { inicio: 'Para abrir o Início', voos: 'Para guardar seus voos', prox: 'Para planejar seus próximos voos', checkin: 'Para fazer o check-in', status: 'Para gerar o Status do Voo', desemb: 'Para montar o desembarque', comm: 'Para gerar as mensagens', novo: 'Para criar um voo', vdrops: 'Para usar o V-Drops', manual: 'Para abrir o manual', unid: 'Para ver as unidades', cfg: 'Para mudar as configurações', mais: 'Para ver as outras telas' };
+  var IDA = [['Jinx De Zaun', 'MODEC', 'Soldador'], ['Satoru Gojo', 'Jujutsu Tech', 'Técnico De Campo'], ['Geralt De Rívia', 'Kaer Morhen', 'Fiscal'], ['Mikasa Ackerman', 'MODEC', 'Escalador'], ['Maomao De Li', 'MODEC', 'Técnico'], ['Judy Alvarez', 'Night City', 'Instrument Technician'], ['Tanjiro Kamado', 'Hextech', 'Montador De Andaime']];
+  var VOLTA = [['Vi De Piltover', 'MODEC', 'Mechanic'], ['Levi Ackerman', 'MODEC', 'Supervisor De Acesso Por Cordas'], ['Yennefer De Vengerberg', 'MODEC', 'Fiscal'], ['Izuku Midoriya', 'Hextech', 'Soldador'], ['Karlach Cliffgate', 'Night City', 'Production Operator']];
+  /* Só nomes de empresa inventados: quem contrata, atende e transporta é relação de verdade entre empresas. */
+  var DONO = ['Hextech', 'Kaer Morhen Óleo', 'Arasaka'], EQUIPE = [['Ahri De Ionia', 'Shadowheart Da Noite', 'RADIO'], ['Nobara Kugisaki', 'Triss Merigold', ''], ['Ekko De Zaun', 'Panam Palmer', '']];
+  function gente(l, k) { return l.map(function (p, i) { return { n: p[0], e: p[1], c: p[2], k: i < k ? 1 : 0 }; }).sort(function (a, b) { return a.n.localeCompare(b.n); }); }
+  function mais(h, m) { h = String(h).split(':'); m = Math.max(0, Math.min(1439, +h[0] * 60 + +h[1] + m)); return hm(m); }
+  /* Troca os cadastros do app que têm pessoas e empresas de verdade. EQ e AC são do index.html. */
+  function inventaCadastros() {
+    Object.keys(EQ).forEach(function (u, i) { EQ[u] = EQUIPE[i % EQUIPE.length].slice(); });
+    aplicarAeronavesCompartilhadas(JSON.parse(mem.getItem('loc6_cl')).aeronaves);
+    if (root.VOPSCadastro) root.VOPSCadastro.INICIAIS.forEach(function (r, i) {
+      if (r.contratante) r.contratante = DONO[i % 3]; if (r.operadora && !/^(?:MODEC|SBM)$/.test(r.operadora)) r.operadora = DONO[i % 3];
+      if (r.prepostos) r.prepostos = 'Jujutsu Apoio'; if (r.logistica) r.logistica = 'Carpeado Transportes'; if (r.logistica2) r.logistica2 = 'Poro Express'; r.obs = '';
+    });
+  }
+  function voo(v, k, f) {
+    var id = root.progAssumir(v, dia(k), 'SBJR'), o = id && JSON.parse(mem.getItem('loc6_' + id)); if (!o) return;
+    f(o); mem.setItem('loc6_' + id, JSON.stringify(o));
+    if (o.fin) { var l = JSON.parse(mem.getItem('loc6i')); l.forEach(function (x) { if (x.id === id) { x.f = 0; x.z = 1; } }); mem.setItem('loc6i', JSON.stringify(l)); }
+  }
+  function meusVoos() {
+    var h = voos(0, 0), m = HOJE.map(function (x) { return x[4]; }), n = 0;
+    h.forEach(function (v, i) { if (m[i]) { var q = n++; voo(v, 0, function (o) { o.ida = gente(IDA, q ? 0 : 4); o.ret = gente(VOLTA, 0); o.man.troca = '07x05'; if (!q) o.man.ci = mais(v.etd, -85); }); } });
+    voos(-1, 0).slice(0, 2).forEach(function (v, i) { voo(v, -1, function (o) {
+      o.ida = gente(IDA, 9); o.ret = gente(VOLTA, 0); o.man.troca = '07x05'; o.man.ci = mais(v.etd, -88); o.gen = 1; o.op21 = { depReal: v.dep }; o.pouso = v.pouso; o.desModec = 1;
+      o.cars = [{ n: '12', p: [{ n: 'Levi Ackerman', d: 'Recreio', s: 1 }, { n: 'Vi De Piltover', d: 'Barra', s: 1 }] }, { n: '27', p: [{ n: 'Yennefer De Vengerberg', d: 'Santos Dumont', s: 2 }] }]; o.fin = 1; o.finAt = Date.now() - 864e5;
+    }); });
+    mem.setItem('loc6_pv', JSON.stringify([['MV23', 'São Paulo', '08:30', 'PX-GOJ'], ['FPIB', 'Ilhabela', '11:15', 'PX-VIX'], ['MV30', 'Carioca', '14:00', 'PX-CRI']].map(function (x, i) { return { id: 'visita' + i, voo: x[0], cia: AC[x[3]][1], dest: x[1], etd: x[2], ac: x[3], esc: dia(0), op: dia(1), sit: 'previsto', ts: Date.now() }; })));
+  }
+
+  /* ───────── o que dá para tocar ─────────
+     Ver, abrir, recolher, marcar e gerar funcionam, só na memória. Copiar, mandar, criar, importar, salvar e sair do site pedem a entrada.
+     Botão que não está aqui pede a entrada: na dúvida, fecha. */
+  var LIVRE = ['sel', 'ver', 'ir', 'grupo', 'filtro', 'aba', 'dia', 'achado', 'maisbusca', 'soeste', 'fechar'];
+  var LIVRE_ON = /^(?:(?:tab|rst|prox|cfg|manualAtend|manualProc|abrirVoo|DIA\.abrir|grpTap|blkTap|tipSv|curtaT|theme|zoomBy|zoomSet|abrirMais|closeSheet|rel|ag|sn|adj|desModec|desLoc|VOPSDashboard\.open|COMM22\.toggle(?:Cat|Msg|Name)|COMM22\.setMotivo|VOPSCadastro\.fechar)\([^()]*\)|S\.ck2='(?:ida|ret)';ck\(\)|(?:clr\(\);)?novo\(\)|S\.pouso=nowHM\(\);save\(\);refresh\(\)|decApply\(nowHM\(\),true\)|(?:\[[^\]]*\]\.forEach\(k=>blkPoe\(k,1\)\);)?pv\(1\)|blkPoe\([^;]*\);.*|setTimeout\(\(\)=>blkPoe\([^;]*\),0\)|(?:this\.closest\([^)]*\)|document\.getElementById\('[\w-]+'\))\.remove\(\))$/;
+  var CONVITE = { assumir: 'Para assumir este voo', assumirver: 'Para assumir este voo', largar: 'Para assumir voos', novo: 'Para criar um voo', colar: 'Para carregar a programação de verdade', copiar: 'Para copiar a mensagem' };
+  /* O primeiro que combinar com o botão vira o título do convite. */
+  var MOTIVO = [[/cpy|\bc[pr]\(|copy|copiar/i, 'Para copiar'], [/wa\(|share|whats|wa\.me|compartilh/i, 'Para enviar'], [/vdrops|formul[aá]rio do teams/i, 'Para usar o V-Drops'], [/dict\(|\bditar/i, 'Para ditar'], [/pdf|importar|mgAbrir|\bgo\(|ler /i, 'Para importar'],
+    [/finalizar|reabrir/i, 'Para finalizar o voo'], [/del|apagar|descartar|tirar/i, 'Para apagar'], [/pvOpen|programado/i, 'Para planejar um voo'], [/salv|save|\bed\(|editar|manAdd|adicionar/i, 'Para salvar mudanças'], [/free/, 'Para montar um desembarque'], [/^https?:|tel:/, 'Para abrir este link']];
   function para(e) { e.preventDefault(); e.stopImmediatePropagation(); }
   function foraDoAlcance(passo) { var S = root.VOPSDashboard && root.VOPSDashboard.estado, d = S && new Date(S.dia + 'T12:00:00'); if (!d || passo === '0') return false; d.setDate(d.getDate() + +passo); d = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); return d < dia(-1) || d > dia(1); }
-  /* "Abrir" num voo já assumido sairia do Dashboard para a tela do voo. */
-  function meu(arg) { try { var k = String(arg).split('|')[0], d = root.VOPSDashboard.dados(); return d.prog.concat(d.mine).some(function (r) { return r.key === k && r.own; }); } catch (e) { return true; } }
+  function pode(b) {
+    if (/^(?:th|zm|zp|xb|vbell)$/.test(b.id) || b.tagName === 'SUMMARY' || b.tagName === 'LABEL') return true;
+    if (/^(?:INPUT|SELECT|TEXTAREA)$/.test(b.tagName)) return b.type !== 'file';
+    var a = b.dataset.vod, n = b.dataset.n, on = (b.getAttribute('onclick') || '').trim();
+    if (n) return n !== 'vdrops';
+    if (a) return LIVRE.indexOf(a) >= 0 && !(a === 'dia' && foraDoAlcance(b.dataset.arg)) && !(a === 'ir' && !/^(?:checkin|status|desemb)$/.test(b.dataset.arg));
+    var v = /^nav\('(\w+)'\)$/.exec(on); return v ? v[1] !== 'vdrops' : LIVRE_ON.test(on);
+  }
   root.addEventListener('click', function (e) {
-    var t = e.target; if (!t || !t.closest || t.closest('#vv-barra,#vv-ov')) return;
-    var b = t.closest('button,a[href],summary,select,input,label,[onclick]'); if (!b || /^(?:th|zm|zp)$/.test(b.id) || b.tagName === 'SUMMARY') return;
-    if (b.matches('#vod-base,#vod-search') || b.tagName === 'LABEL' && b.querySelector('#vod-search')) return;
-    var a = b.dataset.vod, n = b.dataset.n;
-    if (n === 'dash') return;
-    if (LIVRE.indexOf(a) >= 0 && !(a === 'dia' && foraDoAlcance(b.dataset.arg)) && !(a === 'ver' && meu(b.dataset.arg))) return;
+    var t = e.target; if (!t || !t.closest || t.closest('#vv-barra,#vv-ov,#ud')) return;
+    var b = t.closest('button,a[href],summary,select,input,textarea,label,[onclick]'); if (!b || pode(b)) return;
     para(e); if (b.closest('#vops-splash')) return;
-    convida(a === 'dia' ? 'Para ver outros dias' : CONVITE[a] || TELA[n] || 'Para usar o V-OPS');
+    var a = b.dataset.vod, tx = (b.getAttribute('onclick') || b.getAttribute('href') || '') + ' ' + b.textContent, m = MOTIVO.filter(function (x) { return x[0].test(tx); })[0];
+    convida(a === 'dia' ? 'Para ver outros dias' : CONVITE[a] || (m ? m[1] : 'Para usar o V-OPS'));
   }, true);
   root.addEventListener('change', function (e) {
     if (e.target.id !== 'vod-base' || e.target.value !== '+') return;
     para(e); root.VOPSDashboard.render(); convida('Para adicionar um aeroporto');
   }, true);
-  ['paste', 'drop', 'dragover', 'submit'].forEach(function (k) { root.addEventListener(k, function (e) { if (e.target.id !== 'vod-search') para(e); }, true); });
+  ['paste', 'drop', 'dragover', 'submit'].forEach(function (k) { root.addEventListener(k, function (e) { if (k !== 'paste' || e.target.id !== 'vod-search') para(e); }, true); });
 
   /* ───────── tela ───────── */
-  /* Some o que só serve a quem trabalha: fontes da programação, chaves do METAR, diagnóstico e quem atende cada unidade (relação entre empresas). */
+  /* Some o que só serve a quem trabalha: fontes da programação, chaves do METAR e diagnóstico. */
   var css = '#vod .vsrc,#vod [data-b="@vod-con"],#vops-diag-open,#vrec{display:none!important}' +
     '#vv-barra{position:fixed;z-index:29;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100% - 24px);padding:10px 10px 10px 18px;border-radius:18px;background:#2A1C4C;color:#fff;border:1px solid #65DCC0;box-shadow:0 12px 34px rgba(20,10,45,.38);font-size:15px;line-height:1.3}' +
     '#vv-barra b,#vv-barra small{display:block}#vv-barra small{font-size:14px;color:#D9CEF5}#vv-barra button,#vv-ov .vv-e{background:#65DCC0;color:#10261F;border:0;font-weight:800;min-height:44px;white-space:nowrap}' +
@@ -96,11 +138,10 @@
   function monta() {
     var s = doc.createElement('style'); s.textContent = css; doc.head.appendChild(s);
     var b = doc.createElement('div'); b.id = 'vv-barra'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'Visita');
-    b.innerHTML = '<span><b>Você está só olhando</b><small>Os voos são inventados</small></span><button type="button">Entrar</button>'; b.querySelector('button').onclick = entrar; doc.body.appendChild(b);
+    b.innerHTML = '<span><b>Você está só olhando</b><small>Os dados são inventados</small></span><button type="button">Entrar</button>'; b.querySelector('button').onclick = entrar; doc.body.appendChild(b);
     var nav = doc.getElementById('vbn'), mede = function () { doc.documentElement.style.setProperty('--vv-nav', (nav ? nav.offsetHeight : 0) + 'px'); }; mede(); root.addEventListener('resize', mede);
-    /* Dois voos já assumidos, pelo mesmo caminho do botão Assumir. */
-    try { var m = HOJE.map(function (x) { return x[4]; }); voos(0, 0).forEach(function (v, i) { if (m[i]) root.progAssumir(v, dia(0), 'SBJR'); }); } catch (e) {}
-    if (root.VOPSCadastro) root.VOPSCadastro.painel = function () { return ''; };
+    try { inventaCadastros(); } catch (e) { root.location.replace('./?entrar'); return; }   /* melhor não mostrar do que mostrar nome de verdade */
+    try { meusVoos(); } catch (e) { console.error(e); }
     root.nav('dash');
   }
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', monta); else monta();

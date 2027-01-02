@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.133.0)
+# V-OPS · Estado da implementação (4.135.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -652,7 +652,16 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Limites: medido só em Jacarepaguá (Maricá falha, Cabo Frio quase nada); sem sinal em alto-mar; hora do pouso pode mudar se a aeronave esperar no ar.
 - Testes: `tests/radar-avisos-4_132_0.test.js` e `tests/radar-caixa-4_132_0.test.py`.
 
-## 4.133.0 · Buscar voo de qualquer dia e passageiro no Dashboard
+## 4.133.0 · Visita no app inteiro
+- Escolha do Caio (02/01/2027): passear por todas as telas, com dados de exemplo. `vops-visita.js` cria dois voos de hoje, dois de ontem (finalizados, com desembarque) e três próximos voos.
+- `inventaCadastros` troca na memória a equipe por unidade (`EQ`), as aeronaves e quem contrata, atende e transporta (`VOPSCadastro.INICIAIS`). Cadastro novo com pessoa ou empresa de verdade: trocar ali também.
+- Ver, abrir, recolher, marcar e gerar funcionam. Copiar, enviar, criar, importar, salvar, apagar e links externos convidam a entrar. Botão novo fica bloqueado até entrar em `LIVRE` ou `LIVRE_ON`.
+- Teste: `tests/visita.test.py`.
+
+## 4.134.0 · Copiar a folha do RH
+- "Copiar como imagem" na janela da folha: põe a folha (PNG) na área de transferência para colar no WhatsApp. Word e PDF não podem ser copiados por navegador. Só aparece onde o navegador permite copiar imagem.
+
+## 4.135.0 · Buscar voo de qualquer dia e passageiro no Dashboard
 - `vops-busca.js` (só lê). Até 2 letras a busca filtra só a lista do dia, como antes. Com 3 ou mais, mostra embaixo os voos de outros dias: os da pessoa (todos os anos, inclusive desembarque livre) e a programação dos últimos 7 dias guardada no aparelho, de qualquer aeroporto.
 - Passageiro: só nos voos da própria pessoa (LGPD). Cada palavra vale do começo do nome ("ana" não acha Mariana), sem acento. Dá para misturar: "mv27 geralt". Telefone e documento não entram na busca nem aparecem.
 - Os nomes dos voos finalizados estão em `vops-listas.js`. `completa()` lê na conta só os meses que têm voo ainda sem lista neste aparelho, no máximo uma vez por dia cada um (1 leitura por mês, nenhuma gravação).
@@ -660,4 +669,4 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Enquanto a pessoa escreve só `#vod-res` é refeito: trocar o campo no meio da palavra atrapalhava o teclado do celular.
 - Corrigido: com um voo finalizado aberto, ir para o Dashboard deixava a busca e os botões dele desligados (`lockFin` agora pula `#vod`).
 - Busca em voos de outras pessoas: não feita; depende da decisão do dono sobre a lista só com dois nomes.
-- Teste: `tests/busca-4_133_0.test.py`.
+- Teste: `tests/busca-4_135_0.test.py`.

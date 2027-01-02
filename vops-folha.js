@@ -105,7 +105,7 @@
     return cv;
   }
   function img(s) { return new Promise(function (ok) { if (!s) return ok(null); var i = new root.Image(); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = s; }); }
-  function blob(cv) { return new Promise(function (ok, no) { cv.toBlob(function (b) { b ? ok(b) : no(new Error('imagem')); }, 'image/jpeg', .92); }); }
+  function blob(cv, t) { return new Promise(function (ok, no) { cv.toBlob(function (b) { b ? ok(b) : no(new Error('imagem')); }, t || 'image/jpeg', .92); }); }
 
   /* O modelo do Word só é lido quando alguém abre a folha. */
   var modP = null;
@@ -136,17 +136,23 @@
     var c = cfg(), d = root.VOPSPonto.aberto(), p = periodo(d), eu; if (!c) return root.toast('Preencha o cabeçalho da folha.'); fecha(); eu = vez;
     var o = DOC.createElement('div'); o.id = 'fl-ov'; o.className = 'vops-ov'; o.innerHTML = '<div class="cd vops-modal" role="dialog" aria-modal="true" aria-label="Folha para o RH" style="width:100%;max-width:900px"><b>Folha de ' + p.nome + '</b><p class="sm" role="status">Montando a folha…</p></div>'; DOC.body.appendChild(o);
     /* O período pega dois meses: garante os dois antes de desenhar. Sem internet, usa o que está no aparelho. */
-    return root.VOPSPonto.garante([p.de, p.ate]).then(function () { return Promise.all([img(c.logo), modelo()]); }).then(function (l) { return blob(desenha(c, p, root.VOPSPonto.dia, l[0])).then(function (b) { return [b, l[1] && docx(l[1], c, p, root.VOPSPonto.dia, bytes(c.logo))]; }); }).then(function (q) {
-      var b = q[0], W0 = q[1]; return b.arrayBuffer().then(function (a) {
+    return root.VOPSPonto.garante([p.de, p.ate]).then(function () { return Promise.all([img(c.logo), modelo()]); }).then(function (l) { var cv = desenha(c, p, root.VOPSPonto.dia, l[0]); return Promise.all([blob(cv), l[1] && docx(l[1], c, p, root.VOPSPonto.dia, bytes(c.logo)), copiavel() ? blob(cv, 'image/png') : null]); }).then(function (q) {
+      var b = q[0], W0 = q[1], G0 = q[2]; return b.arrayBuffer().then(function (a) {
         if (eu !== vez) return; var n = 'Folha de Ponto - ' + p.nome;
-        arq = { pdf: new File([pdf(new Uint8Array(a), W, H)], n + '.pdf', { type: 'application/pdf' }), foto: new File([b], n + '.jpg', { type: 'image/jpeg' }) }; if (W0) arq.word = new File([W0], n + '.docx', { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }); var q = pode(arq.pdf), V = root.VOPSPonto.falta(p.dias, d);
+        arq = { pdf: new File([pdf(new Uint8Array(a), W, H)], n + '.pdf', { type: 'application/pdf' }), foto: new File([b], n + '.jpg', { type: 'image/jpeg' }) }; arq.png = G0; if (W0) arq.word = new File([W0], n + '.docx', { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }); var q = pode(arq.pdf), V = root.VOPSPonto.falta(p.dias, d);
         o.firstChild.innerHTML = '<b>Folha de ' + p.nome + '</b><img alt="Folha de ponto preenchida" style="width:100%;height:auto;margin-top:10px;border:1px solid var(--ln,#ccc);border-radius:6px;background:#fff">'
           + (V.length ? '<div class="pt-av"><b>Confira antes de enviar</b>' + V.map(function (x) { return '<p class="sm pt-r">' + esc(x) + '</p>'; }).join('') + '</div>' : '')
-          + '<p class="sm">' + (q ? 'Toque em enviar, escolha o WhatsApp e a conversa do RH.' : 'Este navegador não manda arquivo direto. Baixe e anexe no WhatsApp.') + '</p>'
-          + (W0 ? '<button class="p" style="width:100%;margin-top:10px" onclick="VOPSFolha.manda(\'word\')">' + (pode(arq.word) ? 'Enviar em Word' : 'Baixar em Word') + '</button>' : '<p class="sm">O Word não carregou. Conecte à internet e abra de novo, ou use o PDF.</p>') + '<button style="width:100%;margin-top:10px" onclick="VOPSFolha.manda(\'pdf\')">' + (q ? 'Enviar em PDF' : 'Baixar em PDF') + '</button><button style="width:100%;margin-top:10px" onclick="VOPSFolha.manda(\'foto\')">' + (q ? 'Enviar como foto' : 'Baixar como foto') + '</button><button style="width:100%;margin-top:10px" onclick="VOPSFolha.fecha()">Fechar</button>';
+          + '<p class="sm">' + (q ? 'Toque em enviar, escolha o WhatsApp e a conversa do RH.' : 'Este navegador não manda arquivo direto. ' + (arq.png ? 'Copie e cole na conversa do RH, ou baixe e anexe.' : 'Baixe e anexe no WhatsApp.')) + '</p>'
+          + (W0 ? '<button class="p" style="width:100%;margin-top:10px" onclick="VOPSFolha.manda(\'word\')">' + (pode(arq.word) ? 'Enviar em Word' : 'Baixar em Word') + '</button>' : '<p class="sm">O Word não carregou. Conecte à internet e abra de novo, ou use o PDF.</p>') + '<button style="width:100%;margin-top:10px" onclick="VOPSFolha.manda(\'pdf\')">' + (q ? 'Enviar em PDF' : 'Baixar em PDF') + '</button><button style="width:100%;margin-top:10px" onclick="VOPSFolha.manda(\'foto\')">' + (q ? 'Enviar como foto' : 'Baixar como foto') + '</button>' + (arq.png ? '<button style="width:100%;margin-top:10px" onclick="VOPSFolha.copia()">Copiar como imagem</button>' : '') + '<button style="width:100%;margin-top:10px" onclick="VOPSFolha.fecha()">Fechar</button>';
         var im = o.querySelector('img'), u = URL.createObjectURL(b); im.onload = function () { URL.revokeObjectURL(u); }; im.src = u;
       });
     }).catch(function () { if (eu === vez) o.querySelector('[role=status]').textContent = 'Não consegui montar a folha. Feche e tente de novo.'; });
+  }
+  /* A área de transferência dos navegadores aceita imagem PNG, não Word nem PDF. */
+  function copiavel() { return !!(root.ClipboardItem && root.navigator.clipboard && root.navigator.clipboard.write); }
+  function copia() {
+    if (!arq || !arq.png) return; var n = 'Não consegui copiar. Use um dos outros botões.';
+    try { return root.navigator.clipboard.write([new root.ClipboardItem({ 'image/png': arq.png })]).then(function () { root.toast('Folha copiada. Cole na conversa do RH.'); }, function () { root.toast(n); }); } catch (e) { root.toast(n); }
   }
   function manda(k) {
     var f = arq && arq[k]; if (!f) return;
@@ -154,5 +160,5 @@
     return root.navigator.share({ files: [f] }).then(function () { fecha(); }, function (e) { if (e && e.name === 'AbortError') return; root.vopsDownload(f, f.name); root.toast(k === 'word' ? 'Este navegador não manda Word direto. Ele foi baixado: no WhatsApp, anexe como documento.' : 'Não abriu o compartilhar. A folha foi baixada.'); });
   }
   DOC.addEventListener('change', function (e) { if (e.target.id === 'fl-logo' && e.target.files[0]) logoNovo(e.target.files[0]); });
-  return Object.assign(puro, { cartao: cartao, abre: abre, fecha: fecha, salva: salva, manda: manda, desenha: desenha });
+  return Object.assign(puro, { cartao: cartao, abre: abre, fecha: fecha, salva: salva, copia: copia, manda: manda, desenha: desenha });
 });
