@@ -1598,6 +1598,7 @@
     startWatch();
     telaEmpresas('entrou');
     telaPerfil('entrou');
+    if (root && root.VOPSListas) root.VOPSListas.entrou(uid);
     setStatus('sync');
     flush();
     setTimeout(function () { reconcile(); }, 1200);
@@ -1611,6 +1612,7 @@
   }
 
   function onSignedOut() {
+    if (root && root.VOPSListas) root.VOPSListas.entrou('');
     stopWatch(); soltaAcesso(); ac.user = null; st.bloq = null;
     st.uid = null; st.user = null; st.admin = false; st.dirty = {}; st.conflicts = [];
     paintChip();
@@ -1623,6 +1625,7 @@
     if (!st.uid) return 0;
     var n = jget(queueKey(st.uid), []).length, cm = jget(K_CM, null), meta = jget(cmMetaKey(st.uid), null);
     if (st.prefsPending) n++;
+    if (root && root.VOPSListas) n += root.VOPSListas.sujos();
     if (pvDirty() && (localPv().length || jget(pvHashKey(st.uid), ''))) n++;
     if (cm && (!meta || chash(cm) !== meta.h)) n++;
     if (chash(ajLocal()) !== chash(jget(ajKey(st.uid), null) || ajLimpa())) n++;
@@ -1643,6 +1646,7 @@
       store.del('loc6u_last');
       if (apagar) apagaAparelho(uid);
       var limpa = apagar && st.db && st.sdk && st.sdk.limpaCache ? st.sdk.limpaCache(st.db).catch(function () {}) : Promise.resolve();
+      if (apagar && root && root.VOPSListas) limpa = Promise.all([limpa, root.VOPSListas.apaga(uid)]);
       return limpa.then(function () { if (root && root.location) root.location.reload(); return true; });
     };
     if (st.auth && st.sdk) return Promise.race([Promise.all([bate(false), root.VOPSAvisos ? root.VOPSAvisos.sair() : null]), new Promise(function (ok) { setTimeout(ok, 1500); })]).then(function () { soltaAcesso(); return st.sdk.signOut(st.auth); }).then(fim, function () {
@@ -1764,14 +1768,14 @@
 
   /* ─────────────────────────── backup ──────────────────────────────── */
   function buildBackup() {
-    var s = snapshotLocal(), fp = root && root.VOPSPonto && root.VOPSPonto.exporta ? root.VOPSPonto.exporta() : null;
+    var s = snapshotLocal(), fp = root && root.VOPSPonto && root.VOPSPonto.exporta ? root.VOPSPonto.exporta() : null, lp = root && root.VOPSListas ? root.VOPSListas.exporta() : null;
     return Object.assign({
       app: 'V-OPS', tipo: 'backup', versao: APP_VER, schema: SCHEMA,
       exportadoEm: new Date(clock()).toISOString(),
       conta: st.user ? { uid: st.uid, email: st.user.email || '', nome: st.user.displayName || '' } : null,
       totais: { voos: Object.keys(s.voos).length, passageiros: countPax(s.voos), programados: Array.isArray(s.pv) ? s.pv.length : 0 },
       voos: s.voos, programados: Array.isArray(s.pv) ? s.pv : [], comunicacoes: (s.cm && typeof s.cm === 'object') ? s.cm : null, indice: s.ix, prefs: { pm: s.pm, pmd: s.pmd, ce: s.ce, cg: s.cg }
-    }, fp ? { ponto: fp } : {});
+    }, fp ? { ponto: fp } : {}, lp ? { listas: lp } : {});
   }
 
   function exportBackup() {
@@ -1837,6 +1841,7 @@
     if (st.uid) { saveMirror(st.uid); pushPrefs(); }
     paintAll();
     var fim = { ok: true, rep: rep, total: ids.length };
+    if (obj.listas && root && root.VOPSListas) root.VOPSListas.importa(obj.listas).catch(function () {});
     if (!obj.ponto || !root || !root.VOPSPonto || !root.VOPSPonto.importa) return Promise.resolve(fim);
     return root.VOPSPonto.importa(obj.ponto).then(function (n) { rep.ponto = n; return fim; }, function () { return fim; });
   }
@@ -1955,7 +1960,7 @@
       (st.msg ? '<div class="sm">' + esc(st.msg) + '</div>' : '') +
       '<div class="pf-b">' +
       '<button class="p" onclick="VOPSCloud.flushNow()">Sincronizar agora</button>' +
-      '<button onclick="VOPSCloud.exportBackup()">Exportar meus dados</button>' +
+      '<button onclick="VOPSCloud.exportaTudo()">Exportar meus dados</button>' +
       '<button onclick="VOPSCloud.importPick()">Importar backup</button>' +
       '<button onclick="VOPSCloud.askSignOut()">Sair da conta</button>' +
       '</div>' +
@@ -2255,7 +2260,7 @@
       (st.user
         ? '<button class="p" onclick="VOPSCloud.flushNow()">Sincronizar agora</button><button onclick="VOPSCloud.askSignOut()">Sair da conta</button>'
         : '<button class="p" onclick="VOPSCloud.showGate()">Entrar com Google</button>') +
-      '<button onclick="VOPSCloud.exportBackup()">Exportar meus dados</button>' +
+      '<button onclick="VOPSCloud.exportaTudo()">Exportar meus dados</button>' +
       '<button onclick="VOPSCloud.importPick()">Importar backup</button>' +
       (st.user ? '<button onclick="VOPSCloud.migrateNow()">Importar dados deste aparelho</button>' : '') +
       '</div></div>';
@@ -2575,6 +2580,12 @@
       ler: function (n) { return api.pessoal.pode() && /^ponto-(20\d{2}-\d{2}|cfg)$/.test(n) && st.adapter && st.adapter.getMeta ? st.adapter.getMeta(st.uid, n) : Promise.reject(new Error('conta')); },
       junta: function (n, fn) { return api.pessoal.pode() && /^ponto-(20\d{2}-\d{2}|cfg)$/.test(n) && st.adapter && st.adapter.updateMeta ? st.adapter.updateMeta(st.uid, n, fn) : Promise.reject(new Error('conta')); }
     },
+    /* Passageiros dos voos antigos, um documento por mês (vops-listas.js). */
+    listasVoo: {
+      ler: function (n) { return st.uid && /^lista-20\d{2}-\d{2}$/.test(n) && st.adapter && st.adapter.getMeta ? st.adapter.getMeta(st.uid, n) : Promise.reject(new Error('conta')); },
+      junta: function (n, fn) { return st.uid && /^lista-20\d{2}-\d{2}$/.test(n) && st.adapter && st.adapter.updateMeta ? st.adapter.updateMeta(st.uid, n, fn) : Promise.reject(new Error('conta')); }
+    },
+    exportaTudo: function () { var L = root.VOPSListas; return (L ? L.tudo() : Promise.resolve()).then(exportBackup, exportBackup); },
     avisos: {
       token: function () { var u = st.auth && st.auth.currentUser; return u && u.uid === st.uid ? u.getIdToken() : Promise.reject(new Error('conta')); },
       ler: function () { return st.uid && st.adapter && st.adapter.getAvisos ? st.adapter.getAvisos() : Promise.reject(new Error('conta')); },

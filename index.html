@@ -9,28 +9,29 @@
 ["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(x){x.preventDefault()},{passive:false})});
 document.addEventListener("touchmove",function(x){if(x.touches&&x.touches.length>1)x.preventDefault()},{passive:false});
 document.addEventListener("dblclick",function(x){x.preventDefault()},{passive:false});</script>
-<script src="versao.js?v=4.119.0"></script>
+<script src="versao.js?v=4.120.0"></script>
 <script src="firebase-config.js"></script>
 <script src="preposto.js"></script>
-<script src="vops-empresas.js?v=4.119.0"></script>
-<script src="./vops-diagnostics.js?v=4.119.0" defer></script>
-<script src="./v-drops.js?v=4.119.0" defer></script>
-<script src="desembarque-imagem.js?v=4.119.0"></script>
+<script src="vops-empresas.js?v=4.120.0"></script>
+<script src="./vops-diagnostics.js?v=4.120.0" defer></script>
+<script src="./v-drops.js?v=4.120.0" defer></script>
+<script src="desembarque-imagem.js?v=4.120.0"></script>
 <script src="planilha-operacional.js"></script>
-<script src="vops-programacao.js?v=4.119.0"></script>
-<script src="vops-manifesto-xml.js?v=4.119.0"></script>
-<script src="vops-aero.js?v=4.119.0"></script>
-<script src="vops-tempo.js?v=4.119.0"></script>
-<script src="vops-texto.js?v=4.119.0"></script>
-<script src="vops-cadastro.js?v=4.119.0"></script>
-<script src="vops-dashboard.js?v=4.119.0"></script>
-<script src="vops-uso.js?v=4.119.0"></script>
-<script src="vops-perfil.js?v=4.119.0"></script>
-<script src="vops-contas.js?v=4.119.0"></script>
-<script src="vops-instalar.js?v=4.119.0"></script>
-<script src="vops-pendencias.js?v=4.119.0"></script>
-<script src="vops-avisos.js?v=4.119.0"></script>
-<script src="vops-ponto.js?v=4.119.0"></script>
+<script src="vops-programacao.js?v=4.120.0"></script>
+<script src="vops-manifesto-xml.js?v=4.120.0"></script>
+<script src="vops-listas.js?v=4.120.0"></script>
+<script src="vops-aero.js?v=4.120.0"></script>
+<script src="vops-tempo.js?v=4.120.0"></script>
+<script src="vops-texto.js?v=4.120.0"></script>
+<script src="vops-cadastro.js?v=4.120.0"></script>
+<script src="vops-dashboard.js?v=4.120.0"></script>
+<script src="vops-uso.js?v=4.120.0"></script>
+<script src="vops-perfil.js?v=4.120.0"></script>
+<script src="vops-contas.js?v=4.120.0"></script>
+<script src="vops-instalar.js?v=4.120.0"></script>
+<script src="vops-pendencias.js?v=4.120.0"></script>
+<script src="vops-avisos.js?v=4.120.0"></script>
+<script src="vops-ponto.js?v=4.120.0"></script>
 <script>try{if(window.VOPS_FIREBASE&&VOPS_FIREBASE.apiKey)document.documentElement.dataset.vopsGate='1'}catch(e){}</script>
 <style>
 /* ═══ V-OPS 1.1 · IDENTIDADE VISUAL (glassmorphism com moderação) ═══
@@ -530,7 +531,7 @@ animation:vopsSplashOut .01s linear 9s forwards}
 .cm22-act button{flex:1 1 0;min-width:0;min-height:42px;padding:6px 6px;font-size:clamp(12px,3.4vw,14px);gap:5px;white-space:nowrap}
 .cm22-act svg{width:16px;height:16px;flex:none}
 
-/* V-OPS 4.119.0 · editor do modelo mestre de desembarque */
+/* V-OPS 4.120.0 · editor do modelo mestre de desembarque */
 .vops-disemb-image-preview{display:block;width:100%;max-width:620px;height:auto;margin:14px auto 8px;border:1px solid var(--bd);border-radius:14px;background:#F2F4F7;box-shadow:var(--sh2)}
 .vops-disemb-image-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .vops-disemb-image-actions button{flex:1 1 180px}
@@ -1011,8 +1012,9 @@ const lbl=()=>{const m=S.m||{},fd=S.fd?S.fd.split('-').reverse().join('/'):'';
  if(S.free)return ['Desembarque livre Modec',S.fu,m.prefix,fd].filter(Boolean).join(' · ');
  if(S.fl)return ['Desembarque Locatrans livre',S.lo&&S.lo.un,S.lo&&S.lo.pf,fd].filter(Boolean).join(' · ');
  return [S.ex&&'TREINO',m.unit&&(UN[m.unit]?UN[m.unit][1]:m.unit),m.prefix,m.etd,m.date].filter(Boolean).join(' · ')||'Voo sem dados'};
-function load(){try{return JSON.parse(localStorage.getItem('loc6_'+ID))}catch(e){return null}}
-function save(){if(!ID)return;try{localStorage.setItem('loc6_'+ID,JSON.stringify(S));const ix=IX(),k=ix.find(x=>x.id===ID);const dd=dkey(S,ID),aa=(S.m&&S.m.atend)||'',hh=hkey(S,ID),ff=(S.free||S.fl)?1:0,zz=S.fin?1:0;k?(k.t=lbl(),k.d=dd,k.a=aa,k.h=hh,k.f=ff,k.z=zz):ix.push({id:ID,t:lbl(),d:dd,a:aa,h:hh,f:ff,z:zz});localStorage.setItem('loc6i',JSON.stringify(ix))}catch(e){}blkLogo()}
+/* Voo antigo: os passageiros moram em vops-listas.js. Entram ao abrir e saem de novo ao salvar, se ninguém mexeu. */
+function load(){try{const s=JSON.parse(localStorage.getItem('loc6_'+ID));return window.VOPSListas?VOPSListas.poe(ID,s):s}catch(e){return null}}
+function save(){if(!ID)return;try{localStorage.setItem('loc6_'+ID,JSON.stringify(window.VOPSListas?VOPSListas.enxuga(ID,S):S));const ix=IX(),k=ix.find(x=>x.id===ID);const dd=dkey(S,ID),aa=(S.m&&S.m.atend)||'',hh=hkey(S,ID),ff=(S.free||S.fl)?1:0,zz=S.fin?1:0;k?(k.t=lbl(),k.d=dd,k.a=aa,k.h=hh,k.f=ff,k.z=zz):ix.push({id:ID,t:lbl(),d:dd,a:aa,h:hh,f:ff,z:zz});localStorage.setItem('loc6i',JSON.stringify(ix))}catch(e){}blkLogo()}
 S=load()||{};
 /* Ponte para vops-cloud.js: ID e S são "let" e não aparecem em window. */
 window.vopsBridge={id:()=>ID,listas:()=>listasShared(),snapshot:()=>JSON.parse(JSON.stringify(S||{})),vdrops:r=>{if(!S||!S.m)return;S.vd=Object.assign({},r);save()},formSalvo:(id,at)=>{const ok=opPlanilhaPersistRecord(id,d=>{d.vdS={at:at||0}});if(ok)vopsPintaSalvo();return ok},reload:()=>{S=load()||{}},open:()=>!!(ID&&S&&S.m),render:()=>{if(S.ok)app();else rev()},learn:()=>{try{LS('loc6_ce').forEach(n=>{if(okE(n)&&!EMPRESAS.some(x=>nz(x)===nz(n))){EMPRESAS.push(n);COMP.push(n)}});rebuildEN();LS('loc6_cg').filter(okE).forEach(x=>{if(!CARGOS.some(y=>nz(y)===nz(x)))CARGOS.push(x)})}catch(e){}}};
@@ -2114,7 +2116,7 @@ async function carregarApiVDrops(){
  if(window.__vopsVDropsLoading)return window.__vopsVDropsLoading;
  window.__vopsVDropsLoading=new Promise((resolve,reject)=>{
   const base=new URL('./',location.href);
-  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.119.0');src.searchParams.set('retry',String(Date.now()));
+  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.120.0');src.searchParams.set('retry',String(Date.now()));
   const script=document.createElement('script');script.src=src.href;script.async=true;
   window.VOPSDiagnostics?.log('INFO','V-DROPS','Tentando carregar o módulo de integração.',{file:src.pathname});
   script.onload=()=>{if(window.VDrops&&typeof window.VDrops.sendImage==='function'){window.VOPSDiagnostics?.log('SUCCESS','V-DROPS','Módulo carregado sob demanda.',{version:window.VDrops.version||'unknown'});resolve(window.VDrops)}else{const error='O arquivo v-drops.js foi carregado, mas não registrou a API. Verifique se o arquivo corresponde à versão do index.html.';window.VOPSDiagnostics?.log('ERROR','V-DROPS',error,{file:src.pathname});reject(new Error(error))}};
@@ -2264,7 +2266,7 @@ if(SYNC_URL){setTimeout(syncNow,1200);setInterval(()=>{if(document.visibilitySta
 /* ══ COMPARTILHAR: abre a folha de compartilhamento do aparelho com o texto pronto ══ */
 async function wa(t){t=String(t||'');try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}cpy(t);toast('Compartilhar indisponível aqui. Texto copiado.')}
 /* ══ APP INSTALÁVEL / OFFLINE (PWA): só funciona quando a página está num endereço https (GitHub Pages). ══ */
-try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.vopsVersao&&e.ports[0])e.ports[0].postMessage(window.VOPS_VERSAO||'1')}),navigator.serviceWorker.startMessages&&navigator.serviceWorker.startMessages(),navigator.serviceWorker.register('sw.js?v=4.119.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.vopsVersao&&e.ports[0])e.ports[0].postMessage(window.VOPS_VERSAO||'1')}),navigator.serviceWorker.startMessages&&navigator.serviceWorker.startMessages(),navigator.serviceWorker.register('sw.js?v=4.120.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
 /* ══ SEÇÃO 22 · V-OPS 1.1 · CAMADA VISUAL (menu, cabeçalho, ícones e telas de apoio)
    SÓ apresentação e navegação. Chama funções que já existiam (lista, rst, tab, novo, freeMd, freeLo, rev, theme,
    syncCard). NÃO toca em leitura de manifesto, check-in, status, desembarque, regras, cálculos,
@@ -2804,16 +2806,17 @@ function arqRecebe(L){if(PDFX.busy||!L.length)return;const x=L.filter(f=>ehXml(f
 let XLOTE=null;
 async function xmlLote(fs){const X=window.VOPSManifestoXml;if(!X)return;pdfBusy(true);pdfMsg('info','Lendo os manifestos…');
  try{const T0=[];for(const f of fs){if(f.size>6e7)continue;try{T0.push(...X.separa(X.semDoc(X.texto(new Uint8Array(await f.arrayBuffer())))))}catch(e){}}
-  const voos=[];IX().forEach(x=>{if(x.f)return;try{const s=JSON.parse(localStorage.getItem('loc6_'+x.id));if(s&&s.m&&!s.free&&!s.fl)voos.push({id:x.id,s})}catch(e){}});
+  const V=window.VOPSListas,voos=[];if(V)await V.tudo();IX().forEach(x=>{if(x.f)return;try{const s=JSON.parse(localStorage.getItem('loc6_'+x.id));if(s&&s.m&&!s.free&&!s.fl)voos.push({id:x.id,s:V?V.poe('',s,x.id):s})}catch(e){}});
   const r=XLOTE=X.junta(T0,voos),st=$('#pdfst');if(!st)return;if(!r.total){pdfMsg('err','Não achei manifesto de passageiros nesses arquivos. Use os que começam com "Voo".');return}
   const li=(n,a,b)=>n?`<div>${n} ${n===1?a:b}</div>`:'';
   st.innerHTML=`<div id="xlote" style="margin-top:10px"><b>${r.total} ${r.total===1?'manifesto lido':'manifestos lidos'}</b><div class="sm">${li(r.pares.length,'voo seu vai receber os passageiros','voos seus vão receber os passageiros')}${li(r.tem.length,'voo já estava completo: não muda','voos já estavam completos: não mudam')}${li(r.velhos,'versão antiga ignorada','versões antigas ignoradas')}${li(r.semVoo.length,'voo que não está no seu V-OPS: fica de fora','voos que não estão no seu V-OPS: ficam de fora')}${li(r.ruins,'manifesto sem número ou data','manifestos sem número ou data')}</div>${r.pares.length?`<button class="p" style="width:100%;margin-top:8px" onclick="xmlLoteOk()">Completar ${r.pares.length} ${r.pares.length===1?'voo':'voos'}</button>`:''}</div>`;
  }finally{pdfBusy(false)}}
-async function xmlLoteOk(){const X=window.VOPSManifestoXml,r=XLOTE;XLOTE=null;if(!r)return;let n=0,cheio=false,falha=0;pdfBusy(true);
+async function xmlLoteOk(){const X=window.VOPSManifestoXml,r=XLOTE;XLOTE=null;if(!r)return;let n=0,cheio=false,falha=0,nota='';const V=window.VOPSListas,G=[];pdfBusy(true);
  for(let i=0;i<r.pares.length;i++){const p=r.pares[i],k='loc6_'+p.id;try{const s=JSON.parse(localStorage.getItem(k)),x=X.ler(p.t,FP,CIAS,T,s.m.unit);if(x.erro||!x.ida.length&&!x.ret.length){falha++;continue}
-   [...x.ida,...x.ret].forEach(q=>{q.e=cleanE(q.e);applyPM(q)});const v=X.completa(s,x,VOPSProgramacao.juntar);delete v.jt;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){cheio=true;break}if(p.id===ID)S=v;n++}catch(e){falha++}
+   [...x.ida,...x.ret].forEach(q=>{q.e=cleanE(q.e);applyPM(q)});if(V&&V.pode(s)){G.push({id:p.id,s,x});continue}const v=X.completa(s,x,VOPSProgramacao.juntar);delete v.jt;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){cheio=true;break}if(p.id===ID)S=v;n++}catch(e){falha++}
   if(i%25===24){pdfMsg('info','Completando os voos… '+(i+1)+' de '+r.pares.length);await new Promise(z=>setTimeout(z,0))}}
- pdfBusy(false);if(cheio)pdfMsg('err','O espaço deste navegador acabou depois de '+n+' voos. Os outros ficaram como estavam.');else pdfMsg('ok',n+(n===1?' voo completado':' voos completados')+' com os passageiros.'+(falha?' '+falha+' não deram certo: confira no PDF.':''))}
+ if(G.length)try{pdfMsg('info','Guardando as listas…');const g=await V.guarda(G);n+=g.n;if(g.falta)nota=' Estão neste aparelho e sobem para a sua conta quando a nuvem voltar.'}catch(e){cheio=true}
+ pdfBusy(false);if(cheio)pdfMsg('err','O espaço deste navegador acabou depois de '+n+' voos. Os outros ficaram como estavam.');else pdfMsg('ok',n+(n===1?' voo completado':' voos completados')+' com os passageiros.'+(falha?' '+falha+' não deram certo: confira no PDF.':'')+nota)}
 const ehXml=f=>/\.xml$/i.test(f.name||'')||/^(text|application)\/xml$/.test(f.type||'');
 /* Manifesto em XML: vai direto para a tela Conferir. O documento completo sai do texto antes de ele entrar na tela. */
 async function xmlImport(file){const X=window.VOPSManifestoXml,mt=$('#mt');if(!X||!mt)return;

@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.119.0)
+# V-OPS · Estado da implementação (4.120.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -556,3 +556,10 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - `m.ed` = campos do voo escritos na tela Conferir ou em "Mudanças". Nenhum manifesto troca; só avisa. `p.nO` = nome que veio no manifesto quando a pessoa corrigiu o nome: a correção fica e o passageiro continua sendo reconhecido.
 - Teste: `tests/manifesto-xml-4_119_0.test.py`, com nomes fictícios.
 - Lote: vários XML de uma vez, ou um XML com muitos `Relatorios_VooDTO` dentro (`separa`, `junta`, `completa`). Só completa voo que já existe, nunca cria. Casa pelo número; número repetido (transferido) exige a mesma data. Voo finalizado recebe só os passageiros e o que estava vazio, e não muda se já tem lista. Cada voo completado é uma gravação na nuvem.
+
+## 4.120.0 · Listas de passageiros dos voos antigos
+- `vops-listas.js`. Os passageiros que o lote de XML põe em voo **finalizado** não entram no registro do voo: ficam no IndexedDB (`vops-listas`) e em `/users/{uid}/meta/lista-AAAA-MM`, um documento por mês (1 gravação ou 1 leitura por mês). Motivo: o localStorage guarda cada voo duas vezes e encheria. Não muda `firestore.rules`.
+- `load()` preenche o voo ao abrir; `save()` tira de novo se ninguém mexeu na lista. Lista editada passa a morar no voo, como sempre. Voo aberto (não finalizado) ou sem conta continua como na 4.119.0.
+- Mês ainda não enviado conta como pendente ao sair e sobe quando a nuvem volta. Outro aparelho lê só o mês do voo aberto, no máximo uma vez por dia. O backup leva as listas; "Sair e apagar" limpa.
+- Telas que leem o voo direto do localStorage (busca, resumos do dia) não enxergam essas listas.
+- Teste: `tests/listas-4_120_0.test.py`.
