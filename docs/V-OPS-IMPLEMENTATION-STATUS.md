@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.122.0)
+# V-OPS · Estado da implementação (4.123.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -577,10 +577,16 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Situação em Configurações, Conexões; sessão do webmail caída vira pendência no sininho.
 - Testes: `tests/correio-4_121_0.test.py` e `tests/script-sozinho-4_90_0.test.js`.
 
-## 4.122.0 · Diagnóstico mais completo e no modo escuro
+## 4.122.0 · Status pronto nos voos finalizados
+- Voo finalizado mostra os três textos do Status (voo, motoristas, rádio) como se "Gerar Status do Voo" tivesse sido tocado, inclusive os 1.400 voos importados de 2024 a 2026.
+- Os textos sempre foram montados na hora, com os dados do voo; o botão só grava a marca `gen`. Por isso basta `pv()` olhar também `S.fin`: nenhuma leitura nem gravação no Firebase. Não gravar `gen` em lote: custaria uma gravação por voo e uma leitura por voo em cada aparelho.
+- Voo aberto continua esperando o toque, porque `gen` também serve de sinal de check-in concluído nos avisos.
+- Teste: `tests/status-finalizado-4_122_0.test.py`.
+
+## 4.123.0 · Diagnóstico mais completo e no modo escuro
 - O painel do inseto usa as cores do app (antes eram fixas, do modo claro). Três abas: Problemas, Teste do aparelho e Tudo (com busca). Copiar e Baixar TXT.
 - Problemas: o mesmo erro junta num cartão, com vezes, primeira e última hora, versões, por quê, o que fazer, onde e passos. O código (E-XXXXX) é o mesmo de Contas, Erros. O que só aconteceu em versão mais antiga fica separado.
 - Teste do aparelho (`VOPSDiagnostics.testar`): site, versão, arquivos misturados, nuvem e fila, espaço, voos que não abrem, banco do navegador, relógio, uso sem internet, permissões e pendências. Não usa o Firestore, então não gasta leitura nem gravação.
 - Passou a registrar: nome da tela aberta, tela em branco, fechamento de repente (marca `vops_diag_sessao`, só com o app visível), pedido com mais de 10 s, espaço acima de 80%, arquivos de versões diferentes, entrada e saída de pausa ou falha da nuvem. Texto solto em `details` não se perde mais.
 - No limite de 400 linhas saem primeiro as comuns; erro e aviso ficam.
-- Teste: `tests/diagnostico-4_122_0.test.py`.
+- Teste: `tests/diagnostico-4_123_0.test.py`.

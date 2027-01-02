@@ -9,30 +9,30 @@
 ["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(x){x.preventDefault()},{passive:false})});
 document.addEventListener("touchmove",function(x){if(x.touches&&x.touches.length>1)x.preventDefault()},{passive:false});
 document.addEventListener("dblclick",function(x){x.preventDefault()},{passive:false});</script>
-<script src="versao.js?v=4.122.0"></script>
+<script src="versao.js?v=4.123.0"></script>
 <script src="firebase-config.js"></script>
 <script src="preposto.js"></script>
-<script src="vops-empresas.js?v=4.122.0"></script>
-<script src="./vops-diagnostics.js?v=4.122.0" defer></script>
-<script src="./v-drops.js?v=4.122.0" defer></script>
-<script src="desembarque-imagem.js?v=4.122.0"></script>
+<script src="vops-empresas.js?v=4.123.0"></script>
+<script src="./vops-diagnostics.js?v=4.123.0" defer></script>
+<script src="./v-drops.js?v=4.123.0" defer></script>
+<script src="desembarque-imagem.js?v=4.123.0"></script>
 <script src="planilha-operacional.js"></script>
-<script src="vops-programacao.js?v=4.122.0"></script>
-<script src="vops-manifesto-xml.js?v=4.122.0"></script>
-<script src="vops-listas.js?v=4.122.0"></script>
-<script src="vops-correio.js?v=4.122.0"></script>
-<script src="vops-aero.js?v=4.122.0"></script>
-<script src="vops-tempo.js?v=4.122.0"></script>
-<script src="vops-texto.js?v=4.122.0"></script>
-<script src="vops-cadastro.js?v=4.122.0"></script>
-<script src="vops-dashboard.js?v=4.122.0"></script>
-<script src="vops-uso.js?v=4.122.0"></script>
-<script src="vops-perfil.js?v=4.122.0"></script>
-<script src="vops-contas.js?v=4.122.0"></script>
-<script src="vops-instalar.js?v=4.122.0"></script>
-<script src="vops-pendencias.js?v=4.122.0"></script>
-<script src="vops-avisos.js?v=4.122.0"></script>
-<script src="vops-ponto.js?v=4.122.0"></script>
+<script src="vops-programacao.js?v=4.123.0"></script>
+<script src="vops-manifesto-xml.js?v=4.123.0"></script>
+<script src="vops-listas.js?v=4.123.0"></script>
+<script src="vops-correio.js?v=4.123.0"></script>
+<script src="vops-aero.js?v=4.123.0"></script>
+<script src="vops-tempo.js?v=4.123.0"></script>
+<script src="vops-texto.js?v=4.123.0"></script>
+<script src="vops-cadastro.js?v=4.123.0"></script>
+<script src="vops-dashboard.js?v=4.123.0"></script>
+<script src="vops-uso.js?v=4.123.0"></script>
+<script src="vops-perfil.js?v=4.123.0"></script>
+<script src="vops-contas.js?v=4.123.0"></script>
+<script src="vops-instalar.js?v=4.123.0"></script>
+<script src="vops-pendencias.js?v=4.123.0"></script>
+<script src="vops-avisos.js?v=4.123.0"></script>
+<script src="vops-ponto.js?v=4.123.0"></script>
 <script>try{if(window.VOPS_FIREBASE&&VOPS_FIREBASE.apiKey)document.documentElement.dataset.vopsGate='1'}catch(e){}</script>
 <style>
 /* ═══ V-OPS 1.1 · IDENTIDADE VISUAL (glassmorphism com moderação) ═══
@@ -532,7 +532,7 @@ animation:vopsSplashOut .01s linear 9s forwards}
 .cm22-act button{flex:1 1 0;min-width:0;min-height:42px;padding:6px 6px;font-size:clamp(12px,3.4vw,14px);gap:5px;white-space:nowrap}
 .cm22-act svg{width:16px;height:16px;flex:none}
 
-/* V-OPS 4.122.0 · editor do modelo mestre de desembarque */
+/* V-OPS 4.123.0 · editor do modelo mestre de desembarque */
 .vops-disemb-image-preview{display:block;width:100%;max-width:620px;height:auto;margin:14px auto 8px;border:1px solid var(--bd);border-radius:14px;background:#F2F4F7;box-shadow:var(--sh2)}
 .vops-disemb-image-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .vops-disemb-image-actions button{flex:1 1 180px}
@@ -1781,7 +1781,7 @@ row('ns','No-show',`<div>${S.ida.map((p,i)=>`<button class="chip ${M.ns.sel.incl
  ${ocorr()}
  <div class="cd sm">Cia: <b>${E(m.cia||'—')}</b> ${m.ciaSrc?`(${E(m.ciaSrc)}) `:''}· Modelo: <b>${E(mo?mo[0]:'S92-A / AW189 / AW139 / H175')}</b> · Local: <b>${E(local(m)||'—')}</b>${prev(m)?'':'<div class="w">Sem previsão: unidade ou saída ausente</div>'}</div>
  ${m.prefix&&(!AC[m.prefix]||m.nmod)?`<div class="cd sm"><div class="w">${E(m.prefix)} não está no cadastro de aeronaves. Informe o modelo e a companhia:</div><div class="row"><input class="big" placeholder="Modelo (ex.: AW139)" value="${E(m.nmod||'')}" onchange="nAC('nmod',this.value)"><input class="big" placeholder="Companhia" value="${E(m.ncia||'')}" onchange="nAC('ncia',this.value)"></div>${m.nmod?`<button style="margin-top:6px" onclick="cpy(S.m.prefix+' | '+S.m.nmod+' | '+(S.m.ncia||''))">Copiar linha para o cadastro</button>`:''}</div>`:''}
- <div id="pwb">${warnPre()}</div><button class="p" style="width:100%" onclick="['st0','st1','st2'].forEach(k=>blkPoe(k,1));pv(1)">Gerar Status do Voo</button><div id="out"></div><button style="width:100%;margin-top:8px" onclick="tr1()">Gerar relatório do voo transferido</button><div id="trout">${S.tr?trUI():''}</div>${opPlanilhaCard()}`;if(S.gen)pv(1)}
+ <div id="pwb">${warnPre()}</div><button class="p" style="width:100%" onclick="['st0','st1','st2'].forEach(k=>blkPoe(k,1));pv(1)">Gerar Status do Voo</button><div id="out"></div><button style="width:100%;margin-top:8px" onclick="tr1()">Gerar relatório do voo transferido</button><div id="trout">${S.tr?trUI():''}</div>${opPlanilhaCard()}`;if(S.gen)pv(1);else if(S.fin)pv()}
 /* ══ SEÇÃO 17 · LISTA MODEC (manifesto ou rádio)
    ML = lista Modec atual · parseRd = extrai Modec da lista do rádio (só empresa MODEC/MDE) ·
    rdX/rdOk/rdDel/rdUI = prévia, aplicar e remover a lista do rádio. ══ */
@@ -1822,7 +1822,8 @@ function warnPre(){const m=S.m,w=[];if(!m.atend)w.push('Sem atendimento');if(!m.
  const ne=S.ret.filter(p=>p.e==='Empresa não informada').length;if(ne)w.push(ne+' passageiro(s) do retorno sem empresa');if(!ML().length)w.push('Nenhum colaborador Modec no retorno. Se tiver a lista do rádio, cole no Retorno do Check-in.');
  return (w.length?bloco('av','Antes de gerar',()=>[w.length+(w.length===1?' aviso':' avisos'),'ruim'],`<div class="sm">Você pode gerar mesmo assim.</div>${w.map(x=>`<div class="w">⚠️ ${E(x)}</div>`).join('')}`,1):'')}
 function refreshWarn(){const e=document.querySelector('#pwb');if(e)e.innerHTML=warnPre()}
-function pv(g){if(g){S.gen=1;save()}if(!S.gen)return;try{refreshWarn()}catch(e){}const m=S.m,M=S.man,u=UN[m.unit]||['','',''],mo=(fixAC(),AC[m.prefix]),nm=[...M.ns.sel.slice().sort((a,b)=>a-b).map(i=>S.ida[i].n),...M.ns.tx.split('\n').map(s=>s.trim()).filter(Boolean)];
+/* Voo finalizado já mostra os textos, como se o botão tivesse sido tocado. Só exibição: não grava `gen` nem envia nada. */
+function pv(g){if(g){S.gen=1;save()}if(!S.gen&&!S.fin)return;try{refreshWarn()}catch(e){}const m=S.m,M=S.man,u=UN[m.unit]||['','',''],mo=(fixAC(),AC[m.prefix]),nm=[...M.ns.sel.slice().sort((a,b)=>a-b).map(i=>S.ida[i].n),...M.ns.tx.split('\n').map(s=>s.trim()).filter(Boolean)];
  const mod=ML().map((n,i)=>`${i+1}. ${n}`).join('\n')||'Nenhum colaborador Modec identificado no manifesto de desembarque.';
  const b1=`Detalhes do voo ${u[0]}${u[1]?' - '+u[1]:''}\n\nVoo de: ${voo(m)}\nAtendimento: ${m.atend}\nCia aérea: ${m.cia}\nAeronave: ${m.prefix}\nModelo: ${mo?mo[0]:'S92-A / AW189 / AW139 / H175'}\nCheck-in: ${M.ci}\nTroca: ${M.troca}\nNo-show: ${M.ns.on?'Sim':'Não'}${M.ns.on&&nm.length?'\n'+nm.join('\n'):''}\nMaterial RT: ${M.rt.on?'Sim':'Não'}${M.rt.on&&M.rt.tx.trim()?'\n'+M.rt.tx.trim():''}\nMalote: ${M.ml.on?'Sim':'Não'}${M.ml.on&&M.ml.tx.trim()?'\n'+M.ml.tx.trim():''}`;
  const hd=`🔮 ${u[1]} - ${pouso()}\n🛩 ${m.prefix}\n📍${local(m)}\n\n`;
@@ -2117,7 +2118,7 @@ async function carregarApiVDrops(){
  if(window.__vopsVDropsLoading)return window.__vopsVDropsLoading;
  window.__vopsVDropsLoading=new Promise((resolve,reject)=>{
   const base=new URL('./',location.href);
-  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.122.0');src.searchParams.set('retry',String(Date.now()));
+  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.123.0');src.searchParams.set('retry',String(Date.now()));
   const script=document.createElement('script');script.src=src.href;script.async=true;
   window.VOPSDiagnostics?.log('INFO','V-DROPS','Tentando carregar o módulo de integração.',{file:src.pathname});
   script.onload=()=>{if(window.VDrops&&typeof window.VDrops.sendImage==='function'){window.VOPSDiagnostics?.log('SUCCESS','V-DROPS','Módulo carregado sob demanda.',{version:window.VDrops.version||'unknown'});resolve(window.VDrops)}else{const error='O arquivo v-drops.js foi carregado, mas não registrou a API. Verifique se o arquivo corresponde à versão do index.html.';window.VOPSDiagnostics?.log('ERROR','V-DROPS',error,{file:src.pathname});reject(new Error(error))}};
@@ -2267,7 +2268,7 @@ if(SYNC_URL){setTimeout(syncNow,1200);setInterval(()=>{if(document.visibilitySta
 /* ══ COMPARTILHAR: abre a folha de compartilhamento do aparelho com o texto pronto ══ */
 async function wa(t){t=String(t||'');try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}cpy(t);toast('Compartilhar indisponível aqui. Texto copiado.')}
 /* ══ APP INSTALÁVEL / OFFLINE (PWA): só funciona quando a página está num endereço https (GitHub Pages). ══ */
-try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.vopsVersao&&e.ports[0])e.ports[0].postMessage(window.VOPS_VERSAO||'1')}),navigator.serviceWorker.startMessages&&navigator.serviceWorker.startMessages(),navigator.serviceWorker.register('sw.js?v=4.122.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.vopsVersao&&e.ports[0])e.ports[0].postMessage(window.VOPS_VERSAO||'1')}),navigator.serviceWorker.startMessages&&navigator.serviceWorker.startMessages(),navigator.serviceWorker.register('sw.js?v=4.123.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
 /* ══ SEÇÃO 22 · V-OPS 1.1 · CAMADA VISUAL (menu, cabeçalho, ícones e telas de apoio)
    SÓ apresentação e navegação. Chama funções que já existiam (lista, rst, tab, novo, freeMd, freeLo, rev, theme,
    syncCard). NÃO toca em leitura de manifesto, check-in, status, desembarque, regras, cálculos,

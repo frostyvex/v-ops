@@ -1,5 +1,5 @@
-"""V-OPS 4.122.0: diagnóstico segue o modo escuro, junta os problemas, testa o aparelho e percebe fechamento de repente, tela em branco e espaço cheio. Dados fictícios.
-Uso: python3 tests/diagnostico-4_122_0.test.py <pasta-do-app> [porta] [pasta-das-fotos]"""
+"""V-OPS 4.123.0: diagnóstico segue o modo escuro, junta os problemas, testa o aparelho e percebe fechamento de repente, tela em branco e espaço cheio. Dados fictícios.
+Uso: python3 tests/diagnostico-4_123_0.test.py <pasta-do-app> [porta] [pasta-das-fotos]"""
 import sys,subprocess,time,json,re
 from playwright.sync_api import sync_playwright
 import _apoio  # bloqueia a rede externa e salva um preposto fictício
