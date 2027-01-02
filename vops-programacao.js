@@ -257,6 +257,13 @@
     return !!(v.prefix && v.etd && m.prefix === v.prefix && m.etd === v.etd);
   }
 
+  /* Links para ver a aeronave em sites de rastreio. Só abre a página deles em outra aba: o V-OPS não lê nada de lá. Sem prefixo válido, não mostra. */
+  function radar(prefix) {
+    var p = semAcento(prefix); if (!/^P[A-Z]-[A-Z]{3}$/.test(p)) return '';
+    return '<div class="radar"><span>Ver no radar</span>' + [['Flightradar24', 'https://www.flightradar24.com/data/aircraft/' + p.toLowerCase()], ['FlightAware', 'https://www.flightaware.com/live/flight/' + p.replace('-', '')]].map(function (x) {
+      return '<a href="' + x[1] + '" target="_blank" rel="noopener noreferrer" aria-label="Ver ' + p + ' no ' + x[0] + ' (abre em outra aba)">' + x[0] + '</a>'; }).join('') + '</div>';
+  }
+
   /* Voo anterior da mesma aeronave no dia. O Offvoos marca com "~" o horário estimado: a tela avisa. */
   function anterior(v, lista) {
     if (!v || !v.prefix) return null;
@@ -391,5 +398,5 @@
     return { s: 'ok', t: noite ? 'O script descansa das 20h às 5h e volta a ler sozinho.' : 'Última leitura às ' + hh(ult) + '.', itens: [] };
   }
 
-  return { vistos: vistos, saidaDe: saidaDe, baseDoVoo: baseDoVoo, basePt: basePt, situacaoOffvoos: situacaoOffvoos, porBase: porBase, parsePetrobras: parsePetrobras, lerPt: lerPt, gravarPt: gravarPt, parPt: parPt, difPt: difPt, pareceChegadas: pareceChegadas, KEY_PT: KEY_PT, FORA: FORA, doServidor: doServidor, daEquipe: daEquipe, mudancas: mudancas, SOLO: SOLO, aeronave: aeronave, juntar: juntar, hm: hm, ATIVO: ATIVO, MODEC: MODEC, SBM: SBM, SITTXT: SITTXT, unidade: unidade, unidadeDoVoo: unidadeDoVoo, grupo: grupo, parseOffvoos: parseOffvoos, ler: ler, gravar: gravar, apagar: apagar, mesmo: mesmo, anterior: anterior, min: min, iso: iso, br: br, brIso: brIso, KEY: KEY };
+  return { vistos: vistos, saidaDe: saidaDe, baseDoVoo: baseDoVoo, basePt: basePt, situacaoOffvoos: situacaoOffvoos, porBase: porBase, parsePetrobras: parsePetrobras, lerPt: lerPt, gravarPt: gravarPt, parPt: parPt, difPt: difPt, pareceChegadas: pareceChegadas, KEY_PT: KEY_PT, FORA: FORA, doServidor: doServidor, daEquipe: daEquipe, mudancas: mudancas, SOLO: SOLO, radar: radar, aeronave: aeronave, juntar: juntar, hm: hm, ATIVO: ATIVO, MODEC: MODEC, SBM: SBM, SITTXT: SITTXT, unidade: unidade, unidadeDoVoo: unidadeDoVoo, grupo: grupo, parseOffvoos: parseOffvoos, ler: ler, gravar: gravar, apagar: apagar, mesmo: mesmo, anterior: anterior, min: min, iso: iso, br: br, brIso: brIso, KEY: KEY };
 });

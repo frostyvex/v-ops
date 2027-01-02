@@ -569,3 +569,8 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - `praNuvem` grava o intervalo como texto (`'12:00-13:00'`), também nas correções (`ant`). `limpa` lê os dois jeitos. No aparelho e no backup nada mudou.
 - Recusa por formato agora entra no registro de erros. Nuvem de mentira em teste deve recusar lista dentro de lista, como a de verdade.
 - Testes: `tests/ponto-4_112_0.test.py` e `tests/ponto-avisos-4_117_0.test.js`.
+
+## 4.121.0 · Ver no radar
+- No voo selecionado do Dashboard e no Status do Voo, a aeronave ganha links para o Flightradar24 e o FlightAware (`VOPSProgramacao.radar`). Sem prefixo válido, não aparecem.
+- Só abre a página deles em outra aba. O V-OPS não lê nem copia dados desses sites: os termos proíbem.
+- Teste: `tests/radar-4_121_0.test.py`.
