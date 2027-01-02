@@ -16,4 +16,8 @@ tem(D('12:00', '22:00', ['15:00', '16:00']), { seg: D('06:00', '') }, /8h00.*seg
 assert.strictEqual(n({ f: 1, e: '05:00' }, { ant: D('10:00', '23:00'), passou: 1 }), 0); assert.strictEqual(n({}, { passou: 1 }), 0); assert.strictEqual(n(), 0);
 assert.strictEqual(n(D('08:00', '')), 0, 'dia em andamento'); tem(D('08:00', ''), { passou: 1 }, /Falta a saída/); assert.strictEqual(n(D('17:00', '08:00')), 0, 'isso é erro, não aviso');
 assert.deepStrictEqual(P.conta(D('08:00', '17:00')), { total: 540, pausa: 0, liquido: 540 }, 'aviso não muda a conta');
+/* 4.120.2: na nuvem o intervalo vira texto (o Firestore recusa lista dentro de lista) e volta igual */
+const c = P.limpa({ e: '08:00', s: '18:00', p: [['12:00', '13:00'], ['15:00', '']], ant: [{ e: '07:00', p: [['', '10:00']], em: 5 }] }), w = P.praNuvem(c);
+assert.deepStrictEqual([w.p, w.ant[0].p], [['12:00-13:00', '15:00-'], ['-10:00']]); assert.deepStrictEqual(P.limpa(JSON.parse(JSON.stringify(w))), c); assert.deepStrictEqual(c.p[0], ['12:00', '13:00'], 'não mexe no original');
+assert.deepStrictEqual(P.limpa({ p: ['lixo', null, '12:00'] }).p, [['', ''], ['', ''], ['12:00', '']]);
 console.log('ponto-avisos-4_117_0: tudo certo');

@@ -20,9 +20,14 @@
   /* dia = { e: entrada, p: [[início, fim]...], s: saída, f: folga, o: anotação ou motivo da folga, ant: correções } */
   function limpa(d) {
     d = d && typeof d === 'object' ? d : {};
-    var o = { e: hora(d.e), p: (Array.isArray(d.p) ? d.p : []).slice(0, 8).map(function (x) { return [hora(x && x[0]), hora(x && x[1])]; }), s: hora(d.s), f: d.f ? 1 : 0, o: typeof d.o === 'string' ? d.o.replace(/\s+/g, ' ').trim().slice(0, 200) : '' };
+    var o = { e: hora(d.e), p: (Array.isArray(d.p) ? d.p : []).slice(0, 8).map(function (x) { if (typeof x === 'string') x = x.split('-'); return [hora(x && x[0]), hora(x && x[1])]; }), s: hora(d.s), f: d.f ? 1 : 0, o: typeof d.o === 'string' ? d.o.replace(/\s+/g, ' ').trim().slice(0, 200) : '' };
     var a = (Array.isArray(d.ant) ? d.ant : []).filter(function (x) { return x && typeof x === 'object'; }).slice(-10).map(function (x) { var c = limpa({ e: x.e, p: x.p, s: x.s, f: x.f, o: x.o }); c.em = Number(x.em) || 0; return c; });
     if (a.length) o.ant = a; return o;
+  }
+  /* O Firestore recusa lista dentro de lista: na nuvem o intervalo vai como '12:00-13:00'. `limpa` lê os dois jeitos. */
+  function praNuvem(d) {
+    var o = limpa(d), t = function (x) { return x.join('-'); };
+    o.p = o.p.map(t); if (o.ant) o.ant.forEach(function (a) { a.p = a.p.map(t); }); return o;
   }
   function vazio(d) { return !d || !d.e && !d.s && !d.f && !d.o && !(d.p || []).some(function (x) { return x[0] || x[1]; }); }
   function cheias(d) { return d.p.filter(function (x) { return x[0] || x[1]; }).sort(function (a, b) { return (a[0] || a[1]) < (b[0] || b[1]) ? -1 : 1; }); }
@@ -98,7 +103,7 @@
     var R = [], a = titulo; L.forEach(function (t) { if ((a + '\n\n' + t).length > 3900 && a !== titulo) { R.push(a); a = titulo; } a += '\n\n' + t; }); if (L.length) R.push(a); return R;
   }
   function resumo(s) { var a = 5381, b = 52711, i, c; for (i = 0; i < s.length; i++) { c = s.charCodeAt(i); a = (a * 33 ^ c) >>> 0; b = (b * 31 + c) >>> 0; } return a.toString(36) + b.toString(36) + s.length.toString(36); }
-  var puro = { limpa: limpa, estado: estado, erros: erros, avisos: avisos, conta: conta, junta: junta, corrigiu: corrigiu, escala: escala, diaMes: diaMes, tituloMes: tituloMes, partes: partes, resumo: resumo, dur: dur };
+  var puro = { limpa: limpa, praNuvem: praNuvem, estado: estado, erros: erros, avisos: avisos, conta: conta, junta: junta, corrigiu: corrigiu, escala: escala, diaMes: diaMes, tituloMes: tituloMes, partes: partes, resumo: resumo, dur: dur };
   if (!root || !root.document) return puro;
 
   var DOC = root.document, sel = '', cal = '', calT = 0, ed = {}, pdfs = [], docs = [], sobra = [], lidoPdf = null, lido = {}, ocupado = {}, timer = 0, env = null, tst = '';
@@ -144,8 +149,10 @@
         if (corrigiu(a, n)) n.ant = (n.ant || []).concat({ e: a.e, p: a.p, s: a.s, f: a.f, o: a.o, em: Date.now() }).slice(-10);
         o[k] = n; mudou = true;
       });
-      fica = o; return mudou ? { schema: 1, upd: Date.now(), dias: o } : null;
-    }).then(function () { if (C().uso.eu() === eu) { aplica(m, daqui, fica); lido[eu + m] = Date.now(); } return true; }, function () { return false; }).then(function (ok) { delete ocupado[m]; return ok; });
+      fica = o; if (!mudou) return null; var w = {}; Object.keys(o).forEach(function (k) { w[k] = praNuvem(o[k]); }); return { schema: 1, upd: Date.now(), dias: w };
+    }).then(function () { if (C().uso.eu() === eu) { aplica(m, daqui, fica); lido[eu + m] = Date.now(); } return true; }, function (e) {
+      if (e && e.code === 'invalid-argument') try { root.VOPSDiagnostics.log('ERROR', 'MINHA FOLHA', 'A nuvem recusou o formato da folha de ' + m, String(e.message).replace(/\/[\w-]{20,}/g, '/…')); } catch (x) { /* segue: tenta de novo depois */ }
+      return false; }).then(function (ok) { delete ocupado[m]; return ok; });
     return ocupado[m];
   }
   function sobe() {

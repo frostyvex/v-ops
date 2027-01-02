@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.120.1)
+# V-OPS · Estado da implementação (4.120.2)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -563,3 +563,9 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Mês ainda não enviado conta como pendente ao sair e sobe quando a nuvem volta. Outro aparelho lê só o mês do voo aberto, no máximo uma vez por dia. O backup leva as listas; "Sair e apagar" limpa.
 - Telas que leem o voo direto do localStorage (busca, resumos do dia) não enxergam essas listas.
 - Teste: `tests/listas-4_120_0.test.py`.
+
+## 4.120.2 · Folha com intervalo volta a subir
+- Desde a 4.112.0, dia com intervalo nunca subia: `p` é lista de listas e o Firestore recusa isso (`invalid-argument`, "Nested arrays are not supported"). A tela ficava em "Salvo neste aparelho. Subindo". Nada se perdia no aparelho.
+- `praNuvem` grava o intervalo como texto (`'12:00-13:00'`), também nas correções (`ant`). `limpa` lê os dois jeitos. No aparelho e no backup nada mudou.
+- Recusa por formato agora entra no registro de erros. Nuvem de mentira em teste deve recusar lista dentro de lista, como a de verdade.
+- Testes: `tests/ponto-4_112_0.test.py` e `tests/ponto-avisos-4_117_0.test.js`.

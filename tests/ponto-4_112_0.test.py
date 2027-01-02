@@ -7,7 +7,7 @@ ROOT=sys.argv[1]; PORT=sys.argv[2] if len(sys.argv)>2 else '9410'; FOTOS=sys.arg
 srv=subprocess.Popen(['python3','-m','http.server',PORT],cwd=ROOT,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1.2)
 BANCO={}; PEDIDOS=[]; GRAV=[0]; LINK='https://script.google.com/macros/s/'+'p'*40+'/exec'
 def grava(k,v): BANCO[k]=v; GRAV[0]+=('ponto-2' in k)
-NUVEM="""([eu,email])=>{const le=async k=>JSON.parse(await bdLe(k)||'null'),poe=(k,v)=>bdPoe(k,JSON.stringify(v));
+NUVEM="""([eu,email])=>{const le=async k=>JSON.parse(await bdLe(k)||'null'),poe=(k,v)=>{const aninha=(x,l)=>x&&typeof x==='object'&&(l&&Array.isArray(x)||Object.values(x).some(y=>aninha(y,Array.isArray(x))));if(aninha(v,false))throw Object.assign(Error('Nested arrays are not supported'),{code:'invalid-argument'});return bdPoe(k,JSON.stringify(v))};
  VOPSCloud._adapter({watchVoos:()=>()=>{},listVoos:async()=>[],getPrefs:async()=>null,setPrefs:async()=>{},getVoo:async()=>({exists:false}),setVoo:async()=>{},getAdmin:async()=>false,marcaConta:async()=>{},
   getMeta:(u,n)=>le(u+'/'+n),setMeta:(u,n,d)=>poe(u+'/'+n,d),updateMeta:async(u,n,f)=>{if(window.CAIU)throw Error('x');const r=f(await le(u+'/'+n));if(r)await poe(u+'/'+n,r);return r},watchUm:(c,i,cb)=>{setTimeout(()=>cb(null),5);return()=>{}},watchLista:()=>()=>{},watchEmpresas:cb=>{setTimeout(()=>cb({},true),5);return()=>{}},watchPax:()=>()=>{},setDocHora:async()=>{}});
  VOPSCloud.core.onSignedIn({uid:eu,displayName:'',email});VOPSCloud.avisos.token=async()=>'a.b.c'}"""
