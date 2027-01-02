@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.132.0)
+# V-OPS · Estado da implementação (4.134.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -657,3 +657,6 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - `inventaCadastros` troca na memória a equipe por unidade (`EQ`), as aeronaves e quem contrata, atende e transporta (`VOPSCadastro.INICIAIS`). Cadastro novo com pessoa ou empresa de verdade: trocar ali também.
 - Ver, abrir, recolher, marcar e gerar funcionam. Copiar, enviar, criar, importar, salvar, apagar e links externos convidam a entrar. Botão novo fica bloqueado até entrar em `LIVRE` ou `LIVRE_ON`.
 - Teste: `tests/visita.test.py`.
+
+## 4.134.0 · Copiar a folha do RH
+- "Copiar como imagem" na janela da folha: põe a folha (PNG) na área de transferência para colar no WhatsApp. Word e PDF não podem ser copiados por navegador. Só aparece onde o navegador permite copiar imagem.
