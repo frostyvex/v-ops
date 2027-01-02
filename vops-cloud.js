@@ -362,9 +362,17 @@
     return L.reduce(function (t, k) { return t + n[k]; }, 0) + (L.length ? ' (' + L.map(function (k) { return k + ' ' + n[k]; }).join(', ') + ')' : '');
   }
 
+  /* Entrada e saída de pausa ou falha vão para o diagnóstico; o vai e vem normal (enviando, em dia) não. */
+  var diagRuim = '';
+  function avisaDiag(s, msg) {
+    var r = s === 'cota' ? 'cota' : s === 'err' ? 'err' + msg : s === 'ok' ? '' : diagRuim; if (r === diagRuim) return;
+    diagRuim = r;
+    try { root.VOPSDiagnostics.log(r === 'cota' ? 'WARN' : r ? 'ERROR' : 'SUCCESS', 'NUVEM', r === 'cota' ? 'A nuvem entrou em pausa: limite grátis do Firebase (resource-exhausted).' : r ? msg || 'Falha na sincronização.' : 'A nuvem voltou ao normal.', null, { stack: '' }); } catch (e) { /* diagnóstico não carregou */ }
+  }
   function setStatus(s, msg) {
     var c = s !== 'off' && s !== 'local' && st.uid && cota();
     if (c) { s = 'cota'; msg = cotaMsg(c); }
+    avisaDiag(s, msg);
     st.status = s;
     st.msg = msg || '';
     if (s === 'ok') st.lastOk = clock();

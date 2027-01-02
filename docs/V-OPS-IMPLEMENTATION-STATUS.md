@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.120.2)
+# V-OPS · Estado da implementação (4.121.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -569,3 +569,11 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - `praNuvem` grava o intervalo como texto (`'12:00-13:00'`), também nas correções (`ant`). `limpa` lê os dois jeitos. No aparelho e no backup nada mudou.
 - Recusa por formato agora entra no registro de erros. Nuvem de mentira em teste deve recusar lista dentro de lista, como a de verdade.
 - Testes: `tests/ponto-4_112_0.test.py` e `tests/ponto-avisos-4_117_0.test.js`.
+
+## 4.121.0 · Diagnóstico mais completo e no modo escuro
+- O painel do inseto usa as cores do app (antes eram fixas, do modo claro). Três abas: Problemas, Teste do aparelho e Tudo (com busca). Copiar e Baixar TXT.
+- Problemas: o mesmo erro junta num cartão, com vezes, primeira e última hora, versões, por quê, o que fazer, onde e passos. O código (E-XXXXX) é o mesmo de Contas, Erros. O que só aconteceu em versão mais antiga fica separado.
+- Teste do aparelho (`VOPSDiagnostics.testar`): site, versão, arquivos misturados, nuvem e fila, espaço, voos que não abrem, banco do navegador, relógio, uso sem internet, permissões e pendências. Não usa o Firestore, então não gasta leitura nem gravação.
+- Passou a registrar: nome da tela aberta, tela em branco, fechamento de repente (marca `vops_diag_sessao`, só com o app visível), pedido com mais de 10 s, espaço acima de 80%, arquivos de versões diferentes, entrada e saída de pausa ou falha da nuvem. Texto solto em `details` não se perde mais.
+- No limite de 400 linhas saem primeiro as comuns; erro e aviso ficam.
+- Teste: `tests/diagnostico-4_121_0.test.py`.

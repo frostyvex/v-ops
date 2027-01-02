@@ -9,29 +9,29 @@
 ["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(x){x.preventDefault()},{passive:false})});
 document.addEventListener("touchmove",function(x){if(x.touches&&x.touches.length>1)x.preventDefault()},{passive:false});
 document.addEventListener("dblclick",function(x){x.preventDefault()},{passive:false});</script>
-<script src="versao.js?v=4.120.2"></script>
+<script src="versao.js?v=4.121.0"></script>
 <script src="firebase-config.js"></script>
 <script src="preposto.js"></script>
-<script src="vops-empresas.js?v=4.120.2"></script>
-<script src="./vops-diagnostics.js?v=4.120.2" defer></script>
-<script src="./v-drops.js?v=4.120.2" defer></script>
-<script src="desembarque-imagem.js?v=4.120.2"></script>
+<script src="vops-empresas.js?v=4.121.0"></script>
+<script src="./vops-diagnostics.js?v=4.121.0" defer></script>
+<script src="./v-drops.js?v=4.121.0" defer></script>
+<script src="desembarque-imagem.js?v=4.121.0"></script>
 <script src="planilha-operacional.js"></script>
-<script src="vops-programacao.js?v=4.120.2"></script>
-<script src="vops-manifesto-xml.js?v=4.120.2"></script>
-<script src="vops-listas.js?v=4.120.2"></script>
-<script src="vops-aero.js?v=4.120.2"></script>
-<script src="vops-tempo.js?v=4.120.2"></script>
-<script src="vops-texto.js?v=4.120.2"></script>
-<script src="vops-cadastro.js?v=4.120.2"></script>
-<script src="vops-dashboard.js?v=4.120.2"></script>
-<script src="vops-uso.js?v=4.120.2"></script>
-<script src="vops-perfil.js?v=4.120.2"></script>
-<script src="vops-contas.js?v=4.120.2"></script>
-<script src="vops-instalar.js?v=4.120.2"></script>
-<script src="vops-pendencias.js?v=4.120.2"></script>
-<script src="vops-avisos.js?v=4.120.2"></script>
-<script src="vops-ponto.js?v=4.120.2"></script>
+<script src="vops-programacao.js?v=4.121.0"></script>
+<script src="vops-manifesto-xml.js?v=4.121.0"></script>
+<script src="vops-listas.js?v=4.121.0"></script>
+<script src="vops-aero.js?v=4.121.0"></script>
+<script src="vops-tempo.js?v=4.121.0"></script>
+<script src="vops-texto.js?v=4.121.0"></script>
+<script src="vops-cadastro.js?v=4.121.0"></script>
+<script src="vops-dashboard.js?v=4.121.0"></script>
+<script src="vops-uso.js?v=4.121.0"></script>
+<script src="vops-perfil.js?v=4.121.0"></script>
+<script src="vops-contas.js?v=4.121.0"></script>
+<script src="vops-instalar.js?v=4.121.0"></script>
+<script src="vops-pendencias.js?v=4.121.0"></script>
+<script src="vops-avisos.js?v=4.121.0"></script>
+<script src="vops-ponto.js?v=4.121.0"></script>
 <script>try{if(window.VOPS_FIREBASE&&VOPS_FIREBASE.apiKey)document.documentElement.dataset.vopsGate='1'}catch(e){}</script>
 <style>
 /* ═══ V-OPS 1.1 · IDENTIDADE VISUAL (glassmorphism com moderação) ═══
@@ -531,7 +531,7 @@ animation:vopsSplashOut .01s linear 9s forwards}
 .cm22-act button{flex:1 1 0;min-width:0;min-height:42px;padding:6px 6px;font-size:clamp(12px,3.4vw,14px);gap:5px;white-space:nowrap}
 .cm22-act svg{width:16px;height:16px;flex:none}
 
-/* V-OPS 4.120.2 · editor do modelo mestre de desembarque */
+/* V-OPS 4.121.0 · editor do modelo mestre de desembarque */
 .vops-disemb-image-preview{display:block;width:100%;max-width:620px;height:auto;margin:14px auto 8px;border:1px solid var(--bd);border-radius:14px;background:#F2F4F7;box-shadow:var(--sh2)}
 .vops-disemb-image-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .vops-disemb-image-actions button{flex:1 1 180px}
@@ -2116,7 +2116,7 @@ async function carregarApiVDrops(){
  if(window.__vopsVDropsLoading)return window.__vopsVDropsLoading;
  window.__vopsVDropsLoading=new Promise((resolve,reject)=>{
   const base=new URL('./',location.href);
-  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.120.2');src.searchParams.set('retry',String(Date.now()));
+  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.121.0');src.searchParams.set('retry',String(Date.now()));
   const script=document.createElement('script');script.src=src.href;script.async=true;
   window.VOPSDiagnostics?.log('INFO','V-DROPS','Tentando carregar o módulo de integração.',{file:src.pathname});
   script.onload=()=>{if(window.VDrops&&typeof window.VDrops.sendImage==='function'){window.VOPSDiagnostics?.log('SUCCESS','V-DROPS','Módulo carregado sob demanda.',{version:window.VDrops.version||'unknown'});resolve(window.VDrops)}else{const error='O arquivo v-drops.js foi carregado, mas não registrou a API. Verifique se o arquivo corresponde à versão do index.html.';window.VOPSDiagnostics?.log('ERROR','V-DROPS',error,{file:src.pathname});reject(new Error(error))}};
@@ -2266,7 +2266,7 @@ if(SYNC_URL){setTimeout(syncNow,1200);setInterval(()=>{if(document.visibilitySta
 /* ══ COMPARTILHAR: abre a folha de compartilhamento do aparelho com o texto pronto ══ */
 async function wa(t){t=String(t||'');try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}cpy(t);toast('Compartilhar indisponível aqui. Texto copiado.')}
 /* ══ APP INSTALÁVEL / OFFLINE (PWA): só funciona quando a página está num endereço https (GitHub Pages). ══ */
-try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.vopsVersao&&e.ports[0])e.ports[0].postMessage(window.VOPS_VERSAO||'1')}),navigator.serviceWorker.startMessages&&navigator.serviceWorker.startMessages(),navigator.serviceWorker.register('sw.js?v=4.120.2',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.vopsVersao&&e.ports[0])e.ports[0].postMessage(window.VOPS_VERSAO||'1')}),navigator.serviceWorker.startMessages&&navigator.serviceWorker.startMessages(),navigator.serviceWorker.register('sw.js?v=4.121.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
 /* ══ SEÇÃO 22 · V-OPS 1.1 · CAMADA VISUAL (menu, cabeçalho, ícones e telas de apoio)
    SÓ apresentação e navegação. Chama funções que já existiam (lista, rst, tab, novo, freeMd, freeLo, rev, theme,
    syncCard). NÃO toca em leitura de manifesto, check-in, status, desembarque, regras, cálculos,

@@ -1,4 +1,4 @@
-/* V-OPS Diagnostics 1.0 · painel de diagnóstico global.
+/* V-OPS Diagnostics 2.0 · painel de diagnóstico global: problemas agrupados, teste do aparelho e registro completo.
    Persistência local por dispositivo; os erros também passam por vops-uso.js, que limpa e envia ao administrador; não registra manifesto, nomes, documentos, contatos ou valores de campos.
    O app pode registrar eventos explícitos por window.VOPSDiagnostics.log(...).
 */
@@ -13,7 +13,6 @@
   let entries = [];
   let panel = null;
   let list = null;
-  let errorOnly = false;
   const COMPLETOS = 30;          /* só os erros mais novos guardam onde, passos e estado: o espaço do aparelho é dos voos */
   const abriu = Date.now();
   const passos = [];
@@ -25,6 +24,15 @@
     passos.push({ t, x: String(txt).slice(0, 60), n: 1 }); if (passos.length > 10) passos.shift();
   }
   const ha = ms => { const s = Math.max(0, Math.round(ms / 1000)); return s < 90 ? s + ' s' : s < 5400 ? Math.round(s / 60) + ' min' : Math.round(s / 3600) + ' h'; };
+
+  /* Tela aberta, com o nome. Se dois segundos e meio depois ela continuar em branco, é erro. */
+  function tela(nome) {
+    passo('abriu ' + nome); log('INFO', 'NAVEGAÇÃO', 'Abriu ' + nome + '.');
+    clearTimeout(tela.t); tela.t = setTimeout(() => {
+      const a = doc.getElementById('app'); if (!a || doc.hidden || doc.documentElement.hasAttribute('data-vops-gate')) return;
+      if (!a.textContent.trim() && !a.querySelector('input,img,canvas,svg')) log('ERROR', 'TELA VAZIA', 'A tela ' + nome + ' abriu em branco.', null, { stack: '' });
+    }, 2500);
+  }
 
   /* "função arquivo:linha:coluna", do lugar do erro para quem chamou. Vale para Chrome, Firefox e Safari. */
   function pilha(erro) {
@@ -62,6 +70,7 @@
   }
 
   function safeDetails(value) {
+    if (typeof value === 'string' && value) value = { error: value };
     if (!value || typeof value !== 'object') return '';
     const allowed = ['file', 'path', 'expectedPath', 'version', 'manager', 'browser', 'device', 'os', 'status', 'code', 'error', 'message', 'sizeKB', 'sizeBytes', 'ttlMinutes', 'source', 'event', 'line', 'column', 'unit', 'fieldCount', 'missing', 'reason'];
     const output = {};
@@ -78,7 +87,10 @@
 
   function save() {
     const cutoff = Date.now() - MAX_AGE;
-    entries = entries.filter(item => item && Number(item.time) >= cutoff).slice(-MAX);
+    entries = entries.filter(item => item && Number(item.time) >= cutoff);
+    /* passou do limite: saem primeiro as linhas comuns mais velhas; erro e aviso ficam */
+    for (let i = 0; entries.length > MAX && i < entries.length;) { if (/^(ERROR|WARN)$/.test(entries[i].level)) i++; else entries.splice(i, 1); }
+    entries = entries.slice(-MAX);
     let cheios = 0;
     for (let i = entries.length - 1; i >= 0; i--) if (entries[i].ctx && ++cheios > COMPLETOS) delete entries[i].ctx;
     try { root.localStorage.setItem(KEY, JSON.stringify(entries)); } catch (_) {}
@@ -99,7 +111,7 @@
     if (!/^(ERROR|WARN)$/.test(item.level) && !/^(NUVEM|REDE)$/.test(item.area)) return null;   /* aberturas e toques ficam um a um: contam a história */
     for (let i = entries.length - 1; i >= 0 && i >= entries.length - 4; i--) {
       const e = entries[i];
-      if (e.level === item.level && e.area === item.area && e.message === item.message && e.details === item.details && e.page === item.page && item.time - (e.fim || e.time) < 600000) return e;
+      if (e.level === item.level && e.area === item.area && e.message === item.message && e.details === item.details && e.page === item.page && (e.v || '') === item.v && item.time - (e.fim || e.time) < 600000) return e;
     }
     return null;
   }
@@ -112,7 +124,8 @@
       area: redact(area || 'Aplicação'),
       message: redact(message || ''),
       details: safeDetails(details),
-      page: location.pathname || '/'
+      page: location.pathname || '/',
+      v: String(root.VOPS_VERSAO || '').slice(0, 20)
     };
     if (form) item.ctx = { pilha: [], passos: form.passos, estado: form.estado };   /* veio do formulário do Teams: passos e estado de lá */
     else if (item.level === 'ERROR' || item.area === 'TELA' || item.area === 'DESEMPENHO') { try { item.ctx = contexto(erro || new Error()); } catch (_) {} }
@@ -129,40 +142,134 @@
     catch (_) { return new Date(ms).toISOString(); }
   }
 
-  /* Por que aconteceu, onde foi no código, o que veio antes e como estava o aparelho. */
-  function extra(item) {
-    const c = item.ctx, r = [];
-    if (/^(ERROR|WARN)$/.test(item.level)) { try { const x = root.VOPSUso.explica({ a: item.area, m: item.message, d: root.VOPSUso.detalhe(item.details) }); r.push('Por quê: ' + x.p, 'O que fazer: ' + x.f); } catch (_) {} }
-    if (c) { if (c.pilha && c.pilha.length) r.push('Onde: ' + c.pilha.join(' ← ')); if (c.passos && c.passos.length) r.push('Antes do erro: ' + c.passos.join('; ')); if (c.estado) r.push('Estado: ' + c.estado); }
+  /* As quatro linhas de cada abertura viram uma só. */
+  const ABRE = [[/^DIAGNÓSTICO$/, /inicializado/, 'V-OPS'], [/^V-DROPS$/, /^Módulo V-Drops carregado/, 'V-Drops'], [/^ASSISTANT$/, /^Userscript ativo/, 'script'], [/^ASSISTANT · INICIALIZAÇÃO$/, /^Userscript executado/, '']];
+  function linhas(L) {
+    const r = []; let ab = null;
+    L.slice().sort((p, q) => p.time - q.time).forEach(item => {
+      const q = ABRE.find(x => x[0].test(item.area) && x[1].test(item.message));
+      if (!q) { ab = null; r.push(item); return; }
+      let v = ''; try { v = JSON.parse(item.details).version || ''; } catch (_) {}
+      if (!ab || q[2] === 'V-OPS' || item.time - ab.time > 60000) r.push(ab = { time: item.time, level: 'INFO', area: 'ABERTURA', message: 'Abriu o V-OPS', page: item.page, details: '' });
+      if (q[2] === 'V-OPS') ab.message += ' ' + v; else if (q[2]) ab.message += ', ' + q[2] + ' ' + v;
+    });
+    return r;
+  }
+  /* O mesmo problema junta numa linha só, com o mesmo código que o administrador vê em Contas, Erros. */
+  function codigoDe(item) { const U = root.VOPSUso, g = { a: U.limpa(item.area).slice(0, 60) || 'APP', m: U.limpa(item.message), d: U.detalhe(item.details) }; return [U.codigo(g), U.explica(g)]; }
+  function problemas() {
+    const G = {}, ordem = ['defeito', 'script', 'limite', 'aviso', 'internet', 'normal'];
+    entries.forEach(item => {
+      if (item.level !== 'ERROR' && item.level !== 'WARN') return;
+      let c; try { c = codigoDe(item); } catch (_) { c = [item.area + item.message, { k: 'defeito', t: 'Falha', p: '', f: '' }]; }
+      const g = G[c[0]] || (G[c[0]] = { cod: c[0], x: c[1], n: 0, de: item.time, item }), fim = item.fim || item.time;
+      g.n += item.n || 1; g.ate = Math.max(g.ate || 0, fim); g.v0 = g.v0 || item.v || ''; g.v = item.v || g.v || ''; g.item = item; if (item.ctx) g.ctx = item.ctx;
+    });
+    const U = root.VOPSUso, agora = root.VOPS_VERSAO || '';
+    return Object.keys(G).map(k => { const g = G[k]; g.parou = !!(g.v && U && U.versaoMenor(g.v, agora)); return g; })
+      .sort((p, q) => p.parou - q.parou || ordem.indexOf(p.x.k) - ordem.indexOf(q.x.k) || q.ate - p.ate);
+  }
+  /* {"file":"/x.js","status":404} vira "file /x.js · status 404", com os nomes em português. */
+  const NOME = { file: 'arquivo', path: 'caminho', expectedPath: 'caminho esperado', version: 'versão', manager: 'gerenciador', browser: 'navegador', status: 'resposta', code: 'código', error: 'motivo', message: 'motivo', reason: 'motivo', line: 'linha', column: 'coluna', unit: 'unidade', missing: 'faltou', source: 'origem', event: 'evento' };
+  function claro(d) { try { const o = JSON.parse(d); return Object.keys(o).filter(k => o[k] !== '' && o[k] != null).map(k => (NOME[k] || k) + ' ' + (Array.isArray(o[k]) ? o[k].join(', ') : o[k])).join(' · '); } catch (_) { return d || ''; } }
+  function textoProblema(g) {
+    const c = g.ctx || {}, r = [g.n + (g.n === 1 ? ' vez' : ' vezes') + ', ' + (g.n > 1 ? 'de ' + formatTime(g.de) + ' a ' + formatTime(g.ate) : 'em ' + formatTime(g.ate)) + (g.v ? ' · versão ' + (g.v0 && g.v0 !== g.v ? g.v0 + ' a ' : '') + g.v : '')];
+    if (g.item.details) r.push('Detalhe: ' + claro(g.item.details));
+    if (g.x.p) r.push('Por quê: ' + g.x.p, 'O que fazer: ' + g.x.f);
+    if (c.pilha && c.pilha.length) r.push('Onde: ' + c.pilha.join(' ← ')); if (c.passos && c.passos.length) r.push('Antes do erro: ' + c.passos.join('; ')); if (c.estado) r.push('Estado: ' + c.estado);
     return r;
   }
 
+  /* ── Teste do aparelho ── Nada aqui usa o Firestore: não gasta leitura nem gravação. Só números e nomes técnicos, nunca dado de voo. */
+  let testes = null, testando = null;
+  const LIMITE = 5242880;   /* letras que o navegador guarda por site; o teste de gravação é o que vale */
+  function ocupado() { let n = 0; try { for (let i = 0; i < root.localStorage.length; i++) { const k = root.localStorage.key(i); n += k.length + (root.localStorage.getItem(k) || '').length; } } catch (_) {} return n; }
+  const mb = n => (n / 1048576).toFixed(1).replace('.', ',') + ' MB';
+  const versaoDoArquivo = () => [].map.call(doc.querySelectorAll('script[src*="?v="]'), x => (x.getAttribute('src').match(/([\w.-]+)\?v=(\d+\.\d+\.\d+)$/) || []).slice(1)).filter(x => x[1] && x[1] !== root.VOPS_VERSAO);
+  function testar() {
+    if (testando) return testando;
+    const R = [], T = (t, fn) => { const i = R.length; R.push({ t, k: 'atencao', d: 'Não respondeu a tempo.' }); return Promise.race([Promise.resolve().then(fn), new Promise(ok => setTimeout(() => ok(null), 7000))]).then(x => { if (x) R[i] = { t, k: x[0], d: x[1] }; }, e => { R[i] = { t, k: 'problema', d: redact(e && e.message || e) }; }); };
+    const busca = (u, o) => (root.fetch.original || root.fetch).call(root, u, o), C = root.VOPSCloud;
+    let servidor = 0;
+    const site = T('Internet e site', async () => {
+      if (navigator.onLine === false) return ['problema', 'O aparelho está sem internet.'];
+      const t = Date.now(); let r; try { r = await busca('versao.js', { method: 'HEAD', cache: 'no-store' }); } catch (_) { return ['problema', 'O site do V-OPS não respondeu. A internet caiu ou está bloqueada.']; }
+      const d = Date.now() - t, h = Date.parse(r.headers.get('date') || ''); if (h) servidor = h - t - d / 2;
+      return [r.ok ? d > 3000 ? 'atencao' : 'ok' : 'problema', r.ok ? 'Respondeu em ' + (d < 1000 ? d + ' ms' : (d / 1000).toFixed(1).replace('.', ',') + ' s') + (d > 3000 ? '. A internet está lenta.' : '.') : 'O site respondeu com erro ' + r.status + '.'];
+    });
+    const L = [site,
+      T('Versão', async () => {
+        let p = ''; try { p = ((await (await busca('versao.js?confere=1', { cache: 'no-cache' })).text()).match(/VOPS_VERSAO='([\d.]+)'/) || [])[1] || ''; } catch (_) {}
+        const v = root.VOPS_VERSAO || '?'; return !p ? ['atencao', 'Aberta: ' + v + '. Não consegui ver a publicada.'] : p === v ? ['ok', v + ', a mais nova.'] : ['atencao', 'Aberta: ' + v + '. Publicada: ' + p + '. Recarregue o V-OPS.'];
+      }),
+      T('Arquivos', async () => { const x = versaoDoArquivo(); return x.length ? ['problema', 'Arquivos de outra versão: ' + x.map(q => q.join(' ')).slice(0, 5).join(', ') + '. Recarregue o V-OPS.'] : ['ok', 'Todos da mesma versão.']; }),
+      T('Nuvem', async () => {
+        const s = C.state(), f = C.core.pendentes(); let velho = 0; try { JSON.parse(root.localStorage.getItem('loc6u_' + s.uid + '_q') || '[]').forEach(x => { if (x && x.upd && (!velho || x.upd < velho)) velho = x.upd; }); } catch (_) {}
+        if (!s.uid) return ['atencao', 'Sem conta: tudo fica só neste aparelho.'];
+        const fila = f ? f + (f === 1 ? ' item espera' : ' itens esperam') + ' para subir' + (velho ? ', o mais antigo há ' + ha(Date.now() - velho) : '') + '.' : 'Nada esperando para subir.';
+        if (s.status === 'cota') return ['atencao', 'Em pausa pelo limite grátis do Firebase. ' + fila];
+        if (s.status === 'err') return ['problema', redact(s.msg || 'Falha na sincronização.') + ' ' + fila];
+        return [s.status === 'off' || velho && Date.now() - velho > 600000 ? 'atencao' : 'ok', (s.status === 'off' ? 'Sem conexão. ' : '') + fila + (s.lastOk ? ' Última confirmação há ' + ha(Date.now() - s.lastOk) + '.' : '')];
+      }),
+      T('Espaço no aparelho', async () => {
+        const n = ocupado(), p = Math.round(n / LIMITE * 100), txt = mb(n) + ' de cerca de 5 MB (' + p + '%).'; let grava = true;
+        try { root.localStorage.setItem('vops_teste_espaco', 'x'.repeat(50000)); } catch (_) { grava = false; } try { root.localStorage.removeItem('vops_teste_espaco'); } catch (_) {}
+        return grava ? [p >= 80 ? 'atencao' : 'ok', txt + (p >= 80 ? ' Está enchendo.' : '')] : ['problema', txt + ' Não cabe mais nada: o que você digitar pode não ser salvo.'];
+      }),
+      T('Voos salvos', async () => {
+        let I = []; try { I = JSON.parse(root.localStorage.getItem('loc6i') || '[]'); } catch (_) { return ['problema', 'A lista de voos deste aparelho não pôde ser lida.']; }
+        let falta = 0, ruim = 0, n = 0; (Array.isArray(I) ? I : []).forEach(x => { if (!x || !x.id) return; n++; const t = root.localStorage.getItem('loc6_' + x.id); if (t == null) { falta++; return; } try { if (!JSON.parse(t)) ruim++; } catch (_) { ruim++; } });
+        return ruim || falta ? ['problema', n + ' na lista' + (falta ? ', ' + falta + ' sem os dados' : '') + (ruim ? ', ' + ruim + ' com dado quebrado' : '') + '.'] : ['ok', n + (n === 1 ? ' voo, abre' : ' voos, todos abrem') + ' sem erro.'];
+      }),
+      T('Banco do navegador', () => new Promise((ok, nao) => { const q = root.indexedDB.open('vops-teste'); q.onsuccess = () => { q.result.close(); root.indexedDB.deleteDatabase('vops-teste'); ok(['ok', 'Funciona.']); }; q.onerror = () => nao(q.error || new Error('O navegador não deixou usar.')); })),
+      site.then(() => T('Relógio', async () => {
+        const fuso = -new Date().getTimezoneOffset() / 60, m = Math.round(Math.abs(servidor) / 60000);
+        if (m >= 2) return ['problema', 'O relógio do aparelho está ' + m + ' min ' + (servidor > 0 ? 'atrasado' : 'adiantado') + '. Isso confunde a sincronização: ligue a hora automática.'];
+        return fuso !== -3 ? ['atencao', 'Fuso do aparelho: UTC' + (fuso >= 0 ? '+' : '') + fuso + ', diferente de Brasília.'] : ['ok', servidor ? 'Certo, no fuso de Brasília.' : 'Fuso de Brasília. Não consegui comparar com a hora do site.'];
+      })),
+      T('Funciona sem internet', async () => { if (!('serviceWorker' in navigator)) return ['atencao', 'Este navegador não permite.']; const r = await navigator.serviceWorker.getRegistration(), w = r && r.active; return !w ? ['atencao', 'Ainda não está pronto. Recarregue uma vez com internet.'] : navigator.serviceWorker.controller ? ['ok', 'Pronto.'] : ['atencao', 'Instalado, mas esta janela abriu sem ele. Recarregue.']; }),
+      T('Permissões', async () => { const N = root.Notification, x = !N ? 'não existem neste navegador' : { granted: 'permitidas', denied: 'bloqueadas', default: 'ainda não pedidas' }[N.permission]; return [N && N.permission === 'denied' ? 'atencao' : 'ok', 'Notificações: ' + x + '. Copiar: ' + (navigator.clipboard ? root.ClipboardItem ? 'texto e imagem' : 'só texto' : 'não permitido') + '.']; }),
+      T('Pendências do sininho', async () => { const P = root.VOPSPendencias ? root.VOPSPendencias.lista() : []; return P.length ? ['atencao', P.map(p => redact(p.t)).join('; ') + '.'] : ['ok', 'Nenhuma.']; })
+    ];
+    testando = Promise.all(L).then(() => { testes = { em: Date.now(), R }; testando = null; if (panel && !panel.hidden) render(); return testes; });
+    return testando;
+  }
+  const SIT = { ok: 'OK', atencao: 'ATENÇÃO', problema: 'PROBLEMA' };
+
   function reportText() {
-    const ua = navigator.userAgent || 'não informado', U = root.VOPSUso;
-    let conta = '', ap = '', ast = '';
-    try { const s = root.VOPSCloud.state(); conta = s.uid ? s.user && s.user.displayName || 'conta sem nome' : 'sem conta'; } catch (_) {}
+    const ua = navigator.userAgent || 'não informado', U = root.VOPSUso, nuvem = root.VOPSCloud || {};
+    let conta = '', ap = '', ast = '', P = [];
+    try { const s = nuvem.state(); conta = s.uid ? s.user && s.user.displayName || 'conta sem nome' : 'sem conta'; } catch (_) {}
     try { const a = U.aparelhoAgora(); ap = [a.apar, a.so, a.nav].join(' · '); ast = U.assistant(); } catch (_) {}
-    const heading = [
+    try { P = problemas(); } catch (_) {}
+    const ab = P.filter(g => !g.parou), risco = '------------------------------------------------------------', m = root.performance && root.performance.memory;
+    const r = [
       'V-OPS · RELATÓRIO DE DIAGNÓSTICO',
+      'Gerado em: ' + formatTime(Date.now()),
       'Versão: ' + (root.VOPS_VERSAO || 'não identificada'),
       'Página: ' + location.origin + location.pathname,
       'Conta: ' + (conta || 'não identificada'),
       'Aparelho: ' + (ap || 'não identificado'),
       'Script do V-Drops: ' + (ast || 'não detectado') + (gerente() ? ' (' + gerente() + ')' : ''),
-      'Agora: ' + estado(),
+      'Agora: ' + estado() + (m && m.usedJSHeapSize ? ', memória ' + mb(m.usedJSHeapSize) : ''),
       'Navegador/dispositivo (User-Agent): ' + ua,
-      'Online: ' + (navigator.onLine === false ? 'não' : 'sim'),
-      'Eventos: ' + entries.length,
-      'Gravações pedidas à nuvem hoje por este aparelho: ' + (root.VOPSCloud && root.VOPSCloud.gastoHoje ? root.VOPSCloud.gastoHoje() : 'não sei'),
-      'Leituras da nuvem hoje neste aparelho (aproximado): ' + (root.VOPSCloud && root.VOPSCloud.leituraHoje ? root.VOPSCloud.leituraHoje() : 'não sei'),
+      'Gravações pedidas à nuvem hoje por este aparelho: ' + (nuvem.gastoHoje ? nuvem.gastoHoje() : 'não sei'),
+      'Leituras da nuvem hoje neste aparelho (aproximado): ' + (nuvem.leituraHoje ? nuvem.leituraHoje() : 'não sei'),
+      'Resumo: ' + (ab.length ? ab.length + (ab.length === 1 ? ' problema' : ' problemas') + ' nesta versão' : 'nenhum problema nesta versão') + (P.length > ab.length ? ', ' + (P.length - ab.length) + ' de versões anteriores' : ''),
       'Observação: este relatório não armazena conteúdo de manifestos nem valores dos campos operacionais.',
-      '------------------------------------------------------------'
-    ].join('\n');
-    const body = entries.map(item => {
-      const line = '[' + formatTime(item.time) + '] [' + item.level + '] [' + item.area + '] ' + item.message + vezes(item);
-      return line + (item.details ? ' | ' + item.details : '') + ' | Página: ' + item.page + extra(item).map(x => '\n    ' + x).join('');
-    }).join('\n');
-    return heading + '\n' + body;
+      risco, 'TESTE DO APARELHO' + (testes ? ' (' + formatTime(testes.em) + ')' : '')
+    ];
+    if (testes) testes.R.forEach(x => r.push('[' + SIT[x.k] + '] ' + x.t + ': ' + x.d)); else r.push('Não foi feito.');
+    r.push(risco, 'PROBLEMAS (' + P.length + ')');
+    P.forEach((g, i) => { r.push((i + 1) + '. ' + g.cod + ' · ' + g.x.t + (g.parou ? ' · não voltou depois da ' + g.v : ''), '   [' + g.item.area + '] ' + g.item.message); textoProblema(g).forEach(x => r.push('   ' + x)); });
+    const T = linhas(entries); r.push(risco, 'LINHA DO TEMPO (' + T.length + ')');
+    T.forEach(item => { let c = ''; if (/^(ERROR|WARN)$/.test(item.level)) try { c = ' | ' + codigoDe(item)[0]; } catch (_) {} r.push('[' + formatTime(item.time) + '] [' + item.level + '] [' + item.area + '] ' + item.message + vezes(item) + (item.details ? ' | ' + item.details : '') + c); });
+    return r.join('\n');
+  }
+  function baixar() {
+    const a = doc.createElement('a'), url = URL.createObjectURL(new Blob(['\ufeff' + reportText().replace(/\n/g, '\r\n')], { type: 'text/plain;charset=utf-8' })), d = new Date(), p = n => String(n).padStart(2, '0');
+    a.href = url; a.download = 'v-ops-diagnostico-' + d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + '.txt';
+    doc.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
   }
 
   async function copyReport() {
@@ -200,26 +307,33 @@
     style.textContent = `
       #vops-diag-open{position:relative;font-size:21px;line-height:1;min-width:42px}
       #vops-diag-count{position:absolute;top:1px;right:0;min-width:16px;height:16px;border-radius:10px;background:#b3263e;color:#fff;font:700 10px/16px system-ui;text-align:center;padding:0 3px}
-      #vops-diag-panel{position:fixed;inset:0;z-index:1000000;background:rgba(16,11,29,.68);display:flex;align-items:center;justify-content:center;padding:12px;font:14px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;color:#211a2e}
+      #vops-diag-panel{position:fixed;inset:0;z-index:1000000;background:rgba(16,11,29,.68);display:flex;align-items:center;justify-content:center;padding:12px;font-size:15px;line-height:1.4;color:var(--tx)}
       #vops-diag-panel[hidden]{display:none}
-      #vops-diag-panel .vdg-card{width:min(900px,100%);max-height:94vh;display:flex;flex-direction:column;background:#fff;border:1px solid #dacfee;border-radius:18px;box-shadow:0 18px 55px #100b1d55;overflow:hidden}
-      #vops-diag-panel .vdg-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;background:#f1ebff;border-bottom:1px solid #dacfee}
-      #vops-diag-panel .vdg-head h2{font-size:18px;margin:0;color:#211a2e}
-      #vops-diag-panel .vdg-meta{padding:10px 16px;color:#5c5270;font-size:12px;border-bottom:1px solid #eee8f8}
-      #vops-diag-panel .vdg-actions{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px;border-bottom:1px solid #eee8f8}
-      #vops-diag-panel button{border:1px solid #bba5df;background:#fff;color:#39205f;border-radius:10px;padding:9px 12px;font:600 13px system-ui;cursor:pointer}
-      #vops-diag-panel button.vdg-primary{background:#5426a8;color:#fff;border-color:#5426a8}
-      #vops-diag-panel .vdg-list{overflow:auto;padding:10px 12px;min-height:100px}
-      #vops-diag-panel .vdg-entry{border:1px solid #e7def3;border-left:4px solid #9a83bd;border-radius:9px;padding:9px 10px;margin-bottom:7px;overflow-wrap:anywhere;background:#fff}
-      #vops-diag-panel .vdg-entry[data-level="ERROR"]{border-left-color:#b3263e;background:#fff8f8}
-      #vops-diag-panel .vdg-entry[data-level="WARN"]{border-left-color:#b7791f;background:#fffdf6}
-      #vops-diag-panel .vdg-entry[data-level="SUCCESS"]{border-left-color:#23845d}
-      #vops-diag-panel .vdg-line{display:flex;flex-wrap:wrap;gap:7px;align-items:center;font-size:11px;color:#665b75;margin-bottom:4px}
-      #vops-diag-panel .vdg-level{font-weight:800;letter-spacing:.03em}
-      #vops-diag-panel .vdg-message{font-size:13px;color:#211a2e;white-space:pre-wrap}
-      #vops-diag-panel .vdg-detail{font-size:11px;color:#625b70;margin-top:4px;white-space:pre-wrap}
-      #vops-diag-panel .vdg-foot{padding:10px 16px;border-top:1px solid #eee8f8;color:#625b70;font-size:11px}
-      @media(max-width:520px){#vops-diag-panel{padding:0}#vops-diag-panel .vdg-card{max-height:100vh;height:100vh;border-radius:0}#vops-diag-panel .vdg-head{padding-top:calc(12px + env(safe-area-inset-top))}#vops-diag-panel .vdg-list{padding-bottom:calc(16px + env(safe-area-inset-bottom))}}
+      #vops-diag-panel .vdg-card{width:min(900px,100%);height:min(860px,94%);display:flex;flex-direction:column;background:var(--cd);border:1px solid var(--bd);border-radius:18px;box-shadow:var(--sh);overflow:hidden}
+      #vops-diag-panel .vdg-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:var(--sf);border-bottom:1px solid var(--bd)}
+      #vops-diag-panel .vdg-head h2{font-size:19px;margin:0}
+      #vops-diag-panel .vdg-meta{color:var(--mu);font-size:14px}
+      #vops-diag-panel .vdg-actions{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px;border-bottom:1px solid var(--bd)}
+      #vops-diag-panel button{min-height:40px;padding:6px 12px;font-size:15px;box-shadow:none}
+      #vops-diag-panel .vdg-actions button{flex:1 1 auto}
+      #vops-diag-panel button.vdg-primary,#vops-diag-panel button[aria-pressed=true]{background:var(--ac);color:#fff;border-color:var(--ac)}
+      #vops-diag-panel .vdg-list{flex:1;overflow:auto;padding:10px 12px;min-height:100px}
+      #vops-diag-panel .vdg-entry{border:1px solid var(--bd);border-left:4px solid var(--bi);border-radius:10px;padding:9px 11px;margin-bottom:8px;overflow-wrap:anywhere;background:var(--cd)}
+      #vops-diag-panel .vdg-entry[data-level="ERROR"]{border-left-color:var(--rd)}
+      #vops-diag-panel .vdg-entry[data-level="WARN"]{border-left-color:var(--li)}
+      #vops-diag-panel .vdg-entry[data-level="SUCCESS"]{border-left-color:var(--gr)}
+      #vops-diag-panel .vdg-line{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:14px;color:var(--mu)}
+      #vops-diag-panel .vdg-line b{color:var(--tx)}
+      #vops-diag-panel .vdg-entry[data-level="ERROR"] .vdg-line b{color:var(--rd)}
+      #vops-diag-panel .vdg-entry[data-level="SUCCESS"] .vdg-line b{color:var(--gr)}
+      #vops-diag-panel summary{cursor:pointer}
+      #vops-diag-panel summary .vdg-line{display:inline-flex}
+      #vops-diag-panel .vdg-message{white-space:pre-wrap}
+      #vops-diag-panel .vdg-detail{font-size:14px;color:var(--mu);margin-top:6px;white-space:pre-wrap}
+      #vops-diag-panel .vdg-busca{width:100%;margin:0 0 8px;min-height:42px;font-size:16px}
+      #vops-diag-panel .vdg-list h3{font-size:15px;margin:12px 0 8px;color:var(--mu)}
+      #vops-diag-panel .vdg-foot{padding:8px 16px;border-top:1px solid var(--bd);color:var(--mu);font-size:14px}
+      @media(max-width:520px){#vops-diag-panel{padding:0}#vops-diag-panel .vdg-card{height:100%;border-radius:0;border:0}#vops-diag-panel .vdg-head{padding-top:calc(10px + env(safe-area-inset-top))}#vops-diag-panel .vdg-actions{padding:8px 12px;gap:6px}#vops-diag-panel .vdg-actions button{padding:6px 8px}#vops-diag-panel .vdg-actions svg.i{display:none}#vops-diag-panel .vdg-foot{padding-bottom:calc(8px + env(safe-area-inset-bottom))}}
     `;
     (doc.head || doc.documentElement).appendChild(style);
   }
@@ -228,47 +342,70 @@
     if (panel) return;
     panel = doc.createElement('div');
     panel.id = 'vops-diag-panel'; panel.hidden = true; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); panel.setAttribute('aria-label', 'Diagnóstico do V-OPS');
-    panel.innerHTML = `<section class="vdg-card"><header class="vdg-head"><h2>🐞 Diagnóstico do V-OPS</h2><button type="button" data-vdg-close>Fechar</button></header><div class="vdg-meta" id="vops-diag-meta"></div><div class="vdg-actions"><button type="button" class="vdg-primary" data-vdg-copy>Copiar relatório</button><button type="button" data-vdg-filter>Mostrar apenas erros</button><button type="button" data-vdg-clear>Limpar log</button></div><div class="vdg-list" id="vops-diag-list" aria-live="polite"></div><footer class="vdg-foot">O log registra eventos técnicos e falhas. Não registra o conteúdo do manifesto nem valores dos campos operacionais. Os registros ficam neste dispositivo por até 7 dias. Com a conta conectada, os erros também vão para o administrador, sem nomes nem documentos de passageiros.</footer></section>`;
+    panel.innerHTML = `<section class="vdg-card"><header class="vdg-head"><div><h2>Diagnóstico do V-OPS</h2><div class="vdg-meta" id="vops-diag-meta"></div></div><button type="button" data-vdg-close>Fechar</button></header><div class="vdg-actions"><button type="button" data-vdg-aba="prob">Problemas</button><button type="button" data-vdg-aba="teste">Teste do aparelho</button><button type="button" data-vdg-aba="tudo">Tudo</button></div><div class="vdg-list" id="vops-diag-list"></div><div class="vdg-actions" style="border-top:1px solid var(--bd);border-bottom:0"><button type="button" class="vdg-primary" data-vdg-copy>Copiar relatório</button><button type="button" data-vdg-baixa>Baixar TXT</button><button type="button" data-vdg-clear>Limpar</button></div><footer class="vdg-foot">Guardado por até 7 dias, sem dados do manifesto nem do que foi digitado. Com a conta conectada, os erros vão também para o administrador.</footer></section>`;
     doc.body.appendChild(panel);
     list = panel.querySelector('#vops-diag-list');
-    panel.addEventListener('click', e => { if (e.target === panel) close(); });
+    panel.addEventListener('click', e => {
+      if (e.target === panel) return close();
+      const b = e.target.closest('[data-vdg-aba]'); if (b) { aba = b.dataset.vdgAba; if (aba === 'teste') testar(); render(); list.scrollTop = 0; }
+      if (e.target.closest('[data-vdg-testar]')) { testes = null; testar(); render(); }
+    });
+    panel.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+    panel.addEventListener('input', e => { if (e.target.matches('.vdg-busca')) { busca = e.target.defaultValue = e.target.value; lista(); }   /* defaultValue: busca não conta como coisa digitada a perder ao tocar fora */ });
     panel.querySelector('[data-vdg-close]').addEventListener('click', close);
+    panel.querySelector('[data-vdg-baixa]').addEventListener('click', baixar);
     panel.querySelector('[data-vdg-copy]').addEventListener('click', async () => {
       const ok = await copyReport();
       panel.querySelector('[data-vdg-copy]').textContent = ok ? 'Relatório copiado ✓' : 'Não foi possível copiar';
       setTimeout(() => { if (panel) panel.querySelector('[data-vdg-copy]').textContent = 'Copiar relatório'; }, 1800);
     });
-    panel.querySelector('[data-vdg-filter]').addEventListener('click', e => { errorOnly = !errorOnly; e.currentTarget.textContent = errorOnly ? 'Mostrar todos' : 'Mostrar apenas erros'; render(); });
     panel.querySelector('[data-vdg-clear]').addEventListener('click', () => {
       if (!root.confirm('Limpar os registros de diagnóstico deste dispositivo?')) return;
       entries = []; save(); render(); log('INFO', 'DIAGNÓSTICO', 'Registro limpo pelo usuário.');
     });
   }
 
+  let aba = 'prob', busca = '';
+  const el = (tag, cls, txt) => { const e = doc.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  function cartao(nivel, partes, msg, det) {
+    const c = el('article', 'vdg-entry'), top = el('div', 'vdg-line'); c.dataset.level = nivel;
+    partes.forEach((p, i) => top.appendChild(el(i ? 'span' : 'b', '', p))); c.append(top, el('div', 'vdg-message', msg)); if (det) c.appendChild(el('div', 'vdg-detail', det)); return c;
+  }
+  function pintaProblemas() {
+    const P = problemas(), ab = P.filter(g => !g.parou), ja = P.filter(g => g.parou), abertos = new Set([].map.call(list.querySelectorAll('details[open]'), d => d.dataset.cod)), antes = !!list.querySelector('details');
+    list.replaceChildren();
+    const um = (g, abre) => {
+      const d = el('details', 'vdg-entry'), s = el('summary'), top = el('div', 'vdg-line'); d.dataset.level = g.parou ? 'INFO' : /^(defeito|script)$/.test(g.x.k) ? 'ERROR' : 'WARN'; d.dataset.cod = g.cod; d.open = antes ? abertos.has(g.cod) : abre;
+      top.append(el('b', '', g.x.t), el('span', '', (g.n > 1 ? g.n + ' vezes, última ' : '') + 'há ' + ha(Date.now() - g.ate)), el('span', '', g.cod));
+      s.append(top, el('div', 'vdg-message', g.item.message)); d.append(s, el('div', 'vdg-detail', textoProblema(g).join('\n'))); list.appendChild(d);
+    };
+    if (!ab.length) list.appendChild(el('p', '', 'Nenhum problema registrado nesta versão.'));
+    ab.forEach((g, i) => um(g, i < 2));
+    if (ja.length) { list.appendChild(el('h3', '', 'De versões anteriores, não voltaram (' + ja.length + ')')); ja.forEach(g => um(g, false)); }
+  }
+  function pintaTestes() {
+    list.replaceChildren();
+    if (!testes) { list.appendChild(el('p', '', 'Testando…')); return; }
+    testes.R.slice().sort((p, q) => ['problema', 'atencao', 'ok'].indexOf(p.k) - ['problema', 'atencao', 'ok'].indexOf(q.k)).forEach(x => list.appendChild(cartao({ ok: 'SUCCESS', atencao: 'WARN', problema: 'ERROR' }[x.k], [{ ok: 'OK', atencao: 'Atenção', problema: 'Problema' }[x.k], x.t], x.d)));
+    const b = el('button', '', 'Testar de novo'); b.type = 'button'; b.setAttribute('data-vdg-testar', ''); list.appendChild(b);
+  }
+  const NIVEL = { ERROR: 'Erro', WARN: 'Aviso', INFO: 'Informação', SUCCESS: 'Certo', DEBUG: 'Detalhe' };
+  function lista() {
+    list.querySelectorAll('article,p').forEach(x => x.remove()); const q = busca.trim().toLowerCase();
+    const L = linhas(entries).reverse().filter(i => !q || (NIVEL[i.level] + ' ' + i.area + ' ' + i.message + ' ' + i.details).toLowerCase().includes(q));
+    if (!L.length) list.appendChild(el('p', '', q ? 'Nada com esse texto.' : 'Nenhum evento registrado.'));
+    L.forEach(i => list.appendChild(cartao(i.level, [NIVEL[i.level] || i.level, formatTime(i.time), i.area], i.message + vezes(i), claro(i.details))));
+  }
   function render() {
     if (!panel || !list) return;
-    const meta = panel.querySelector('#vops-diag-meta');
-    meta.textContent = 'Versão ' + (root.VOPS_VERSAO || 'não identificada') + ' · ' + (navigator.onLine === false ? 'offline' : 'online') + ' · ' + entries.length + ' evento(s)';
-    list.replaceChildren();
-    const shown = entries.slice().reverse().filter(item => !errorOnly || item.level === 'ERROR' || item.level === 'WARN');
-    if (!shown.length) { const empty = doc.createElement('p'); empty.textContent = errorOnly ? 'Nenhum erro ou aviso registrado.' : 'Nenhum evento registrado.'; list.appendChild(empty); return; }
-    shown.forEach(item => {
-      const card = doc.createElement('article'); card.className = 'vdg-entry'; card.dataset.level = item.level;
-      const top = doc.createElement('div'); top.className = 'vdg-line';
-      const level = doc.createElement('b'); level.className = 'vdg-level'; level.textContent = item.level;
-      const time = doc.createElement('span'); time.textContent = formatTime(item.time);
-      const area = doc.createElement('span'); area.textContent = '· ' + item.area;
-      top.append(level, time, area);
-      const message = doc.createElement('div'); message.className = 'vdg-message'; message.textContent = item.message + vezes(item);
-      card.append(top, message);
-      if (item.details) { const d = doc.createElement('div'); d.className = 'vdg-detail'; d.textContent = item.details; card.appendChild(d); }
-      const mais = extra(item);
-      if (mais.length) { const d = doc.createElement('div'); d.className = 'vdg-detail'; d.textContent = mais.join('\n'); card.appendChild(d); }
-      list.appendChild(card);
-    });
+    panel.querySelector('#vops-diag-meta').textContent = 'Versão ' + (root.VOPS_VERSAO || 'não identificada') + ' · ' + (navigator.onLine === false ? 'sem internet' : 'com internet') + ' · ' + entries.length + (entries.length === 1 ? ' registro' : ' registros');
+    panel.querySelectorAll('[data-vdg-aba]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.vdgAba === aba)));
+    if (aba !== 'tudo') return aba === 'teste' ? pintaTestes() : pintaProblemas();
+    if (!list.querySelector('.vdg-busca')) { list.replaceChildren(); const i = el('input', 'vdg-busca'); i.type = 'search'; i.placeholder = 'Buscar nos registros'; i.setAttribute('aria-label', i.placeholder); i.value = busca; list.appendChild(i); }
+    lista();
   }
 
-  function open() { createPanel(); panel.hidden = false; render(); const closeBtn = panel.querySelector('[data-vdg-close]'); if (closeBtn) closeBtn.focus(); }
+  function open() { createPanel(); panel.hidden = false; render(); testar(); const closeBtn = panel.querySelector('[data-vdg-close]'); if (closeBtn) closeBtn.focus(); }
   function close() { if (panel) panel.hidden = true; }
 
   function installButton() {
@@ -318,7 +455,7 @@
   }
 
   load(); addStyle();
-  root.VOPSDiagnostics = { version: '1.1.0', log, passo, contexto, pilha, open, close, copy: copyReport, getEntries: () => entries.slice(), clear: () => { entries = []; save(); } };
+  root.VOPSDiagnostics = { version: '2.0.0', log, passo, tela, testar, problemas, texto: reportText, contexto, pilha, open, close, copy: copyReport, getEntries: () => entries.slice(), clear: () => { entries = []; save(); } };
 
   const noErro = event => {
     const target = event.target;
@@ -386,6 +523,8 @@
       try { url = new URL(typeof input === 'string' ? input : input.url, location.href).href; } catch (_) {}
       try {
         const response = await originalFetch.apply(this, args);
+        const demora = Date.now() - inicio;
+        if (demora >= 10000 && !escondeu && voltou < inicio && !/\/google\.firestore\.v1\.Firestore\//.test(url)) { let p = ''; try { p = new URL(url).pathname; } catch (_) {} log('WARN', 'REDE', 'Pedido lento: respondeu depois de mais de ' + (demora < 20000 ? 10 : demora < 40000 ? 20 : 40) + ' segundos.', { file: p }); }
         if (!response.ok) {
           let path = ''; try { path = new URL(url).pathname; } catch (_) {}
           /* a conferência da versão das regras usa o 404 como "está em dia" (vops-contas.js) */
@@ -403,6 +542,7 @@
         throw error;
       }
     };
+    root.fetch.original = originalFetch;   /* o teste do aparelho mede sem entrar no registro */
   }
 
   /* Tela travada: 3 segundos ou mais sem responder. Só o Chrome e parecidos medem isso; celular dormindo não conta. */
@@ -417,7 +557,24 @@
   doc.addEventListener('visibilitychange', () => passo(doc.hidden ? 'saiu do app' : 'voltou ao app'));
   root.addEventListener('online', () => log('SUCCESS', 'CONEXÃO', 'Conexão com a internet restabelecida.'));
   root.addEventListener('offline', () => log('WARN', 'CONEXÃO', 'Dispositivo ficou sem conexão com a internet.'));
-  root.addEventListener('hashchange', () => log('INFO', 'NAVEGAÇÃO', 'Tela/atendimento alterado na aplicação.'));
+
+  /* O V-OPS fechou de repente? Enquanto está na tela, deixa uma marca com os últimos passos; ao sair, apaga. Marca velha na abertura = travou ou foi encerrado à força. */
+  const K_SES = 'vops_diag_sessao', eu = Math.random().toString(36).slice(2, 10);
+  function marcas(fn) { try { const o = JSON.parse(root.localStorage.getItem(K_SES) || '{}') || {}; fn(o); if (Object.keys(o).length) root.localStorage.setItem(K_SES, JSON.stringify(o)); else root.localStorage.removeItem(K_SES); } catch (_) {} }
+  const marca = () => { if (!doc.hidden) marcas(o => { o[eu] = { t: Date.now(), p: contexto({ stack: '' }).passos, e: estado() }; }); }, desmarca = () => marcas(o => { delete o[eu]; });
+  marcas(o => Object.keys(o).forEach(k => {
+    const x = o[k] || {}; if (Date.now() - x.t < 90000) return; delete o[k];
+    if (Date.now() - x.t < MAX_AGE) setTimeout(() => log('WARN', 'SESSÃO', 'O V-OPS fechou de repente da última vez.', null, null, { time: x.t, passos: Array.isArray(x.p) ? x.p : [], estado: x.e || '' }), 0);
+  }));
+  marca(); setInterval(marca, 20000); root.addEventListener('pagehide', desmarca); root.addEventListener('pageshow', marca);
+  doc.addEventListener('visibilitychange', () => doc.hidden ? desmarca() : marca());
+
+  /* Pouco depois de abrir: espaço quase cheio e arquivos de versões misturadas. */
+  setTimeout(() => {
+    const p = ocupado() / LIMITE * 100, x = versaoDoArquivo();
+    if (p >= 80) log('WARN', 'ESPAÇO', 'O espaço do V-OPS neste navegador passou de ' + (p >= 95 ? 95 : p >= 90 ? 90 : 80) + '%.');
+    if (x.length) log('ERROR', 'ARQUIVOS', 'O V-OPS abriu com arquivos de versões diferentes.', { file: x[0][0], version: x[0][1] }, { stack: '' });
+  }, 8000);
   doc.addEventListener('click', event => {
     const button = event.target && event.target.closest ? event.target.closest('button,a') : null;
     if (!button) return;
