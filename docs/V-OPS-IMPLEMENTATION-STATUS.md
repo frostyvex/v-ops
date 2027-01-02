@@ -613,3 +613,10 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - No voo selecionado do Dashboard e no Status do Voo, a aeronave ganha links para o Flightradar24 e o FlightAware (`VOPSProgramacao.radar`). Sem prefixo válido, não aparecem.
 - Só abre a página deles em outra aba. O V-OPS não lê nem copia dados desses sites: os termos proíbem.
 - Teste: `tests/radar-4_127_0.test.py`.
+
+## Visita · ver antes de entrar
+- `vops-visita.js`: com `?visita`, abre o Dashboard de verdade com voos inventados. Troca o `localStorage` por uma cópia na memória antes dos outros módulos, não inicia o Firebase e só deixa pedir arquivos do próprio site e a previsão do MET Norway. Nada do aparelho é lido nem mudado.
+- Aparelho sem nenhum dado do V-OPS e sem conta vai sozinho para a visita (`visitaPrimeiro`, em `vops-cloud.js`). Quem já entrou, link com `?` ou com voo no `#` vão para a entrada, que tem o botão "Dar uma olhada antes". `?entrar` abre sempre a entrada.
+- Só funciona o que está em `LIVRE`; qualquer outro toque convida a entrar. Botão novo no Dashboard fica bloqueado até entrar nessa lista.
+- Prefixos `PX-` e companhias inventadas de propósito. Não pôr dado real. A programação do Offvoos também não pode ser mostrada a visitante: os termos só toleram uso pessoal.
+- Teste: `tests/visita.test.py`.

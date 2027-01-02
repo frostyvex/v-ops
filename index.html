@@ -10,6 +10,7 @@
 document.addEventListener("touchmove",function(x){if(x.touches&&x.touches.length>1)x.preventDefault()},{passive:false});
 document.addEventListener("dblclick",function(x){x.preventDefault()},{passive:false});</script>
 <script src="versao.js?v=4.127.0"></script>
+<script src="vops-visita.js?v=4.127.0"></script>
 <script src="firebase-config.js"></script>
 <script src="preposto.js"></script>
 <script src="vops-empresas.js?v=4.127.0"></script>
@@ -34,7 +35,7 @@ document.addEventListener("dblclick",function(x){x.preventDefault()},{passive:fa
 <script src="vops-avisos.js?v=4.127.0"></script>
 <script src="vops-folha.js?v=4.127.0"></script>
 <script src="vops-ponto.js?v=4.127.0"></script>
-<script>try{if(window.VOPS_FIREBASE&&VOPS_FIREBASE.apiKey)document.documentElement.dataset.vopsGate='1'}catch(e){}</script>
+<script>try{if(window.VOPS_FIREBASE&&VOPS_FIREBASE.apiKey&&!window.VOPS_VISITA)document.documentElement.dataset.vopsGate='1'}catch(e){}</script>
 <style>
 /* ═══ V-OPS 1.1 · IDENTIDADE VISUAL (glassmorphism com moderação) ═══
    Só aparência. Cores oficiais em variáveis no :root (modo claro) e [data-t=d] (modo escuro).
@@ -780,7 +781,7 @@ button.rm:hover:not(:disabled):not(.cf){background:#B3263E;border-color:transpar
 .radar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;font-size:14px}.radar>span{color:var(--mu)}
 .radar a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:1px solid var(--bd);border-radius:12px;color:var(--tx);font-weight:600;text-decoration:none}.radar a:focus-visible{outline:3px solid var(--fc);outline-offset:2px}
 </style><noscript><style>#vops-splash{display:none}</style></noscript></head><body><div id="vops-splash" aria-hidden="true"><div class="vs-bg"></div><video id="vops-sv" muted autoplay loop playsinline preload="auto" poster="splash-poster.jpg" disablepictureinpicture disableremoteplayback tabindex="-1"><source src="splash.mp4" type="video/mp4"></video></div>
-<script>(function(){var s=document.getElementById("vops-splash");if(!s)return;try{if(sessionStorage.getItem("vops_volta")){s.parentNode.removeChild(s);return}}catch(e){}/* veio do botão Recarregar: sem abertura */var MIN=3000,TC="#1e1064",mt=document.querySelector('meta[name=theme-color]'),old=mt&&mt.getAttribute("content"),gone=0,dom=0,
+<script>(function(){var s=document.getElementById("vops-splash");if(!s)return;try{if(sessionStorage.getItem("vops_volta")||/^\?entrar/.test(location.search)||sessionStorage.getItem("vops_sem_abertura")){sessionStorage.removeItem("vops_sem_abertura");s.parentNode.removeChild(s);return}}catch(e){}/* veio do botão Recarregar: sem abertura */var MIN=3000,TC="#1e1064",mt=document.querySelector('meta[name=theme-color]'),old=mt&&mt.getAttribute("content"),gone=0,dom=0,
 rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 if(mt)mt.setAttribute("content",TC);
 var sv=document.getElementById("vops-sv");if(sv){sv.muted=true;if(rm){sv.removeAttribute("autoplay");try{sv.pause()}catch(e){}}else{try{var pp=sv.play();if(pp&&pp.catch)pp.catch(function(){})}catch(e){}}}

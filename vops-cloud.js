@@ -1454,7 +1454,7 @@
 
   /* ── acesso da conta: castigo, banimento e espera por aprovação ──
      Quem barra de verdade são as regras do Firestore; aqui o app fecha a tela e guarda os dados da conta fora de vista. */
-  var K_BLOQ = 'loc6u_bloq', ac = { user: null, doc: undefined, aprovar: false, cfg: false, uns: [], timer: null };
+  var K_ENTROU = 'vops_ja_entrou', K_BLOQ = 'loc6u_bloq', ac = { user: null, doc: undefined, aprovar: false, cfg: false, uns: [], timer: null };
   function soltaAcesso() { ac.uns.forEach(function (u) { try { u && u(); } catch (e) {} }); ac.uns = []; clearTimeout(ac.timer); }
   function calcBloqueio(d, aprovar, agora) {
     if (d && d.estado === 'banido') return { tipo: 'banido' };
@@ -1591,7 +1591,8 @@
     st.admin = false;
     st.user = user;
     st.uid = uid; segEntrada = true;
-    store.set('loc6u_last', uid);
+    store.set('loc6u_last', uid); store.set(K_ENTROU, '1');
+    try { if (/^\?entrar/.test(root.location.search)) root.history.replaceState(null, '', root.location.pathname + root.location.hash); } catch (e) {}
     if (last && last !== uid) wipeLocal();          /* nunca misturar contas */
     hydrateFromMirror(uid);
     st.base = jget(baseKey(uid), {});
@@ -1620,7 +1621,17 @@
     setTimeout(function () { try { if (root.VOPSPreposto && root.VOPSPreposto.syncCloud) root.VOPSPreposto.syncCloud(); } catch (e) {} }, 700);
   }
 
+  /* Aparelho que nunca usou o V-OPS vê o Dashboard com voos inventados antes de entrar (vops-visita.js).
+     Link com ?, voo no # ou qualquer dado do V-OPS guardado: vai direto para a entrada. */
+  function visitaPrimeiro() {
+    var L = root && root.location; if (!L || L.search || L.hash) return false;
+    if (store.get(K_ENTROU) || store.keys().some(function (k) { return /^loc6(i$|u_|_key$)|^vops_(preposto|vinculo|chave|sem_senha)/.test(k); })) return false;
+    try { root.sessionStorage.setItem('vops_sem_abertura', '1'); } catch (e) {}
+    L.replace('./?visita'); return true;
+  }
+
   function onSignedOut() {
+    if (!st.uid && visitaPrimeiro()) return;
     if (root && root.VOPSListas) root.VOPSListas.entrou('');
     stopWatch(); soltaAcesso(); ac.user = null; st.bloq = null;
     st.uid = null; st.user = null; st.admin = false; st.dirty = {}; st.conflicts = [];
@@ -1887,7 +1898,8 @@
         : '<button class="p gate-g" style="width:100%;margin-top:14px" onclick="VOPSCloud.signIn()">' +
           '<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.2 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-2.8-.4-4.1H24v8.4h12.5c-.3 2.1-1.6 5.2-4.6 7.3l7.6 5.9c4.5-4.2 6.6-10.3 6.6-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.2 0 11.4-2 15.2-5.6l-7.6-5.9c-2 1.4-4.7 2.4-7.6 2.4-6.4 0-11.7-3.7-13.6-9.2l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg>' +
           '<span>Entrar com Google</span></button>' +
-          '<p class="sm" style="margin-top:10px">Você escolhe a conta na janela do Google. Não pedimos senha e não criamos cadastro.</p>') +
+          '<p class="sm" style="margin-top:10px">Você escolhe a conta na janela do Google. Não pedimos senha e não criamos cadastro.</p>' +
+          '<button style="width:100%;margin-top:10px" onclick="location.href=\'./?visita\'">Dar uma olhada antes</button>') +
       '<div id="gate-st" class="sm" style="margin-top:10px" role="status" aria-live="polite"></div>' +
       '</div>' +
       '<p class="gate-foot">Seus dados ficam na sua conta Google</p>' +
@@ -2309,7 +2321,7 @@
 
   /* ───────────────────────────── boot ─────────────────────────────── */
   function boot() {
-    if (st.booted || !DOC) return;
+    if (st.booted || !DOC || root.VOPS_VISITA) return;   /* na visita não há conta nem nuvem */
     st.booted = true;
     if (!isConfigured()) {
       showGate();
@@ -2628,6 +2640,7 @@
     cota: cota, limiteBateu: function () { if (st.uid) cotaBateu(); }, cotaMsg: function () { var c = cota(); return c ? cotaMsg(c) : ''; },
     /* núcleo (usado pelos testes) */
     core: {
+      onSignedOut: onSignedOut,
       calcBloqueio: calcBloqueio, adaptador: firestoreAdapter, comCota: comCota, cotaZera: cotaZera, cotaTenta: cotaTenta, syncAj: syncAj, applyAjRemote: applyAjRemote, onSignedIn: onSignedIn, avaliaAcesso: avaliaAcesso, bate: bate, startOffvoos: startOffvoos, trocaConta: trocaConta, guardaConta: guardaConta, apagaAparelho: apagaAparelho, pendentes: pendentes, loadAdmin: loadAdmin,
       snapshotLocal: snapshotLocal, wipeLocal: wipeLocal, hydrateFromMirror: hydrateFromMirror,
       saveMirror: saveMirror, detectLocal: detectLocal, indexEntry: indexEntry, hash: hash,
