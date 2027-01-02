@@ -362,9 +362,17 @@
     return L.reduce(function (t, k) { return t + n[k]; }, 0) + (L.length ? ' (' + L.map(function (k) { return k + ' ' + n[k]; }).join(', ') + ')' : '');
   }
 
+  /* Entrada e saída de pausa ou falha vão para o diagnóstico; o vai e vem normal (enviando, em dia) não. */
+  var diagRuim = '';
+  function avisaDiag(s, msg) {
+    var r = s === 'cota' ? 'cota' : s === 'err' ? 'err' + msg : s === 'ok' ? '' : diagRuim; if (r === diagRuim) return;
+    diagRuim = r;
+    try { root.VOPSDiagnostics.log(r === 'cota' ? 'WARN' : r ? 'ERROR' : 'SUCCESS', 'NUVEM', r === 'cota' ? 'A nuvem entrou em pausa: limite grátis do Firebase (resource-exhausted).' : r ? msg || 'Falha na sincronização.' : 'A nuvem voltou ao normal.', null, { stack: '' }); } catch (e) { /* diagnóstico não carregou */ }
+  }
   function setStatus(s, msg) {
     var c = s !== 'off' && s !== 'local' && st.uid && cota();
     if (c) { s = 'cota'; msg = cotaMsg(c); }
+    avisaDiag(s, msg);
     st.status = s;
     st.msg = msg || '';
     if (s === 'ok') st.lastOk = clock();
@@ -1160,24 +1168,25 @@
 
   /* Senhas da conta (/users/{uid}/meta/senhas), que só a própria pessoa lê: senha da planilha da empresa, link do Offvoos e chaves do DECEA.
      Aqui fica só a marca (hash) do último valor sincronizado, para saber quem mudou. A da planilha só sobe depois que a planilha a aceita. */
-  var K_OFV = 'vops_offvoos_link', K_AERO = 'vops_aero_keys', segEntrada = false;
+  var K_OFV = 'vops_offvoos_link', K_AERO = 'vops_aero_keys', K_COR = 'vops_correio_link', segEntrada = false;
   function segKey(uid) { return 'loc6u_' + uid + '_seg'; }
   function segTexto(v, n) { return typeof v === 'string' ? v.slice(0, n) : null; }
   function segLimpa(o) {
     o = o || {}; var p = o.planilha, a = o.aero, r = {};
     if (p && typeof p.v === 'string' && p.v && /^[a-z0-9][a-z0-9-]{0,39}$/.test(p.emp)) r.planilha = { emp: p.emp, v: p.v.slice(0, 200) };
     if (segTexto(o.offvoos, 400) != null) r.offvoos = segTexto(o.offvoos, 400);
+    if (segTexto(o.correio, 400) != null) r.correio = segTexto(o.correio, 400);
     if (a && typeof a === 'object') r.aero = { redemet: segTexto(a.redemet, 200) || '', aisKey: segTexto(a.aisKey, 200) || '', aisPass: segTexto(a.aisPass, 200) || '' };
     return r;
   }
-  function segLocal() { var k = store.get('loc6_key'), l = store.get(K_OFV); return segLimpa({ planilha: k ? { emp: store.get('vops_chave_emp') || 'locatrans', v: k } : null, offvoos: l, aero: jget(K_AERO, null) }); }
+  function segLocal() { var k = store.get('loc6_key'), l = store.get(K_OFV); return segLimpa({ planilha: k ? { emp: store.get('vops_chave_emp') || 'locatrans', v: k } : null, offvoos: l, correio: store.get(K_COR), aero: jget(K_AERO, null) }); }
   /* Traz da nuvem o que falta aqui ou o que mudou lá. Um valor trocado neste aparelho e ainda não enviado não é tocado. */
   function applySeg(remote) {
     if (!st.uid || !remote) return;
     var r = segLimpa(remote), l = segLocal(), b = jget(segKey(st.uid), {}) || {}, v = jget('vops_vinculo_v1', null), nova = false;
-    ['offvoos', 'aero'].forEach(function (k) {
+    ['offvoos', 'correio', 'aero'].forEach(function (k) {
       if (r[k] == null || (l[k] != null && chash(l[k]) !== b[k] && chash(l[k]) !== chash(r[k]))) return;
-      if (l[k] == null || chash(l[k]) !== chash(r[k])) store.set(k === 'aero' ? K_AERO : K_OFV, k === 'aero' ? JSON.stringify(r.aero) : r.offvoos);
+      if (l[k] == null || chash(l[k]) !== chash(r[k])) store.set(k === 'aero' ? K_AERO : k === 'correio' ? K_COR : K_OFV, k === 'aero' ? JSON.stringify(r.aero) : r[k]);
       b[k] = chash(r[k]);
     });
     var p = r.planilha, h = p && chash(p);
@@ -1199,7 +1208,7 @@
   function syncSeg() {
     if (!st.uid) return Promise.resolve();
     var l = segLocal(), b = jget(segKey(st.uid), {}) || {}, c = {};
-    ['offvoos', 'aero'].forEach(function (k) { if (l[k] != null && chash(l[k]) !== b[k]) c[k] = l[k]; });
+    ['offvoos', 'correio', 'aero'].forEach(function (k) { if (l[k] != null && chash(l[k]) !== b[k]) c[k] = l[k]; });
     return Object.keys(c).length ? enviaSeg(c) : Promise.resolve();
   }
   /* A planilha respondeu que a senha está certa. */
@@ -1359,7 +1368,7 @@
   }
 
   /* Dados do aparelho que também são de cada conta. Ao entrar outra conta, os da anterior ficam guardados e voltam com ela. */
-  var K_CONTA = ['loc6_key', 'loc6_since', 'vops_avisos_v1', 'vops_preposto_nome', 'vops_preposto_profile_v1', 'vops_vinculo_v1', 'vops_chave_emp', 'vops_sem_senha', 'loc6_cd', 'loc6_eq', 'vops_aero_extra', 'vops_offvoos_link', 'vops_aero_keys', 'vops_tempo_reg', 'vops_texto'];
+  var K_CONTA = ['loc6_key', 'loc6_since', 'vops_avisos_v1', 'vops_preposto_nome', 'vops_preposto_profile_v1', 'vops_vinculo_v1', 'vops_chave_emp', 'vops_sem_senha', 'loc6_cd', 'loc6_eq', 'vops_aero_extra', 'vops_offvoos_link', 'vops_correio_link', 'vops_aero_keys', 'vops_tempo_reg', 'vops_texto'];
   function contaKey(uid) { return 'loc6u_' + uid + '_ap'; }
   function dadosConta() { var o = {}; K_CONTA.forEach(function (k) { var v = store.get(k); if (v != null) o[k] = v; }); return o; }
   function trocaConta(uid) {
@@ -2415,7 +2424,7 @@
             if (!internalWrite && st.uid && this === root.localStorage) {
               if (isFlightKey(key)) touch(key.slice(K_FLIGHT.length));
               else if (key === K_PM || key === K_PMD || key === K_CE || key === K_CG) schedulePrefs();
-              else if (key === K_PV || key === K_CM || key === K_CD || key === K_EQ || key === K_AEX || key === K_TX || key === K_OFV || key === K_AERO) scheduleMeta();
+              else if (key === K_PV || key === K_CM || key === K_CD || key === K_EQ || key === K_AEX || key === K_TX || key === K_OFV || key === K_COR || key === K_AERO) scheduleMeta();
             }
           } catch (e) {}
           return r;

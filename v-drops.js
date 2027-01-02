@@ -155,6 +155,8 @@
  const assistantCard=el=>scriptCard(el,{id:'vdrops',nome:'script do V-Drops',url:SCRIPT_URL,info:assistantInfo,para:'transferir os dados',ext:true});
  /* Se o V-Drops aparece logo acima, o passo do Tampermonkey já está lá: aqui fica só um link curto. */
  const petroCard=el=>scriptCard(el,{id:'petrobras',nome:'script da Petrobras',file:'vops-painel-petrobras.user.js',url:SCRIPT_URL.replace('vops-assistant','vops-painel-petrobras'),info:petroInfo,para:'enviar os voos do painel',ext:document.documentElement.hasAttribute('data-sem-vdrops')});
+ const emailInfo=()=>{const C=window.VOPSCorreio,v=C&&C.versao();return v?{version:window.VOPSInstalar.versao('manifestos',v)}:null};
+ const emailCard=el=>scriptCard(el,{id:'manifestos',nome:'script do e-mail',file:'vops-email-manifestos.user.js',url:SCRIPT_URL.replace('vops-assistant','vops-email-manifestos'),info:emailInfo,para:'receber os manifestos',ext:false});
  async function scriptCard(el,o){
   const Nome=o.nome[0].toUpperCase()+o.nome.slice(1);
   el.textContent='Conferindo a versão do '+o.nome+'…';
@@ -253,7 +255,7 @@
   zone.focus();
  }
  // Public API is exposed before UI initialization so other modules can call it safely.
- root.VDrops={version:'0.1.13',open:open,snapshot:snapshot,getFields:getFields,inferType:inferType,sendImage:sendImage,pasteImage:pasteImage,readClipboardImage:clipboardReadImage,targets:TARGETS,formUrl:formUrl,assistantCard:assistantCard,petroCard:petroCard,conferirSalvos:conferirSalvos};
+ root.VDrops={version:'0.1.13',open:open,snapshot:snapshot,getFields:getFields,inferType:inferType,sendImage:sendImage,pasteImage:pasteImage,readClipboardImage:clipboardReadImage,targets:TARGETS,formUrl:formUrl,assistantCard:assistantCard,petroCard:petroCard,emailCard:emailCard,conferirSalvos:conferirSalvos};
  if(typeof root.vopsPintaSalvo==='function')root.vopsPintaSalvo();
  if(typeof document!=='undefined'&&document.addEventListener&&root.addEventListener){const ver=()=>{if(!document.hidden)conferirSalvos()};document.addEventListener('visibilitychange',ver);root.addEventListener('focus',ver);root.addEventListener('pageshow',ver);let n=0;const t=setInterval(()=>{const pronto=document.getElementById(BRIDGE);if(pronto&&pronto.getAttribute('data-vops-userscript-ready')){clearInterval(t);conferirSalvos()}else if(++n>20)clearInterval(t)},500)}
  diag('SUCCESS','V-DROPS','Módulo V-Drops carregado.',{version:'0.1.13',modecTargets:Object.keys(TARGETS).length});

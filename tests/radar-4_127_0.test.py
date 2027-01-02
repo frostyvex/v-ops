@@ -1,5 +1,5 @@
-"""V-OPS 4.121.0 no navegador: links "Ver no radar" no Dashboard e no Status do Voo. Voos fictícios.
-Uso: python3 tests/radar-4_121_0.test.py <pasta-do-app> [porta] [pasta-das-imagens]"""
+"""V-OPS 4.127.0 no navegador: links "Ver no radar" no Dashboard e no Status do Voo. Voos fictícios.
+Uso: python3 tests/radar-4_127_0.test.py <pasta-do-app> [porta] [pasta-das-imagens]"""
 import sys,subprocess,time
 from playwright.sync_api import sync_playwright
 import _apoio  # bloqueia a rede externa e salva um preposto fictício

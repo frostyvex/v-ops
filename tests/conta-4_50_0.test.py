@@ -40,14 +40,14 @@ try:
     A=abre('jinx'); ok('conta nova: primeiro acesso aparece',A.locator(G).is_visible())
     A.fill('#vops-preposto-gate-name','Jinx de Zaun'); A.select_option('#vops-emp-sel','locatrans'); A.get_by_text('SBM',exact=True).click(); A.fill('#vops-emp-senha','titan'); A.click(G+' button[type=submit]'); A.wait_for_timeout(700)
     A.evaluate("nav('cfg')"); A.fill('#vops-perfil-funcao','Preposto'); A.select_option('#vops-perfil-base','SBCB'); A.get_by_text('Salvar perfil').click()
-    A.evaluate("l=>{learnDest('Hotel Ultima Gota');localStorage.setItem('loc6_eq',JSON.stringify({MV27:['Radio','Vi','Ekko']}));VOPSAero.incluir('SBZN','Zaun');VOPSAero.salvarChaves({redemet:'poro'});localStorage.setItem('vops_offvoos_link',l)}",LINK)
+    A.evaluate("l=>{learnDest('Hotel Ultima Gota');localStorage.setItem('vops_correio_link',l+'9');localStorage.setItem('loc6_eq',JSON.stringify({MV27:['Radio','Vi','Ekko']}));VOPSAero.incluir('SBZN','Zaun');VOPSAero.salvarChaves({redemet:'poro'});localStorage.setItem('vops_offvoos_link',l)}",LINK)
     A.wait_for_timeout(2500)
     ok('tudo na conta',meta('jinx','preposto')['profile']['base']=='SBCB' and meta('jinx','ajustes')['destinos']==['Hotel Ultima Gota'] and meta('jinx','senhas')['planilha']=={'emp':'locatrans','v':'titan'},BANCO)
     ok('destinos não viram um voo',not [k for k in BANCO if '/voos/' in k],list(BANCO))
 
     B=abre('jinx'); ok('aparelho novo com o mesmo e-mail não pergunta nada',not B.locator(G).is_visible())
     ok('nome, função, aeroporto, empresa e equipe chegaram',B.evaluate("JSON.stringify([VOPSPreposto.perfil(),VOPSAero.atual().icao,VOPSEmpresas.vinculo().equipes])")==json.dumps([{'funcao':'Preposto','empresa':'Locatrans','base':'SBCB','name':'Jinx de Zaun'},'SBCB',['sbm']],separators=(',',':'),ensure_ascii=False),B.evaluate("JSON.stringify([VOPSPreposto.perfil(),VOPSAero.atual().icao,VOPSEmpresas.vinculo()])"))
-    ok('senha da planilha, Offvoos e chaves chegaram',LS(B,'loc6_key')=='titan' and B.evaluate('VOPSEmpresas.chaveVale()') and LS(B,'vops_offvoos_link')==LINK and B.evaluate('VOPSAero.chaves().redemet')=='poro')
+    ok('senha da planilha, Offvoos e chaves chegaram',LS(B,'loc6_key')=='titan' and B.evaluate('VOPSEmpresas.chaveVale()') and LS(B,'vops_offvoos_link')==LINK and LS(B,'vops_correio_link')==LINK+'9' and B.evaluate('VOPSAero.chaves().redemet')=='poro')
     ok('destinos, equipe da unidade e aeroporto chegaram',B.evaluate("DESTS.includes('Hotel Ultima Gota')&&team('MV27')[1]==='Vi'&&!!VOPSAero.base('SBZN')"))
 
     B.evaluate("nav('cfg')"); B.fill('#vops-preposto-settings-name','Jinx Arcane'); B.get_by_text('Salvar perfil').click(); ok('mudança chega ao outro aparelho aberto, sem recarregar',espera(A,"VOPSPreposto.get()==='Jinx Arcane'&&document.getElementById('vops-preposto-settings-name').value==='Jinx Arcane'") and A.evaluate('VOPSPreposto.perfil().funcao')=='Preposto')

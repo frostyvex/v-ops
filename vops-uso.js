@@ -82,7 +82,7 @@
     else { if (lista.length >= MAX_ERR) { lista.sort(function (x, y) { return y.ate - x.ate; }); lista.length = MAX_ERR - 1; } var n = { a: e.a, m: e.m, d: e.d, n: 1, de: e.t, ate: e.t, tela: e.tela, v: e.v, v0: e.v }; if (e.est) { n.pil = e.pil; n.pas = e.pas; n.est = e.est; } lista.push(n); }
     return lista;
   }
-  function serve(item) { var l = item.level, a = item.area; return l === 'ERROR' || l === 'WARN' && /^(REDE|ASSISTANT|TELA|DESEMPENHO)/.test(a); }
+  function serve(item) { var l = item.level, a = item.area; return l === 'ERROR' || l === 'WARN' && /^(REDE|ASSISTANT|TELA|DESEMPENHO|SESSÃO|ESPAÇO)/.test(a); }
 
   /* Do que se trata, por que acontece e o que fazer. k: defeito (consertar), script, limite, internet, aviso, normal (funcionou como devia). */
   function explica(g) {
@@ -101,10 +101,16 @@
       if (/CONFERÊNCIA/.test(a) || /PREENCHIMENTO|RENDERIZAÇÃO|JAVASCRIPT|PROMISE/.test(a)) return R('defeito', 'O script do V-Drops falhou no meio do trabalho.', 'Ver os passos antes do erro para saber em que campo parou.');
       return R('script', 'O script do V-Drops não completou este passo no formulário do Teams.', 'Conferir o formulário à mão e ver os passos antes.');
     }
-    if (/permission-denied|insufficient permissions/i.test(t) || http === 403 && /firestore/i.test(d)) return R('defeito', 'As regras do Firebase recusaram: regra antiga no ar, conta sem acesso ou envio fora do formato.', 'Conferir em Configurações se as regras estão em dia e se a conta está liberada.');
+    if (/permission-denied|insufficient permissions|sem permissão no firestore/i.test(t) || http === 403 && /firestore/i.test(d)) return R('defeito', 'As regras do Firebase recusaram: regra antiga no ar, conta sem acesso ou envio fora do formato.', 'Conferir em Configurações se as regras estão em dia e se a conta está liberada.');
     if (/já existe o|não está ativo nesta página|script (?:do v-drops )?(?:desatualizado|não)/i.test(t)) return R('script', 'O script do V-Drops está faltando, parado ou numa versão antiga neste navegador.', 'Atualizar o script pelo sininho e recarregar o V-OPS.');
     if (/NotAllowedError|clipboard|não deixou copiar/i.test(t)) return R('aviso', 'O navegador não deixou copiar: falta permissão ou ele não copia imagem (Firefox no Android).', 'Usar Salvar imagem, ou Chrome.');
     if (/\/macros\/s\//.test(d) && (caiu || http)) return R(http ? 'defeito' : 'internet', http ? 'O script do Google (planilha, Offvoos ou avisos) respondeu com erro.' : 'O script do Google não respondeu: internet fraca, app saindo da tela ou script fora do ar.', http ? 'Conferir a publicação e a cota do script no Google.' : 'Nada, se for raro. Se vier de várias pessoas na mesma hora, conferir o script no Google.');
+    if (/^Pedido lento/.test(m)) return R('internet', 'O servidor ou a internet demorou para responder.', 'Nada, se for raro. Se for sempre no mesmo arquivo, conferir o serviço.');
+    if (/^SESSÃO/.test(a)) return R('aviso', 'O navegador travou, foi encerrado à força ou o aparelho desligou com o V-OPS na tela.', 'Ver os passos antes. Se repetir na mesma tela, é defeito do V-OPS.');
+    if (/^ESPAÇO/.test(a)) return R('aviso', 'O navegador guarda cerca de 5 MB por site e o V-OPS está perto disso.', 'Conferir se tudo subiu para a nuvem e apagar voos antigos deste aparelho.');
+    if (/^ARQUIVOS/.test(a)) return R('defeito', 'O navegador juntou arquivos de duas versões.', 'Recarregar o V-OPS. Se repetir, conferir a publicação.');
+    if (/^TELA VAZIA/.test(a)) return R('defeito', 'A tela não terminou de montar.', 'Ver os passos antes e o erro logo antes deste.');
+    if (/^NUVEM/.test(a) && !caiu) return R('defeito', 'A sincronização parou por um erro da nuvem.', 'Tocar em Sincronizar agora. Se continuar, ver o código no fim do texto.');
     if (/^Script error\.?$/i.test(m)) return R('aviso', 'O erro veio de um código de fora do V-OPS (extensão, script do navegador ou Google), e o navegador esconde os detalhes.', 'Se repetir, testar sem extensões no mesmo navegador.');
     if (caiu) return R('internet', 'O pedido não chegou ao destino: internet caiu, oscilou ou foi bloqueada.', 'Nada, se for raro.');
     if (http >= 500) return R('internet', 'O servidor do outro lado falhou.', 'Esperar. Se durar, conferir o serviço.');
@@ -193,7 +199,7 @@
   }
   function tela(n) {
     if (!TELAS[n]) return; var t = Date.now(), rep = n === telaAtual && t - ultT < 1500; telaAtual = n; ultT = t;
-    if (!rep) { try { root.VOPSDiagnostics.passo('abriu ' + TELAS[n]); } catch (e) { /* diagnóstico ainda não carregou */ } }
+    if (!rep) { try { root.VOPSDiagnostics.tela(TELAS[n]); } catch (e) { /* diagnóstico ainda não carregou */ } }
     if (!rep) noDia(function (h) { h.telas[n] = (h.telas[n] || 0) + 1; h.ult = t; });
   }
   function conta(k, n) { if (SYNC[k]) noDia(function (h) { h.telas[k] = (h.telas[k] || 0) + (n || 1); h.ult = h.ult || Date.now(); }); }

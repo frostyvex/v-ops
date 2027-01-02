@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.120.2)
+# V-OPS · Estado da implementação (4.127.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -570,7 +570,46 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Recusa por formato agora entra no registro de erros. Nuvem de mentira em teste deve recusar lista dentro de lista, como a de verdade.
 - Testes: `tests/ponto-4_112_0.test.py` e `tests/ponto-avisos-4_117_0.test.js`.
 
-## 4.121.0 · Ver no radar
+## 4.121.0 · Manifesto do e-mail direto no voo
+- `assistant/vops-email-manifestos.user.js` (Tampermonkey, só computador): com o webmail da empresa aberto, olha a caixa a cada 2 min, lê o XML dos e-mails novos de manifesto e guarda no gerenciador de scripts, já com o documento cortado. Não apaga, move, marca nem envia nada. Guarda só voo de ontem em diante. Usa a mesma casca dos outros scripts: se atualiza sozinho.
+- `vops-correio.js` recebe pelo elemento `#vops-correio` e aplica em voo que já existe, não finalizado, com o mesmo número e a mesma data. Nunca cria voo. Mesma regra do manifesto novo: vale o impresso por último e a edição da pessoa não muda. Não mexe na tela enquanto alguém digita.
+- `S.cx` = aviso do que mudou, mostrado no voo até "Entendi".
+- Situação em Configurações, Conexões; sessão do webmail caída vira pendência no sininho.
+- Testes: `tests/correio-4_121_0.test.py` e `tests/script-sozinho-4_90_0.test.js`.
+
+## 4.122.0 · Status pronto nos voos finalizados
+- Voo finalizado mostra os três textos do Status (voo, motoristas, rádio) como se "Gerar Status do Voo" tivesse sido tocado, inclusive os 1.400 voos importados de 2024 a 2026.
+- Os textos sempre foram montados na hora, com os dados do voo; o botão só grava a marca `gen`. Por isso basta `pv()` olhar também `S.fin`: nenhuma leitura nem gravação no Firebase. Não gravar `gen` em lote: custaria uma gravação por voo e uma leitura por voo em cada aparelho.
+- Voo aberto continua esperando o toque, porque `gen` também serve de sinal de check-in concluído nos avisos.
+- Teste: `tests/status-finalizado-4_122_0.test.py`.
+
+## 4.123.0 · Diagnóstico mais completo e no modo escuro
+- O painel do inseto usa as cores do app (antes eram fixas, do modo claro). Três abas: Problemas, Teste do aparelho e Tudo (com busca). Copiar e Baixar TXT.
+- Problemas: o mesmo erro junta num cartão, com vezes, primeira e última hora, versões, por quê, o que fazer, onde e passos. O código (E-XXXXX) é o mesmo de Contas, Erros. O que só aconteceu em versão mais antiga fica separado.
+- Teste do aparelho (`VOPSDiagnostics.testar`): site, versão, arquivos misturados, nuvem e fila, espaço, voos que não abrem, banco do navegador, relógio, uso sem internet, permissões e pendências. Não usa o Firestore, então não gasta leitura nem gravação.
+- Passou a registrar: nome da tela aberta, tela em branco, fechamento de repente (marca `vops_diag_sessao`, só com o app visível), pedido com mais de 10 s, espaço acima de 80%, arquivos de versões diferentes, entrada e saída de pausa ou falha da nuvem. Texto solto em `details` não se perde mais.
+- No limite de 400 linhas saem primeiro as comuns; erro e aviso ficam.
+- Teste: `tests/diagnostico-4_123_0.test.py`.
+
+## 4.124.0 · Folha de ponto para o RH
+- `vops-folha.js`, cartão "Folha para o RH" em Minha folha. Desenha a folha individual (canvas A4 deitado) do dia 16 ao dia 15 com o que está preenchido, mostra antes de enviar e avisa dia em branco, saída que falta e horário impossível.
+- Envio pelo Compartilhar do aparelho (`navigator.share` com arquivo), em PDF ou foto. Word não serve: os navegadores não aceitam compartilhar .docx. Não dá para abrir direto na conversa do RH: link `wa.me` não leva anexo. Sem compartilhar (computador, Firefox), baixa.
+- 2º intervalo vai em "Horários extraord.", como a pessoa já escreve; do 3º em diante, na observação. Assinatura fica em branco.
+- Cabeçalho e logo (reduzido, até 60 mil letras) ficam só na conta, em `ponto-cfg.folha`. Nunca pôr empresa, CNPJ ou nome reais no código.
+- Gasto: abrir a folha lê no máximo os dois meses do período, com os 5 minutos de `le`. Salvar o cabeçalho é uma gravação.
+- Testes: `tests/folha-rh-4_124_0.test.js` e `.test.py`. Falta testar o envio num celular de verdade.
+
+## 4.125.0 · Link do Telegram não some mais
+- `cfg.x` da folha era uma marca só para todos os ajustes. Um aparelho com o link vazio que marcava outra coisa (a data do primeiro dia, ao importar) mandava tudo e apagava o link, o nome e o envio automático da conta. Aconteceu em 02/01/2027.
+- Agora `cfg.x` diz quais campos mudaram (`mudouCfg`) e só eles valem sobre a nuvem (`juntaCfg`). Marca antiga (`x: 1`): valem só os campos preenchidos.
+- Teste: fim de `tests/folha-rh-4_124_0.test.py`.
+
+## 4.126.0 · Manifesto pelo Gmail do V-OPS
+- `apps-script-manifestos.gs`: roda numa conta Gmail só do V-OPS, a cada 5 min. Lê os manifestos encaminhados, guarda o XML enxuto com os 5 últimos do documento, comprimido nas propriedades do script (só voo de ontem em diante). Na caixa fica só o e-mail da última versão de cada voo, a pedido do Caio; se o PDF dela vier quebrado, fica também a última com PDF bom; XML quebrado não troca a lista e conta no aviso. As antigas são apagadas de vez com a Gmail API ligada; sem ela, vão para a lixeira. Exige ok da empresa: o e-mail traz CPF completo.
+- O V-OPS (`vops-correio.js`) pede só os números dos voos abertos da pessoa, com a tela visível, a cada 3 min. Entra pela mesma regra da 4.121.0. Link e chave em Configurações, Conexões, E-mail do V-OPS; ficam em `vops_correio_link` e na conta (`meta/senhas`, campo `correio`).
+- Testes: `tests/correio-gmail-4_126_0.test.js` e `.test.py`.
+
+## 4.127.0 · Ver no radar
 - No voo selecionado do Dashboard e no Status do Voo, a aeronave ganha links para o Flightradar24 e o FlightAware (`VOPSProgramacao.radar`). Sem prefixo válido, não aparecem.
 - Só abre a página deles em outra aba. O V-OPS não lê nem copia dados desses sites: os termos proíbem.
-- Teste: `tests/radar-4_121_0.test.py`.
+- Teste: `tests/radar-4_127_0.test.py`.

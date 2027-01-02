@@ -127,7 +127,7 @@
 
   function poe(d, novo) {
     var v = tudo(), m = d.slice(0, 7), M = mesDe(v, m); novo = limpa(novo); var a = (M.d[d.slice(8)] || {}).ant; if (a && !novo.ant) novo.ant = a;
-    M.d[d.slice(8)] = novo; M.x = 1; if (!v.cfg.desde || m < v.cfg.desde) { v.cfg.desde = m; v.cfg.x = 1; }
+    M.d[d.slice(8)] = novo; M.x = 1; if (!v.cfg.desde || m < v.cfg.desde) { v.cfg.desde = m; mudouCfg(v, 'desde'); }
     if (!guarda(v)) return false; delete ed[d]; agenda(); return true;
   }
   function agenda(ms) { clearTimeout(timer); timer = setTimeout(sobe, ms || 5000); }
@@ -160,7 +160,7 @@
     var v = tudo(), eu = C().uso.eu(), L = [], fila = Promise.resolve();
     /* Um mês de cada vez: com a folha de 2 anos importada, 25 pedidos juntos eram recusados juntos quando o limite acabava. */
     Object.keys(v.m).filter(function (m) { return MES.test(m) && v.m[m].x; }).forEach(function (m) { L.push(fila = fila.then(function () { return C().uso.eu() === eu && (tudo().m[m] || {}).x ? sobeMes(m) : true; })); });
-    if (v.cfg.x) L.push(C().pessoal.junta('ponto-cfg', function (r) { r = r || {}; var c = v.cfg, de = [c.desde, r.desde].filter(function (x) { return MES.test(x || ''); }).sort()[0] || ''; return { schema: 1, upd: Date.now(), nome: c.nome != null ? c.nome : r.nome || '', url: c.url != null ? c.url : r.url || '', auto: (c.auto != null ? c.auto : r.auto) ? 1 : 0, desde: de }; }).then(function (r) { if (C().uso.eu() !== eu) return true; var w = tudo(); if (w.cfg.nome === v.cfg.nome && w.cfg.url === v.cfg.url && w.cfg.auto === v.cfg.auto) w.cfg = { nome: r.nome, url: r.url, auto: r.auto, desde: r.desde }; guarda(w); return true; }, function () { return false; }));
+    if (v.cfg.x) L.push(C().pessoal.junta('ponto-cfg', function (r) { return Object.assign({ schema: 1, upd: Date.now() }, juntaCfg(v.cfg, r)); }).then(function (r) { if (C().uso.eu() !== eu) return true; var w = tudo(), n = juntaCfg(w.cfg, r); if (J(w.cfg) !== J(v.cfg)) n.x = w.cfg.x; w.cfg = n; guarda(w); return true; }, function () { return false; }));
     return Promise.all(L).then(function (r) { var ok = r.every(Boolean); if (!ok) agenda(60000); if (L.length) pintaPartes(); return ok; });
   }
   /* Lê o mês na nuvem no máximo a cada 5 minutos. */
@@ -172,10 +172,27 @@
       return antes !== J(tudo().m[m].d);
     }, function () { delete lido[k]; return false; });
   }
+  function fl(c) { return root.VOPSFolha ? root.VOPSFolha.limpa(c) : c || null; }
+  /* Folha do RH (vops-folha.js): cabeçalho guardado na conta, meses do período e o que falta nele. */
+  function folhaCfg(c) { var v = tudo(); if (c === undefined) return v.cfg.folha || null; v.cfg.folha = fl(c); mudouCfg(v, 'folha'); if (!guarda(v)) return false; agenda(500); var e = $('pt-rh'); if (e) e.innerHTML = root.VOPSFolha.cartao(sel); return true; }
+  function garante(D) { return Promise.all(D.map(function (d) { return le(d.slice(0, 7)); })); }
+  function falta(D, d) {
+    var L = [], h = agora().dia, v = D.filter(function (x) { return x < h && vazio(diaDe(x)); }), q = diaDe(d);
+    if (v.length) L.push((v.length === 1 ? 'Dia em branco: ' : 'Dias em branco: ') + v.slice(0, 8).map(function (x) { return br(x).slice(0, 5); }).join(', ') + (v.length > 8 ? ' e mais ' + (v.length - 8) : '') + '.');
+    if (d >= h && vazio(q)) L.push('O dia ' + br(d).slice(0, 5) + ' ainda está em branco.'); else if (d === h && q.e && !q.s) L.push('A saída de hoje ainda não foi marcada.');
+    D.forEach(function (x) { var y = diaDe(x); erros(y).concat(x === d ? avisos(y, { ant: diaDe(outro(x, -1)) }) : []).concat(x < h && y.e && !y.s && x !== h ? ['Falta a saída.'] : []).forEach(function (m) { L.push(br(x).slice(0, 5) + ': ' + m); }); });
+    return L;
+  }
+  /* cfg.x = { campo: 1 }: só o que a pessoa mudou aqui vale sobre a nuvem. Com um x para tudo, aparelho que nunca viu o link do Telegram apagava o link da conta (até a 4.124.0).
+     x = 1 veio da versão antiga: valem os campos preenchidos. */
+  function mudouCfg(v) { var x = v.cfg.x; if (x && typeof x !== 'object') { x = {}; ['nome', 'url', 'auto', 'folha'].forEach(function (k) { if (v.cfg[k]) x[k] = 1; }); } x = x || {}; for (var i = 1; i < arguments.length; i++) x[arguments[i]] = 1; v.cfg.x = x; }
+  function juntaCfg(c, r) {
+    r = r || {}; var x = c.x, q = function (k) { return (x && typeof x === 'object' ? x[k] : x && c[k]) ? c[k] : r[k]; }, u = String(q('url') || '');
+    return { nome: String(q('nome') || ''), url: URLOK.test(u) ? u : '', auto: q('auto') ? 1 : 0, desde: [c.desde, r.desde].filter(function (z) { return MES.test(z || ''); }).sort()[0] || '', folha: fl(q('folha')) };
+  }
   function leCfg() {
     var k = C().uso.eu() + 'cfg'; if (!pode() || root.navigator.onLine === false || lido[k]) return Promise.resolve(false); lido[k] = 1;
-    return C().pessoal.ler('ponto-cfg').then(function (r) { if (!r) return false; var v = tudo(); var n = { nome: String(r.nome || ''), url: URLOK.test(r.url || '') ? r.url : '', auto: r.auto ? 1 : 0, desde: MES.test(r.desde || '') ? r.desde : '' };
-      if (v.cfg.x) Object.keys(n).forEach(function (q) { if (v.cfg[q] == null) v.cfg[q] = n[q]; }); else v.cfg = n;   /* mudança daqui ainda não subiu: só completa o que falta */
+    return C().pessoal.ler('ponto-cfg').then(function (r) { if (!r) return false; var v = tudo(), x = v.cfg.x; v.cfg = juntaCfg(v.cfg, r); if (x) v.cfg.x = x;   /* mudança daqui que ainda não subiu continua valendo */
       guarda(v); return true; }, function () { delete lido[k]; return false; });
   }
 
@@ -247,11 +264,12 @@
   }
   function monta() {
     var t = $('pt-tela'); if (!t) return;
-    t.innerHTML = '<div class="cd" id="pt-dia"></div><div class="cd" id="pt-esc"></div><div class="cd" id="pt-env"></div><div id="pt-mes"></div><div id="pt-cfg"></div>';
-    pintaDia(); pintaEsc(); pintaEnv(); pintaMes(); pintaCfg();
+    t.innerHTML = '<div class="cd" id="pt-dia"></div><div class="cd" id="pt-rh"></div><div class="cd" id="pt-esc"></div><div class="cd" id="pt-env"></div><div id="pt-mes"></div><div id="pt-cfg"></div>';
+    pintaDia(); pintaRh(); pintaEsc(); pintaEnv(); pintaMes(); pintaCfg();
   }
+  function pintaRh() { var e = $('pt-rh'); if (e && root.VOPSFolha && !e.contains(DOC.activeElement)) e.innerHTML = root.VOPSFolha.cartao(sel); }
   /* Mudança vinda de fora: não mexe no campo em que a pessoa está digitando. */
-  function pintaTela() { if (!$('pt-tela')) return; var a = DOC.activeElement, dentro = a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && $('pt-tela').contains(a); if (dentro) return pintaPartes(); pintaDia(); pintaEsc(); pintaEnv(); pintaMes(); pintaCfg(); }
+  function pintaTela() { if (!$('pt-tela')) return; var a = DOC.activeElement, dentro = a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && $('pt-tela').contains(a); if (dentro) return pintaPartes(); pintaDia(); pintaRh(); pintaEsc(); pintaEnv(); pintaMes(); pintaCfg(); }
   function pintaPartes() { if (!$('pt-tela')) return; pintaRes(); var e = $('pt-txt'); if (e && DOC.activeElement !== e) e.value = texto(sel); pintaMes(); }
   function pintaDia() {
     var d = diaDe(sel), h = sel === agora().dia, P = d.p, c = function (k, v, r) { return '<input type="time" value="' + v + '" data-k="' + k + '" aria-label="' + r + '">'; };
@@ -320,7 +338,7 @@
   function refaz() { delete ed[sel]; pintaEsc(); }
   function salvaCfg() {
     var u = $('pt-url').value.trim(), n = $('pt-nome').value.replace(/[*\n]/g, '').trim(); if (u && !URLOK.test(u)) { tst = 'O link precisa começar com https://script.google.com/macros/s/ e terminar em /exec.'; $('pt-cfg').querySelector('[role=status]').textContent = tst; return; }
-    var v = tudo(); v.cfg.nome = n; v.cfg.url = u; v.cfg.auto = $('pt-auto').checked ? 1 : 0; v.cfg.x = 1; if (!guarda(v)) return; tst = 'Salvo.'; agenda(500); pintaCfg(); pintaEsc(); pintaEnv();
+    var v = tudo(); v.cfg.nome = n; v.cfg.url = u; v.cfg.auto = $('pt-auto').checked ? 1 : 0; mudouCfg(v, 'nome', 'url', 'auto'); if (!guarda(v)) return; tst = 'Salvo.'; agenda(500); pintaCfg(); pintaEsc(); pintaEnv();
   }
   function pedeScript(c) {
     return C().avisos.token().then(function (t) { c.t = t; return root.fetch(tudo().cfg.url, { method: 'POST', body: J(c), credentials: 'omit', referrerPolicy: 'no-referrer', headers: { 'Content-Type': 'text/plain;charset=utf-8' } }); }).then(function (r) { if (!r.ok) throw Error('http'); return r.json(); }).catch(function () { return { ok: false, err: 'link' }; });
@@ -388,7 +406,7 @@
   function importa(p) {
     if (!pode() || !p || typeof p.meses !== 'object' || !p.meses) return Promise.resolve(0); var L = Object.keys(p.meses).filter(function (m) { return MES.test(m); });
     return Promise.all(L.map(function (m) { return le(m, true); })).then(function () {
-      var v = tudo(), n = 0; L.forEach(function (m) { var M = mesDe(v, m), D = dias({ dias: p.meses[m] }); Object.keys(D).forEach(function (k) { if (vazio(M.d[k]) && !vazio(D[k])) { M.d[k] = D[k]; M.x = 1; n++; } }); if (M.x && (!v.cfg.desde || m < v.cfg.desde)) { v.cfg.desde = m; v.cfg.x = 1; } });
+      var v = tudo(), n = 0; L.forEach(function (m) { var M = mesDe(v, m), D = dias({ dias: p.meses[m] }); Object.keys(D).forEach(function (k) { if (vazio(M.d[k]) && !vazio(D[k])) { M.d[k] = D[k]; M.x = 1; n++; } }); if (M.x && (!v.cfg.desde || m < v.cfg.desde)) { v.cfg.desde = m; mudouCfg(v, 'desde'); } });
       if (n && guarda(v)) { agenda(); pintaTela(); } return n;
     });
   }
@@ -401,5 +419,5 @@
   DOC.addEventListener('input', function (e) { if (e.target.id === 'pt-txt') { var n = ed[sel] == null; ed[sel] = e.target.value; if (n) { var r = e.target.parentNode.querySelector('.row'); r.insertAdjacentHTML('beforeend', '<button onclick="VOPSPonto.refaz()">Refazer o texto</button>'); } } });
   root.addEventListener('online', function () { if (pode()) sobe(); });
   DOC.addEventListener('visibilitychange', function () { if (!pode()) return; if (DOC.hidden) sobe(); else if ($('pt-tela')) le(sel.slice(0, 7)).then(function (m) { if (m) pintaTela(); }); });
-  return Object.assign(puro, { pode: pode, pinta: pinta, abre: abre, abreDia: abreDia, calend: calend, calMes: calMes, vai: vai, menu: menu, fechaMenu: fechaMenu, bate: bate, mais: mais, tira: tira, copia: copiaTxt, copiaMes: copiaMes, pdfLido: pdfLido, confirmado: confirmado, refaz: refaz, salvaCfg: salvaCfg, teste: teste, pede: pede, sobe: sobe, exporta: exporta, importa: importa, dia: diaDe });
+  return Object.assign(puro, { pode: pode, pinta: pinta, abre: abre, abreDia: abreDia, calend: calend, calMes: calMes, vai: vai, menu: menu, fechaMenu: fechaMenu, bate: bate, mais: mais, tira: tira, copia: copiaTxt, copiaMes: copiaMes, pdfLido: pdfLido, confirmado: confirmado, refaz: refaz, salvaCfg: salvaCfg, teste: teste, pede: pede, sobe: sobe, exporta: exporta, importa: importa, dia: diaDe, folhaCfg: folhaCfg, garante: garante, falta: falta, aberto: function () { return sel; } });
 });
