@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.120.2)
+# V-OPS · Estado da implementação (4.121.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -569,3 +569,10 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - `praNuvem` grava o intervalo como texto (`'12:00-13:00'`), também nas correções (`ant`). `limpa` lê os dois jeitos. No aparelho e no backup nada mudou.
 - Recusa por formato agora entra no registro de erros. Nuvem de mentira em teste deve recusar lista dentro de lista, como a de verdade.
 - Testes: `tests/ponto-4_112_0.test.py` e `tests/ponto-avisos-4_117_0.test.js`.
+
+## 4.121.0 · Manifesto do e-mail direto no voo
+- `assistant/vops-email-manifestos.user.js` (Tampermonkey, só computador): com o webmail da empresa aberto, olha a caixa a cada 2 min, lê o XML dos e-mails novos de manifesto e guarda no gerenciador de scripts, já com o documento cortado. Não apaga, move, marca nem envia nada. Guarda só voo de ontem em diante. Usa a mesma casca dos outros scripts: se atualiza sozinho.
+- `vops-correio.js` recebe pelo elemento `#vops-correio` e aplica em voo que já existe, não finalizado, com o mesmo número e a mesma data. Nunca cria voo. Mesma regra do manifesto novo: vale o impresso por último e a edição da pessoa não muda. Não mexe na tela enquanto alguém digita.
+- `S.cx` = aviso do que mudou, mostrado no voo até "Entendi".
+- Situação em Configurações, Conexões; sessão do webmail caída vira pendência no sininho.
+- Testes: `tests/correio-4_121_0.test.py` e `tests/script-sozinho-4_90_0.test.js`.

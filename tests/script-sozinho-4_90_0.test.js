@@ -1,6 +1,6 @@
 /* V-OPS 4.90.0 · os scripts do Tampermonkey se atualizam sozinhos: casca igual nos dois, miolo que roda separado e pedido de renovação na página. */
 const assert = require('assert'), fs = require('fs'), path = require('path'), le = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
-const A = ['vops-assistant.user.js', 'vops-painel-petrobras.user.js'], CASCA = /const NOME = '([\w-]+)', ARQUIVO = '([^']+)', MINHA = '([^']+)', CASCA = (\d+);/;
+const A = ['vops-assistant.user.js', 'vops-painel-petrobras.user.js', 'vops-email-manifestos.user.js'], CASCA = /const NOME = '([\w-]+)', ARQUIVO = '([^']+)', MINHA = '([^']+)', CASCA = (\d+);/;
 const cascas = A.map(f => {
   const t = le('assistant/' + f), a = t.indexOf('/*NUCLEO>*/'), b = t.lastIndexOf('/*<NUCLEO*/'), m = CASCA.exec(t), v = /@version\s+([\d.]+)/.exec(t)[1];
   assert(m && a > 0 && b > a, f + ': casca e marcas'); assert.strictEqual(m[2], f); assert.strictEqual(m[3], v, f + ': MINHA tem de ser igual ao @version');
@@ -9,7 +9,7 @@ const cascas = A.map(f => {
   miolo.replace(/\bGM_[A-Za-z]+/g, g => assert(t.slice(b).includes("'" + g + "'"), f + ': ' + g + ' não é entregue ao miolo'));
   return (t.slice(t.indexOf('/* ═══ CASCA'), a) + t.slice(b)).replace(CASCA, 'CASCA ' + m[4]);
 });
-assert.strictEqual(cascas[0], cascas[1], 'a casca tem de ser igual nos dois scripts');
+assert(cascas.every(c => c === cascas[0]), 'a casca tem de ser igual em todos os scripts');
 
 (async () => {
   const at = {}, H = { getAttribute: k => at[k] || null, setAttribute(k, v) { at[k] = v; if (k === 'data-nucleo-pede' && at.nova) at['data-nucleo-vdrops'] = at.nova; } };
