@@ -1,5 +1,5 @@
 """V-OPS no navegador: o que o radar sabe do voo (decolou, voltando, voltou cedo demais) no Dashboard e no voo aberto. Voos fictícios, script simulado.
-Uso: python3 tests/radar-caixa-4_131_0.test.py <pasta-do-app> [porta] [pasta-das-imagens]"""
+Uso: python3 tests/radar-caixa-4_132_0.test.py <pasta-do-app> [porta] [pasta-das-imagens]"""
 import sys,subprocess,time
 from playwright.sync_api import sync_playwright
 import _apoio  # bloqueia a rede externa e salva um preposto fictício
