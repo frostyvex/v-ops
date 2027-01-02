@@ -169,9 +169,9 @@
     return Object.keys(G).map(k => { const g = G[k]; g.parou = !!(g.v && U && U.versaoMenor(g.v, agora)); return g; })
       .sort((p, q) => p.parou - q.parou || ordem.indexOf(p.x.k) - ordem.indexOf(q.x.k) || q.ate - p.ate);
   }
-  /* {"file":"/x.js","status":404} vira "file /x.js · status 404", com os nomes em português. */
+  /* {"file":"/x.js","status":404} vira "arquivo: /x.js · resposta: 404". */
   const NOME = { file: 'arquivo', path: 'caminho', expectedPath: 'caminho esperado', version: 'versão', manager: 'gerenciador', browser: 'navegador', status: 'resposta', code: 'código', error: 'motivo', message: 'motivo', reason: 'motivo', line: 'linha', column: 'coluna', unit: 'unidade', missing: 'faltou', source: 'origem', event: 'evento' };
-  function claro(d) { try { const o = JSON.parse(d); return Object.keys(o).filter(k => o[k] !== '' && o[k] != null).map(k => (NOME[k] || k) + ' ' + (Array.isArray(o[k]) ? o[k].join(', ') : o[k])).join(' · '); } catch (_) { return d || ''; } }
+  function claro(d) { try { const o = JSON.parse(d); return Object.keys(o).filter(k => o[k] !== '' && o[k] != null).map(k => (NOME[k] || k) + ': ' + (Array.isArray(o[k]) ? o[k].join(', ') : o[k])).join(' · '); } catch (_) { return d || ''; } }
   function textoProblema(g) {
     const c = g.ctx || {}, r = [g.n + (g.n === 1 ? ' vez' : ' vezes') + ', ' + (g.n > 1 ? 'de ' + formatTime(g.de) + ' a ' + formatTime(g.ate) : 'em ' + formatTime(g.ate)) + (g.v ? ' · versão ' + (g.v0 && g.v0 !== g.v ? g.v0 + ' a ' : '') + g.v : '')];
     if (g.item.details) r.push('Detalhe: ' + claro(g.item.details));
@@ -327,7 +327,7 @@
       #vops-diag-panel .vdg-entry[data-level="ERROR"] .vdg-line b{color:var(--rd)}
       #vops-diag-panel .vdg-entry[data-level="SUCCESS"] .vdg-line b{color:var(--gr)}
       #vops-diag-panel summary{cursor:pointer}
-      #vops-diag-panel summary .vdg-line{display:inline-flex}
+      #vops-diag-panel summary .vdg-line{display:inline}#vops-diag-panel summary .vdg-line>*{white-space:nowrap}#vops-diag-panel summary .vdg-line>*+*{margin-left:8px}
       #vops-diag-panel .vdg-message{white-space:pre-wrap}
       #vops-diag-panel .vdg-detail{font-size:14px;color:var(--mu);margin-top:6px;white-space:pre-wrap}
       #vops-diag-panel .vdg-busca{width:100%;margin:0 0 8px;min-height:42px;font-size:16px}

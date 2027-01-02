@@ -26,6 +26,7 @@
     }
     if (e.ptb && e.ptbPub && novo(e.ptbPub, e.ptb)) add('ptb-' + e.ptbPub, 'Script da Petrobras desatualizado', 'O seu é o ' + e.ptb + ', já saiu o ' + e.ptbPub + '.' + depois, 'Atualizar', PTB);
     else if (!e.ptb && e.pronto && e.ptbVisto) add('ptb-parou', 'Script da Petrobras parou de responder', 'O script do painel já funcionou neste navegador, mas agora não está ativo.', 'Ver como arrumar', 'petro');
+    if (e.correio) add('correio', 'Manifestos do e-mail parados', 'O webmail da empresa pediu para entrar de novo. Entre na conta, neste navegador, para voltar a receber.', 'Ver', '#eml-st');
     if (e.cota) add('cota', 'Nuvem em pausa até o limite grátis voltar', e.cota, 'Abrir a conta', '#vops-cfg');
     else if (e.nuvem) add('nuvem', 'Seus dados não estão subindo para a nuvem', 'Continuam salvos neste aparelho. ' + e.nuvem, 'Abrir a conta', '#vops-cfg');
     if (e.chave) add('chave', 'Senha da planilha da equipe incorreta', 'O cadastro da equipe não está atualizando neste aparelho.', 'Trocar a senha', '#sy');
@@ -78,6 +79,7 @@
       app: String(root.VOPS_VERSAO || ''), appPub: pub.app, ast: ast, astPub: pub.ast, ptb: ptb, ptbPub: pub.ptb, iphone: ip,
       pronto: !solto && Date.now() - inicio > 8000, aceita: !ip && (!an || ff), astVisto: vi.ast, ptbVisto: vi.ptb,
       vdrops: tenta(function () { return root.VOPSEmpresas.usaVDrops(); }) !== false,
+      correio: tenta(function () { return root.VOPSCorreio.fora(); }) === true,
       cota: s.uid && tenta(function () { return C.cotaMsg(); }) || '',
       nuvem: errNuvem && Date.now() - errNuvem > 6e4 ? String(s.msg || 'Falha na sincronização.') : '',
       chave: tenta(function () { return /incorreta/.test(syncTxt); }) === true, /* eslint-disable-line no-undef */
