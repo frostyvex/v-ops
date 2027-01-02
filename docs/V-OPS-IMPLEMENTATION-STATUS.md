@@ -651,3 +651,9 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Sem a chave, nada aparece. Crédito "Flight data: adsb.lol, ODbL 1.0" obrigatório onde os dados aparecem.
 - Limites: medido só em Jacarepaguá (Maricá falha, Cabo Frio quase nada); sem sinal em alto-mar; hora do pouso pode mudar se a aeronave esperar no ar.
 - Testes: `tests/radar-avisos-4_132_0.test.js` e `tests/radar-caixa-4_132_0.test.py`.
+
+## 4.133.0 · Visita no app inteiro
+- Escolha do Caio (02/01/2027): passear por todas as telas, com dados de exemplo. `vops-visita.js` cria dois voos de hoje, dois de ontem (finalizados, com desembarque) e três próximos voos.
+- `inventaCadastros` troca na memória a equipe por unidade (`EQ`), as aeronaves e quem contrata, atende e transporta (`VOPSCadastro.INICIAIS`). Cadastro novo com pessoa ou empresa de verdade: trocar ali também.
+- Ver, abrir, recolher, marcar e gerar funcionam. Copiar, enviar, criar, importar, salvar, apagar e links externos convidam a entrar. Botão novo fica bloqueado até entrar em `LIVRE` ou `LIVRE_ON`.
+- Teste: `tests/visita.test.py`.
