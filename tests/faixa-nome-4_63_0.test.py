@@ -14,7 +14,7 @@ def ok(n,c,d=''): res.append(bool(c)); print(('OK   ' if c else 'FALHA'),n,'' if
 try:
   with sync_playwright() as pw:
     b=pw.chromium.launch()
-    pg=b.new_context(viewport={'width':412,'height':892},service_workers='block',device_scale_factor=2 if FOTOS else 1).new_page(); pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg=b.new_context(viewport={'width':412,'height':892},service_workers='block',device_scale_factor=2 if FOTOS else 1).new_page(); pg.on('pageerror',lambda e:errs.append(str(e))); pg.clock.install(time=time.strftime('%Y-%m-20T12:00:00'))  # dia 20: os 7 dias do teste caem no mesmo mês
     pg.goto(f'http://localhost:{PORT}/index.html'); pg.evaluate(SEED); antes=pg.evaluate("localStorage.getItem('loc6_d')+localStorage.getItem('loc6i')"); pg.reload(); pg.wait_for_timeout(600)
     pg.evaluate("()=>{['vops-splash','vops-preposto-gate'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove()});VOPSCloud.hideGate();nav('voos')}"); pg.wait_for_timeout(200)
     FECHA=pg.evaluate("[...document.querySelectorAll('#lv details')].map(d=>d.open)"); pg.evaluate("document.querySelectorAll('#lv details').forEach(d=>d.open=true)"); pg.wait_for_timeout(150); t=pg.evaluate("[...document.querySelectorAll('#lv .cd>b')].map(b=>b.textContent)"); ok('nome igual, tenha sido salvo com código ou com nome',t[0].startswith('MV27 Caraguatatuba · PR-OOV · 07:30 · ') and t[1].startswith('MV29 Campos dos Goytacazes · ') and t[3].startswith('MV27 Caraguatatuba · '),t); ok('Bacalhau fica só Bacalhau',t[2].startswith('Bacalhau · PR-LUF'),t[2]); pg.evaluate("e=>document.querySelectorAll('#lv details').forEach((d,i)=>d.open=e[i])",FECHA)

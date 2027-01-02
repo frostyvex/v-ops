@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.115.0)
+# V-OPS · Estado da implementação (4.116.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -523,3 +523,11 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Abrir um mês lê no máximo um documento, só depois de meio segundo parado nele e respeitando os 5 minutos de `le`. Nenhuma gravação.
 - Voo transferido sem a equipe salva (`te`), como os da importação de 2026, abria com a aba Status em branco. `trUI` agora usa a equipe da unidade.
 - Teste: `tests/calendario-4_115_0.test.py`.
+
+## 4.116.0 · Meus voos por ano e mês
+- A lista agrupa em ano, mês e dia, cada um abre e fecha e mostra a quantidade de voos. O que a pessoa abriu ou fechou fica guardado (`@d-2026`, `@d-2026-11`, `@d-2026-11-20` em `vops_blk`).
+- Começam abertos só os dias de ontem em diante e os dois mais novos, com o mês e o ano deles.
+- Com voos de um ano só não aparece o cabeçalho de ano; com um mês só, nem o de mês.
+- Tudo que está fechado é montado ao abrir (`lvAbre`). A busca continua em lista corrida, em todos os anos.
+- Só exibição: nenhum voo salvo muda e nada é gravado na nuvem.
+- Teste: `tests/meses-4_116_0.test.py`.

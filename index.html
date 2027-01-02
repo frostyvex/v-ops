@@ -9,27 +9,27 @@
 ["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(x){x.preventDefault()},{passive:false})});
 document.addEventListener("touchmove",function(x){if(x.touches&&x.touches.length>1)x.preventDefault()},{passive:false});
 document.addEventListener("dblclick",function(x){x.preventDefault()},{passive:false});</script>
-<script src="versao.js?v=4.115.0"></script>
+<script src="versao.js?v=4.116.0"></script>
 <script src="firebase-config.js"></script>
 <script src="preposto.js"></script>
-<script src="vops-empresas.js?v=4.115.0"></script>
-<script src="./vops-diagnostics.js?v=4.115.0" defer></script>
-<script src="./v-drops.js?v=4.115.0" defer></script>
-<script src="desembarque-imagem.js?v=4.115.0"></script>
+<script src="vops-empresas.js?v=4.116.0"></script>
+<script src="./vops-diagnostics.js?v=4.116.0" defer></script>
+<script src="./v-drops.js?v=4.116.0" defer></script>
+<script src="desembarque-imagem.js?v=4.116.0"></script>
 <script src="planilha-operacional.js"></script>
-<script src="vops-programacao.js?v=4.115.0"></script>
-<script src="vops-aero.js?v=4.115.0"></script>
-<script src="vops-tempo.js?v=4.115.0"></script>
-<script src="vops-texto.js?v=4.115.0"></script>
-<script src="vops-cadastro.js?v=4.115.0"></script>
-<script src="vops-dashboard.js?v=4.115.0"></script>
-<script src="vops-uso.js?v=4.115.0"></script>
-<script src="vops-perfil.js?v=4.115.0"></script>
-<script src="vops-contas.js?v=4.115.0"></script>
-<script src="vops-instalar.js?v=4.115.0"></script>
-<script src="vops-pendencias.js?v=4.115.0"></script>
-<script src="vops-avisos.js?v=4.115.0"></script>
-<script src="vops-ponto.js?v=4.115.0"></script>
+<script src="vops-programacao.js?v=4.116.0"></script>
+<script src="vops-aero.js?v=4.116.0"></script>
+<script src="vops-tempo.js?v=4.116.0"></script>
+<script src="vops-texto.js?v=4.116.0"></script>
+<script src="vops-cadastro.js?v=4.116.0"></script>
+<script src="vops-dashboard.js?v=4.116.0"></script>
+<script src="vops-uso.js?v=4.116.0"></script>
+<script src="vops-perfil.js?v=4.116.0"></script>
+<script src="vops-contas.js?v=4.116.0"></script>
+<script src="vops-instalar.js?v=4.116.0"></script>
+<script src="vops-pendencias.js?v=4.116.0"></script>
+<script src="vops-avisos.js?v=4.116.0"></script>
+<script src="vops-ponto.js?v=4.116.0"></script>
 <script>try{if(window.VOPS_FIREBASE&&VOPS_FIREBASE.apiKey)document.documentElement.dataset.vopsGate='1'}catch(e){}</script>
 <style>
 /* ═══ V-OPS 1.1 · IDENTIDADE VISUAL (glassmorphism com moderação) ═══
@@ -529,7 +529,7 @@ animation:vopsSplashOut .01s linear 9s forwards}
 .cm22-act button{flex:1 1 0;min-width:0;min-height:42px;padding:6px 6px;font-size:clamp(12px,3.4vw,14px);gap:5px;white-space:nowrap}
 .cm22-act svg{width:16px;height:16px;flex:none}
 
-/* V-OPS 4.115.0 · editor do modelo mestre de desembarque */
+/* V-OPS 4.116.0 · editor do modelo mestre de desembarque */
 .vops-disemb-image-preview{display:block;width:100%;max-width:620px;height:auto;margin:14px auto 8px;border:1px solid var(--bd);border-radius:14px;background:#F2F4F7;box-shadow:var(--sh2)}
 .vops-disemb-image-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .vops-disemb-image-actions button{flex:1 1 180px}
@@ -762,6 +762,7 @@ button.rm:hover:not(:disabled):not(.cf){background:#B3263E;border-color:transpar
 .blk>summary::after,.cfg-s>summary::after,.grp>summary::after,.blk-t::before{content:"";flex:none;width:9px;height:9px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg);transition:transform .2s}
 .cfg-s>summary::after,.grp>summary::after{margin-left:auto;margin-right:16px;height:9px;background:none}
 .grp>.sec{margin:14px 0 4px}.grp>.dh{margin:16px 0 4px}.grp>.mn-cat{margin:10px 0 4px;font-size:20px;font-weight:700}.dh-n{font-weight:600;text-transform:none;letter-spacing:0}
+.lv-a>.dh,.lv-m>.dh{text-transform:none;letter-spacing:0;color:var(--tx);margin:8px 0 4px}.lv-a>.dh{font-size:22px}.lv-m>.dh{font-size:18px}.lv-a>.dh .dh-n,.lv-m>.dh .dh-n{font-size:15px;color:var(--mu)}
 .curta .px .ib{display:none}.pxc{margin-top:12px;width:100%;min-height:40px;padding:6px 12px;font-size:15px;box-shadow:none}
 .blk[open]>summary::after,.cfg-s[open]>summary::after,.grp[open]>summary::after,.car:not(.fech) .blk-t::before{transform:rotate(-135deg)}
 .blk-r{flex:0 1 auto;min-width:0;font-size:15px;line-height:1.3;color:var(--mu)}
@@ -1035,12 +1036,21 @@ function ixFull(){const ix=IX();let ch=0;ix.forEach(x=>{if(!x.d||x.h==null||x.f=
 const lvCard=x=>`<div class="cd"${x.f?' style="margin-left:22px;border-left:3px solid #a78bfa"':''}><b>${E(tituloVoo(x.t))}</b>${x.f?'<div class="sm">Desembarque livre · sem relatório</div>':''}${x.z?'<div class="sm">🔒 Finalizado</div>':''}${x.a?`<div class="sm">${E(x.a)}</div>`:''}<div class="vrow"><button class="p" onclick="abrirVoo('${x.id}')">Abrir</button>${x.f?'':`${opPlanilhaTem(x.id)?`<button type="button" class="op-planilha-quick" title="Copiar linha para a planilha" aria-label="Copiar linha para a planilha do atendimento ${E(x.a||tituloVoo(x.t))}" onclick="opPlanilhaCopyById('${x.id}')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M9 3v18M15 3v18M3 9h18M3 15h18"></path></svg></button>`:''}<button onclick="rel('${x.id}')">Relatório</button>`}<button onclick="if(this.dataset.c){del('${x.id}')}else{this.dataset.c=1;this.textContent='Confirmar?'}">Apagar</button></div></div>`;
 /* Dia fechado só é montado quando a pessoa abre: com o ano inteiro salvo, montar tudo travava a tela. A busca mostra 60 por vez. */
 const lvDiaHtml=(d,L)=>planDia(d,L)+L.slice().sort(lvOrd).map(lvCard).join(''),lvOrd=(a,b)=>(a.f||0)-(b.f||0)||(a.h||'').localeCompare(b.h||'')||parseInt(a.id,36)-parseInt(b.id,36);
-function lvAbre(el,d){if(!el.open||!el.dataset.falta)return;delete el.dataset.falta;el.insertAdjacentHTML('beforeend',lvDiaHtml(d,ixFull().filter(x=>x.d===d)))}
-function lv(max){max=max||60;const q=nz(S0.q||''),ix=ixFull().filter(x=>!q||nz(x.t+' '+tituloVoo(x.t)+' '+(x.a||'')).includes(q)),G={};ix.forEach(x=>(G[x.d]=G[x.d]||[]).push(x));
- const DW=['domingo','segunda','terça','quarta','quinta','sexta','sábado'],ontem=isoOf(new Date(Date.now()-864e5));let vis=0;
- return Object.keys(G).sort().reverse().map((d,i)=>{if(q&&vis>=max)return '';const p=d.split('-'),dt=new Date(+p[0],+p[1]-1,+p[2]),n=G[d].length,t=`${p[2]}/${p[1]}/${p[0]} · ${DW[dt.getDay()]}`;vis+=n;
-  if(q)return `<div class="dh">${t}</div>`+G[d].sort(lvOrd).map(lvCard).join('');
-  const ab=blkAberto('@d-'+d,d>=ontem||i<2);return `<details class="grp"${ab?' open':' data-falta="1"'} ontoggle="lvAbre(this,'${E(d)}')"><summary class="dh" onclick="grpTap(this,'d-${E(d)}')">${t} <span class="dh-n">${n} voo${n===1?'':'s'}</span></summary>${ab?lvDiaHtml(d,G[d]):''}</details>`}).join('')+(q&&vis<ix.length?`<button onclick="$('#lv').innerHTML=lv(${max+120})">Mostrar mais (${ix.length-vis})</button>`:'')||`<div class="sm">${q?'Nenhum voo encontrado.':'Nenhum voo ainda.'}</div>`}
+/* Ano > mês > dia (4.116.0). Tudo fechado é montado só ao abrir. k: '2026' (ano), '2026-11' (mês) ou '2026-11-20' (dia).
+   O nível só aparece quando separa algo: com um mês só não há cabeçalho de mês, com um ano só não há o de ano. */
+const LV_DW=['domingo','segunda','terça','quarta','quinta','sexta','sábado'],LV_MES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const lvN=n=>`<span class="dh-n">${n} voo${n===1?'':'s'}</span>`,lvDiaT=d=>{const p=d.split('-');return `${p[2]}/${p[1]}/${p[0]} · ${LV_DW[new Date(+p[0],+p[1]-1,+p[2]).getDay()]}`};
+const lvPor=(L,n)=>{const G={};L.forEach(x=>{const k=String(x.d).slice(0,n);(G[k]=G[k]||[]).push(x)});return Object.keys(G).sort().reverse().map(k=>[k,G[k]])};
+/* Dias que já começam abertos: de ontem em diante e os dois mais novos. O mês e o ano deles também. */
+const lvRec=ix=>{const ontem=isoOf(new Date(Date.now()-864e5));return lvPor(ix,10).map(g=>g[0]).filter((d,i)=>d>=ontem||i<2)};
+function lvBloco(k,L,rec){const ab=blkAberto('@d-'+k,rec.some(d=>d.startsWith(k))),t=k.length>7?lvDiaT(k):k.length>4?`${LV_MES[+k.slice(5)-1]||k.slice(5)} de ${k.slice(0,4)}`:k;
+ return `<details class="grp${k.length>7?'':k.length>4?' lv-m':' lv-a'}"${ab?' open':' data-falta="1"'} ontoggle="lvAbre(this,'${E(k)}')"><summary class="dh" onclick="grpTap(this,'d-${E(k)}')">${t} ${lvN(L.length)}</summary>${ab?lvDentro(k,L,rec):''}</details>`}
+const lvDentro=(k,L,rec)=>k.length>7?lvDiaHtml(k,L):lvPor(L,k.length>4?10:7).map(g=>lvBloco(g[0],g[1],rec)).join('');
+function lvAbre(el,k){if(!el.open||!el.dataset.falta)return;delete el.dataset.falta;const ix=ixFull();el.insertAdjacentHTML('beforeend',lvDentro(k,ix.filter(x=>String(x.d).startsWith(k)),lvRec(ix)))}
+function lv(max){max=max||60;const q=nz(S0.q||''),ix=ixFull().filter(x=>!q||nz(x.t+' '+tituloVoo(x.t)+' '+(x.a||'')).includes(q));
+ if(!ix.length)return `<div class="sm">${q?'Nenhum voo encontrado.':'Nenhum voo ainda.'}</div>`;
+ if(q){let vis=0;return lvPor(ix,10).map(([d,L])=>{if(vis>=max)return '';vis+=L.length;return `<div class="dh">${lvDiaT(d)}</div>`+L.sort(lvOrd).map(lvCard).join('')}).join('')+(vis<ix.length?`<button onclick="$('#lv').innerHTML=lv(${max+120})">Mostrar mais (${ix.length-vis})</button>`:'')}
+ const rec=lvRec(ix),n=lvPor(ix,4).length>1?4:lvPor(ix,7).length>1?7:10;return lvPor(ix,n).map(g=>lvBloco(g[0],g[1],rec)).join('')}
 const S0={q:''};
 function busca(v){S0.q=v;$('#lv').innerHTML=lv()}
 /* Volta da lista para o voo guardando a posição; ao voltar, a lista reabre onde estava. */
@@ -1498,7 +1508,7 @@ const tipMd=()=>tip('Como usar o Desembarque','<b>1.</b> Cole o texto das OS (3M
    Aberto ou fechado fica só neste aparelho, por voo ('vops_blk'); chave com @ vale para o app todo. O que já foi copiado fica no voo (S.cop). */
 const BLR={},blkLS=()=>{try{return JSON.parse(localStorage.getItem('vops_blk'))||{}}catch(e){return {}}},blkDe=k=>k[0]==='@'?'app':ID;
 const blkAberto=(k,def)=>{const o=blkLS()[blkDe(k)];return o&&k in o?!!o[k]:!!def};
-function blkPoe(k,v){const a=blkLS(),d=blkDe(k),o=a[d]||{};if(v==null)delete o[k];else o[k]=v?1:0;const gd=Object.keys(o).filter(x=>x.startsWith('@d-'));gd.slice(0,-60).forEach(x=>delete o[x]);delete a[d];a[d]=o;Object.keys(a).filter(x=>x!=='app').slice(0,-60).forEach(x=>delete a[x]);try{localStorage.setItem('vops_blk',JSON.stringify(a))}catch(e){}}
+function blkPoe(k,v){const a=blkLS(),d=blkDe(k),o=a[d]||{};if(v==null)delete o[k];else o[k]=v?1:0;const gd=Object.keys(o).filter(x=>/^@d-\d+-\d+-/.test(x));gd.slice(0,-60).forEach(x=>delete o[x]);delete a[d];a[d]=o;Object.keys(a).filter(x=>x!=='app').slice(0,-60).forEach(x=>delete a[x]);try{localStorage.setItem('vops_blk',JSON.stringify(a))}catch(e){}}
 const blkRes=k=>{try{return BLR[k]()||['','']}catch(e){return ['','']}};
 const bloco=(k,t,res,h,def,o)=>{BLR[k]=res;const x=blkRes(k);o=o||{};return `<details class="cd blk ${o.cls||''}" data-b="${E(k)}"${o.id?` id="${o.id}"`:''}${blkAberto(k,def)?' open':''}><summary onclick="blkTap(this)"><span class="blk-h"><b>${E(t)}</b><span class="blk-r ${x[1]}">${E(x[0])}</span></span></summary><div class="blk-c">${h}</div></details>`};
 /* Grupo com título simples (sem cartão) que recolhe. */
@@ -2095,7 +2105,7 @@ async function carregarApiVDrops(){
  if(window.__vopsVDropsLoading)return window.__vopsVDropsLoading;
  window.__vopsVDropsLoading=new Promise((resolve,reject)=>{
   const base=new URL('./',location.href);
-  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.115.0');src.searchParams.set('retry',String(Date.now()));
+  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.116.0');src.searchParams.set('retry',String(Date.now()));
   const script=document.createElement('script');script.src=src.href;script.async=true;
   window.VOPSDiagnostics?.log('INFO','V-DROPS','Tentando carregar o módulo de integração.',{file:src.pathname});
   script.onload=()=>{if(window.VDrops&&typeof window.VDrops.sendImage==='function'){window.VOPSDiagnostics?.log('SUCCESS','V-DROPS','Módulo carregado sob demanda.',{version:window.VDrops.version||'unknown'});resolve(window.VDrops)}else{const error='O arquivo v-drops.js foi carregado, mas não registrou a API. Verifique se o arquivo corresponde à versão do index.html.';window.VOPSDiagnostics?.log('ERROR','V-DROPS',error,{file:src.pathname});reject(new Error(error))}};
@@ -2245,7 +2255,7 @@ if(SYNC_URL){setTimeout(syncNow,1200);setInterval(()=>{if(document.visibilitySta
 /* ══ COMPARTILHAR: abre a folha de compartilhamento do aparelho com o texto pronto ══ */
 async function wa(t){t=String(t||'');try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}cpy(t);toast('Compartilhar indisponível aqui. Texto copiado.')}
 /* ══ APP INSTALÁVEL / OFFLINE (PWA): só funciona quando a página está num endereço https (GitHub Pages). ══ */
-try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.vopsVersao&&e.ports[0])e.ports[0].postMessage(window.VOPS_VERSAO||'1')}),navigator.serviceWorker.startMessages&&navigator.serviceWorker.startMessages(),navigator.serviceWorker.register('sw.js?v=4.115.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.vopsVersao&&e.ports[0])e.ports[0].postMessage(window.VOPS_VERSAO||'1')}),navigator.serviceWorker.startMessages&&navigator.serviceWorker.startMessages(),navigator.serviceWorker.register('sw.js?v=4.116.0',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
 /* ══ SEÇÃO 22 · V-OPS 1.1 · CAMADA VISUAL (menu, cabeçalho, ícones e telas de apoio)
    SÓ apresentação e navegação. Chama funções que já existiam (lista, rst, tab, novo, freeMd, freeLo, rev, theme,
    syncCard). NÃO toca em leitura de manifesto, check-in, status, desembarque, regras, cálculos,
