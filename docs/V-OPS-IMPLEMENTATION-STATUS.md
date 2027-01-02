@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.124.0)
+# V-OPS · Estado da implementação (4.125.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -598,3 +598,8 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Cabeçalho e logo (reduzido, até 60 mil letras) ficam só na conta, em `ponto-cfg.folha`. Nunca pôr empresa, CNPJ ou nome reais no código.
 - Gasto: abrir a folha lê no máximo os dois meses do período, com os 5 minutos de `le`. Salvar o cabeçalho é uma gravação.
 - Testes: `tests/folha-rh-4_124_0.test.js` e `.test.py`. Falta testar o envio num celular de verdade.
+
+## 4.125.0 · Link do Telegram não some mais
+- `cfg.x` da folha era uma marca só para todos os ajustes. Um aparelho com o link vazio que marcava outra coisa (a data do primeiro dia, ao importar) mandava tudo e apagava o link, o nome e o envio automático da conta. Aconteceu em 02/01/2027.
+- Agora `cfg.x` diz quais campos mudaram (`mudouCfg`) e só eles valem sobre a nuvem (`juntaCfg`). Marca antiga (`x: 1`): valem só os campos preenchidos.
+- Teste: fim de `tests/folha-rh-4_124_0.test.py`.

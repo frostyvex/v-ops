@@ -40,6 +40,12 @@ try:
     ok('sem compartilhar: baixa',w.value.suggested_filename=='2027-01 - Folha de Ponto - Janeiro 2027.pdf')
     if FOTOS: d.screenshot(path=FOTOS+'/rh-pc.png')
     d.evaluate("VOPSFolha.fecha();VOPSPonto.abre('2027-01-16')"); d.wait_for_timeout(500); ok('dia 16 já é a folha seguinte','Folha de Fevereiro 2027' in d.inner_text('#pt-rh'))
+    # 4.125.0: aparelho que nunca viu o link do Telegram não apaga o da conta
+    LINK='https://script.google.com/macros/s/'+'y'*40+'/exec'; cabe=BANCO['ponto-cfg']['folha']; BANCO['ponto-cfg'].update(url=LINK,nome='Lobo Branco',auto=1,desde='2026-12')
+    def velho(cfg): d.evaluate("c=>{const k='loc6u_chefe_ponto',v=JSON.parse(localStorage.getItem(k));v.cfg=c;localStorage.setItem(k,JSON.stringify(v))}",cfg); d.evaluate('VOPSPonto.sobe()'); d.wait_for_timeout(400); return BANCO['ponto-cfg'],d.evaluate("JSON.parse(localStorage.getItem('loc6u_chefe_ponto')).cfg")
+    n,l=velho({'nome':'','url':'','auto':0,'desde':'2024-12','x':1}); ok('versão antiga pendente: link, nome e cabeçalho ficam',(n['url'],n['nome'],n['auto'],n['desde'],n['folha'])==(LINK,'Lobo Branco',1,'2024-12',cabe) and l['url']==LINK and 'x' not in l,[n['url'],l])
+    n,l=velho({'nome':'','url':'','auto':0,'desde':'2024-11','x':{'desde':1}}); ok('só o campo mudado sobe',n['url']==LINK and n['desde']=='2024-11')
+    n,l=velho({'nome':'','url':'','auto':0,'desde':'2024-11','x':{'url':1}}); ok('apagar o link de propósito continua valendo',n['url']=='' and n['nome']=='Lobo Branco')
     ok('sem erros na página',not errs,errs)
 finally: srv.terminate()
 print(f'{sum(res)}/{len(res)}'); sys.exit(0 if all(res) and res else 1)
