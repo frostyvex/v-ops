@@ -86,7 +86,7 @@
   var puro = { limpa: limpa, estado: estado, erros: erros, conta: conta, junta: junta, corrigiu: corrigiu, escala: escala, diaMes: diaMes, tituloMes: tituloMes, partes: partes, resumo: resumo, dur: dur };
   if (!root || !root.document) return puro;
 
-  var DOC = root.document, sel = '', ed = {}, pdfs = [], docs = [], sobra = [], lidoPdf = null, lido = {}, ocupado = {}, timer = 0, env = null, tst = '';
+  var DOC = root.document, sel = '', cal = '', calT = 0, ed = {}, pdfs = [], docs = [], sobra = [], lidoPdf = null, lido = {}, ocupado = {}, timer = 0, env = null, tst = '';
   function C() { return root.VOPSCloud; }
   function pode() { try { return C().pessoal.pode(); } catch (e) { return false; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -204,7 +204,7 @@
     if ($('pt-css')) return; var s = DOC.createElement('style'); s.id = 'pt-css';
     s.textContent = '.pt-mn{width:100%;max-width:380px}.pt-mn button{width:100%;margin-top:10px}.pt-d{display:flex;align-items:center;gap:8px}.pt-d>button{flex:none;min-width:48px;padding:10px}.pt-d>div{flex:1;min-width:0;text-align:center}.pt-d b{font-size:20px}'
       + '.pt-l{display:flex;align-items:center;gap:8px;margin-top:10px}.pt-l>span:first-child{flex:0 0 96px;font-size:16px;font-weight:600}.pt-l input{flex:1 1 0;min-width:0;width:auto;margin:0;padding:8px;min-height:46px}.pt-l>button,.pt-l>i{flex:none;width:44px;min-height:44px;padding:0}'
-      + '.pt-t{width:100%;min-height:200px;margin-top:10px}.pt-c{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:16px}.pt-m{display:grid;gap:6px;margin-top:10px}.pt-m button{width:100%;justify-content:space-between;min-height:44px;padding:8px 12px;box-shadow:none;font-size:15px;text-align:left}.pt-m span:last-child{font-weight:400;color:var(--mu);text-align:right}#vsn-ponto:empty,#vsh-ponto:empty{display:none}#ini-ponto{display:contents}.pt-r{margin:6px 0 0}'
+      + '.pt-t{width:100%;min-height:200px;margin-top:10px}.pt-c{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:16px}.pt-m{display:grid;gap:6px;margin-top:10px}.pt-m button{width:100%;justify-content:space-between;min-height:44px;padding:8px 12px;box-shadow:none;font-size:15px;text-align:left}.pt-m span:last-child{font-weight:400;color:var(--mu);text-align:right}#vsn-ponto:empty,#vsh-ponto:empty{display:none}#ini-ponto{display:contents}.pt-dt{width:100%;gap:10px;flex-wrap:wrap;padding:8px}.pt-dt .sm{flex-basis:100%}.pt-cal{margin-top:12px}.pt-ct{display:flex;gap:8px;align-items:center}.pt-ct>button{flex:none;width:48px;min-height:46px;padding:0}.pt-ct select{flex:1 1 0;min-width:0;width:auto;margin:0;padding:8px;min-height:46px}.pt-ct select:last-of-type{flex:0 0 92px}.pt-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px 2px;margin-top:10px;text-align:center}.pt-g button,.pt-k i{border:1.5px solid transparent;background:none;box-shadow:none}.pt-g button{position:relative;min-height:46px;padding:0 0 8px;font-size:16px;border-radius:10px}.pt-g .h,.pt-k .h{background:var(--sf);border-color:var(--bd)}.pt-g .f,.pt-k .f{border:1.5px dashed var(--fc)}.pt-g .v::after,.pt-k .v::after{content:"";position:absolute;left:50%;bottom:6px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--lk)}.pt-g .n{text-decoration:underline;text-underline-offset:3px;font-weight:800}.pt-g .s{background:var(--ac);border-color:var(--ac);color:#fff}.pt-g .s::after{background:#fff}.pt-k{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:10px}.pt-k span{display:inline-flex;align-items:center;gap:6px}.pt-k i{position:relative;width:20px;height:20px;border-radius:6px}.pt-k button{margin-left:auto;min-height:44px;padding:6px 14px}.pt-r{margin:6px 0 0}'
       + '@media (max-width:480px){.pt-l>span:first-child{flex-basis:74px;font-size:15px}.pt-l{gap:6px}.pt-l input{position:relative;padding:8px 6px;text-align:center}.pt-l input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;margin:0;opacity:0}}';
     DOC.head.appendChild(s);
   }
@@ -215,7 +215,7 @@
     if (ok && !timer) agenda(8000); if (!ok && $('pt-tela')) { $('pt-tela').innerHTML = ''; fechaMenu(); }
   }
   function abre(d) {
-    if (!pode()) return toast('Esta tela é só da conta principal.'); estilo(); sel = DIA.test(d || '') ? d : agora().dia; pdfs = sobra.slice(); docs = []; env = null;
+    if (!pode()) return toast('Esta tela é só da conta principal.'); estilo(); sel = DIA.test(d || '') ? d : agora().dia; cal = ''; pdfs = sobra.slice(); docs = []; env = null;
     root.scr('ponto', '<h2>Minha folha</h2><div id="pt-tela"></div>'); monta();
     Promise.all([le(sel.slice(0, 7)), leCfg()]).then(function (r) { if (r.some(Boolean)) pintaTela(); });
   }
@@ -229,13 +229,30 @@
   function pintaPartes() { if (!$('pt-tela')) return; pintaRes(); var e = $('pt-txt'); if (e && DOC.activeElement !== e) e.value = texto(sel); pintaMes(); }
   function pintaDia() {
     var d = diaDe(sel), h = sel === agora().dia, P = d.p, c = function (k, v, r) { return '<input type="time" value="' + v + '" data-k="' + k + '" aria-label="' + r + '">'; };
-    $('pt-dia').innerHTML = '<div class="pt-d"><button onclick="VOPSPonto.vai(-1)" aria-label="Dia anterior">' + ic('back') + '</button><div><b>' + br(sel) + '</b><div class="sm">' + (h ? 'hoje, ' : '') + semana(sel) + '</div></div><button onclick="VOPSPonto.vai(1)" aria-label="Próximo dia" style="transform:scaleX(-1)">' + ic('back') + '</button></div>'
+    $('pt-dia').innerHTML = '<div class="pt-d"><button onclick="VOPSPonto.vai(-1)" aria-label="Dia anterior">' + ic('back') + '</button><div><button id="pt-dt" class="pt-dt" aria-expanded="' + !!cal + '" aria-controls="pt-cal" onclick="VOPSPonto.calend()">' + ic('cal') + '<b>' + br(sel) + '</b><span class="sm">' + (h ? 'hoje, ' : '') + semana(sel) + '</span></button></div><button onclick="VOPSPonto.vai(1)" aria-label="Próximo dia" style="transform:scaleX(-1)">' + ic('back') + '</button></div><div id="pt-cal"></div>'
       + (h && botoes(estado(d)) ? '<div class="row" style="margin-top:14px">' + botoes(estado(d)) + '</div>' : '')
       + '<label class="pt-c"><input type="checkbox" id="pt-folga"' + (d.f ? ' checked' : '') + '> Folga</label>'
       + (d.f ? '' : '<div class="pt-l"><span>Entrada</span>' + c('e', d.e, 'Entrada') + '</div>'
         + P.map(function (x, i) { var n = (i + 1) + 'º intervalo'; return '<div class="pt-l"><span>' + n + '</span>' + c(i + '-0', x[0], 'Começo do ' + n) + c(i + '-1', x[1], 'Volta do ' + n) + '<button onclick="VOPSPonto.tira(' + i + ')" aria-label="Tirar o ' + n + '">' + ic('trash') + '</button></div>'; }).join('')
         + '<div class="pt-l"><span>Saída</span>' + c('s', d.s, 'Saída') + '</div>' + (P.length < 8 ? '<button style="margin-top:12px" onclick="VOPSPonto.mais()">Adicionar intervalo</button>' : '')) + '<label class="pt-l"><span>' + (d.f ? 'Motivo' : 'Anotação') + '</span><input type="text" maxlength="200" data-k="o" value="' + esc(d.o) + '" placeholder="' + (d.f ? 'Ano Novo, férias…' : 'opcional') + '"></label><div id="pt-res" role="status"></div>';
-    pintaRes();
+    pintaCal(); pintaRes();
+  }
+  /* Calendário: escolhe o dia e mostra quais têm horário, folga e voo. Cada mês aberto custa no máximo uma leitura. */
+  function calend(m) {
+    cal = m ? (MES.test(m) ? m : cal) : cal ? '' : sel.slice(0, 7); var b = $('pt-dt'); if (b) b.setAttribute('aria-expanded', !!cal); pintaCal(); clearTimeout(calT);
+    if (cal) calT = setTimeout(function () { var q = cal; if (q) le(q).then(function (x) { if (x && cal === q) pintaCal(); }); }, 500);   /* passar rápido pelos meses não lê todos */
+  }
+  function calMes(n) { calend(outro(cal + '-15', n * 30).slice(0, 7)); }
+  function pintaCal() {
+    var e = $('pt-cal'); if (!e) return; if (!cal) { e.innerHTML = ''; return; }
+    var y = +cal.slice(0, 4), mm = cal.slice(5), M = (tudo().m[cal] || { d: {} }).d, V = {}, hj = agora().dia, h = '', i, k, n = new Date(Date.UTC(y, +mm, 0)).getUTCDate(), ini = new Date(Date.UTC(y, +mm - 1, 1)).getUTCDay(), A = [], a0 = Math.min(y, 2024, +(tudo().cfg.desde || '9999').slice(0, 4)), a1 = Math.max(y, +hj.slice(0, 4) + 1);
+    try { (JSON.parse(root.localStorage.getItem('loc6i')) || []).forEach(function (x) { if (x && !x.f && String(x.d || '').slice(0, 7) === cal) V[x.d] = 1; }); } catch (_) {} Object.keys(V).forEach(function (d) { V[d] = voosDe(d).length; });
+    for (i = a0; i <= a1; i++) A.push('<option' + (i === y ? ' selected' : '') + '>' + i + '</option>');
+    for (i = 0; i < ini; i++) h += '<span></span>';
+    for (i = 1; i <= n; i++) { k = cal + '-' + pad(i); var d = limpa(M[pad(i)]), v = V[k] || 0, t = !vazio(d) && !d.f && (d.e || d.s || cheias(d).length);
+      h += '<button class="' + (t ? 'h ' : d.f ? 'f ' : '') + (v ? 'v ' : '') + (k === hj ? 'n ' : '') + (k === sel ? 's' : '') + '"' + (k === sel ? ' aria-current="date"' : '') + ' aria-label="' + br(k) + ', ' + semana(k) + (k === hj ? ', hoje' : '') + (t ? ', com horário' : d.f ? ', folga' : '') + (v ? ', ' + v + (v === 1 ? ' voo' : ' voos') : '') + '" onclick="VOPSPonto.abreDia(\'' + k + '\')">' + i + '</button>'; }
+    var f = DOC.activeElement, id = f && e.contains(f) && f.id; e.innerHTML = '<div class="pt-cal" role="group" aria-label="Calendário"><div class="pt-ct"><button id="pt-c0" onclick="VOPSPonto.calMes(-1)" aria-label="Mês anterior">' + ic('back') + '</button><select id="pt-cm" aria-label="Mês">' + MESES.map(function (x, j) { return '<option value="' + pad(j + 1) + '"' + (pad(j + 1) === mm ? ' selected' : '') + '>' + x.slice(0, 3) + '</option>'; }).join('') + '</select><select id="pt-ca" aria-label="Ano">' + A.join('') + '</select><button id="pt-c1" onclick="VOPSPonto.calMes(1)" aria-label="Próximo mês" style="transform:scaleX(-1)">' + ic('back') + '</button></div><div class="pt-g">' + ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'].map(function (x) { return '<span class="sm">' + x + '</span>'; }).join('') + h + '</div><div class="pt-k sm"><span><i class="h"></i>Horário</span><span><i class="f"></i>Folga</span><span><i class="v"></i>Voo</span>' + (sel === hj && cal === hj.slice(0, 7) ? '' : '<button onclick="VOPSPonto.abreDia(\'' + hj + '\')">Hoje</button>') + '</div></div>';
+    if (id && $(id)) $(id).focus();
   }
   function pintaRes() {
     var e = $('pt-res'); if (!e) return; var d = diaDe(sel), t = conta(d), L = erros(d), x = (tudo().m[sel.slice(0, 7)] || {}).x, A = d.ant || [];
@@ -266,7 +283,7 @@
   }
   /* ── ações ── */
   function vai(n) { abreDia(outro(sel, n)); }
-  function abreDia(d) { if (!DIA.test(d)) return; sel = d; pdfs = sobra.slice(); docs = []; env = null; monta(); root.scrollTo(0, 0); le(d.slice(0, 7)).then(function (m) { if (m) pintaTela(); }); }
+  function abreDia(d) { if (!DIA.test(d)) return; sel = d; cal = ''; pdfs = sobra.slice(); docs = []; env = null; monta(); root.scrollTo(0, 0); le(d.slice(0, 7)).then(function (m) { if (m) pintaTela(); }); }
   function muda(k, v) { var d = diaDe(sel), q = /^(\d)-([01])$/.exec(k); if (q) d.p[+q[1]][+q[2]] = v; else d[k] = v; if (poe(sel, d)) pintaPartes(); }
   function mais() { var d = diaDe(sel); d.p.push(['', '']); poe(sel, d); pintaDia(); }
   function tira(i) { var s = sel, d = diaDe(s), a = copia(d); d.p.splice(i, 1); poe(s, d); pintaTela(); if (!root.undoBar || !a.p[i][0] && !a.p[i][1]) return; root.undoBar('Intervalo apagado', function () { poe(s, a); pintaTela(); }); }
@@ -349,12 +366,12 @@
   }
   DOC.addEventListener('change', function (e) {
     var t = e.target; if (!t.closest || !t.closest('#pt-tela')) return;
-    if (t.dataset.k) muda(t.dataset.k, t.value); else if (t.id === 'pt-folga') { var d = diaDe(sel); d.f = t.checked ? 1 : 0; poe(sel, d); pintaDia(); pintaPartes(); }
+    if (t.dataset.k) muda(t.dataset.k, t.value); else if (t.id === 'pt-cm' || t.id === 'pt-ca') calend($('pt-ca').value + '-' + $('pt-cm').value); else if (t.id === 'pt-folga') { var d = diaDe(sel); d.f = t.checked ? 1 : 0; poe(sel, d); pintaDia(); pintaPartes(); }
     else if (t.id === 'pt-pdf') { pdfs = pdfs.concat([].slice.call(t.files).map(function (f) { return { f: f }; })).slice(0, 10); pintaEnv(); }
     else if (t.id === 'pt-doc') { docs = docs.concat([].slice.call(t.files).map(function (f) { return { f: f }; })).slice(0, 10); pintaEnv(); }
   });
   DOC.addEventListener('input', function (e) { if (e.target.id === 'pt-txt') { var n = ed[sel] == null; ed[sel] = e.target.value; if (n) { var r = e.target.parentNode.querySelector('.row'); r.insertAdjacentHTML('beforeend', '<button onclick="VOPSPonto.refaz()">Refazer o texto</button>'); } } });
   root.addEventListener('online', function () { if (pode()) sobe(); });
   DOC.addEventListener('visibilitychange', function () { if (!pode()) return; if (DOC.hidden) sobe(); else if ($('pt-tela')) le(sel.slice(0, 7)).then(function (m) { if (m) pintaTela(); }); });
-  return Object.assign(puro, { pode: pode, pinta: pinta, abre: abre, abreDia: abreDia, vai: vai, menu: menu, fechaMenu: fechaMenu, bate: bate, mais: mais, tira: tira, copia: copiaTxt, copiaMes: copiaMes, pdfLido: pdfLido, confirmado: confirmado, refaz: refaz, salvaCfg: salvaCfg, teste: teste, pede: pede, sobe: sobe, exporta: exporta, importa: importa, dia: diaDe });
+  return Object.assign(puro, { pode: pode, pinta: pinta, abre: abre, abreDia: abreDia, calend: calend, calMes: calMes, vai: vai, menu: menu, fechaMenu: fechaMenu, bate: bate, mais: mais, tira: tira, copia: copiaTxt, copiaMes: copiaMes, pdfLido: pdfLido, confirmado: confirmado, refaz: refaz, salvaCfg: salvaCfg, teste: teste, pede: pede, sobe: sobe, exporta: exporta, importa: importa, dia: diaDe });
 });

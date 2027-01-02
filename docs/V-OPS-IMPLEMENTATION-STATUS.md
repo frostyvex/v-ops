@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.114.0)
+# V-OPS · Estado da implementação (4.115.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -516,3 +516,10 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - Nunca leva valor de campo. Erro da própria página da Microsoft e campo obrigatório que a pessoa ainda não preencheu ficam de fora.
 - Só o núcleo mudou: quem já tem o script com casca (0.3.16 ou mais novo) recebe sozinho.
 - Teste: `tests/erros-formulario-4_114_0.test.py`.
+
+## 4.115.0 · Calendário em Minha folha
+- A data no alto da folha é um botão que abre o calendário do mês: setas, lista de mês e de ano, e "Hoje". Tocar num dia abre a folha dele e fecha o calendário.
+- Mostra quais dias têm horário, folga e voo. Os voos vêm do que está salvo no aparelho (`voosDe`).
+- Abrir um mês lê no máximo um documento, só depois de meio segundo parado nele e respeitando os 5 minutos de `le`. Nenhuma gravação.
+- Voo transferido sem a equipe salva (`te`), como os da importação de 2026, abria com a aba Status em branco. `trUI` agora usa a equipe da unidade.
+- Teste: `tests/calendario-4_115_0.test.py`.
