@@ -27,14 +27,28 @@
         nome = t.voo; if (!TIPO.test(t.id)) return;
         var q = t.horarioRelacionado, x = texto(t, m); if (q > o.agora - 12e5) g.push({ i: t.id, v: id, t: q, h: x.h, x: x.x, a: t.acao && t.acao.tab || 'st' });
       });
-      var n = o.numero(id, f, dia); if (n) w.push({ n: String(n), d: dia, v: id, x: (nome || m.unit || 'Voo ' + n) + (m.prefix ? ' · ' + m.prefix : '') });
+      var n = o.numero(id, f, dia); if (n) w.push({ n: String(n), d: dia, v: id, x: (nome || m.unit || 'Voo ' + n) + (m.prefix ? ' · ' + m.prefix : ''), p: String(m.prefix || '').toUpperCase().slice(0, 8), e: etd, m: o.minutos && o.minutos(f) || 0 });
     });
     g.sort(function (a, b) { return a.t - b.t; });
     return { g: g.slice(0, 30), w: w.slice(0, 30) };
   }
   function b64(b) { var s = ''; new Uint8Array(b).forEach(function (x) { s += String.fromCharCode(x); }); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
   function de64(s) { var t = atob(s.replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(t, function (c) { return c.charCodeAt(0); }); }
-  var puro = { agenda: agenda, TIPO: TIPO };
+  /* O que o radar sabe do voo, em palavras. c = resposta do script; o = { p, agora, ts, dep (decolagem já anotada no voo), voo (pode anotar) }. */
+  function radarTexto(c, o) {
+    c = c || {}; var hh = function (t) { var d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }, L = [], ap = function (x, a) { return (a ? 'perto de ' : 'às ') + hh(x); };
+    if (c.dec) L.push('<b>Decolou ' + ap(c.dec, c.da) + '</b>' + (o.dep && o.dep !== hh(c.dec) ? ' (no voo está ' + o.dep + ')' : ''));
+    if (c.pou) L.push('<b>Pousou de volta ' + ap(c.pou, c.pa) + '</b>'); else if (c.eta) L.push('<b>Está voltando:</b> pouso perto de ' + hh(c.eta) + (c.mi ? ', a ' + Math.round(c.mi) + ' milhas' : ''));
+    if (c.cedo) L.push('<b>Voltou antes do previsto</b> (era perto de ' + hh(c.prev) + '). Confirme com a companhia.');
+    if (c.apou || c.aeta) {
+      L.push(c.apou ? 'A aeronave pousou do voo anterior às ' + hh(c.apou) + '.' : '<b>A aeronave está voltando do voo anterior:</b> pouso perto de ' + hh(c.aeta) + '.');
+      L.push('Com 30 a 40 min em solo, fica pronta entre ' + hh(c.de) + ' e ' + hh(c.ate) + '.' + (c.risco ? ' <b>' + (c.risco > 1 ? 'Seu voo pode atrasar.' : 'Tempo apertado para a sua saída.') + '</b>' : ''));
+    }
+    if (!L.length) L.push('Sem sinal desta aeronave até agora. Em alto-mar e longe de Jacarepaguá é comum.');
+    return { cedo: !!c.cedo, h: L.map(function (x) { return '<p>' + x + '</p>'; }).join('') + (c.dec && o.voo && o.dep !== hh(c.dec) ? '<button type="button" data-rad-dec="' + hh(c.dec) + '">Usar ' + hh(c.dec) + ' como decolagem</button><br>' : '')
+      + '<small>Radar às ' + hh(o.ts) + '. Pode falhar: confirme antes de agir. Flight data: <a href="https://www.adsb.lol/" target="_blank" rel="noopener noreferrer">adsb.lol</a>, <a href="https://opendatacommons.org/licenses/odbl/1.0/" target="_blank" rel="noopener noreferrer">ODbL 1.0</a></small>' };
+  }
+  var puro = { agenda: agenda, TIPO: TIPO, radarTexto: radarTexto };
   if (!root || !root.document) return puro;
 
   var DOC = root.document, nav = root.navigator, K = 'vops_push_v1', K_OFF = 'vops_push_off';
@@ -90,6 +104,7 @@
     return agenda(voos(), {
       agora: Date.now(),
       montar: function (id, f, t) { return VOPS21.buildFlight(id, f, { now: t, unitMinutesMap: un, dismissed: dis }); }, /* eslint-disable-line no-undef */
+      minutos: function (f) { try { return radMin(f.m, f.orig) || 0; } catch (e) { return 0; } }, /* eslint-disable-line no-undef */
       numero: function (id, f, dia) {
         var n = f.orig && f.orig.num || (/^\d{6,}$/.test(String(f.m.atend || '').trim()) ? String(f.m.atend).trim() : ''); if (n) return n;
         try { A.bases().some(function (b) { var g = P.ler(b.icao, dia), v = g && g.flights.filter(function (x) { return P.mesmo(x, dia, f.m, f.orig); })[0]; n = v && v.num || ''; return n; }); } catch (e) {} return n;
@@ -179,7 +194,33 @@
     if (liga1 || !cfg) { if (Date.now() < espera) return; espera = Date.now() + 6e5; if (liga1) ligar(); else carrega().then(pinta); }
     else if (jget(K).uid === uid() && permitido() && Date.now() - jget(K).em > 864e5) ligar(); else sincroniza();
   }
+  /* ---------- radar: só pergunta pelos voos que estão na tela, no máximo a cada 4 minutos ---------- */
+  var rad = { em: 0, k: '', on: false, ts: 0, R: {} };
+  function radChave(e) { return e.getAttribute('data-radar') + e.getAttribute('data-e') + '/' + e.getAttribute('data-m'); }
+  function radPinta() {
+    DOC.querySelectorAll('[data-radar]').forEach(function (e) {
+      var c = rad.R[radChave(e)]; if (!c || !rad.ts) return;
+      var id = e.getAttribute('data-voo'), f = id ? jget('loc6_' + id) : {}, t = radarTexto(c, { ts: rad.ts, voo: !!id, dep: f.op21 && f.op21.depReal || '' });
+      if (e._h === t.h) return; e._h = t.h; e.innerHTML = t.h; e.hidden = false; e.classList.toggle('cedo', t.cedo);
+    });
+  }
+  function radVez() {
+    if (DOC.hidden) return; var E = [].filter.call(DOC.querySelectorAll('[data-radar]'), function (e) { return Math.abs(Date.now() - e.getAttribute('data-e')) < 216e5; }); if (!E.length) return; radPinta();
+    var L = {}; E.forEach(function (e) { L[radChave(e)] = { p: e.getAttribute('data-radar'), e: +e.getAttribute('data-e'), m: +e.getAttribute('data-m') }; });
+    var ks = Object.keys(L).sort().slice(0, 12), k = ks.join(); if (rad.on || !cfg || !uid() || nav.onLine === false || Date.now() - rad.em < (k === rad.k ? 24e4 : 5000)) return;
+    rad.on = true; rad.em = Date.now(); rad.k = k;
+    pede({ r: ks.map(function (x) { return L[x]; }) }).then(function (j) {
+      if (!j || !j.ok || !j.radar || !j.radar.ts || j.radar.erro === 'sem') return;
+      rad.ts = j.radar.ts; ks.forEach(function (x, i) { rad.R[x] = j.radar.L[i]; }); radPinta();
+    }).catch(function () {}).then(function () { rad.on = false; });
+  }
+  function radUsa(e) {
+    var b = e.target.closest && e.target.closest('[data-rad-dec]'), cx = b && b.closest('[data-voo]'); if (!cx || typeof root.setDecolagem !== 'function') return;
+    var id = cx.getAttribute('data-voo'), h = b.getAttribute('data-rad-dec');
+    if (root.setDecolagem(id, h)) { if (root.toast) root.toast('Decolagem anotada: ' + h + '.'); if (root.radarAnotou) root.radarAnotou(id); radPinta(); }
+  }
   function liga() {
+    DOC.addEventListener('click', radUsa); setInterval(radVez, 3000);
     var q = new URLSearchParams(root.location.search), v = q.get('aviso');
     if (v) { var a = q.get('aba'); q.delete('aviso'); q.delete('aba'); var r = String(q); try { root.history.replaceState(null, '', root.location.pathname + (r ? '?' + r : '') + root.location.hash); } catch (e) {} abre(v, a); }
     if ('serviceWorker' in nav) nav.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.vopsAviso) abre(e.data.vopsAviso, e.data.aba); });

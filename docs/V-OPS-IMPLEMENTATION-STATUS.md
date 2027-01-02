@@ -1,4 +1,4 @@
-# V-OPS · Estado da implementação (4.129.0)
+# V-OPS · Estado da implementação (4.132.0)
 
 Documento central do que o prompt unificado pediu. Atualize a cada versão.
 
@@ -643,3 +643,11 @@ Tudo em `/users/{uid}/meta`, que só a própria conta lê pelas regras. Não mud
 - A etiqueta da situação quebra em duas linhas em tela larga: "Check-in aberto" cobria o tempo ao lado.
 - Restringir unidades por equipe: ideia do dono para depois, não feita.
 - Teste: `tests/abrir-voo-4_131_0.test.py`.
+
+## 4.132.0 · Radar das aeronaves
+- `apps-script-offvoos.gs` lê o adsb.lol (rede aberta de ADS-B, dados ODbL 1.0) com a chave na propriedade `ADSB` do script. Uma consulta de área a cada 4 ou 5 minutos; o trajeto do dia só quando uma aeronave acompanhada aparece ou some. Teto de 450 consultas por dia; com 429 ou chave recusada, para 1 hora.
+- Avisos no celular, só para voo assumido: aeronave do voo anterior voltando, o próprio voo voltando e "voltou antes do previsto" (decolagem + tempo da unidade, com folga de 20 min ou 1/4 do tempo). Nunca diz o motivo.
+- `vops-avisos.js` preenche as caixas `[data-radar]` (Dashboard, Status e decolagem), perguntando pelo POST com o login da equipe: vão só prefixo, saída e tempo de voo. A decolagem nunca é anotada sozinha: a pessoa toca em "Usar".
+- Sem a chave, nada aparece. Crédito "Flight data: adsb.lol, ODbL 1.0" obrigatório onde os dados aparecem.
+- Limites: medido só em Jacarepaguá (Maricá falha, Cabo Frio quase nada); sem sinal em alto-mar; hora do pouso pode mudar se a aeronave esperar no ar.
+- Testes: `tests/radar-avisos-4_132_0.test.js` e `tests/radar-caixa-4_132_0.test.py`.

@@ -23,6 +23,8 @@
  * pelo serviço de notificação do próprio navegador (Google, Mozilla, Apple ou Microsoft). É grátis e não usa chave do Firebase.
  * Aqui ficam só o endereço de notificação de cada aparelho, a unidade, a aeronave e os horários dos voos. Nunca passageiros.
  * Só entra quem está na equipe: o Firebase confere o login a cada hora.
+ *
+ * RADAR DAS AERONAVES (opcional): em Configurações do projeto → Propriedades do script, crie ADSB com a chave do adsb.lol. Sem ela, tudo funciona igual, só sem radar.
  */
 const PAGINAS = ['jacarepagua', 'marica', 'cabo-frio', 'macae', 'sao-tome', 'vitoria'];   // apague os que não usar
 const MINUTOS = 10, ESPERA_MIN = 3, HORA_INI = 5, HORA_FIM = 20, FUSO = 'America/Sao_Paulo';
@@ -103,7 +105,7 @@ function doGet(e) {
   const saida = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
   const q = (e && e.parameter) || {};
   /* Só diz se os avisos estão ligados e a chave PÚBLICA deles. A parte secreta nunca sai do script. */
-  if (q.avisos === '1') return saida({ ok: true, avisos: { pub: chaves_().pub, gat: ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'avisar') } });
+  if (q.avisos === '1') return saida({ ok: true, avisos: { pub: chaves_().pub, radar: !!props_().getProperty('ADSB'), gat: ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'avisar') } });
   const k = PropertiesService.getScriptProperties().getProperty('CHAVE');
   if (!k || q.k !== k) return saida({ ok: false, err: 'link' });
   if (PAGINAS.indexOf(q.b) < 0) return saida({ ok: false, err: 'base' });
@@ -139,6 +141,7 @@ function doPost(e) {
   let q; try { q = JSON.parse(e.postData.contents); } catch (x) { return saida({ ok: false, err: 'pedido' }); }
   const uid = quem_(q.t); if (!uid) return saida({ ok: false, err: 'conta' });
   const t = LockService.getScriptLock(); if (!t.tryLock(20000)) return saida({ ok: false, err: 'ocupado' });
+  if (q.r) { try { return saida(radarVoos_(q.r)); } catch (x) { return saida({ ok: false, err: 'radar' }); } finally { t.releaseLock(); } }
   let D;
   try {
     const p = props_(); D = JSON.parse(p.getProperty('d_' + uid) || '[]');
@@ -152,7 +155,7 @@ function doPost(e) {
     if (D.length && Array.isArray(q.g)) {
       const lim = Date.now() + 3 * 864e5;
       p.setProperty('g_' + uid, JSON.stringify(q.g.slice(0, 30).map(x => ({ i: txt_(x.i, 90), v: txt_(x.v, 60), t: Number(x.t) || 0, h: txt_(x.h, 50), x: txt_(x.x, 90), a: x.a === 'md' ? 'md' : 'st' })).filter(x => x.i && x.h && x.t > Date.now() - ATRASO_MAX && x.t < lim)));
-      p.setProperty('w_' + uid, JSON.stringify((Array.isArray(q.w) ? q.w : []).slice(0, 30).map(x => ({ n: num_(x.n).slice(0, 12), d: txt_(x.d, 10), v: txt_(x.v, 60), x: txt_(x.x, 90) })).filter(x => x.n)));
+      p.setProperty('w_' + uid, JSON.stringify((Array.isArray(q.w) ? q.w : []).slice(0, 30).map(x => ({ n: num_(x.n).slice(0, 12), d: txt_(x.d, 10), v: txt_(x.v, 60), x: txt_(x.x, 90), p: PREFIXO.test(x.p) ? x.p : '', e: Number(x.e) || 0, m: Math.min(600, Math.max(0, Number(x.m) || 0)) })).filter(x => x.n)));
     }
   } catch (x) { return saida({ ok: false, err: 'cheio' }); } finally { t.releaseLock(); }
   if (q.teste) {
@@ -189,11 +192,14 @@ function avisar() {
   try {
     const p = props_(), P = p.getProperties(), c = CacheService.getScriptCache(), agora = Date.now(), env = [], S = {};
     const fila = JSON.parse(c.get('fila') || '[]').filter(x => agora - x.ts < ATRASO_MAX);
+    const quero = {}; Object.keys(P).filter(k => k.indexOf('w_') === 0 && P['d_' + k.slice(2)]).forEach(k => JSON.parse(P[k]).forEach(w => { if (w.p && Math.abs(agora - w.e) < 6 * 36e5) quero[w.p] = 1; }));
+    let rad = { A: {} }; if (Object.keys(quero).length) { try { rad = radar_(Object.keys(quero)); } catch (x) { Logger.log('Radar: ' + x); } }   // o radar nunca atrapalha os outros avisos
     Object.keys(P).filter(k => k.indexOf('d_') === 0).forEach(k => {
       const uid = k.slice(2), D = JSON.parse(P[k]), s = JSON.parse(P['s_' + uid] || '{}'), M = [];
       JSON.parse(P['g_' + uid] || '[]').forEach(g => { if (g.t - 60000 <= agora && agora - g.t < ATRASO_MAX) M.push(g); });
       const W = JSON.parse(P['w_' + uid] || '[]');
       fila.forEach(f => { const w = W.filter(x => x.n === f.n && x.d === f.d)[0]; if (w) M.push({ i: f.i, v: w.v, h: f.h, x: w.x, a: 'st' }); });
+      W.forEach(w => radarAvisos_(w, rad.A[w.p], agora).forEach(x => M.push(x)));
       const vistos = {};
       M.forEach(m => { const id = m.i + '@' + (m.t || ''); if (s[id] || vistos[id]) return; vistos[id] = 1; D.forEach(d => env.push({ uid: uid, s: d, m: m, id: id })); });
       S[uid] = s;
@@ -224,6 +230,115 @@ function mandar_(L) {
     R.forEach(r => { const cod = r ? r.getResponseCode() : 0; out.push({ ok: cod >= 200 && cod < 300, cod: cod }); if (cod < 200 || cod >= 300) Logger.log('Aviso recusado: ' + cod + ' ' + (r ? r.getContentText().slice(0, 200) : '')); });
   }
   return out;
+}
+
+/* ═════════════ RADAR DAS AERONAVES (adsb.lol, licença ODbL 1.0) ═════════════
+   Só funciona com a propriedade do script ADSB (a chave do adsb.lol): Configurações do projeto → Propriedades do script. A chave nunca sai daqui.
+   Uma consulta pega todas as aeronaves da costa; o trajeto do dia só é pedido quando uma aeronave acompanhada aparece ou some do sinal.
+   Em alto-mar não há sinal: o que não foi visto fica sem resposta, nunca é inventado. */
+const ADSB = 'https://api.adsb.lol', RAD_CADA = 4 * 60000, RAD_COTA = 450, RAD_BR = 3 * 36e5;
+const RAD_BASES = { SBJR: [-22.987, -43.37], SBMI: [-22.919, -42.829], SBCB: [-22.921, -42.074], SBME: [-22.343, -41.766], SBFS: [-22.03, -41.07], SBVT: [-20.258, -40.286] };
+const PREFIXO = /^P[A-Z]-[A-Z]{3}$/;
+/* Distância em milhas náuticas e rumo em graus, de a para b. */
+function dist_(a, b) { const p = Math.PI / 180, x = Math.pow(Math.sin((b[0] - a[0]) * p / 2), 2) + Math.cos(a[0] * p) * Math.cos(b[0] * p) * Math.pow(Math.sin((b[1] - a[1]) * p / 2), 2); return 6880.2 * Math.asin(Math.sqrt(x)); }
+function rumo_(a, b) { const p = Math.PI / 180, d = (b[1] - a[1]) * p; return (Math.atan2(Math.sin(d) * Math.cos(b[0] * p), Math.cos(a[0] * p) * Math.sin(b[0] * p) - Math.sin(a[0] * p) * Math.cos(b[0] * p) * Math.cos(d)) / p + 360) % 360; }
+function basePerto_(pos) { let m = ''; Object.keys(RAD_BASES).forEach(b => { if (!m || dist_(pos, RAD_BASES[b]) < dist_(pos, RAD_BASES[m])) m = b; }); return m; }
+/* Trajeto do dia → decolagens (D) e pousos (P) vistos perto de um aeroporto. a = 1 quando o sinal começou ou acabou já no ar (hora aproximada). */
+function pernas_(j, agora) {
+  const T = (j && Array.isArray(j.trace) ? j.trace : []).map(q => ({ t: (Number(j.timestamp) + q[0]) * 1000, p: [q[1], q[2]], c: q[3] === 'ground', alt: Number(q[3]) || 0, v: q[4] == null ? 100 : Number(q[4]) })).filter(q => q.p[0] && q.t > agora - 20 * 36e5 && q.t < agora + 6e5);
+  const ev = [], S = []; T.forEach(q => { const u = S[S.length - 1]; if (!u || q.t - u[u.length - 1].t > 3e5) S.push([q]); else u.push(q); });
+  const junto = (q, mi) => { const b = basePerto_(q.p); return dist_(q.p, RAD_BASES[b]) <= mi ? b : ''; };
+  S.forEach(L => {
+    let ar = null, chao = null;
+    L.forEach((q, i) => {
+      const solo = q.c || q.v < 35 && q.alt < 700 && !!junto(q, 1.5);
+      if (solo) { if (ar) { const b = junto(q, 3); if (b) ev.push({ k: 'P', t: q.t, b: b }); ar = null; } chao = q; return; }
+      if (ar) return; ar = q;
+      if (chao) { const b = junto(chao, 3); if (b) ev.push({ k: 'D', t: q.t, b: b }); }
+      else if (!i && q.alt < 3000) { const b = junto(q, 12), f = L[Math.min(L.length - 1, 12)]; if (b && dist_(f.p, RAD_BASES[b]) > dist_(q.p, RAD_BASES[b])) ev.push({ k: 'D', t: q.t - dist_(q.p, RAD_BASES[b]) * 3e4, b: b, a: 1 }); }
+    });
+    const u = L[L.length - 1];
+    if (ar && u.alt < 2000 && u.t < agora - 45e3) { const b = junto(u, 5), a = L[Math.max(0, L.length - 13)]; if (b && dist_(a.p, RAD_BASES[b]) > dist_(u.p, RAD_BASES[b])) ev.push({ k: 'P', t: u.t + dist_(u.p, RAD_BASES[b]) * 36e3, b: b, a: 1 }); }
+  });
+  ev.sort((a, b) => a.t - b.t);
+  for (let i = ev.length - 2; i >= 0; i--) if (ev[i].k === 'D' && ev[i + 1].k === 'P' && ev[i + 1].t - ev[i].t < 4 * 6e4) ev.splice(i, 2);   // pulo curto no pátio não é voo
+  return ev.slice(-20);
+}
+/* Uma leitura da área para uma aeronave. Devolve o novo estado; "pede" = vale buscar o trajeto agora. */
+function passo_(a, x, agora) {
+  a = a || { ev: [] }; const s = { ev: a.ev || [], h: x ? x.h : a.h, u: a.u || null, vis: !!x, c: false };
+  if (x) {
+    const d = s.ev.filter(e => e.k === 'D').slice(-1)[0], casa = d ? d.b : basePerto_(x.p), D = dist_(x.p, RAD_BASES[casa]), ant = a.u && agora - a.u.t < 12 * 6e4 && a.u.b === casa ? a.u.d : null;
+    const dif = Math.abs((rumo_(x.p, RAD_BASES[casa]) - x.r + 540) % 360 - 180);
+    s.c = x.c; s.u = { t: agora, b: casa, d: Math.round(D), v: !x.c && x.v > 60 && D > 2 && D < 110 && dif < 40 && (ant == null ? D > 15 : ant > D + 2) ? 1 : 0 };
+    if (s.u.v) s.u.e = agora + (D / x.v * 60 + 4) * 6e4;
+  }
+  s.pede = s.vis !== !!a.vis || s.c !== !!a.c;
+  return s;
+}
+/* O que o radar sabe de um voo. e = saída prevista, m = minutos de ida e volta da unidade (0 = não sei). */
+function caso_(a, e, m, agora) {
+  const ev = a && a.ev || [], r = {}, D = ev.filter(x => x.k === 'D' && x.t >= e - 25 * 6e4 && x.t <= e + 4 * 36e5)[0];
+  const u = a && a.u, vol = u && u.v && agora - u.t < 11 * 6e4 ? u : null;
+  if (D) {
+    r.dec = D.t; if (D.a) r.da = 1; const P = ev.filter(x => x.k === 'P' && x.t > D.t)[0];
+    if (P) { r.pou = P.t; if (P.a) r.pa = 1; } else if (vol && vol.t > D.t + 5 * 6e4) { r.eta = vol.e; r.mi = vol.d; }
+    const L = r.pou || r.eta; if (m) r.prev = D.t + m * 6e4;
+    if (L && m && L < r.prev - Math.max(20, m / 4) * 6e4) r.cedo = 1;
+  } else if (agora < e + 4 * 36e5) {
+    const ult = ev[ev.length - 1]; let L = 0;
+    if (ult && ult.k === 'P' && ult.t > e - 6 * 36e5 && (!vol || vol.t <= ult.t)) L = r.apou = ult.t; else if (vol) { L = r.aeta = vol.e; r.mi = vol.d; }
+    if (L) { r.de = L + 30 * 6e4; r.ate = L + 40 * 6e4; r.risco = r.de > e ? 2 : r.ate > e ? 1 : 0; }
+  }
+  return r;
+}
+function radPede_(rota, R) {
+  if (R.pausa > Date.now() || R.n >= RAD_COTA) return null;
+  R.n++; const r = UrlFetchApp.fetch(ADSB + rota, { headers: { 'x-api-key': props_().getProperty('ADSB') }, muteHttpExceptions: true }), c = r.getResponseCode();
+  if (c === 200) { R.erro = ''; try { return JSON.parse(r.getContentText()); } catch (e) { return null; } }
+  if (c !== 404) { R.erro = c === 401 || c === 403 ? 'chave' : c === 429 ? 'limite' : 'fora'; R.pausa = Date.now() + (c === 429 || c === 401 || c === 403 ? 36e5 : 10 * 6e4); }
+  return null;
+}
+/* Lê o radar (no máximo a cada 4 minutos) e devolve o estado. Quem chama já está com a trava do script. */
+function radar_(quero) {
+  if (!props_().getProperty('ADSB')) return { erro: 'sem', A: {} };
+  const c = CacheService.getScriptCache(), agora = Date.now(), dia = new Date(agora - RAD_BR).toISOString().slice(0, 10), h = new Date(agora - RAD_BR).getUTCHours();
+  let R = JSON.parse(c.get('radar') || '{}'); if (R.dia !== dia) R = { dia: dia, ts: 0, n: 0, pausa: 0, erro: '', A: {}, Q: {} };
+  const novo = {}; quero.forEach(p => { if (PREFIXO.test(p) && !R.Q[p]) R.Q[p] = novo[p] = 1; });
+  const Q = R.Q, velho = agora - R.ts >= RAD_CADA && h >= HORA_INI && h < HORA_FIM + 1;
+  if (!Object.keys(Q).length || !velho && !Object.keys(novo).length) return R;
+  if (velho) {
+    const j = radPede_('/v2/point/-22.3/-42.2/250', R);
+    if (j && Array.isArray(j.ac)) {
+      R.ts = agora; const V = {};
+      j.ac.forEach(x => { const p = String(x.r || '').toUpperCase(); if (PREFIXO.test(p) && (Q[p] || R.A[p] || x.category === 'A7') && x.lat != null && !(x.seen_pos > 90)) V[p] = { h: String(x.hex || ''), p: [x.lat, x.lon], c: x.alt_baro === 'ground', v: Number(x.gs) || 0, r: Number(x.track) || 0 }; });
+      Object.keys(Object.assign({}, R.A, V)).forEach(p => { const s = passo_(R.A[p], V[p], agora); if (!Q[p]) { s.pede = false; } R.A[p] = Object.assign(s, { ir: s.pede || R.A[p] && R.A[p].ir }); });
+    }
+  }
+  Object.keys(novo).forEach(p => { if (R.A[p] && R.A[p].h) R.A[p].ir = true; });
+  let n = 0;
+  Object.keys(Q).forEach(p => {
+    const a = R.A[p]; if (!a || !a.ir || !/^[0-9a-f]{6}$/.test(a.h) || n >= 8) return; n++;
+    const antes = R.erro, t = radPede_('/1/trace/full/' + a.h, R); if (t) a.ev = pernas_(t, agora); if (t || !R.erro || antes) a.ir = false;
+  });
+  Object.keys(R.A).forEach(p => { delete R.A[p].pede; });
+  c.put('radar', JSON.stringify(R), 21600);
+  return R;
+}
+/* Resposta para o V-OPS: [{ p: prefixo, e: saída, m: minutos }] → o caso de cada voo, na mesma ordem. */
+function radarVoos_(L) {
+  L = (Array.isArray(L) ? L : []).slice(0, 12).map(x => ({ p: txt_(x && x.p, 8), e: Number(x && x.e) || 0, m: Math.min(600, Math.max(0, Number(x && x.m) || 0)) }));
+  const agora = Date.now(), R = radar_(L.filter(x => Math.abs(agora - x.e) < 6 * 36e5).map(x => x.p));
+  return { ok: true, radar: { ts: R.ts || 0, erro: R.erro || '', L: L.map(x => PREFIXO.test(x.p) ? caso_(R.A[x.p], x.e, x.m, agora) : {}) } };
+}
+/* Avisos do radar para um voo assumido: voltando, ou voltou cedo demais. Cada um sai uma vez só. */
+function radarAvisos_(w, a, agora) {
+  if (!w.p || !w.e || Math.abs(agora - w.e) > 6 * 36e5) return []; const r = caso_(a, w.e, w.m, agora), hh = t => Utilities.formatDate(new Date(t), FUSO, 'HH:mm'), o = [];
+  const poe = (k, h, x) => o.push({ i: 'rad-' + w.n + '-' + k, v: w.v, h: h, x: txt_(x + w.x, 120), a: 'st' });
+  if (r.cedo && agora - (r.pou || agora) < 36e5) poe('cedo', w.p + (r.pou ? ' voltou às ' + hh(r.pou) : ' está voltando') + ', antes do previsto', 'Era perto de ' + hh(r.prev) + '. Confirme com a companhia. ');
+  else if (r.eta) poe('volta', w.p + ' está voltando', 'Pouso perto de ' + hh(r.eta) + '. ');
+  else if (r.aeta) poe('antes', 'Sua aeronave está voltando', w.p + ' pousa perto de ' + hh(r.aeta) + (r.risco ? '. Seu voo pode atrasar. ' : '. '));
+  return o;
 }
 
 /* ───────── Criptografia do Web Push (RFC 8291 e 8292) ─────────
@@ -312,4 +427,4 @@ function gcm_(chave, iv, dados) {
   g = mul(g ^ BigInt(c.length * 8));
   const k1 = bloco(1); return c.concat(num2b_(g, 16).map((x, i) => x ^ k1[i]));
 }
-if (typeof module !== 'undefined') module.exports = { extrair: extrair, mudancas: mudancas_, avisar: avisar, doPost: doPost, doGet: doGet, chaves: chaves_, jwt: jwt_, cifra: cifra_, mudou: mudou_, mandar: mandar_, sinal: sinal_ };
+if (typeof module !== 'undefined') module.exports = { extrair: extrair, mudancas: mudancas_, avisar: avisar, doPost: doPost, doGet: doGet, chaves: chaves_, jwt: jwt_, cifra: cifra_, mudou: mudou_, mandar: mandar_, sinal: sinal_, pernas: pernas_, caso: caso_, radar: radar_, radarAvisos: radarAvisos_ };
